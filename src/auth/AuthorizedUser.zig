@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const cancel_safe = @import("cancel_safe.zig");
+const http = @import("http.zig");
 const Allocator = std.mem.Allocator;
 const auth = @import("credentials.zig");
 const Credentials = auth.Credentials;
@@ -15,7 +16,7 @@ pub const default_token_url = "https://oauth2.googleapis.com/token";
 
 arena: std.heap.ArenaAllocator,
 options: Options,
-http_client: std.http.Client,
+http_client: http.Client,
 cache: TokenCache,
 
 pub const Options = struct {

@@ -24,7 +24,7 @@ credentials: auth.Credentials,
 endpoint: []u8,
 timeout: ?Io.Duration,
 retry: ?options_.RetryPolicy,
-http_client: std.http.Client,
+http_client: auth.internal.http.Client,
 
 pub const InitError = error{
     /// An "http://" endpoint was combined with credentials that must stay secret.

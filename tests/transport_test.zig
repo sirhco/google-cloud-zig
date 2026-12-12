@@ -423,7 +423,7 @@ test "an upload that times out does not leave its connection in the pool" {
     defer gpa.free(name);
     @memset(name, 'a');
     try testing.expectError(error.DeadlineExceeded, transport.call(Reply, post, Request{ .name = name }, .{ .timeout = .fromMilliseconds(200) }));
-    try testing.expectEqual(0, transport.http_client.connection_pool.free_len);
+    try testing.expectEqual(0, transport.http_client.current.?.client.connection_pool.free_len);
 }
 
 /// Loses cancellations as std.heap.SafeAllocator can when it records a stack

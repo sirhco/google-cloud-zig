@@ -7,7 +7,7 @@ const Error = auth.Error;
 const TokenCache = @import("TokenCache.zig");
 
 /// Sends a token request and reads an OAuth 2.0 token response.
-pub fn requestToken(client: *std.http.Client, arena: Allocator, request: http.Request, diagnostics: ?*Diagnostics) Error!TokenCache.Token {
+pub fn requestToken(client: *http.Client, arena: Allocator, request: http.Request, diagnostics: ?*Diagnostics) Error!TokenCache.Token {
     // Refreshes are far apart, so the server may close an idle connection in between.
     var single_use = request;
     single_use.keep_alive = false;

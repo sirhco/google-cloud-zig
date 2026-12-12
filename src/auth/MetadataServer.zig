@@ -19,7 +19,7 @@ const flavor: std.http.Header = .{ .name = "Metadata-Flavor", .value = "Google" 
 
 arena: std.heap.ArenaAllocator,
 options: Options,
-http_client: std.http.Client,
+http_client: http.Client,
 cache: TokenCache,
 
 pub const Options = struct {
