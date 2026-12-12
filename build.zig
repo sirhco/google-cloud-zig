@@ -1,5 +1,29 @@
 const std = @import("std");
 
+/// A module under src/generated/. Imports must come earlier in the list.
+const Generated = struct {
+    module: []const u8,
+    path: []const u8,
+    imports: []const []const u8 = &.{},
+};
+
+const generated_modules = [_]Generated{
+    .{ .module = "google_type", .path = "google/type.zig" },
+    .{ .module = "google_rpc", .path = "google/rpc.zig" },
+    .{ .module = "google_iam_v1", .path = "google/iam/v1.zig", .imports = &.{"google_type"} },
+    .{
+        .module = "google_cloud_secretmanager_v1",
+        .path = "google/cloud/secretmanager/v1.zig",
+        .imports = &.{ "google_iam_v1", "google_rpc" },
+    },
+};
+
+/// Protos passed to protoc; keep in step with tools/generator/services.zon.
+const proto_files = [_][]const u8{
+    "google/cloud/secretmanager/v1/resources.proto",
+    "google/cloud/secretmanager/v1/service.proto",
+};
+
 /// Protos in tests/golden/ that the generator must refuse, and part of the message.
 const RejectCase = struct { name: []const u8, message: []const u8 };
 
@@ -37,10 +61,24 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "google_cloud_wkt", .module = wkt },
         },
     });
+    for (generated_modules) |entry| {
+        const module = b.addModule(entry.module, .{
+            .root_source_file = b.path(b.fmt("src/generated/{s}", .{entry.path})),
+            .target = target,
+            .optimize = optimize,
+            .imports = &.{
+                .{ .name = "google_cloud_gax", .module = gax },
+                .{ .name = "google_cloud_wkt", .module = wkt },
+            },
+        });
+        for (entry.imports) |name| module.addImport(name, b.modules.get(name).?);
+    }
 
     const test_imports = [_]std.Build.Module.Import{
         .{ .name = "google_cloud_auth", .module = auth },
         .{ .name = "google_cloud_gax", .module = gax },
+        .{ .name = "google_cloud_secretmanager_v1", .module = b.modules.get("google_cloud_secretmanager_v1").? },
+        .{ .name = "google_iam_v1", .module = b.modules.get("google_iam_v1").? },
         .{ .name = "fake_server", .module = b.createModule(.{
             .root_source_file = b.path("tests/support/fake_server.zig"),
             .target = target,
@@ -51,7 +89,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "token", "adc", "transport" }) |name| {
+    for ([_][]const u8{ "token", "adc", "transport", "secret_manager" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,
@@ -91,14 +129,27 @@ pub fn build(b: *std.Build) !void {
         test_step.dependOn(&run.step);
     }
 
+    const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
     const golden_step = b.step("golden-descriptors", "Rebuild tests/golden/*.binpb (needs -Dregenerate)");
     if (!regenerate) {
+        generate_step.dependOn(&b.addFail("run: zig build generate -Dregenerate (downloads about 170 MB)").step);
         golden_step.dependOn(&b.addFail("run: zig build golden-descriptors -Dregenerate (downloads about 170 MB)").step);
         return;
     }
     // Zig resolves this while configuring, whichever step was requested, so it
     // must stay behind the option.
     const googleapis = (try b.dependencyLazy("googleapis", .{})).path(".");
+
+    const run_generator = b.addRunArtifact(generator);
+    run_generator.addFileArg(addProtoc(b, &.{googleapis}, &proto_files, "services.binpb"));
+    run_generator.addFileArg(b.path("tools/generator/services.zon"));
+    run_generator.addDirectoryArg(googleapis);
+    const output = run_generator.addOutputDirectoryArg("generated");
+    const update = b.addUpdateSourceFiles();
+    for (generated_modules) |entry| {
+        update.addCopyFileToSource(output.path(b, entry.path), b.fmt("src/generated/{s}", .{entry.path}));
+    }
+    generate_step.dependOn(&update.step);
 
     const update_golden = b.addUpdateSourceFiles();
     const includes = [_]std.Build.LazyPath{ b.path("tests/golden"), googleapis };
