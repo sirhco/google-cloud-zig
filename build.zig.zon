@@ -1,0 +1,14 @@
+.{
+    .name = .google_cloud,
+    .version = "0.1.0",
+    .fingerprint = 0xabb11fdb32e3edc3,
+    .minimum_zig_version = "0.17.1",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+        "LICENSE",
+        "LICENSE-APACHE",
+    },
+}
