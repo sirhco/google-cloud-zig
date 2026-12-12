@@ -1,0 +1,178 @@
+const std = @import("std");
+const wkt = @import("google_cloud_wkt");
+const Allocator = std.mem.Allocator;
+
+/// Everything a client call can return.
+pub const Error = error{
+    // Canonical status codes.
+    InvalidArgument,
+    DeadlineExceeded,
+    NotFound,
+    AlreadyExists,
+    PermissionDenied,
+    ResourceExhausted,
+    FailedPrecondition,
+    Aborted,
+    OutOfRange,
+    Unimplemented,
+    Internal,
+    Unavailable,
+    DataLoss,
+    Unauthenticated,
+    Unknown,
+    /// The service reported CANCELLED. Compare Canceled, which means that the
+    /// calling task was cancelled.
+    RpcCancelled,
+
+    /// The request matches no URL or holds a value JSON cannot represent;
+    /// nothing was sent.
+    InvalidRequest,
+    /// The service sent a success response that could not be decoded.
+    InvalidResponse,
+    ResponseTooLarge,
+    /// The Io implementation cannot run the concurrent task a time limit needs.
+    ConcurrencyUnavailable,
+    OutOfMemory,
+    Canceled,
+};
+
+/// Canonical status codes other than OK.
+pub const Code = enum {
+    cancelled,
+    unknown,
+    invalid_argument,
+    deadline_exceeded,
+    not_found,
+    already_exists,
+    permission_denied,
+    resource_exhausted,
+    failed_precondition,
+    aborted,
+    out_of_range,
+    unimplemented,
+    internal,
+    unavailable,
+    data_loss,
+    unauthenticated,
+
+    pub fn toError(code: Code) Error {
+        return switch (code) {
+            .cancelled => error.RpcCancelled,
+            .unknown => error.Unknown,
+            .invalid_argument => error.InvalidArgument,
+            .deadline_exceeded => error.DeadlineExceeded,
+            .not_found => error.NotFound,
+            .already_exists => error.AlreadyExists,
+            .permission_denied => error.PermissionDenied,
+            .resource_exhausted => error.ResourceExhausted,
+            .failed_precondition => error.FailedPrecondition,
+            .aborted => error.Aborted,
+            .out_of_range => error.OutOfRange,
+            .unimplemented => error.Unimplemented,
+            .internal => error.Internal,
+            .unavailable => error.Unavailable,
+            .data_loss => error.DataLoss,
+            .unauthenticated => error.Unauthenticated,
+        };
+    }
+
+    /// Parses a name such as "NOT_FOUND".
+    pub fn fromName(name: []const u8) ?Code {
+        inline for (@typeInfo(Code).@"enum".field_names) |field| {
+            if (std.ascii.eqlIgnoreCase(field, name)) return @field(Code, field);
+        }
+        return null;
+    }
+
+    /// The code for a response that does not name one.
+    pub fn fromHttpStatus(status: u16) Code {
+        return switch (status) {
+            400 => .invalid_argument,
+            401 => .unauthenticated,
+            403 => .permission_denied,
+            404 => .not_found,
+            409 => .aborted,
+            429 => .resource_exhausted,
+            499 => .cancelled,
+            500 => .internal,
+            501 => .unimplemented,
+            502, 503 => .unavailable,
+            504 => .deadline_exceeded,
+            else => .unknown,
+        };
+    }
+};
+
+/// Why one attempt failed.
+pub const Failure = struct {
+    code: Code,
+    http_status: ?u16 = null,
+    message: []const u8 = "",
+    details: []const wkt.Any = &.{},
+
+    /// Reads the JSON error envelope that Google APIs send, if there is one.
+    pub fn fromResponse(arena: Allocator, status: u16, body: []const u8) Failure {
+        const fallback: Failure = .{ .code = .fromHttpStatus(status), .http_status = status };
+        const envelope = wkt.json.decode(Envelope, arena, body) catch return fallback;
+        const status_info = envelope.@"error" orelse return fallback;
+        return .{
+            .code = Code.fromName(status_info.status) orelse fallback.code,
+            .http_status = status,
+            .message = status_info.message,
+            .details = status_info.details,
+        };
+    }
+
+    const Envelope = struct { @"error": ?StatusInfo = null };
+    const StatusInfo = struct {
+        status: []const u8 = "",
+        message: []const u8 = "",
+        details: []const wkt.Any = &.{},
+    };
+};
+
+/// Receives details about a failed call through CallOptions.diagnostics. Reset
+/// at the start of every call that uses it. Do not share one between
+/// concurrent calls.
+pub const Diagnostics = struct {
+    arena: std.heap.ArenaAllocator,
+    /// Null when no response was received.
+    http_status: ?u16 = null,
+    message: []const u8 = "",
+    /// The service's structured error details, such as google.rpc.ErrorInfo.
+    details: []const wkt.Any = &.{},
+    /// How many times the request was attempted.
+    attempts: u32 = 0,
+
+    pub fn init(gpa: Allocator) Diagnostics {
+        return .{ .arena = .init(gpa) };
+    }
+
+    pub fn deinit(d: *Diagnostics) void {
+        d.arena.deinit();
+        d.* = undefined;
+    }
+
+    pub fn reset(d: *Diagnostics) void {
+        _ = d.arena.reset(.retain_capacity);
+        d.* = .{ .arena = d.arena };
+    }
+
+    /// Forgets an earlier attempt's failure, but keeps the attempt count.
+    pub fn clear(d: *Diagnostics, http_status: ?u16) void {
+        const attempts = d.attempts;
+        d.reset();
+        d.attempts = attempts;
+        d.http_status = http_status;
+    }
+
+    /// Copies "failure". Details are dropped if memory runs out.
+    pub fn record(d: *Diagnostics, failure: Failure) void {
+        d.clear(failure.http_status);
+        const arena = d.arena.allocator();
+        d.message = arena.dupe(u8, failure.message) catch return;
+        const details = arena.alloc(wkt.Any, failure.details.len) catch return;
+        for (details, failure.details) |*copy, detail| copy.* = .{ .json = arena.dupe(u8, detail.json) catch return };
+        d.details = details;
+    }
+};

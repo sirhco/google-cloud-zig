@@ -1,0 +1,19 @@
+//! Runtime shared by all generated clients: options, errors, retries and transport.
+
+const errors = @import("errors.zig");
+const options = @import("options.zig");
+
+pub const Error = errors.Error;
+pub const Code = errors.Code;
+pub const Diagnostics = errors.Diagnostics;
+
+pub const CallOptions = options.CallOptions;
+pub const ClientOptions = options.ClientOptions;
+pub const Method = options.Method;
+pub const Response = options.Response;
+pub const RetryPolicy = options.RetryPolicy;
+
+test {
+    _ = @import("errors_test.zig");
+    _ = @import("options_test.zig");
+}
