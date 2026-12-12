@@ -1,0 +1,7 @@
+syntax = "proto2";
+
+package golden.legacy.v1;
+
+message Legacy {
+  optional string name = 1;
+}

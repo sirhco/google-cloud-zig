@@ -1,0 +1,70 @@
+const std = @import("std");
+const descriptor = @import("generator").descriptor;
+const testing = std.testing;
+
+fn findFile(files: []const descriptor.File, name: []const u8) !descriptor.File {
+    for (files) |file| if (std.mem.eql(u8, file.name, name)) return file;
+    return error.FileNotFound;
+}
+
+test "decodes messages, fields, comments and options" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library.binpb"));
+    const file = try findFile(files, "library.proto");
+    try testing.expectEqualStrings("golden.library.v1", file.package);
+    try testing.expectEqualStrings("proto3", file.syntax);
+
+    const book = file.messages[0];
+    try testing.expectEqualStrings("Book", book.name);
+    try testing.expectEqualStrings(" A book.\n", book.comment);
+    try testing.expectEqualStrings("access", book.oneofs[0].name);
+    try testing.expectEqualStrings(" How the book can be obtained.\n", book.oneofs[0].comment);
+    try testing.expectEqualStrings(" On the shelf.\n", book.enums[0].values[1].comment);
+    try testing.expectEqualStrings(" A chapter.\n", book.messages[0].comment);
+
+    for (book.fields) |field| {
+        if (std.mem.eql(u8, field.name, "pages")) {
+            try testing.expect(field.optional);
+            try testing.expectEqual(null, field.oneof_index);
+            try testing.expectEqual(.int64, field.type);
+        } else if (std.mem.eql(u8, field.name, "isbn")) {
+            try testing.expectEqualStrings("ISBN", field.json_name);
+        } else if (std.mem.eql(u8, field.name, "bundle")) {
+            try testing.expectEqual(0, field.oneof_index);
+            try testing.expectEqualStrings(".golden.library.v1.Book", field.type_name);
+        } else if (std.mem.eql(u8, field.name, "chapters")) {
+            try testing.expect(field.repeated);
+        }
+    }
+    var map_entries: usize = 0;
+    for (book.messages) |nested| map_entries += @intFromBool(nested.is_map_entry);
+    try testing.expectEqual(2, map_entries);
+}
+
+test "decodes services, hosts and HTTP rules" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library.binpb"));
+    const service = (try findFile(files, "library.proto")).services[0];
+    try testing.expectEqualStrings("library.example.com", service.default_host);
+    try testing.expectEqualStrings(" Manages books.\n\n A second paragraph.\n", service.comment);
+    const list = service.methods[0];
+    try testing.expectEqualStrings(".golden.library.v1.ListBooksRequest", list.input);
+    try testing.expectEqual(2, list.bindings.len);
+    try testing.expectEqualStrings("GET", list.bindings[1].verb);
+    try testing.expectEqualStrings("/v1/{parent=rooms/*/shelves/*}/books", list.bindings[1].path);
+    const update = service.methods[1];
+    try testing.expectEqualStrings("PATCH", update.bindings[0].verb);
+    try testing.expectEqualStrings("book", update.bindings[0].body);
+    try testing.expect(!update.streaming);
+}
+
+test "detects streaming methods and proto2 files" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const streaming = try descriptor.decode(arena.allocator(), @embedFile("golden/reject_streaming.binpb"));
+    try testing.expect((try findFile(streaming, "reject_streaming.proto")).services[0].methods[0].streaming);
+    const proto2 = try descriptor.decode(arena.allocator(), @embedFile("golden/reject_proto2.binpb"));
+    try testing.expectEqualStrings("proto2", (try findFile(proto2, "reject_proto2.proto")).syntax);
+}

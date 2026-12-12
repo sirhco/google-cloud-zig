@@ -1,0 +1,20 @@
+syntax = "proto3";
+
+package golden.reject.v1;
+
+import "google/api/annotations.proto";
+import "google/longrunning/operations.proto";
+
+service Service {
+  rpc Start(Request) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      get: "/v1/{name=things/*}"
+    };
+  }
+}
+
+message Request {
+  string name = 1;
+}
+
+message Reply {}

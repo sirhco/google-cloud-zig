@@ -1,0 +1,19 @@
+syntax = "proto2";
+
+package golden.reject.v1;
+
+import "google/api/annotations.proto";
+
+service Service {
+  rpc Get(Request) returns (Reply) {
+    option (google.api.http) = {
+      get: "/v1/{name=things/*}"
+    };
+  }
+}
+
+message Request {
+  optional string name = 1;
+}
+
+message Reply {}

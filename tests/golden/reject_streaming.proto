@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package golden.reject.v1;
+
+import "google/api/annotations.proto";
+
+service Service {
+  rpc Watch(Request) returns (stream Reply) {
+    option (google.api.http) = {
+      get: "/v1/{name=things/*}"
+    };
+  }
+}
+
+message Request {
+  string name = 1;
+}
+
+message Reply {}

@@ -3,7 +3,14 @@
     .version = "0.1.0",
     .fingerprint = 0xabb11fdb32e3edc3,
     .minimum_zig_version = "0.17.1",
-    .dependencies = .{},
+    .dependencies = .{
+        // Fetched only when -Dregenerate is set; see build.zig.
+        .googleapis = .{
+            .url = "https://github.com/googleapis/googleapis/archive/b958589b4265234f5052c120077ca729f9e372e7.tar.gz",
+            .hash = "N-V-__8AAIunKgUdBiGCQlGRxWjvMm1Z_0Suxem2yjoyxOIN",
+            .lazy = true,
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",

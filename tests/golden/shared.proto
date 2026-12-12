@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package golden.shared;
+
+// How important something is.
+enum Priority {
+  // Not set.
+  PRIORITY_UNSPECIFIED = 0;
+  HIGH = 1;
+  // The old name of HIGH.
+  URGENT = 1;
+
+  option allow_alias = true;
+}
+
+// Never used by the service, so it must not be generated.
+message Unused {
+  string name = 1;
+}

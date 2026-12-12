@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package golden.library.v1;
+
+import "google/api/annotations.proto";
+import "google/api/client.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+import "shared.proto";
+
+// Manages books.
+//
+// A second paragraph.
+service Library {
+  option (google.api.default_host) = "library.example.com";
+
+  // Lists books.
+  rpc ListBooks(ListBooksRequest) returns (ListBooksResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=shelves/*}/books"
+      additional_bindings { get: "/v1/{parent=rooms/*/shelves/*}/books" }
+    };
+  }
+
+  // Updates a book.
+  rpc UpdateBook(UpdateBookRequest) returns (Book) {
+    option (google.api.http) = {
+      patch: "/v1/{book.name=shelves/*/books/*}"
+      body: "book"
+    };
+  }
+
+  rpc DeleteBook(DeleteBookRequest) returns (google.protobuf.Empty) {
+    option (google.api.http) = {
+      delete: "/v1/{name=shelves/*/books/*}"
+    };
+  }
+}
+
+// A book.
+message Book {
+  // Where the book is in its life.
+  enum State {
+    STATE_UNSPECIFIED = 0;
+    // On the shelf.
+    AVAILABLE = 1;
+  }
+
+  // A chapter.
+  message Chapter {
+    string title = 1;
+    // Chapters inside this one.
+    repeated Chapter children = 2;
+  }
+
+  // The resource name.
+  string name = 1;
+  State state = 2;
+  golden.shared.Priority priority = 3;
+  bytes cover = 4;
+  optional int64 pages = 5;
+  // Named after a Zig keyword.
+  string error = 6;
+  string isbn = 7 [json_name = "ISBN"];
+  map<string, string> labels = 8;
+  map<string, bytes> scans = 9;
+  repeated Chapter chapters = 10;
+  Book sequel = 11;
+  google.protobuf.Timestamp publish_time = 12;
+  double rating = 13;
+
+  // How the book can be obtained.
+  oneof access {
+    // A link.
+    string url = 14;
+    bytes file = 15;
+    Book bundle = 16;
+  }
+}
+
+message ListBooksRequest {
+  string parent = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListBooksResponse {
+  repeated Book books = 1;
+  string next_page_token = 2;
+}
+
+message UpdateBookRequest {
+  Book book = 1;
+  google.protobuf.FieldMask update_mask = 2;
+}
+
+message DeleteBookRequest {
+  string name = 1;
+}
+
+// Never used by the service, so it must not be generated.
+message Orphan {
+  string name = 1;
+}
