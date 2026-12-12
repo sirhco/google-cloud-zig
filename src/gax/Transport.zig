@@ -1,0 +1,182 @@
+//! Sends RPCs as HTTP/JSON requests, with a total time limit and retries.
+
+const std = @import("std");
+const auth = @import("google_cloud_auth");
+const wkt = @import("google_cloud_wkt");
+const bind = @import("binding.zig").bind;
+const errors = @import("errors.zig");
+const options_ = @import("options.zig");
+const Allocator = std.mem.Allocator;
+const Io = std.Io;
+const Error = errors.Error;
+const Failure = errors.Failure;
+const CallOptions = options_.CallOptions;
+const Method = options_.Method;
+const Response = options_.Response;
+const Transport = @This();
+
+const max_response_bytes = 64 * 1024 * 1024;
+
+gpa: Allocator,
+credentials: auth.Credentials,
+endpoint: []u8,
+timeout: ?Io.Duration,
+retry: ?options_.RetryPolicy,
+http_client: std.http.Client,
+
+pub const InitError = error{
+    /// An "http://" endpoint was combined with credentials that must stay secret.
+    InsecureEndpoint,
+    /// The endpoint is not an http:// or https:// URL.
+    InvalidEndpoint,
+    OutOfMemory,
+};
+
+/// The result must not move after the first call.
+pub fn init(options: options_.ClientOptions, default_endpoint: []const u8) InitError!Transport {
+    const endpoint = std.mem.trimEnd(u8, options.endpoint orelse default_endpoint, "/");
+    const uri = std.Uri.parse(endpoint) catch return error.InvalidEndpoint;
+    if (uri.host == null) return error.InvalidEndpoint;
+    if (std.ascii.eqlIgnoreCase(uri.scheme, "http")) {
+        if (!options.credentials.allows_insecure_endpoint) return error.InsecureEndpoint;
+    } else if (!std.ascii.eqlIgnoreCase(uri.scheme, "https")) {
+        return error.InvalidEndpoint;
+    }
+    const owned = try options.gpa.dupe(u8, endpoint);
+    // std.http.Client knows only lowercase schemes.
+    for (owned[0..uri.scheme.len]) |*c| c.* = std.ascii.toLower(c.*);
+    return .{
+        .gpa = options.gpa,
+        .credentials = options.credentials,
+        .endpoint = owned,
+        .timeout = options.timeout,
+        .retry = options.retry,
+        .http_client = .{ .allocator = options.gpa, .io = options.io },
+    };
+}
+
+pub fn deinit(t: *Transport) void {
+    t.http_client.deinit();
+    t.gpa.free(t.endpoint);
+    t.* = undefined;
+}
+
+/// Performs an RPC and decodes its response. Safe to call concurrently.
+pub fn call(t: *Transport, comptime T: type, comptime method: Method, request: anytype, options: CallOptions) Error!Response(T) {
+    var arena: std.heap.ArenaAllocator = .init(t.gpa);
+    errdefer arena.deinit();
+    const success = try t.execute(arena.allocator(), method, request, options);
+    const value = wkt.json.decode(T, arena.allocator(), success.body) catch |err| switch (err) {
+        error.OutOfMemory => |e| return e,
+        error.InvalidProtoJson => {
+            if (options.diagnostics) |d| d.record(.{
+                .code = .internal,
+                .http_status = success.http_status,
+                .message = "the response is not valid ProtoJSON for " ++ method.name,
+            });
+            return error.InvalidResponse;
+        },
+    };
+    return .{ .value = value, .arena = arena };
+}
+
+/// Performs an RPC whose response is google.protobuf.Empty.
+pub fn callEmpty(t: *Transport, comptime method: Method, request: anytype, options: CallOptions) Error!void {
+    var arena: std.heap.ArenaAllocator = .init(t.gpa);
+    defer arena.deinit();
+    _ = try t.execute(arena.allocator(), method, request, options);
+}
+
+/// A 2xx response.
+const Success = struct { http_status: u16, body: []const u8 };
+
+const Outcome = union(enum) {
+    success: Success,
+    failure: Failure,
+    /// The HTTP status of a response with an oversized body.
+    too_large: u16,
+    /// A local problem that no retry can fix.
+    fatal: Error,
+};
+
+fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: anytype, options: CallOptions) Error!Success {
+    const io = t.http_client.io;
+    const timeout = options.timeout orelse t.timeout orelse method.timeout;
+    const retry = options.retry orelse t.retry orelse method.retry;
+    const deadline: Io.Clock.Timestamp = .fromNow(io, .{ .raw = timeout, .clock = .awake });
+    if (options.diagnostics) |d| d.reset();
+
+    const bound = switch (try bind(arena, method, t.endpoint, request)) {
+        .bound => |bound| bound,
+        .invalid => |message| {
+            if (options.diagnostics) |d| d.record(.{ .code = .invalid_argument, .message = message });
+            return error.InvalidRequest;
+        },
+    };
+
+    var attempt: u32 = 1;
+    while (true) : (attempt += 1) {
+        if (options.diagnostics) |d| d.attempts = attempt;
+        const outcome = auth.internal.callWithTimeout(io, .{ .deadline = deadline }, send, .{
+            t, arena, method.http_method, bound.url, bound.body,
+        }) catch |err| switch (err) {
+            error.Timeout => {
+                if (options.diagnostics) |d| d.record(.{ .code = .deadline_exceeded, .message = "the call exceeded its time limit" });
+                return error.DeadlineExceeded;
+            },
+            error.ConcurrencyUnavailable, error.Canceled => |e| return e,
+        };
+        const failure = switch (outcome) {
+            .success => |success| {
+                if (options.diagnostics) |d| d.clear(success.http_status);
+                return success;
+            },
+            .too_large => |http_status| {
+                if (options.diagnostics) |d| d.record(.{ .code = .internal, .http_status = http_status, .message = "the response is larger than 64 MiB" });
+                return error.ResponseTooLarge;
+            },
+            .fatal => |err| return err,
+            .failure => |failure| failure,
+        };
+        if (options.diagnostics) |d| d.record(failure);
+        if (attempt >= retry.max_attempts or !retry.allows(failure.code)) return failure.code.toError();
+        const wait = retry.backoff(attempt, randomFraction(io));
+        if (wait.nanoseconds >= deadline.durationFromNow(io).raw.nanoseconds) return failure.code.toError();
+        try io.sleep(wait, .awake);
+    }
+}
+
+/// Makes one attempt. Results are allocated from "arena".
+fn send(t: *Transport, arena: Allocator, http_method: std.http.Method, url: []const u8, body: ?[]const u8) Outcome {
+    var diagnostics: auth.Diagnostics = .{};
+    const headers = t.credentials.getHeaders(arena, &diagnostics) catch |err| switch (err) {
+        error.OutOfMemory, error.Canceled, error.ConcurrencyUnavailable => |e| return .{ .fatal = e },
+        else => |e| return .{ .failure = .{
+            .code = if (e == error.TokenRefreshFailed) .unavailable else .unauthenticated,
+            .message = arena.dupe(u8, diagnostics.message()) catch "",
+        } },
+    };
+    // Sending can overwrite the body, so a retry needs an intact original.
+    const body_copy = if (body) |original| arena.dupe(u8, original) catch |err| return .{ .fatal = err } else null;
+    const response = auth.internal.http.send(&t.http_client, arena, .{
+        .method = http_method,
+        .url = url,
+        .headers = headers,
+        .body = body_copy,
+        .max_response_bytes = max_response_bytes,
+    }) catch |err| switch (err) {
+        error.RequestFailed => return .{ .failure = .{ .code = .unavailable, .message = "the connection failed" } },
+        error.OutOfMemory, error.Canceled => |e| return .{ .fatal = e },
+    };
+    const http_status: u16 = @backingInt(response.status);
+    const response_body = response.body orelse return .{ .too_large = http_status };
+    if (response.status.class() == .success) return .{ .success = .{ .http_status = http_status, .body = response_body } };
+    return .{ .failure = .fromResponse(arena, http_status, response_body) };
+}
+
+/// Returns a random number in [0, 1).
+fn randomFraction(io: Io) f64 {
+    var bytes: [4]u8 = undefined;
+    io.random(&bytes);
+    return @as(f64, @floatFromInt(std.mem.readInt(u32, &bytes, .little))) / (1 << 32);
+}

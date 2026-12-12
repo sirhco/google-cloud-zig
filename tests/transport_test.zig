@@ -1,0 +1,372 @@
+const std = @import("std");
+const auth = @import("google_cloud_auth");
+const gax = @import("google_cloud_gax");
+const fake = @import("fake_server");
+const testing = std.testing;
+const Allocator = std.mem.Allocator;
+const Io = std.Io;
+const gpa = testing.allocator;
+const io = testing.io;
+
+const Request = struct { name: []const u8 = "" };
+const Reply = struct { name: []const u8 = "" };
+
+const get: gax.Method = .{
+    .name = "Get",
+    .http_method = .GET,
+    .bindings = &.{.{ .path = "/v1/{name=things/*}" }},
+    .timeout = .fromSeconds(60),
+};
+const post: gax.Method = .{
+    .name = "Post",
+    .http_method = .POST,
+    .bindings = &.{.{ .path = "/v1/things", .body = .all }},
+    .timeout = .fromSeconds(60),
+};
+const request: Request = .{ .name = "things/t" };
+
+const fast_retry: gax.RetryPolicy = .{
+    .max_attempts = 3,
+    .initial_backoff = .fromMilliseconds(1),
+    .max_backoff = .fromMilliseconds(2),
+    .retryable = &.{.unavailable},
+};
+
+/// A server that always gives the same reply, and a transport pointed at it.
+const Fixture = struct {
+    reply: *fake.Reply,
+    server: *fake.FakeServer,
+    transport: gax.Transport,
+    diagnostics: gax.Diagnostics,
+
+    const Overrides = struct {
+        credentials: auth.Credentials = auth.anonymous,
+        timeout: ?Io.Duration = null,
+        retry: ?gax.RetryPolicy = null,
+    };
+
+    fn init(reply: fake.Reply, overrides: Overrides) !Fixture {
+        const stored = try gpa.create(fake.Reply);
+        errdefer gpa.destroy(stored);
+        stored.* = reply;
+        const server = try fake.FakeServer.create(gpa, io, stored, sameReply);
+        errdefer server.destroy();
+        return .{
+            .reply = stored,
+            .server = server,
+            .transport = try .init(.{
+                .gpa = gpa,
+                .io = io,
+                .credentials = overrides.credentials,
+                .endpoint = try server.url("/"),
+                .timeout = overrides.timeout,
+                .retry = overrides.retry,
+            }, "https://unused.example.com"),
+            .diagnostics = .init(gpa),
+        };
+    }
+
+    fn deinit(f: *Fixture) void {
+        f.diagnostics.deinit();
+        f.transport.deinit();
+        f.server.destroy();
+        gpa.destroy(f.reply);
+    }
+
+    fn sameReply(context: ?*anyopaque, _: Allocator, _: usize, _: fake.Recorded) anyerror!fake.Reply {
+        const reply: *fake.Reply = @ptrCast(@alignCast(context.?));
+        return reply.*;
+    }
+
+    fn call(f: *Fixture, options: gax.CallOptions) gax.Error!gax.Response(Reply) {
+        var with_diagnostics = options;
+        with_diagnostics.diagnostics = &f.diagnostics;
+        return f.transport.call(Reply, get, request, with_diagnostics);
+    }
+};
+
+test "a response owns its memory, and standard headers are sent" {
+    var f = try Fixture.init(.{ .body = "{\"name\":\"things/t\",\"future\":1}" }, .{});
+    defer f.deinit();
+    var response = try f.call(.{});
+    defer response.deinit();
+    try testing.expectEqualStrings("things/t", response.value.name);
+    try testing.expectEqual(1, f.diagnostics.attempts);
+    try testing.expectEqual(200, f.diagnostics.http_status);
+    const sent = f.server.request(0);
+    try testing.expectEqualStrings("/v1/things/t?%24alt=json%3Benum-encoding%3Dint", sent.target);
+    try testing.expect(std.mem.startsWith(u8, sent.header("user-agent").?, "google-cloud-zig/0.1.0 zig/"));
+    try testing.expectEqualStrings("identity", sent.header("accept-encoding").?);
+    try testing.expectEqual(null, sent.header("authorization"));
+    try testing.expectEqual(null, sent.header("content-type"));
+}
+
+test "failed calls return the canonical error and fill in the diagnostics" {
+    var f = try Fixture.init(.{
+        .status = .not_found,
+        .body = "{\"error\":{\"code\":404,\"message\":\"no such thing\",\"status\":\"NOT_FOUND\",\"details\":[{\"@type\":\"t\",\"reason\":\"R\"}]}}",
+    }, .{});
+    defer f.deinit();
+    try testing.expectError(error.NotFound, f.call(.{}));
+    try testing.expectEqual(404, f.diagnostics.http_status);
+    try testing.expectEqualStrings("no such thing", f.diagnostics.message);
+    try testing.expectEqualStrings("{\"@type\":\"t\",\"reason\":\"R\"}", f.diagnostics.details[0].json);
+    try testing.expectEqual(1, f.diagnostics.attempts);
+}
+
+test "a response that is not ProtoJSON is error.InvalidResponse" {
+    var f = try Fixture.init(.{ .body = "{\"name\":1}" }, .{});
+    defer f.deinit();
+    try testing.expectError(error.InvalidResponse, f.call(.{}));
+    try testing.expectEqual(200, f.diagnostics.http_status);
+}
+
+test "a response of 64 MiB is accepted, and a larger one is error.ResponseTooLarge" {
+    const body = try gpa.alloc(u8, 64 * 1024 * 1024 + 1);
+    defer gpa.free(body);
+    @memset(body, ' ');
+    body[0] = '{';
+    body[1] = '}';
+    var f = try Fixture.init(.{ .body = body[0 .. body.len - 1] }, .{});
+    defer f.deinit();
+    var response = try f.call(.{});
+    response.deinit();
+    f.reply.body = body;
+    try testing.expectError(error.ResponseTooLarge, f.call(.{}));
+    try testing.expectEqual(200, f.diagnostics.http_status);
+    try testing.expect(f.diagnostics.message.len > 0);
+}
+
+test "a time limit during a token refresh ends the call without sending the RPC" {
+    const tokens = try fake.FakeServer.create(gpa, io, null, struct {
+        fn handle(_: ?*anyopaque, _: Allocator, index: usize, _: fake.Recorded) anyerror!fake.Reply {
+            if (index > 0) return .{ .hang = true };
+            return .{ .body = "{\"access_token\":\"t\",\"expires_in\":200}" };
+        }
+    }.handle);
+    defer tokens.destroy();
+    var user = try auth.AuthorizedUser.init(gpa, io, .{
+        .client_id = "id",
+        .client_secret = "s",
+        .refresh_token = "r",
+        .token_url = try tokens.url("/token"),
+    });
+    defer user.deinit();
+    var credentials = user.credentials();
+    credentials.allows_insecure_endpoint = true;
+    var f = try Fixture.init(.{}, .{ .credentials = credentials });
+    defer f.deinit();
+    var response = try f.call(.{});
+    response.deinit();
+    try testing.expectError(error.DeadlineExceeded, f.call(.{ .timeout = .fromMilliseconds(200) }));
+    try testing.expectEqual(2, tokens.requestCount());
+    try testing.expectEqual(1, f.server.requestCount());
+}
+
+test "an unmatched name is error.InvalidRequest and sends nothing" {
+    var f = try Fixture.init(.{}, .{});
+    defer f.deinit();
+    try testing.expectError(error.InvalidRequest, f.transport.call(Reply, get, Request{ .name = "bad" }, .{ .diagnostics = &f.diagnostics }));
+    try testing.expect(std.mem.find(u8, f.diagnostics.message, "name like \"things/*\"") != null);
+    try testing.expectEqual(0, f.server.requestCount());
+}
+
+test "retries happen only when the policy allows the code, and per-call policies win" {
+    var f = try Fixture.init(.{ .status = .service_unavailable }, .{ .retry = fast_retry });
+    defer f.deinit();
+    try testing.expectError(error.Unavailable, f.call(.{}));
+    try testing.expectEqual(3, f.diagnostics.attempts);
+    try testing.expectEqual(3, f.server.requestCount());
+
+    try testing.expectError(error.Unavailable, f.call(.{ .retry = .none }));
+    try testing.expectEqual(1, f.diagnostics.attempts);
+
+    f.reply.status = .internal_server_error;
+    try testing.expectError(error.Internal, f.call(.{}));
+    try testing.expectEqual(1, f.diagnostics.attempts);
+}
+
+test "a method without a policy is tried once" {
+    var f = try Fixture.init(.{ .status = .service_unavailable }, .{});
+    defer f.deinit();
+    try testing.expectError(error.Unavailable, f.call(.{}));
+    try testing.expectEqual(1, f.server.requestCount());
+}
+
+test "a retry that would start after the deadline is not attempted" {
+    var f = try Fixture.init(.{ .status = .service_unavailable }, .{});
+    defer f.deinit();
+    var slow = fast_retry;
+    slow.initial_backoff = .fromSeconds(1_000_000_000);
+    slow.max_backoff = slow.initial_backoff;
+    try testing.expectError(error.Unavailable, f.call(.{ .retry = slow }));
+    try testing.expectEqual(1, f.diagnostics.attempts);
+}
+
+test "a server that never answers gives error.DeadlineExceeded promptly" {
+    var f = try Fixture.init(.{ .hang = true }, .{ .timeout = .fromSeconds(60) });
+    defer f.deinit();
+    const start = Io.Clock.awake.now(io);
+    try testing.expectError(error.DeadlineExceeded, f.call(.{ .timeout = .fromMilliseconds(200) }));
+    const elapsed = start.durationTo(Io.Clock.awake.now(io));
+    try testing.expect(elapsed.toMilliseconds() >= 200);
+    try testing.expect(elapsed.toMilliseconds() < 2000);
+    try testing.expectEqual(null, f.diagnostics.http_status);
+}
+
+test "cancelling the caller stops the request" {
+    var f = try Fixture.init(.{ .hang = true }, .{});
+    defer f.deinit();
+    var future = try io.concurrent(Fixture.call, .{ &f, .{} });
+    while (f.server.requestCount() == 0) try io.sleep(.fromMilliseconds(5), .awake);
+    try testing.expectError(error.Canceled, future.cancel(io));
+    try f.server.disconnected.waitTimeout(io, .{ .duration = .{ .raw = .fromSeconds(2), .clock = .awake } });
+}
+
+test "redirects are not followed" {
+    const target = try fake.FakeServer.create(gpa, io, null, struct {
+        fn handle(_: ?*anyopaque, _: Allocator, _: usize, _: fake.Recorded) anyerror!fake.Reply {
+            return .{};
+        }
+    }.handle);
+    defer target.destroy();
+    var f = try Fixture.init(.{
+        .status = .found,
+        .headers = &.{.{ .name = "Location", .value = try target.url("/stolen") }},
+    }, .{});
+    defer f.deinit();
+    try testing.expectError(error.Unknown, f.call(.{}));
+    try testing.expectEqual(302, f.diagnostics.http_status);
+    try testing.expectEqual(0, target.requestCount());
+}
+
+test "one transport serves 16 concurrent calls" {
+    var f = try Fixture.init(.{ .body = "{\"name\":\"n\"}" }, .{});
+    defer f.deinit();
+    var succeeded: std.atomic.Value(u32) = .init(0);
+    var group: Io.Group = .init;
+    defer group.cancel(io);
+    for (0..16) |_| {
+        try group.concurrent(io, struct {
+            fn run(transport: *gax.Transport, count: *std.atomic.Value(u32)) Io.Cancelable!void {
+                var response = transport.call(Reply, get, request, .{}) catch return;
+                defer response.deinit();
+                _ = count.fetchAdd(1, .monotonic);
+            }
+        }.run, .{ &f.transport, &succeeded });
+    }
+    try group.await(io);
+    try testing.expectEqual(16, succeeded.load(.monotonic));
+}
+
+fn fixedHeaders(_: *anyopaque, _: Allocator, _: ?*auth.Diagnostics) auth.Error![]const std.http.Header {
+    return &.{
+        .{ .name = "Authorization", .value = "Bearer t" },
+        .{ .name = "x-goog-user-project", .value = "quota" },
+    };
+}
+
+test "credential headers are forwarded" {
+    var f = try Fixture.init(.{}, .{ .credentials = .{
+        .context = undefined,
+        .vtable = &.{ .getHeaders = fixedHeaders },
+        .allows_insecure_endpoint = true,
+    } });
+    defer f.deinit();
+    var response = try f.call(.{});
+    response.deinit();
+    try testing.expectEqualStrings("Bearer t", f.server.request(0).header("authorization").?);
+    try testing.expectEqualStrings("quota", f.server.request(0).header("x-goog-user-project").?);
+}
+
+fn rejected(_: *anyopaque, _: Allocator, diagnostics: ?*auth.Diagnostics) auth.Error![]const std.http.Header {
+    diagnostics.?.set("login expired", .{});
+    return error.TokenRefreshRejected;
+}
+
+fn unreachableServer(_: *anyopaque, _: Allocator, _: ?*auth.Diagnostics) auth.Error![]const std.http.Header {
+    return error.TokenRefreshFailed;
+}
+
+test "auth failures become Unauthenticated or Unavailable" {
+    var f = try Fixture.init(.{}, .{ .credentials = .{
+        .context = undefined,
+        .vtable = &.{ .getHeaders = rejected },
+        .allows_insecure_endpoint = true,
+    } });
+    defer f.deinit();
+    try testing.expectError(error.Unauthenticated, f.call(.{}));
+    try testing.expectEqualStrings("login expired", f.diagnostics.message);
+    f.transport.credentials.vtable = &.{ .getHeaders = unreachableServer };
+    try testing.expectError(error.Unavailable, f.call(.{}));
+    try testing.expectEqual(0, f.server.requestCount());
+}
+
+test "http endpoints need credentials that allow them" {
+    const secret: auth.Credentials = .{ .context = undefined, .vtable = &.{ .getHeaders = fixedHeaders } };
+    const cases = [_]struct { []const u8, auth.Credentials, ?gax.InitError }{
+        .{ "http://localhost:1", secret, error.InsecureEndpoint },
+        .{ "HTTP://localhost:1", secret, error.InsecureEndpoint },
+        .{ "http://localhost:1", auth.anonymous, null },
+        .{ "https://example.com/", secret, null },
+        .{ "ftp://example.com", secret, error.InvalidEndpoint },
+        .{ "example.com", secret, error.InvalidEndpoint },
+    };
+    for (cases) |case| {
+        const options: gax.ClientOptions = .{ .gpa = gpa, .io = io, .credentials = case[1], .endpoint = case[0] };
+        if (case[2]) |expected| {
+            try testing.expectError(expected, gax.Transport.init(options, "https://unused.example.com"));
+        } else {
+            var transport = try gax.Transport.init(options, "https://unused.example.com");
+            transport.deinit();
+        }
+    }
+}
+
+test "the endpoint's scheme is case-insensitive" {
+    var f = try Fixture.init(.{}, .{});
+    defer f.deinit();
+    var buffer: [64]u8 = undefined;
+    const endpoint = try std.fmt.bufPrint(&buffer, "HTTP://{s}", .{try f.server.host()});
+    var transport: gax.Transport = try .init(.{
+        .gpa = gpa,
+        .io = io,
+        .credentials = auth.anonymous,
+        .endpoint = endpoint,
+    }, "https://unused.example.com");
+    defer transport.deinit();
+    var response = try transport.call(Reply, get, request, .{});
+    response.deinit();
+}
+
+/// Like testing.io, but each network write sends at most 1000 bytes, which
+/// sockets and TLS connections may do at any time.
+fn shortWrites(userdata: ?*anyopaque, operation: Io.Operation) Io.Cancelable!Io.Operation.Result {
+    var short = operation;
+    switch (short) {
+        .net_write => |*write| {
+            const first = if (write.header.len > 0) write.header else write.data[0];
+            if (first.len > 0 and (write.data.len > 1 or write.splat > 0)) {
+                write.header = first[0..@min(first.len, 1000)];
+                write.data = &.{""};
+                write.splat = 1;
+            }
+        },
+        else => {},
+    }
+    return io.vtable.operate(userdata, short);
+}
+
+test "a retry sends the same body as the first attempt" {
+    var vtable = io.vtable.*;
+    vtable.operate = shortWrites;
+    var f = try Fixture.init(.{ .status = .service_unavailable }, .{ .retry = fast_retry });
+    defer f.deinit();
+    f.transport.http_client.io = .{ .userdata = io.userdata, .vtable = &vtable };
+
+    var name: [8000]u8 = undefined;
+    for (&name, 0..) |*c, i| c.* = 'a' + @as(u8, @intCast(i / 1000));
+    try testing.expectError(error.Unavailable, f.transport.call(Reply, post, Request{ .name = &name }, .{}));
+    try testing.expectEqual(3, f.server.requestCount());
+    for (0..3) |i| try testing.expectEqualStrings("{\"name\":\"" ++ name ++ "\"}", f.server.request(i).body);
+}

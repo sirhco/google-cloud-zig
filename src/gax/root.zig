@@ -13,6 +13,10 @@ pub const Method = options.Method;
 pub const Response = options.Response;
 pub const RetryPolicy = options.RetryPolicy;
 
+pub const InitError = Transport.InitError;
+pub const Pager = @import("pager.zig").Pager;
+pub const Transport = @import("Transport.zig");
+
 test {
     _ = @import("errors_test.zig");
     _ = @import("options_test.zig");
