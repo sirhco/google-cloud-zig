@@ -9,6 +9,10 @@ pub const FieldMask = types.FieldMask;
 pub const Map = types.Map;
 pub const Timestamp = types.Timestamp;
 
+pub const json = @import("json.zig");
+pub const Meta = json.Meta;
+
 test {
     _ = @import("types_test.zig");
+    _ = @import("json_test.zig");
 }
