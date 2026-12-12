@@ -1,0 +1,10 @@
+.{
+    .services = .{
+        .{
+            .proto_files = .{},
+            .service = "golden.reject.v1.Service",
+            .service_config = "reject_config.json",
+            .module = "golden_reject_v1",
+        },
+    },
+}

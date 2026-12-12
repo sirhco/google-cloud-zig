@@ -1,0 +1,19 @@
+{
+  "methodConfig": [
+    {
+      "name": [{"service": "golden.library.v1.Library"}],
+      "timeout": "30s"
+    },
+    {
+      "name": [{"service": "golden.library.v1.Library", "method": "ListBooks"}],
+      "timeout": "60s",
+      "retryPolicy": {
+        "maxAttempts": 5,
+        "initialBackoff": "0.1s",
+        "maxBackoff": "60s",
+        "backoffMultiplier": 1.3,
+        "retryableStatusCodes": ["UNAVAILABLE", "DEADLINE_EXCEEDED"]
+      }
+    }
+  ]
+}

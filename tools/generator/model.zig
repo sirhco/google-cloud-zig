@@ -1,0 +1,201 @@
+//! Resolves names, finds the types each service needs, and rejects input the
+//! generator cannot handle.
+
+const std = @import("std");
+const descriptor = @import("descriptor.zig");
+const Allocator = std.mem.Allocator;
+
+pub const Error = error{Rejected} || Allocator.Error;
+
+/// A message or enum together with where it was declared.
+pub const Type = struct {
+    /// Fully qualified with a leading dot, such as ".google.iam.v1.Policy".
+    full_name: []const u8,
+    /// Within its package, such as "Replication.UserManaged".
+    local_name: []const u8,
+    file: *const descriptor.File,
+    parent: ?*Type,
+    kind: union(enum) { message: *const descriptor.Message, @"enum": *const descriptor.Enum },
+    reachable: bool = false,
+};
+
+pub const Service = struct {
+    /// Without a leading dot.
+    full_name: []const u8,
+    file: *const descriptor.File,
+    descriptor: *const descriptor.Service,
+};
+
+pub const Pagination = struct { items_field: []const u8 };
+
+pub const Model = struct {
+    arena: Allocator,
+    files: []const descriptor.File,
+    types: std.StringArrayHashMapUnmanaged(*Type) = .empty,
+    /// Explains error.Rejected.
+    problem: []const u8 = "",
+
+    pub fn init(arena: Allocator, files: []const descriptor.File) Error!Model {
+        var m: Model = .{ .arena = arena, .files = files };
+        for (files) |*file| {
+            const prefix = if (file.package.len == 0) "" else try std.fmt.allocPrint(arena, ".{s}", .{file.package});
+            for (file.messages) |*message| try m.addMessage(file, null, prefix, message);
+            for (file.enums) |*e| try m.addType(file, null, prefix, e.name, .{ .@"enum" = e });
+        }
+        return m;
+    }
+
+    fn addMessage(m: *Model, file: *const descriptor.File, parent: ?*Type, prefix: []const u8, message: *const descriptor.Message) Error!void {
+        try m.addType(file, parent, prefix, message.name, .{ .message = message });
+        const self = m.types.values()[m.types.count() - 1];
+        for (message.messages) |*nested| try m.addMessage(file, self, self.full_name, nested);
+        for (message.enums) |*e| try m.addType(file, self, self.full_name, e.name, .{ .@"enum" = e });
+    }
+
+    fn addType(
+        m: *Model,
+        file: *const descriptor.File,
+        parent: ?*Type,
+        prefix: []const u8,
+        name: []const u8,
+        kind: @FieldType(Type, "kind"),
+    ) Error!void {
+        const t = try m.arena.create(Type);
+        t.* = .{
+            .full_name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ prefix, name }),
+            .local_name = if (parent) |p| try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ p.local_name, name }) else name,
+            .file = file,
+            .parent = parent,
+            .kind = kind,
+        };
+        try m.types.put(m.arena, t.full_name, t);
+    }
+
+    /// Records why the input cannot be used. "element" is a proto element or file.
+    pub fn reject(m: *Model, element: []const u8, reason: []const u8) Error {
+        m.problem = try std.fmt.allocPrint(m.arena, "{s}: {s}", .{ element, reason });
+        return error.Rejected;
+    }
+
+    pub fn findService(m: *Model, full_name: []const u8) Error!Service {
+        for (m.files) |*file| for (file.services) |*service| {
+            const candidate = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ file.package, service.name });
+            if (std.mem.eql(u8, candidate, full_name)) return .{ .full_name = candidate, .file = file, .descriptor = service };
+        };
+        return m.reject(full_name, "service not found");
+    }
+
+    /// Checks "service" and marks every type its methods use as reachable.
+    pub fn addService(m: *Model, service: Service) Error!void {
+        try m.requireProto3(service.file);
+        for (service.descriptor.methods) |method| {
+            const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ service.full_name, method.name });
+            if (method.streaming) return m.reject(name, "streaming methods are not supported");
+            if (std.mem.eql(u8, method.output, ".google.longrunning.Operation")) {
+                return m.reject(name, "long-running operations are not supported");
+            }
+            if (method.bindings.len == 0) return m.reject(name, "the method has no google.api.http rule");
+            for (method.bindings) |binding| {
+                if (binding.verb.len == 0) return m.reject(name, "custom HTTP verbs are not supported");
+                // gax.Method holds one verb for all its bindings.
+                if (!std.mem.eql(u8, binding.verb, method.bindings[0].verb)) {
+                    return m.reject(name, "bindings with different HTTP verbs are not supported");
+                }
+            }
+            try m.markReachable(name, method.input);
+            try m.markReachable(name, method.output);
+        }
+    }
+
+    fn requireProto3(m: *Model, file: *const descriptor.File) Error!void {
+        if (!std.mem.eql(u8, file.syntax, "proto3")) return m.reject(file.name, "only proto3 files are supported");
+    }
+
+    fn markReachable(m: *Model, used_by: []const u8, type_name: []const u8) Error!void {
+        if (wellKnown(type_name) != null) return;
+        if (std.mem.startsWith(u8, type_name, ".google.protobuf.")) {
+            return m.reject(used_by, try std.fmt.allocPrint(m.arena, "{s} is not supported", .{type_name[1..]}));
+        }
+        const t = m.types.get(type_name) orelse return m.reject(used_by, "refers to a missing type");
+        if (t.reachable) return;
+        t.reachable = true;
+        try m.requireProto3(t.file);
+        // A nested type is declared inside its parent, so the parent is needed too.
+        if (t.parent) |parent| try m.markReachable(used_by, parent.full_name);
+        if (t.kind != .message) return;
+        for (t.kind.message.fields) |field| {
+            const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ t.full_name[1..], field.name });
+            switch (field.type) {
+                .message => if (m.mapEntry(field)) |entry| {
+                    if (entry.fields[0].type != .string) return m.reject(name, "only maps with string keys are supported");
+                    const value = entry.fields[1];
+                    if (value.type_name.len > 0) try m.markReachable(name, value.type_name);
+                } else try m.markReachable(name, field.type_name),
+                .@"enum" => try m.markReachable(name, field.type_name),
+                .group, .unknown, _ => return m.reject(name, "the field type is not supported"),
+                else => {},
+            }
+        }
+    }
+
+    /// Returns the synthetic entry message if "field" is a map.
+    pub fn mapEntry(m: *const Model, field: descriptor.Field) ?*const descriptor.Message {
+        if (field.type != .message or !field.repeated) return null;
+        const t = m.types.get(field.type_name) orelse return null;
+        return if (t.kind == .message and t.kind.message.is_map_entry) t.kind.message else null;
+    }
+
+    /// Returns whether a singular field of type "field_type" inside "container"
+    /// would make the Zig struct contain itself.
+    pub fn isRecursive(m: *const Model, container: *const Type, field_type: []const u8) Allocator.Error!bool {
+        var visited: std.StringHashMapUnmanaged(void) = .empty;
+        return m.reaches(&visited, field_type, container.full_name);
+    }
+
+    fn reaches(m: *const Model, visited: *std.StringHashMapUnmanaged(void), from: []const u8, target: []const u8) Allocator.Error!bool {
+        if (std.mem.eql(u8, from, target)) return true;
+        if ((try visited.getOrPut(m.arena, from)).found_existing) return false;
+        const t = m.types.get(from) orelse return false;
+        if (t.kind != .message or wellKnown(from) != null) return false;
+        for (t.kind.message.fields) |field| {
+            if (field.type == .message and !field.repeated and try m.reaches(visited, field.type_name, target)) return true;
+        }
+        return false;
+    }
+
+    /// Returns how to page through "method", or null if it is not a List method.
+    pub fn pagination(m: *const Model, method: descriptor.Method) ?Pagination {
+        const request = m.messageNamed(method.input) orelse return null;
+        const response = m.messageNamed(method.output) orelse return null;
+        if (!hasField(request, "page_size", .int32) or !hasField(request, "page_token", .string) or
+            !hasField(response, "next_page_token", .string)) return null;
+        var items: ?descriptor.Field = null;
+        for (response.fields) |field| {
+            if (field.type != .message or !field.repeated or m.mapEntry(field) != null) continue;
+            if (items == null or field.number < items.?.number) items = field;
+        }
+        return .{ .items_field = (items orelse return null).name };
+    }
+
+    fn messageNamed(m: *const Model, name: []const u8) ?*const descriptor.Message {
+        const t = m.types.get(name) orelse return null;
+        return if (t.kind == .message) t.kind.message else null;
+    }
+};
+
+fn hasField(message: *const descriptor.Message, name: []const u8, field_type: descriptor.Field.Type) bool {
+    for (message.fields) |field| {
+        if (std.mem.eql(u8, field.name, name)) return field.type == field_type and !field.repeated;
+    }
+    return false;
+}
+
+/// Returns the name in the wkt module of a supported well-known type.
+pub fn wellKnown(type_name: []const u8) ?[]const u8 {
+    const prefix = ".google.protobuf.";
+    if (!std.mem.startsWith(u8, type_name, prefix)) return null;
+    for ([_][]const u8{ "Any", "Duration", "Empty", "FieldMask", "Timestamp" }) |name| {
+        if (std.mem.eql(u8, type_name[prefix.len..], name)) return name;
+    }
+    return null;
+}

@@ -65,12 +65,30 @@ pub fn build(b: *std.Build) !void {
         .target = b.graph.host,
     });
     addTest(b, test_step, "generator", generator_library);
-    for ([_][]const u8{"descriptor"}) |name| {
+    for ([_][]const u8{ "descriptor", "golden" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = b.graph.host,
             .imports = &.{.{ .name = "generator", .module = generator_library }},
         }));
+    }
+    // The generator never imports src/generated/, so it builds while that is missing.
+    const generator = b.addExecutable(.{
+        .name = "generator",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/generator/main.zig"),
+            .target = b.graph.host,
+        }),
+    });
+    for (reject_cases) |case| {
+        const run = b.addRunArtifact(generator);
+        run.addFileArg(b.path(b.fmt("tests/golden/{s}.binpb", .{case.name})));
+        run.addFileArg(b.path("tests/golden/reject.zon"));
+        run.addDirectoryArg(b.path("tests/golden"));
+        _ = run.addOutputDirectoryArg("unused");
+        run.expectExitCode(1);
+        run.expectStdErrMatch(case.message);
+        test_step.dependOn(&run.step);
     }
 
     const golden_step = b.step("golden-descriptors", "Rebuild tests/golden/*.binpb (needs -Dregenerate)");
