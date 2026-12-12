@@ -2,6 +2,7 @@ const std = @import("std");
 const auth = @import("google_cloud_auth");
 const gax = @import("google_cloud_gax");
 const fake = @import("fake_server");
+const lossy = @import("lossy_allocator");
 const testing = std.testing;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
@@ -431,51 +432,19 @@ test "an upload that times out does not leave its connection in the pool" {
     try testing.expectEqual(0, transport.http_client.current.?.client.connection_pool.free_len);
 }
 
-/// Loses cancellations as std.heap.SafeAllocator can when it records a stack
-/// trace, but every time: each allocation and free outlasts the time limit
-/// below and then drops the request that arrived meanwhile.
-const LossyAllocator = struct {
-    fn allocator() Allocator {
-        return .{ .ptr = undefined, .vtable = &.{ .alloc = alloc, .resize = Allocator.noResize, .remap = Allocator.noRemap, .free = free } };
-    }
-
-    fn lose() void {
-        const previous = io.swapCancelProtection(.blocked);
-        io.sleep(.fromMilliseconds(5), .awake) catch unreachable;
-        _ = io.swapCancelProtection(previous);
-        io.checkCancel() catch {};
-    }
-
-    fn alloc(_: *anyopaque, len: usize, alignment: std.mem.Alignment, ret_addr: usize) ?[*]u8 {
-        lose();
-        return std.heap.page_allocator.rawAlloc(len, alignment, ret_addr);
-    }
-
-    fn free(_: *anyopaque, memory: []u8, alignment: std.mem.Alignment, ret_addr: usize) void {
-        lose();
-        std.heap.page_allocator.rawFree(memory, alignment, ret_addr);
-    }
-};
-
-/// Ends calls that missed their time limit, so the test fails instead of hanging.
-fn disconnectLate(listener: *Io.net.Server) void {
-    io.sleep(.fromSeconds(15), .awake) catch return;
-    while (listener.accept(io)) |stream| stream.close(io) else |_| {}
-}
-
 test "a time limit holds when the allocator loses cancellations" {
-    var threaded: Io.Threaded = .init(LossyAllocator.allocator(), .{});
+    var threaded: Io.Threaded = .init(lossy.allocator, .{});
     defer threaded.deinit();
     // Connections are accepted by the system, but never answered.
     const address: Io.net.IpAddress = try .parse("127.0.0.1", 0);
     var listener = try address.listen(io, .{});
     defer listener.deinit(io);
-    var rescue = try io.concurrent(disconnectLate, .{&listener});
+    var rescue = try io.concurrent(lossy.disconnectLate, .{&listener});
     defer rescue.cancel(io);
 
     var buffer: [64]u8 = undefined;
     var transport: gax.Transport = try .init(.{
-        .gpa = LossyAllocator.allocator(),
+        .gpa = lossy.allocator,
         .io = threaded.io(),
         .credentials = auth.anonymous,
         .endpoint = try std.fmt.bufPrint(&buffer, "http://127.0.0.1:{d}", .{listener.socket.address.getPort()}),

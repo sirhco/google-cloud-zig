@@ -1,6 +1,7 @@
 const std = @import("std");
 const auth = @import("google_cloud_auth");
 const fake = @import("fake_server");
+const lossy = @import("lossy_allocator");
 const testing = std.testing;
 const Io = std.Io;
 const Allocator = std.mem.Allocator;
@@ -403,6 +404,48 @@ test "callWithTimeout returns results, and cancels calls that take too long" {
     try testing.expectError(error.Timeout, auth.internal.callWithTimeout(io, limit, slow, .{&reached_end}));
     try testing.expect(start.durationTo(Io.Clock.awake.now(io)).toSeconds() < 5);
     try testing.expect(!reached_end);
+}
+
+test "token requests can be cancelled when the allocator loses cancellations" {
+    var threaded: Io.Threaded = .init(lossy.allocator, .{});
+    defer threaded.deinit();
+    // Connections are accepted by the system, but never answered.
+    const address: Io.net.IpAddress = try .parse("127.0.0.1", 0);
+    var listener = try address.listen(io, .{});
+    defer listener.deinit(io);
+    var rescue = try io.concurrent(lossy.disconnectLate, .{&listener});
+    defer rescue.cancel(io);
+    var host_buffer: [64]u8 = undefined;
+    const host = try std.fmt.bufPrint(&host_buffer, "127.0.0.1:{d}", .{listener.socket.address.getPort()});
+    var url_buffer: [64]u8 = undefined;
+
+    var user = try auth.AuthorizedUser.init(lossy.allocator, threaded.io(), .{
+        .client_id = "id",
+        .client_secret = "s",
+        .refresh_token = "r",
+        .token_url = try std.fmt.bufPrint(&url_buffer, "http://{s}/token", .{host}),
+    });
+    defer user.deinit();
+    var metadata = try auth.MetadataServer.init(lossy.allocator, threaded.io(), .{ .host = host });
+    defer metadata.deinit();
+
+    for ([_]auth.Credentials{ user.credentials(), metadata.credentials() }) |credentials| {
+        // Lets the limit expire at different points of the request.
+        for (0..15) |i| {
+            // Does not lose cancellations, so only the credentials' own allocations can.
+            var arena: std.heap.ArenaAllocator = .init(std.heap.page_allocator);
+            defer arena.deinit();
+            const start = Io.Clock.awake.now(io);
+            const limit = within(@intCast(1 + 4 * i));
+            try testing.expectError(error.Timeout, auth.internal.callWithTimeout(
+                auth.internal.cancelSafeIo(threaded.io()),
+                limit,
+                auth.Credentials.getHeaders,
+                .{ credentials, arena.allocator(), null },
+            ));
+            try testing.expect(start.durationTo(Io.Clock.awake.now(io)).toSeconds() < 5);
+        }
+    }
 }
 
 /// Reads "file" as Io.Dir.readFileAlloc does, with a cancellation pending.

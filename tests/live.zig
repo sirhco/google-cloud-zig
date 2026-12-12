@@ -54,17 +54,7 @@ fn run(init: std.process.Init, client: *secretmanager.SecretManagerService, proj
     const name = try std.fmt.allocPrint(arena, "{s}/secrets/{s}", .{ parent, secret_id });
 
     std.debug.print("1. a 1 ms time limit expires\n", .{});
-    const started: Io.Clock.Timestamp = .now(init.io, .awake);
-    const limited = client.getSecret(.{ .name = name }, .{ .timeout = .fromMilliseconds(1) });
-    const elapsed = started.untilNow(init.io).raw;
-    if (limited) |response| {
-        var unexpected = response;
-        unexpected.deinit();
-        return error.TimeLimitIgnored;
-    } else |err| if (err != error.DeadlineExceeded) return err;
-    // A slow cancellation also ends in DeadlineExceeded, only late.
-    std.debug.print("   stopped after {d} ms\n", .{elapsed.toMilliseconds()});
-    if (elapsed.nanoseconds > overrun_limit.nanoseconds) return error.TimeLimitOverrun;
+    try checkTimeLimit(init.io, client, name);
 
     std.debug.print("2. create {s}\n", .{name});
     // Registered first, because a create that fails here may still have
@@ -83,6 +73,10 @@ fn run(init: std.process.Init, client: *secretmanager.SecretManagerService, proj
         },
     }, options);
     defer created.deinit();
+    // The first check probably ended during the token request. Now the token is
+    // cached, so this one ends while waiting for the API over TLS.
+    std.debug.print("   a 1 ms time limit expires again\n", .{});
+    try checkTimeLimit(init.io, client, name);
 
     std.debug.print("3. add and access a version\n", .{});
     var version = try client.addSecretVersion(.{ .parent = name, .payload = .{ .data = payload } }, options);
@@ -119,6 +113,20 @@ fn run(init: std.process.Init, client: *secretmanager.SecretManagerService, proj
     while (try exists(client, name, options)) {
         if (!try settling.pause()) return error.StillExists;
     }
+}
+
+fn checkTimeLimit(io: Io, client: *secretmanager.SecretManagerService, name: []const u8) !void {
+    const started: Io.Clock.Timestamp = .now(io, .awake);
+    const limited = client.getSecret(.{ .name = name }, .{ .timeout = .fromMilliseconds(1) });
+    const elapsed = started.untilNow(io).raw;
+    if (limited) |response| {
+        var unexpected = response;
+        unexpected.deinit();
+        return error.TimeLimitIgnored;
+    } else |err| if (err != error.DeadlineExceeded) return err;
+    // A slow cancellation also ends in DeadlineExceeded, only late.
+    std.debug.print("   stopped after {d} ms\n", .{elapsed.toMilliseconds()});
+    if (elapsed.nanoseconds > overrun_limit.nanoseconds) return error.TimeLimitOverrun;
 }
 
 /// Limits the time spent waiting for eventually consistent results.

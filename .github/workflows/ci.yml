@@ -25,6 +25,7 @@ jobs:
             protoc: protoc-36.0-osx-aarch_64
             protoc_sha256: b6bc4afdcb880124bf342851d05155b6e3d9b6e661236d87b9c614250d26ae00
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 

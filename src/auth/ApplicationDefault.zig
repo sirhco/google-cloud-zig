@@ -4,6 +4,7 @@ const std = @import("std");
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const auth = @import("credentials.zig");
+const cancelSafeIo = @import("cancel_safe.zig").cancelSafeIo;
 const AuthorizedUser = @import("AuthorizedUser.zig");
 const MetadataServer = @import("MetadataServer.zig");
 const ApplicationDefault = @This();
@@ -153,7 +154,7 @@ fn invalidFile(diagnostics: ?*auth.Diagnostics, path: []const u8, reason: []cons
 }
 
 fn readFile(arena: Allocator, io: Io, path: []const u8) ![]u8 {
-    return Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(1024 * 1024));
+    return Io.Dir.cwd().readFileAlloc(cancelSafeIo(io), path, arena, .limited(1024 * 1024));
 }
 
 fn wellKnownPath(arena: Allocator, environ_map: *const std.process.Environ.Map) Allocator.Error!?[]const u8 {

@@ -74,8 +74,16 @@ const cancel_safe_threaded: Io.VTable = vtable: {
 };
 
 /// Returns the caller's "io", with protection around file sizes and around the
-/// memory that Io.Threaded itself allocates and frees for tasks. Other
-/// implementations are returned unchanged.
+/// memory that Io.Threaded itself allocates and frees for tasks.
+///
+/// Tasks started through it, such as the ones std.http.Client connects with,
+/// ignore Io.Threaded's async_limit and count only against its
+/// concurrent_limit. A low concurrent_limit can therefore run out sooner and
+/// give error.ConcurrencyUnavailable.
+///
+/// Any other implementation, including one that wraps Io.Threaded, is returned
+/// unchanged. If it loses cancellations when it reads file sizes or manages
+/// the memory of tasks, calls can still outlast their time limits.
 pub fn cancelSafeIo(io: Io) Io {
     if (io.vtable != threaded) return io;
     return .{ .userdata = io.userdata, .vtable = &cancel_safe_threaded };
