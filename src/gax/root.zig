@@ -16,4 +16,5 @@ pub const RetryPolicy = options.RetryPolicy;
 test {
     _ = @import("errors_test.zig");
     _ = @import("options_test.zig");
+    _ = @import("binding_test.zig");
 }

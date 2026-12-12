@@ -1,0 +1,181 @@
+const std = @import("std");
+const wkt = @import("google_cloud_wkt");
+const testing = std.testing;
+const bind = @import("binding.zig").bind;
+const Method = @import("options.zig").Method;
+
+const Color = enum(i32) { none = 0, red = 1, _ };
+const Thing = struct { name: []const u8 = "", labels: wkt.Map([]const u8) = .{} };
+const Nested = struct { version: i32 = 0, tags: []const []const u8 = &.{} };
+const Request = struct {
+    name: []const u8 = "",
+    thing: ?Thing = null,
+    page_size: i32 = 0,
+    filter: []const u8 = "",
+    data: []const u8 = "",
+    color: Color = .none,
+    deep: bool = false,
+    options: ?Nested = null,
+    update_mask: ?wkt.FieldMask = null,
+    since: ?wkt.Timestamp = null,
+    things: []const Thing = &.{},
+    choice: ?ChoiceOneof = null,
+
+    pub const ChoiceOneof = union(enum) { pick_a: i64, pick_b: []const u8 };
+    pub const proto_meta: wkt.Meta = .{ .bytes = &.{"data"} };
+};
+
+const alt = "%24alt=json%3Benum-encoding%3Dint";
+
+fn method(comptime bindings: []const Method.Binding) Method {
+    return .{ .name = "DoThing", .http_method = .GET, .bindings = bindings, .timeout = .fromSeconds(60) };
+}
+
+fn expectBound(comptime m: Method, request: Request, url: []const u8, body: ?[]const u8) !void {
+    return expectBoundAs(Request, m, request, url, body);
+}
+
+fn expectBoundAs(comptime T: type, comptime m: Method, request: T, url: []const u8, body: ?[]const u8) !void {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const result = try bind(arena.allocator(), m, "https://x", request);
+    if (result == .invalid) {
+        std.debug.print("{s}\n", .{result.invalid});
+        return error.UnexpectedInvalid;
+    }
+    try testing.expectEqualStrings(url, result.bound.url);
+    if (body) |expected| try testing.expectEqualStrings(expected, result.bound.body.?) else try testing.expectEqual(null, result.bound.body);
+}
+
+fn expectInvalid(comptime m: Method, request: Request, message_part: []const u8) !void {
+    return expectInvalidAs(Request, m, request, message_part);
+}
+
+fn expectInvalidAs(comptime T: type, comptime m: Method, request: T, message_part: []const u8) !void {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const result = try bind(arena.allocator(), m, "https://x", request);
+    try testing.expect(std.mem.find(u8, result.invalid, message_part) != null);
+}
+
+const get = method(&.{
+    .{ .path = "/v1/{name=projects/*/things/*}:go" },
+    .{ .path = "/v1/{name=projects/*/locations/*/things/*}:go" },
+});
+
+test "the first matching binding is used" {
+    try expectBound(get, .{ .name = "projects/p/things/t" }, "https://x/v1/projects/p/things/t:go?" ++ alt, null);
+    try expectBound(get, .{ .name = "projects/p/locations/l/things/t" }, "https://x/v1/projects/p/locations/l/things/t:go?" ++ alt, null);
+}
+
+test "a name that matches no binding is invalid, and the message names the field" {
+    for ([_][]const u8{
+        "",                     "projects/p",           "projects//things/t", "projects/p/things/t/", "/projects/p/things/t",
+        "projects/p/things/..", "projects/../things/t", "projects/p/other/t",
+    }) |name| try expectInvalid(get, .{ .name = name }, "name like \"projects/*/things/*\"");
+}
+
+test "path values are percent-encoded" {
+    try expectBound(get, .{ .name = "projects/p q/things/a?b#c%" }, "https://x/v1/projects/p%20q/things/a%3Fb%23c%25:go?" ++ alt, null);
+}
+
+test "remaining fields become query parameters" {
+    try expectBound(get, .{
+        .name = "projects/p/things/t",
+        .page_size = 5,
+        .filter = "a=b&c",
+        .data = "\xfb\xff",
+        .color = .red,
+        .deep = true,
+        .options = .{ .version = 3, .tags = &.{ "x", "y z" } },
+        .update_mask = .{ .paths = &.{ "labels", "page_size" } },
+        .since = .{ .seconds = 0 },
+        .choice = .{ .pick_a = 7 },
+    }, "https://x/v1/projects/p/things/t:go?pageSize=5&filter=a%3Db%26c&data=%2B%2F8%3D&color=1&deep=true" ++
+        "&options.version=3&options.tags=x&options.tags=y%20z&updateMask=labels%2CpageSize" ++
+        "&since=1970-01-01T00%3A00%3A00Z&pickA=7&" ++ alt, null);
+}
+
+test "repeated messages cannot be query parameters" {
+    try expectInvalid(get, .{ .name = "projects/p/things/t", .things = &.{.{}} }, "query parameter");
+}
+
+test "body * holds every field outside the path" {
+    const m = comptime method(&.{.{ .path = "/v1/{name=projects/*}:go", .body = .all }});
+    try expectBound(m, .{ .name = "projects/p", .page_size = 5 }, "https://x/v1/projects/p:go?" ++ alt, "{\"pageSize\":5}");
+    try expectBound(m, .{ .name = "projects/p" }, "https://x/v1/projects/p:go?" ++ alt, "{}");
+}
+
+test "a named body keeps nested path fields, and the rest go in the query" {
+    const m = comptime method(&.{.{ .path = "/v1/{thing.name=things/*}", .body = .{ .field = "thing" } }});
+    try expectBound(m, .{
+        .thing = .{ .name = "things/t", .labels = .{ .entries = &.{.{ .key = "a", .value = "b" }} } },
+        .update_mask = .{ .paths = &.{ "labels", "topics" } },
+    }, "https://x/v1/things/t?updateMask=labels%2Ctopics&" ++ alt, "{\"name\":\"things/t\",\"labels\":{\"a\":\"b\"}}");
+    try expectInvalid(m, .{}, "thing.name like \"things/*\"");
+}
+
+test "non-finite numbers use their JSON names" {
+    const Numbers = struct { name: []const u8 = "", a: f64 = 0, b: f32 = 0, c: f64 = 0, d: f64 = 0 };
+    try expectBoundAs(Numbers, get, .{
+        .name = "projects/p/things/t",
+        .a = std.math.nan(f64),
+        .b = std.math.inf(f32),
+        .c = -std.math.inf(f64),
+        .d = 1.5,
+    }, "https://x/v1/projects/p/things/t:go?a=NaN&b=Infinity&c=-Infinity&d=1.5&" ++ alt, null);
+}
+
+test "parameter names are percent-encoded" {
+    const Inner = struct {
+        ref: []const u8 = "",
+        pub const proto_meta: wkt.Meta = .{ .json_names = &.{.{ .field = "ref", .json = "$ref" }} };
+    };
+    const Outer = struct {
+        name: []const u8 = "",
+        inner: ?Inner = null,
+        pub const proto_meta: wkt.Meta = .{ .json_names = &.{.{ .field = "inner", .json = "a&b" }} };
+    };
+    try expectBoundAs(Outer, get, .{ .name = "projects/p/things/t", .inner = .{ .ref = "r" } }, "https://x/v1/projects/p/things/t:go?a%26b.%24ref=r&" ++ alt, null);
+}
+
+test "Any cannot be a query parameter" {
+    const Holder = struct { name: []const u8 = "", detail: ?wkt.Any = null };
+    try expectInvalidAs(Holder, get, .{ .name = "projects/p/things/t", .detail = .{} }, "query parameter");
+}
+
+test "long paths and large messages compile" {
+    const Large = struct {
+        a_rather_long_parent_field_name: ?Parent = null,
+        another_rather_long_field_name_1: []const u8 = "",
+        another_rather_long_field_name_2: []const u8 = "",
+        another_rather_long_field_name_3: []const u8 = "",
+        another_rather_long_field_name_4: []const u8 = "",
+        another_rather_long_field_name_5: []const u8 = "",
+        another_rather_long_field_name_6: []const u8 = "",
+        another_rather_long_field_name_7: []const u8 = "",
+        another_rather_long_field_name_8: []const u8 = "",
+
+        const Parent = struct { a_rather_long_resource_name: []const u8 = "" };
+    };
+    const pattern = "organizations/*/locations/*/environments/*/collections/*/repositories/*/packages/*/versions/*";
+    const m = comptime method(&.{
+        .{ .path = "/v1/{a_rather_long_parent_field_name.a_rather_long_resource_name=projects/*/" ++ pattern ++ "}:doSomethingWithAVeryLongVerb" },
+        .{ .path = "/v1/{a_rather_long_parent_field_name.a_rather_long_resource_name=folders/*/" ++ pattern ++ "}:doSomethingWithAVeryLongVerb" },
+        .{ .path = "/v1/{a_rather_long_parent_field_name.a_rather_long_resource_name=" ++ pattern ++ "}:doSomethingWithAVeryLongVerb" },
+    });
+    const name = "organizations/o/locations/l/environments/e/collections/c/repositories/r/packages/p/versions/v";
+    try expectBoundAs(
+        Large,
+        m,
+        .{ .a_rather_long_parent_field_name = .{ .a_rather_long_resource_name = name }, .another_rather_long_field_name_8 = "x" },
+        "https://x/v1/" ++ name ++ ":doSomethingWithAVeryLongVerb?anotherRatherLongFieldName8=x&" ++ alt,
+        null,
+    );
+    try expectInvalidAs(Large, m, .{}, "a_rather_long_resource_name like \"projects/*/organizations/*");
+}
+
+test "values that JSON cannot represent are refused" {
+    try expectInvalid(get, .{ .name = "projects/p/things/t", .filter = "\xff" }, "field filter holds a value");
+    try expectInvalid(get, .{ .name = "projects/p/things/t", .since = .{ .nanos = -5 } }, "field since holds a value");
+}
