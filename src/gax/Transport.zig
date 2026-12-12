@@ -18,6 +18,8 @@ const Transport = @This();
 const max_response_bytes = 64 * 1024 * 1024;
 
 gpa: Allocator,
+/// What calls allocate with. Heap-allocated so its address is stable.
+safe: *auth.internal.CancelSafeAllocator,
 credentials: auth.Credentials,
 endpoint: []u8,
 timeout: ?Io.Duration,
@@ -42,28 +44,33 @@ pub fn init(options: options_.ClientOptions, default_endpoint: []const u8) InitE
     } else if (!std.ascii.eqlIgnoreCase(uri.scheme, "https")) {
         return error.InvalidEndpoint;
     }
+    const safe = try options.gpa.create(auth.internal.CancelSafeAllocator);
+    errdefer options.gpa.destroy(safe);
+    safe.* = .{ .child = options.gpa, .io = auth.internal.cancelSafeIo(options.io) };
     const owned = try options.gpa.dupe(u8, endpoint);
     // std.http.Client knows only lowercase schemes.
     for (owned[0..uri.scheme.len]) |*c| c.* = std.ascii.toLower(c.*);
     return .{
         .gpa = options.gpa,
+        .safe = safe,
         .credentials = options.credentials,
         .endpoint = owned,
         .timeout = options.timeout,
         .retry = options.retry,
-        .http_client = .{ .allocator = options.gpa, .io = options.io },
+        .http_client = .{ .allocator = safe.allocator(), .io = safe.io },
     };
 }
 
 pub fn deinit(t: *Transport) void {
     t.http_client.deinit();
     t.gpa.free(t.endpoint);
+    t.gpa.destroy(t.safe);
     t.* = undefined;
 }
 
 /// Performs an RPC and decodes its response. Safe to call concurrently.
 pub fn call(t: *Transport, comptime T: type, comptime method: Method, request: anytype, options: CallOptions) Error!Response(T) {
-    var arena: std.heap.ArenaAllocator = .init(t.gpa);
+    var arena: std.heap.ArenaAllocator = .init(t.safe.allocator());
     errdefer arena.deinit();
     const success = try t.execute(arena.allocator(), method, request, options);
     const value = wkt.json.decode(T, arena.allocator(), success.body) catch |err| switch (err) {
@@ -77,12 +84,14 @@ pub fn call(t: *Transport, comptime T: type, comptime method: Method, request: a
             return error.InvalidResponse;
         },
     };
+    // The response may outlive the transport.
+    arena.child_allocator = t.gpa;
     return .{ .value = value, .arena = arena };
 }
 
 /// Performs an RPC whose response is google.protobuf.Empty.
 pub fn callEmpty(t: *Transport, comptime method: Method, request: anytype, options: CallOptions) Error!void {
-    var arena: std.heap.ArenaAllocator = .init(t.gpa);
+    var arena: std.heap.ArenaAllocator = .init(t.safe.allocator());
     defer arena.deinit();
     _ = try t.execute(arena.allocator(), method, request, options);
 }

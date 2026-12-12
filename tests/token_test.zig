@@ -260,3 +260,25 @@ test "callWithTimeout returns results, and cancels calls that take too long" {
     try testing.expect(start.durationTo(Io.Clock.awake.now(io)).toSeconds() < 5);
     try testing.expect(!reached_end);
 }
+
+/// Reads "file" as Io.Dir.readFileAlloc does, with a cancellation pending.
+fn readWhileCanceled(safe_io: Io, file: Io.File, buffer: []u8) !void {
+    // Taking the request and handing it back leaves it pending for certain.
+    if (io.sleep(.fromSeconds(60), .awake)) |_| return error.NotCanceled else |_| io.recancel();
+    var fixed: std.heap.FixedBufferAllocator = .init(buffer);
+    var reader = file.reader(safe_io, &.{});
+    // Asking for the size comes first, then the read, which must be cancelled.
+    try testing.expectError(error.ReadFailed, reader.interface.allocRemaining(fixed.allocator(), .unlimited));
+    try testing.expectEqual(error.Canceled, reader.err.?);
+}
+
+test "cancelSafeIo keeps a cancellation that arrives before a file's size is read" {
+    var tmp = testing.tmpDir(.{});
+    defer tmp.cleanup();
+    try tmp.dir.writeFile(io, .{ .sub_path = "file", .data = "contents" });
+    const file = try tmp.dir.openFile(io, "file", .{});
+    defer file.close(io);
+    var buffer: [1024]u8 = undefined;
+    var future = try io.concurrent(readWhileCanceled, .{ auth.internal.cancelSafeIo(io), file, &buffer });
+    try future.cancel(io);
+}

@@ -13,6 +13,8 @@ pub const anonymous = credentials.anonymous;
 
 /// Shared with the gax module. Not part of the public API.
 pub const internal = struct {
+    pub const CancelSafeAllocator = @import("cancel_safe.zig").CancelSafeAllocator;
+    pub const cancelSafeIo = @import("cancel_safe.zig").cancelSafeIo;
     pub const http = @import("http.zig");
     pub const callWithTimeout = @import("timeout.zig").callWithTimeout;
 };

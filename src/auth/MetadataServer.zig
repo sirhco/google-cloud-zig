@@ -1,6 +1,7 @@
 //! Credentials of the service account attached to a GCE, GKE or Cloud Run workload.
 
 const std = @import("std");
+const cancel_safe = @import("cancel_safe.zig");
 const http = @import("http.zig");
 const Allocator = std.mem.Allocator;
 const auth = @import("credentials.zig");
@@ -35,11 +36,13 @@ pub fn init(gpa: Allocator, io: std.Io, options: Options) Allocator.Error!Metada
         .host = try arena.allocator().dupe(u8, options.host),
         .quota_project = if (options.quota_project) |project| try arena.allocator().dupe(u8, project) else null,
     };
+    const safe = try arena.allocator().create(cancel_safe.CancelSafeAllocator);
+    safe.* = .{ .child = gpa, .io = cancel_safe.cancelSafeIo(io) };
     return .{
         .arena = arena,
         .options = copy,
-        .http_client = .{ .allocator = gpa, .io = io },
-        .cache = .{ .gpa = gpa, .io = io },
+        .http_client = .{ .allocator = safe.allocator(), .io = safe.io },
+        .cache = .{ .gpa = safe.allocator(), .io = safe.io },
     };
 }
 
