@@ -40,6 +40,27 @@ test "AuthorizedUser exchanges its refresh token and sends bearer headers" {
     try testing.expectEqual(1, server.requestCount());
 }
 
+fn expiredTokenThenDisconnect(_: ?*anyopaque, _: Allocator, _: usize, _: fake.Recorded) anyerror!fake.Reply {
+    return .{ .body = "{\"access_token\":\"token-1\",\"expires_in\":0}", .disconnect = true };
+}
+
+test "a refresh succeeds after the server closed the previous connection" {
+    const server = try fake.FakeServer.create(gpa, io, null, expiredTokenThenDisconnect);
+    defer server.destroy();
+    var user = try auth.AuthorizedUser.init(gpa, io, .{
+        .client_id = "id",
+        .client_secret = "s",
+        .refresh_token = "r",
+        .token_url = try server.url("/token"),
+    });
+    defer user.deinit();
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    // The token has already expired when it arrives, so every call refreshes it.
+    for (0..3) |_| _ = try user.credentials().getHeaders(arena.allocator(), null);
+    try testing.expectEqual(3, server.requestCount());
+}
+
 test "token server failures are classified and explained without leaking the body" {
     const cases = [_]struct { fake.Reply, auth.Error, []const u8 }{
         .{

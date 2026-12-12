@@ -14,6 +14,9 @@ pub const Request = struct {
     content_type: []const u8 = "application/json",
     body: ?[]u8 = null,
     max_response_bytes: usize,
+    /// Whether the connection may be reused. std.http.Client does not notice
+    /// that a server has closed an idle connection, so a later request on it fails.
+    keep_alive: bool = true,
 };
 
 pub const Response = struct {
@@ -37,6 +40,7 @@ pub fn send(client: *http.Client, arena: Allocator, request: Request) Error!Resp
     const uri = std.Uri.parse(request.url) catch return error.RequestFailed;
     var req = client.request(request.method, uri, .{
         .redirect_behavior = .unhandled,
+        .keep_alive = request.keep_alive,
         .headers = .{
             .user_agent = .{ .override = user_agent },
             .accept_encoding = .{ .override = "identity" },

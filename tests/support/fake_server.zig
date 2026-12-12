@@ -11,6 +11,8 @@ pub const Reply = struct {
     headers: []const http.Header = &.{},
     /// Never answer; wait for the client to disconnect instead.
     hang: bool = false,
+    /// Close the connection after replying, without announcing it in the reply.
+    disconnect: bool = false,
 };
 
 pub const Recorded = struct {
@@ -123,6 +125,7 @@ pub const FakeServer = struct {
                 return;
             }
             incoming.respond(reply.body, .{ .status = reply.status, .extra_headers = reply.headers }) catch return;
+            if (reply.disconnect) return;
         }
     }
 

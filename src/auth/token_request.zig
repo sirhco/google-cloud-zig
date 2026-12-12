@@ -8,7 +8,10 @@ const TokenCache = @import("TokenCache.zig");
 
 /// Sends a token request and reads an OAuth 2.0 token response.
 pub fn requestToken(client: *std.http.Client, arena: Allocator, request: http.Request, diagnostics: ?*Diagnostics) Error!TokenCache.Token {
-    const response = http.send(client, arena, request) catch |err| switch (err) {
+    // Refreshes are far apart, so the server may close an idle connection in between.
+    var single_use = request;
+    single_use.keep_alive = false;
+    const response = http.send(client, arena, single_use) catch |err| switch (err) {
         error.OutOfMemory, error.Canceled => |e| return e,
         error.RequestFailed => {
             auth.report(diagnostics, "could not reach the token server", .{});
