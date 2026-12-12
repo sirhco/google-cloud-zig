@@ -49,6 +49,10 @@ pub fn send(client: *http.Client, arena: Allocator, request: Request) Error!Resp
         .extra_headers = request.headers,
     }) catch |err| return mapError(err);
     defer req.deinit();
+    // std.http.Client would reuse the connection after a failed or cancelled send.
+    errdefer if (req.connection) |connection| {
+        connection.closing = true;
+    };
 
     if (request.body) |body| {
         req.sendBodyComplete(body) catch |err| return mapRequestError(&req, err);

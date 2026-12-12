@@ -370,3 +370,48 @@ test "a retry sends the same body as the first attempt" {
     try testing.expectEqual(3, f.server.requestCount());
     for (0..3) |i| try testing.expectEqualStrings("{\"name\":\"" ++ name ++ "\"}", f.server.request(i).body);
 }
+
+/// Larger than the socket buffers, so sending it takes several writes.
+const large_body_len = 4 * 1024 * 1024;
+
+test "calls recover after the server closes a pooled connection" {
+    var f = try Fixture.init(.{ .disconnect = true }, .{});
+    defer f.deinit();
+    var first = try f.call(.{});
+    first.deinit();
+    f.reply.disconnect = false;
+    // Give the close time to arrive.
+    try io.sleep(.fromMilliseconds(50), .awake);
+
+    const name = try gpa.alloc(u8, large_body_len);
+    defer gpa.free(name);
+    @memset(name, 'a');
+    // The call that reuses the dead connection may fail, but only that one.
+    if (f.transport.call(Reply, post, Request{ .name = name }, .{})) |response| {
+        var stale = response;
+        stale.deinit();
+    } else |err| try testing.expectEqual(error.Unavailable, err);
+    var recovered = try f.transport.call(Reply, post, Request{ .name = name }, .{});
+    recovered.deinit();
+}
+
+test "an upload that times out does not leave its connection in the pool" {
+    // Nothing reads from this server, so the upload blocks.
+    const address: Io.net.IpAddress = try .parse("127.0.0.1", 0);
+    var listener = try address.listen(io, .{});
+    defer listener.deinit(io);
+    var buffer: [64]u8 = undefined;
+    var transport: gax.Transport = try .init(.{
+        .gpa = gpa,
+        .io = io,
+        .credentials = auth.anonymous,
+        .endpoint = try std.fmt.bufPrint(&buffer, "http://127.0.0.1:{d}", .{listener.socket.address.getPort()}),
+    }, "https://unused.example.com");
+    defer transport.deinit();
+
+    const name = try gpa.alloc(u8, large_body_len);
+    defer gpa.free(name);
+    @memset(name, 'a');
+    try testing.expectError(error.DeadlineExceeded, transport.call(Reply, post, Request{ .name = name }, .{ .timeout = .fromMilliseconds(200) }));
+    try testing.expectEqual(0, transport.http_client.connection_pool.free_len);
+}
