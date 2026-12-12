@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            zig: zig-x86_64-linux-0.17.1
+            zig_sha256: 3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a
+            protoc: protoc-36.0-linux-x86_64
+            protoc_sha256: bc8211ce760bd43ee21ddc145d6d9dbaeeabae205267a79d9054a240e367d4b4
+          - os: macos-latest
+            zig: zig-aarch64-macos-0.17.1
+            zig_sha256: 75f1bc7a1e9852f17ec9a0c1895f767c4ec56d46bc8a834920eece1d0359dd8d
+            protoc: protoc-36.0-osx-aarch_64
+            protoc_sha256: b6bc4afdcb880124bf342851d05155b6e3d9b6e661236d87b9c614250d26ae00
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Zig and protoc
+        run: |
+          mkdir -p "$RUNNER_TEMP/tools/protoc"
+          cd "$RUNNER_TEMP/tools"
+          curl -sSfLO "https://ziglang.org/download/0.17.1/${{ matrix.zig }}.tar.xz"
+          curl -sSfLO "https://github.com/protocolbuffers/protobuf/releases/download/v36.0/${{ matrix.protoc }}.zip"
+          echo "${{ matrix.zig_sha256 }}  ${{ matrix.zig }}.tar.xz" | shasum -a 256 -c
+          echo "${{ matrix.protoc_sha256 }}  ${{ matrix.protoc }}.zip" | shasum -a 256 -c
+          tar -xJf "${{ matrix.zig }}.tar.xz"
+          unzip -q "${{ matrix.protoc }}.zip" -d protoc
+          echo "$RUNNER_TEMP/tools/${{ matrix.zig }}" >> "$GITHUB_PATH"
+          echo "$RUNNER_TEMP/tools/protoc/bin" >> "$GITHUB_PATH"
+
+      - name: Check formatting
+        run: zig fmt --check build.zig src tools tests
+
+      - name: Build and test without fetching googleapis
+        env:
+          ZIG_GLOBAL_CACHE_DIR: ${{ runner.temp }}/empty-zig-cache
+        run: |
+          zig build test --summary all
+          test ! -e zig-pkg
+          test -z "$(ls "$ZIG_GLOBAL_CACHE_DIR/p" 2>/dev/null)"
+
+      - name: Cache the googleapis package
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.cache/zig-regenerate/p
+          key: googleapis-${{ runner.os }}-${{ hashFiles('build.zig.zon') }}
+
+      - name: Check that the generated code is current
+        run: |
+          export ZIG_GLOBAL_CACHE_DIR="$HOME/.cache/zig-regenerate"
+          for run in 1 2; do
+            rm -rf src/generated .zig-cache
+            zig build generate -Dregenerate
+            git status --porcelain -- src/generated
+            test -z "$(git status --porcelain -- src/generated)"
+          done
