@@ -7,6 +7,7 @@ const credentials = @import("credentials.zig");
 const Diagnostics = credentials.Diagnostics;
 const Error = credentials.Error;
 const callWithTimeout = @import("timeout.zig").callWithTimeout;
+const cancelSafeIo = @import("cancel_safe.zig").cancelSafeIo;
 const TokenCache = @This();
 
 /// Tokens with less validity than this are refreshed before use.
@@ -109,7 +110,7 @@ fn refresh(cache: *TokenCache, arena: Allocator, source: Source, diagnostics: ?*
         try fetch(source, arena, diagnostics)
     else result: {
         const limit: Io.Timeout = .{ .duration = .{ .raw = cache.refresh_limit, .clock = .awake } };
-        break :result try (callWithTimeout(cache.io, limit, fetch, .{ source, arena, diagnostics }) catch |err| switch (err) {
+        break :result try (callWithTimeout(cancelSafeIo(cache.io), limit, fetch, .{ source, arena, diagnostics }) catch |err| switch (err) {
             error.Timeout => {
                 credentials.report(diagnostics, "the token server did not answer in time", .{});
                 return error.TokenRefreshFailed;

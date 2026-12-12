@@ -81,7 +81,9 @@ test "a stalled connection keeps its certificate time and delays no other reques
     const url = try server.url();
     const start = Io.Clock.real.now(io);
     clock = start;
-    var client: Client = .{ .allocator = gpa, .io = io, .now = readClock };
+    // The cancellation below could otherwise get lost in an allocation.
+    var safe: auth.internal.CancelSafeAllocator = .{ .child = gpa, .io = auth.internal.cancelSafeIo(io) };
+    var client: Client = .{ .allocator = safe.allocator(), .io = safe.io, .now = readClock };
     defer client.deinit();
 
     var stalled = try io.concurrent(get, .{ &client, url });
