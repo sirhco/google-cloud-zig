@@ -1,0 +1,16 @@
+//! Credentials for Google Cloud clients.
+
+const credentials = @import("credentials.zig");
+
+pub const AuthorizedUser = @import("AuthorizedUser.zig");
+pub const Credentials = credentials.Credentials;
+pub const Diagnostics = credentials.Diagnostics;
+pub const Error = credentials.Error;
+pub const TokenCache = @import("TokenCache.zig");
+pub const anonymous = credentials.anonymous;
+
+/// Shared with the gax module. Not part of the public API.
+pub const internal = struct {
+    pub const http = @import("http.zig");
+    pub const callWithTimeout = @import("timeout.zig").callWithTimeout;
+};

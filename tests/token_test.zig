@@ -1,0 +1,241 @@
+const std = @import("std");
+const auth = @import("google_cloud_auth");
+const fake = @import("fake_server");
+const testing = std.testing;
+const Io = std.Io;
+const Allocator = std.mem.Allocator;
+const gpa = testing.allocator;
+const io = testing.io;
+
+fn alwaysToken(_: ?*anyopaque, _: Allocator, _: usize, _: fake.Recorded) anyerror!fake.Reply {
+    return .{ .body = "{\"access_token\":\"token-1\",\"expires_in\":3600,\"token_type\":\"Bearer\"}" };
+}
+
+test "AuthorizedUser exchanges its refresh token and sends bearer headers" {
+    const server = try fake.FakeServer.create(gpa, io, null, alwaysToken);
+    defer server.destroy();
+    var user = try auth.AuthorizedUser.init(gpa, io, .{
+        .client_id = "id",
+        .client_secret = "s&cret",
+        .refresh_token = "r/1",
+        .quota_project = "quota",
+        .token_url = try server.url("/token"),
+    });
+    defer user.deinit();
+    try testing.expect(!user.credentials().allows_insecure_endpoint);
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const headers = try user.credentials().getHeaders(arena.allocator(), null);
+    try testing.expectEqual(2, headers.len);
+    try testing.expectEqualStrings("Bearer token-1", headers[0].value);
+    try testing.expectEqualStrings("x-goog-user-project", headers[1].name);
+    try testing.expectEqualStrings("quota", headers[1].value);
+
+    const request = server.request(0);
+    try testing.expectEqual(.POST, request.method);
+    try testing.expectEqualStrings("application/x-www-form-urlencoded", request.header("content-type").?);
+    try testing.expectEqualStrings("grant_type=refresh_token&client_id=id&client_secret=s%26cret&refresh_token=r%2F1", request.body);
+
+    _ = try user.credentials().getHeaders(arena.allocator(), null);
+    try testing.expectEqual(1, server.requestCount());
+}
+
+test "token server failures are classified and explained without leaking the body" {
+    const cases = [_]struct { fake.Reply, auth.Error, []const u8 }{
+        .{
+            .{ .status = .bad_request, .body = "{\"error\":\"invalid_grant\",\"error_description\":\"expired\",\"hidden\":\"SECRET\"}" },
+            error.TokenRefreshRejected,
+            "invalid_grant expired",
+        },
+        .{ .{ .status = .internal_server_error, .body = "SECRET" }, error.TokenRefreshFailed, "HTTP 500" },
+        .{ .{ .body = "{\"SECRET\":1}" }, error.TokenRefreshFailed, "malformed" },
+        .{ .{ .body = "{\"access_token\":\"SECRET\\r\\nx-injected: 1\",\"expires_in\":3600}" }, error.TokenRefreshFailed, "malformed" },
+        .{ .{ .body = "{\"access_token\":\"\",\"expires_in\":3600}" }, error.TokenRefreshFailed, "malformed" },
+    };
+    for (cases) |case| {
+        var reply = case[0];
+        const server = try fake.FakeServer.create(gpa, io, &reply, struct {
+            fn handle(context: ?*anyopaque, _: Allocator, _: usize, _: fake.Recorded) anyerror!fake.Reply {
+                const r: *fake.Reply = @ptrCast(@alignCast(context.?));
+                return r.*;
+            }
+        }.handle);
+        defer server.destroy();
+        var user = try auth.AuthorizedUser.init(gpa, io, .{
+            .client_id = "id",
+            .client_secret = "s",
+            .refresh_token = "r",
+            .token_url = try server.url("/token"),
+        });
+        defer user.deinit();
+        var arena: std.heap.ArenaAllocator = .init(gpa);
+        defer arena.deinit();
+        var diagnostics: auth.Diagnostics = .{};
+        try testing.expectError(case[1], user.credentials().getHeaders(arena.allocator(), &diagnostics));
+        try testing.expect(std.mem.find(u8, diagnostics.message(), case[2]) != null);
+        try testing.expect(std.mem.find(u8, diagnostics.message(), "SECRET") == null);
+    }
+}
+
+test "running out of memory is not mistaken for a failed refresh" {
+    const server = try fake.FakeServer.create(gpa, io, null, alwaysToken);
+    defer server.destroy();
+    var fail_index: usize = 0;
+    while (true) : (fail_index += 1) {
+        var user = try auth.AuthorizedUser.init(gpa, io, .{
+            .client_id = "id",
+            .client_secret = "s",
+            .refresh_token = "r",
+            .token_url = try server.url("/token"),
+        });
+        defer user.deinit();
+        var arena: std.heap.ArenaAllocator = .init(gpa);
+        defer arena.deinit();
+        var failing: std.testing.FailingAllocator = .init(arena.allocator(), .{ .fail_index = fail_index });
+        const result = user.credentials().getHeaders(failing.allocator(), null);
+        if (!failing.has_induced_failure) {
+            _ = try result;
+            break;
+        }
+        try testing.expectError(error.OutOfMemory, result);
+    }
+    try testing.expect(fail_index > 0);
+}
+
+/// A token source that counts calls and can be told to fail.
+const CountingSource = struct {
+    calls: std.atomic.Value(u32) = .init(0),
+    fail: bool = false,
+
+    fn source(s: *CountingSource) auth.TokenCache.Source {
+        return .{ .context = s, .fetch = fetch };
+    }
+
+    fn fetch(context: *anyopaque, arena: Allocator, _: ?*auth.Diagnostics) auth.Error!auth.TokenCache.Token {
+        const s: *CountingSource = @ptrCast(@alignCast(context));
+        const n = s.calls.fetchAdd(1, .monotonic) + 1;
+        try io.sleep(.fromMilliseconds(20), .awake);
+        if (s.fail) return error.TokenRefreshFailed;
+        return .{ .access_token = try std.fmt.allocPrint(arena, "t{d}", .{n}), .expires_in = 3600 };
+    }
+};
+
+var fake_now: Io.Timestamp = .zero;
+
+fn readFakeNow(_: Io) Io.Timestamp {
+    return fake_now;
+}
+
+test "TokenCache reuses, refreshes at the margin, and survives a failed refresh" {
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const a = arena.allocator();
+    fake_now = .zero;
+    var cache: auth.TokenCache = .{ .gpa = gpa, .io = io, .now = readFakeNow };
+    defer cache.deinit();
+    var source: CountingSource = .{};
+
+    try testing.expectEqualStrings("t1", try cache.get(a, source.source(), null));
+    fake_now = fake_now.addDuration(.fromSeconds(3600 - 225));
+    try testing.expectEqualStrings("t1", try cache.get(a, source.source(), null));
+    fake_now = fake_now.addDuration(.fromSeconds(1));
+    try testing.expectEqualStrings("t2", try cache.get(a, source.source(), null));
+
+    source.fail = true;
+    fake_now = fake_now.addDuration(.fromSeconds(3600 - 1));
+    try testing.expectEqualStrings("t2", try cache.get(a, source.source(), null));
+    fake_now = fake_now.addDuration(.fromSeconds(1));
+    try testing.expectError(error.TokenRefreshFailed, cache.get(a, source.source(), null));
+    try testing.expectEqual(4, source.calls.load(.monotonic));
+}
+
+test "TokenCache does not return a token that expired during a failed refresh" {
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    fake_now = .zero;
+    var cache: auth.TokenCache = .{ .gpa = gpa, .io = io, .now = readFakeNow };
+    defer cache.deinit();
+    var source: CountingSource = .{};
+    _ = try cache.get(arena.allocator(), source.source(), null);
+
+    // One second of validity is left when the refresh starts, none when it fails.
+    fake_now = fake_now.addDuration(.fromSeconds(3600 - 1));
+    var unused: u8 = 0;
+    const slow_failure: auth.TokenCache.Source = .{ .context = &unused, .fetch = struct {
+        fn fetch(_: *anyopaque, _: Allocator, _: ?*auth.Diagnostics) auth.Error!auth.TokenCache.Token {
+            fake_now = fake_now.addDuration(.fromSeconds(30));
+            return error.TokenRefreshFailed;
+        }
+    }.fetch };
+    try testing.expectError(error.TokenRefreshFailed, cache.get(arena.allocator(), slow_failure, null));
+}
+
+test "TokenCache makes one request for 16 concurrent callers" {
+    var cache: auth.TokenCache = .{ .gpa = gpa, .io = io };
+    defer cache.deinit();
+    var source: CountingSource = .{};
+    var failures: std.atomic.Value(u32) = .init(0);
+    var group: Io.Group = .init;
+    defer group.cancel(io);
+    for (0..16) |_| {
+        try group.concurrent(io, struct {
+            fn run(c: *auth.TokenCache, s: *CountingSource, failed: *std.atomic.Value(u32)) Io.Cancelable!void {
+                var arena: std.heap.ArenaAllocator = .init(gpa);
+                defer arena.deinit();
+                const token = c.get(arena.allocator(), s.source(), null) catch "";
+                if (!std.mem.eql(u8, token, "t1")) _ = failed.fetchAdd(1, .monotonic);
+            }
+        }.run, .{ &cache, &source, &failures });
+    }
+    try group.await(io);
+    try testing.expectEqual(0, failures.load(.monotonic));
+    try testing.expectEqual(1, source.calls.load(.monotonic));
+}
+
+test "anonymous credentials send nothing" {
+    try testing.expectEqual(0, (try auth.anonymous.getHeaders(gpa, null)).len);
+    try testing.expect(auth.anonymous.allows_insecure_endpoint);
+}
+
+fn expiringThenHang(_: ?*anyopaque, _: Allocator, index: usize, _: fake.Recorded) anyerror!fake.Reply {
+    if (index > 0) return .{ .hang = true };
+    return .{ .body = "{\"access_token\":\"token-1\",\"expires_in\":200}" };
+}
+
+test "cancelling a refresh is not mistaken for a failed refresh" {
+    const server = try fake.FakeServer.create(gpa, io, null, expiringThenHang);
+    defer server.destroy();
+    var user = try auth.AuthorizedUser.init(gpa, io, .{
+        .client_id = "id",
+        .client_secret = "s",
+        .refresh_token = "r",
+        .token_url = try server.url("/token"),
+    });
+    defer user.deinit();
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    // This token is valid, but close enough to expiry that the next call refreshes it.
+    _ = try user.credentials().getHeaders(arena.allocator(), null);
+    var future = try io.concurrent(auth.Credentials.getHeaders, .{ user.credentials(), arena.allocator(), null });
+    while (server.requestCount() < 2) try io.sleep(.fromMilliseconds(5), .awake);
+    try testing.expectError(error.Canceled, future.cancel(io));
+}
+
+fn slow(reached_end: *bool) void {
+    io.sleep(.fromSeconds(60), .awake) catch return;
+    reached_end.* = true;
+}
+
+fn quick(value: u32) u32 {
+    return value + 1;
+}
+
+test "callWithTimeout returns results, and cancels calls that take too long" {
+    const limit: Io.Timeout = .{ .duration = .{ .raw = .fromMilliseconds(50), .clock = .awake } };
+    try testing.expectEqual(42, try auth.internal.callWithTimeout(io, limit, quick, .{41}));
+    var reached_end = false;
+    const start = Io.Clock.awake.now(io);
+    try testing.expectError(error.Timeout, auth.internal.callWithTimeout(io, limit, slow, .{&reached_end}));
+    try testing.expect(start.durationTo(Io.Clock.awake.now(io)).toSeconds() < 5);
+    try testing.expect(!reached_end);
+}

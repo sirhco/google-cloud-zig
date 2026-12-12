@@ -9,9 +9,31 @@ pub fn build(b: *std.Build) !void {
         .target = target,
         .optimize = optimize,
     });
+    const auth = b.addModule("google_cloud_auth", .{
+        .root_source_file = b.path("src/auth/root.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+
+    const test_imports = [_]std.Build.Module.Import{
+        .{ .name = "google_cloud_auth", .module = auth },
+        .{ .name = "fake_server", .module = b.createModule(.{
+            .root_source_file = b.path("tests/support/fake_server.zig"),
+            .target = target,
+            .optimize = optimize,
+        }) },
+    };
 
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
+    for ([_][]const u8{"token"}) |name| {
+        addTest(b, test_step, name, b.createModule(.{
+            .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
+            .target = target,
+            .optimize = optimize,
+            .imports = &test_imports,
+        }));
+    }
 }
 
 fn addTest(b: *std.Build, step: *std.Build.Step, name: []const u8, module: *std.Build.Module) void {
