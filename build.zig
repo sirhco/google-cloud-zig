@@ -41,6 +41,7 @@ pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const regenerate = b.option(bool, "regenerate", "Fetch googleapis (about 170 MB) and allow the generate steps") orelse false;
+    const project = b.option([]const u8, "project", "Google Cloud project for test-live");
 
     const wkt = b.addModule("google_cloud_wkt", .{
         .root_source_file = b.path("src/wkt/root.zig"),
@@ -127,6 +128,27 @@ pub fn build(b: *std.Build) !void {
         run.expectExitCode(1);
         run.expectStdErrMatch(case.message);
         test_step.dependOn(&run.step);
+    }
+
+    const live = b.addExecutable(.{
+        .name = "live",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tests/live.zig"),
+            .target = target,
+            .optimize = optimize,
+            .imports = &test_imports,
+        }),
+    });
+    // The offline suite compiles this program but never runs it.
+    test_step.dependOn(&live.step);
+    const live_step = b.step("test-live", "Run against the real API (needs -Dproject=<id>)");
+    if (project) |id| {
+        const run = b.addRunArtifact(live);
+        run.addArg(id);
+        run.has_side_effects = true;
+        live_step.dependOn(&run.step);
+    } else {
+        live_step.dependOn(&b.addFail("usage: zig build test-live -Dproject=<Google Cloud project ID>").step);
     }
 
     const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
