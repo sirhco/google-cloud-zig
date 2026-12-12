@@ -288,3 +288,97 @@ test "ADC does not mistake running out of memory for missing credentials" {
     }
     try testing.expect(fail_index > 0);
 }
+
+test "ADC does not repeat a GOOGLE_APPLICATION_CREDENTIALS value that is not a path" {
+    var f = try Fixture.init();
+    defer f.deinit();
+    const values = [_][]const u8{
+        "{\"private_key\":\"SECRET\"}",
+        "SECRET\nSECRET",
+        "SECRET\x7f",
+        &@as([300]u8, @splat('a')) ++ "SECRET",
+    };
+    for (values) |value| {
+        try f.env.put("GOOGLE_APPLICATION_CREDENTIALS", value);
+        try f.expectFailure(error.InvalidCredentials, "GOOGLE_APPLICATION_CREDENTIALS");
+        try testing.expect(std.mem.find(u8, f.diagnostics.message(), "SECRET") == null);
+    }
+    // A file with such a name still works, and its problems are still reported.
+    try f.writeFile("{SECRET}.json", "{\"type\":\"service_account\"}");
+    try f.selectFile("{SECRET}.json");
+    try f.expectFailure(error.UnsupportedCredentialType, "service_account");
+    try testing.expect(std.mem.find(u8, f.diagnostics.message(), "SECRET") == null);
+}
+
+const bad_hosts = [_][]const u8{
+    "host\r\nx-injected: 1",
+    "host/path",
+    "host?query",
+    "host#fragment",
+    "user@host",
+    "host name",
+    "host:",
+    "host:+80",
+    "host:8_0",
+    "host:65536",
+    "host:80:80",
+    "host%41",
+    ":80",
+    "::1",
+    "[::1",
+    "[::1]80",
+    "[::1%lo0]",
+    "[host]",
+};
+
+test "ADC rejects a GCE_METADATA_HOST that is not a host" {
+    var f = try Fixture.init();
+    defer f.deinit();
+    for (bad_hosts) |host| {
+        try f.env.put("GCE_METADATA_HOST", host);
+        try f.expectFailure(error.InvalidCredentials, "GCE_METADATA_HOST is not a host name or address");
+    }
+}
+
+test "MetadataServer rejects a host that could change its requests" {
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    for (bad_hosts ++ .{""}) |host| {
+        var server = try auth.MetadataServer.init(gpa, io, .{ .host = host });
+        defer server.deinit();
+        try testing.expectError(error.InvalidCredentials, server.probe(.fromMilliseconds(500)));
+        var diagnostics: auth.Diagnostics = .{};
+        try testing.expectError(error.InvalidCredentials, server.credentials().getHeaders(arena.allocator(), &diagnostics));
+        try testing.expect(std.mem.find(u8, diagnostics.message(), "not a host name or address") != null);
+    }
+    // These are valid, but nothing answers there.
+    for ([_][]const u8{ "127.0.0.1:1", "localhost:1", "[::1]:1", "[::ffff:127.0.0.1]:1" }) |host| {
+        var server = try auth.MetadataServer.init(gpa, io, .{ .host = host });
+        defer server.deinit();
+        try testing.expect(!try server.probe(.fromMilliseconds(500)));
+    }
+}
+
+test "credentials reject a quota project that cannot be sent in a header" {
+    const server = try fake.FakeServer.create(gpa, io, null, alwaysToken);
+    defer server.destroy();
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    for ([_][]const u8{ "p\r\nx-injected: 1", "" }) |project| {
+        var user = try auth.AuthorizedUser.init(gpa, io, .{
+            .client_id = "id",
+            .client_secret = "s",
+            .refresh_token = "r",
+            .quota_project = project,
+            .token_url = try server.url("/token"),
+        });
+        defer user.deinit();
+        var metadata = try auth.MetadataServer.init(gpa, io, .{ .host = try server.host(), .quota_project = project });
+        defer metadata.deinit();
+        for ([_]auth.Credentials{ user.credentials(), metadata.credentials() }) |credentials| {
+            var diagnostics: auth.Diagnostics = .{};
+            try testing.expectError(error.InvalidCredentials, credentials.getHeaders(arena.allocator(), &diagnostics));
+            try testing.expectEqualStrings("the quota project is not a valid project", diagnostics.message());
+        }
+    }
+}

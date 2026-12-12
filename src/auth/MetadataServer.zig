@@ -59,6 +59,7 @@ pub fn credentials(server: *MetadataServer) Credentials {
 
 /// Returns whether a metadata server answers at the configured host within "limit".
 pub fn probe(server: *MetadataServer, limit: std.Io.Duration) Error!bool {
+    if (!auth.isHostWithPort(server.options.host)) return error.InvalidCredentials;
     const timeout: std.Io.Timeout = .{ .duration = .{ .raw = limit, .clock = .awake } };
     const answered = callWithTimeout(server.http_client.io, timeout, probeOnce, .{server}) catch |err| switch (err) {
         error.Timeout => return false,
@@ -88,11 +89,15 @@ fn probeOnce(server: *MetadataServer) error{ OutOfMemory, Canceled }!bool {
 fn getHeaders(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics) Error![]const std.http.Header {
     const server: *MetadataServer = @ptrCast(@alignCast(context));
     const token = try server.cache.get(arena, .{ .context = server, .fetch = fetch }, diagnostics);
-    return auth.bearerHeaders(arena, token, server.options.quota_project);
+    return auth.bearerHeaders(arena, token, server.options.quota_project, diagnostics);
 }
 
 fn fetch(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics) Error!TokenCache.Token {
     const server: *MetadataServer = @ptrCast(@alignCast(context));
+    if (!auth.isHostWithPort(server.options.host)) {
+        auth.report(diagnostics, "the metadata server's host is not a host name or address", .{});
+        return error.InvalidCredentials;
+    }
     return requestToken(&server.http_client, arena, .{
         .method = .GET,
         .url = try std.fmt.allocPrint(arena, "http://{s}{s}", .{ server.options.host, token_path }),

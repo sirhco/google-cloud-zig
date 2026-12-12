@@ -74,8 +74,39 @@ pub fn isHeaderSafe(value: []const u8) bool {
     return value.len > 0;
 }
 
+/// Whether "value" is a host name or address with an optional ":port". Anything
+/// else could change the URL built from it, or add a header. IPv6 addresses
+/// need brackets.
+pub fn isHostWithPort(value: []const u8) bool {
+    const port_start = if (std.mem.startsWith(u8, value, "[")) bracketed: {
+        const end = std.mem.findScalar(u8, value, ']') orelse return false;
+        const address = value[1..end];
+        // The parser accepts a scope as well, which a URL cannot hold.
+        for (address) |c| if (!std.ascii.isHex(c) and c != ':' and c != '.') return false;
+        if (address.len > "ffff:ffff:ffff:ffff:ffff:ffff:255.255.255.255".len) return false;
+        _ = std.Io.net.Ip6Address.parse(address, 0) catch return false;
+        break :bracketed end + 1;
+    } else name: {
+        const end = std.mem.findScalar(u8, value, ':') orelse value.len;
+        // This accepts IPv4 addresses too.
+        std.Io.net.HostName.validate(value[0..end]) catch return false;
+        break :name end;
+    };
+    const rest = value[port_start..];
+    if (rest.len == 0) return true;
+    if (rest[0] != ':') return false;
+    // parseInt would also accept a sign or underscores.
+    for (rest[1..]) |c| if (!std.ascii.isDigit(c)) return false;
+    _ = std.fmt.parseInt(u16, rest[1..], 10) catch return false;
+    return true;
+}
+
 /// Builds the headers for a bearer token and an optional quota project.
-pub fn bearerHeaders(arena: Allocator, token: []const u8, quota_project: ?[]const u8) Allocator.Error![]const std.http.Header {
+pub fn bearerHeaders(arena: Allocator, token: []const u8, quota_project: ?[]const u8, diagnostics: ?*Diagnostics) Error![]const std.http.Header {
+    if (quota_project) |project| if (!isHeaderSafe(project)) {
+        report(diagnostics, "the quota project is not a valid project", .{});
+        return error.InvalidCredentials;
+    };
     var headers: std.ArrayList(std.http.Header) = try .initCapacity(arena, 2);
     headers.appendAssumeCapacity(.{ .name = "Authorization", .value = try std.mem.concat(arena, u8, &.{ "Bearer ", token }) });
     if (quota_project) |project| {

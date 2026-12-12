@@ -41,11 +41,12 @@ pub fn init(gpa: Allocator, io: Io, environ_map: *const std.process.Environ.Map,
     };
 
     if (nonEmpty(environ_map, "GOOGLE_APPLICATION_CREDENTIALS")) |path| {
+        const shown = if (looksLikePath(path)) path else "the file named by GOOGLE_APPLICATION_CREDENTIALS (not shown: it does not look like a path)";
         const text = readFile(arena, io, path) catch |err| switch (err) {
             error.OutOfMemory, error.Canceled => |e| return e,
-            else => return invalidFile(options.diagnostics, path, "it cannot be read"),
+            else => return invalidFile(options.diagnostics, shown, "it cannot be read"),
         };
-        return fromFile(gpa, io, arena, path, text, quota_project, options);
+        return fromFile(gpa, io, arena, shown, text, quota_project, options);
     }
 
     if (try wellKnownPath(arena, environ_map)) |path| {
@@ -59,10 +60,15 @@ pub fn init(gpa: Allocator, io: Io, environ_map: *const std.process.Environ.Map,
         }
     }
 
+    const host = nonEmpty(environ_map, "GCE_METADATA_HOST") orelse MetadataServer.default_host;
+    if (!auth.isHostWithPort(host)) {
+        auth.report(options.diagnostics, "GCE_METADATA_HOST is not a host name or address with an optional port", .{});
+        return error.InvalidCredentials;
+    }
     const server = try gpa.create(MetadataServer);
     errdefer gpa.destroy(server);
     server.* = try .init(gpa, io, .{
-        .host = nonEmpty(environ_map, "GCE_METADATA_HOST") orelse MetadataServer.default_host,
+        .host = host,
         .quota_project = quota_project,
     });
     errdefer server.deinit();
@@ -90,6 +96,7 @@ pub fn credentials(adc: ApplicationDefault) auth.Credentials {
     };
 }
 
+/// "path" is only used in diagnostics.
 fn fromFile(
     gpa: Allocator,
     io: Io,
@@ -130,6 +137,14 @@ fn fromFile(
         .token_url = options.token_url,
     });
     return .{ .gpa = gpa, .source = .{ .authorized_user = user } };
+}
+
+/// Whether a value may appear in diagnostics as a path. People sometimes put
+/// the credentials themselves in the variable, as JSON or base64, instead of a path.
+fn looksLikePath(value: []const u8) bool {
+    if (value.len > 256) return false;
+    for (value) |c| if (c == '{' or std.ascii.isControl(c)) return false;
+    return true;
 }
 
 fn invalidFile(diagnostics: ?*auth.Diagnostics, path: []const u8, reason: []const u8) auth.Error {

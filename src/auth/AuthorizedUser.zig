@@ -64,7 +64,7 @@ pub fn credentials(user: *AuthorizedUser) Credentials {
 fn getHeaders(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics) Error![]const std.http.Header {
     const user: *AuthorizedUser = @ptrCast(@alignCast(context));
     const token = try user.cache.get(arena, .{ .context = user, .fetch = fetch }, diagnostics);
-    return auth.bearerHeaders(arena, token, user.options.quota_project);
+    return auth.bearerHeaders(arena, token, user.options.quota_project, diagnostics);
 }
 
 fn fetch(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics) Error!TokenCache.Token {
