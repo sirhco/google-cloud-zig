@@ -68,6 +68,12 @@ fn noHeaders(_: *anyopaque, _: Allocator, _: ?*Diagnostics) Error![]const std.ht
     return &.{};
 }
 
+/// Whether "value" can be sent as a header value. A line break would start a new header.
+pub fn isHeaderSafe(value: []const u8) bool {
+    for (value) |c| if (!std.ascii.isPrint(c)) return false;
+    return value.len > 0;
+}
+
 /// Builds the headers for a bearer token and an optional quota project.
 pub fn bearerHeaders(arena: Allocator, token: []const u8, quota_project: ?[]const u8) Allocator.Error![]const std.http.Header {
     var headers: std.ArrayList(std.http.Header) = try .initCapacity(arena, 2);

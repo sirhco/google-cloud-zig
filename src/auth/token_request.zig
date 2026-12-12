@@ -32,17 +32,11 @@ pub fn requestToken(client: *std.http.Client, arena: Allocator, request: http.Re
         error.OutOfMemory => |e| return e,
         else => return malformedResponse(diagnostics),
     };
-    if (!isHeaderSafe(token.access_token)) return malformedResponse(diagnostics);
+    if (!auth.isHeaderSafe(token.access_token)) return malformedResponse(diagnostics);
     return token;
 }
 
 fn malformedResponse(diagnostics: ?*Diagnostics) Error {
     auth.report(diagnostics, "the token server sent a malformed response", .{});
     return error.TokenRefreshFailed;
-}
-
-/// Tokens are sent in a header, where a line break would start a new header.
-fn isHeaderSafe(token: []const u8) bool {
-    for (token) |c| if (!std.ascii.isPrint(c)) return false;
-    return token.len > 0;
 }

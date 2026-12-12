@@ -2,10 +2,12 @@
 
 const credentials = @import("credentials.zig");
 
+pub const ApplicationDefault = @import("ApplicationDefault.zig");
 pub const AuthorizedUser = @import("AuthorizedUser.zig");
 pub const Credentials = credentials.Credentials;
 pub const Diagnostics = credentials.Diagnostics;
 pub const Error = credentials.Error;
+pub const MetadataServer = @import("MetadataServer.zig");
 pub const TokenCache = @import("TokenCache.zig");
 pub const anonymous = credentials.anonymous;
 

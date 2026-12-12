@@ -1,0 +1,154 @@
+//! Application Default Credentials: finds credentials in the environment.
+
+const std = @import("std");
+const Allocator = std.mem.Allocator;
+const Io = std.Io;
+const auth = @import("credentials.zig");
+const AuthorizedUser = @import("AuthorizedUser.zig");
+const MetadataServer = @import("MetadataServer.zig");
+const ApplicationDefault = @This();
+
+gpa: Allocator,
+source: Source,
+
+/// The credential that was found. Heap-allocated so its address is stable.
+pub const Source = union(enum) {
+    authorized_user: *AuthorizedUser,
+    metadata_server: *MetadataServer,
+};
+
+pub const Options = struct {
+    /// Receives an explanation when init fails.
+    diagnostics: ?*auth.Diagnostics = null,
+    /// Internal: replaced in tests.
+    token_url: []const u8 = AuthorizedUser.default_token_url,
+    /// Internal: replaced in tests.
+    probe_limit: Io.Duration = .fromSeconds(3),
+};
+
+/// Looks for credentials in this order:
+/// 1. the file named by GOOGLE_APPLICATION_CREDENTIALS;
+/// 2. the file written by "gcloud auth application-default login";
+/// 3. the metadata server.
+pub fn init(gpa: Allocator, io: Io, environ_map: *const std.process.Environ.Map, options: Options) auth.Error!ApplicationDefault {
+    var arena_state: std.heap.ArenaAllocator = .init(gpa);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    const quota_project = nonEmpty(environ_map, "GOOGLE_CLOUD_QUOTA_PROJECT");
+    if (quota_project) |project| if (!auth.isHeaderSafe(project)) {
+        auth.report(options.diagnostics, "GOOGLE_CLOUD_QUOTA_PROJECT is not a valid project", .{});
+        return error.InvalidCredentials;
+    };
+
+    if (nonEmpty(environ_map, "GOOGLE_APPLICATION_CREDENTIALS")) |path| {
+        const text = readFile(arena, io, path) catch |err| switch (err) {
+            error.OutOfMemory, error.Canceled => |e| return e,
+            else => return invalidFile(options.diagnostics, path, "it cannot be read"),
+        };
+        return fromFile(gpa, io, arena, path, text, quota_project, options);
+    }
+
+    if (try wellKnownPath(arena, environ_map)) |path| {
+        if (readFile(arena, io, path)) |text| {
+            return fromFile(gpa, io, arena, path, text, quota_project, options);
+        } else |err| switch (err) {
+            // NotDir: a parent is not a directory, as with HOME=/dev/null.
+            error.FileNotFound, error.NotDir => {},
+            error.OutOfMemory, error.Canceled => |e| return e,
+            else => return invalidFile(options.diagnostics, path, "it cannot be read"),
+        }
+    }
+
+    const server = try gpa.create(MetadataServer);
+    errdefer gpa.destroy(server);
+    server.* = try .init(gpa, io, .{
+        .host = nonEmpty(environ_map, "GCE_METADATA_HOST") orelse MetadataServer.default_host,
+        .quota_project = quota_project,
+    });
+    errdefer server.deinit();
+    if (!try server.probe(options.probe_limit)) {
+        auth.report(options.diagnostics, "no credentials found; run \"gcloud auth application-default login\"", .{});
+        return error.CredentialsUnavailable;
+    }
+    return .{ .gpa = gpa, .source = .{ .metadata_server = server } };
+}
+
+pub fn deinit(adc: *ApplicationDefault) void {
+    switch (adc.source) {
+        inline else => |source| {
+            source.deinit();
+            adc.gpa.destroy(source);
+        },
+    }
+    adc.* = undefined;
+}
+
+/// Valid until deinit.
+pub fn credentials(adc: ApplicationDefault) auth.Credentials {
+    return switch (adc.source) {
+        inline else => |source| source.credentials(),
+    };
+}
+
+fn fromFile(
+    gpa: Allocator,
+    io: Io,
+    arena: Allocator,
+    path: []const u8,
+    text: []const u8,
+    quota_project: ?[]const u8,
+    options: Options,
+) auth.Error!ApplicationDefault {
+    const File = struct {
+        type: []const u8,
+        client_id: ?[]const u8 = null,
+        client_secret: ?[]const u8 = null,
+        refresh_token: ?[]const u8 = null,
+        quota_project_id: ?[]const u8 = null,
+    };
+    const file = std.json.parseFromSliceLeaky(File, arena, text, .{ .ignore_unknown_fields = true }) catch |err| switch (err) {
+        error.OutOfMemory => |e| return e,
+        else => return invalidFile(options.diagnostics, path, "it is not a credential file"),
+    };
+    if (!std.mem.eql(u8, file.type, "authorized_user")) {
+        auth.report(options.diagnostics, "credentials of type \"{s}\" in {s} are not supported yet", .{ file.type, path });
+        return error.UnsupportedCredentialType;
+    }
+    const effective_quota_project = quota_project orelse project: {
+        const project = file.quota_project_id orelse break :project null;
+        if (project.len == 0) break :project null;
+        if (!auth.isHeaderSafe(project)) return invalidFile(options.diagnostics, path, "quota_project_id is not a valid project");
+        break :project project;
+    };
+    const user = try gpa.create(AuthorizedUser);
+    errdefer gpa.destroy(user);
+    user.* = try .init(gpa, io, .{
+        .client_id = file.client_id orelse return invalidFile(options.diagnostics, path, "client_id is missing"),
+        .client_secret = file.client_secret orelse return invalidFile(options.diagnostics, path, "client_secret is missing"),
+        .refresh_token = file.refresh_token orelse return invalidFile(options.diagnostics, path, "refresh_token is missing"),
+        .quota_project = effective_quota_project,
+        .token_url = options.token_url,
+    });
+    return .{ .gpa = gpa, .source = .{ .authorized_user = user } };
+}
+
+fn invalidFile(diagnostics: ?*auth.Diagnostics, path: []const u8, reason: []const u8) auth.Error {
+    auth.report(diagnostics, "cannot use credentials from {s}: {s}", .{ path, reason });
+    return error.InvalidCredentials;
+}
+
+fn readFile(arena: Allocator, io: Io, path: []const u8) ![]u8 {
+    return Io.Dir.cwd().readFileAlloc(io, path, arena, .limited(1024 * 1024));
+}
+
+fn wellKnownPath(arena: Allocator, environ_map: *const std.process.Environ.Map) Allocator.Error!?[]const u8 {
+    const name = "application_default_credentials.json";
+    if (nonEmpty(environ_map, "CLOUDSDK_CONFIG")) |dir| return try std.fs.path.join(arena, &.{ dir, name });
+    if (nonEmpty(environ_map, "HOME")) |home| return try std.fs.path.join(arena, &.{ home, ".config", "gcloud", name });
+    return null;
+}
+
+fn nonEmpty(environ_map: *const std.process.Environ.Map, name: []const u8) ?[]const u8 {
+    const value = environ_map.get(name) orelse return null;
+    return if (value.len == 0) null else value;
+}
