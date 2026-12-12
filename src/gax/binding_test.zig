@@ -106,6 +106,14 @@ test "body * holds every field outside the path" {
     try expectBound(m, .{ .name = "projects/p" }, "https://x/v1/projects/p:go?" ++ alt, "{}");
 }
 
+test "body * leaves out a nested path field but keeps its siblings" {
+    const Sized = struct { name: []const u8 = "", size: i32 = 0 };
+    const Holder = struct { name: []const u8 = "", thing: ?Sized = null };
+    const m = comptime method(&.{.{ .path = "/v1/{thing.name=things/*}", .body = .all }});
+    try expectBoundAs(Holder, m, .{ .thing = .{ .name = "things/t", .size = 2 } }, "https://x/v1/things/t?" ++ alt, "{\"thing\":{\"size\":2}}");
+    try expectBoundAs(Holder, m, .{ .name = "n", .thing = .{ .name = "things/t" } }, "https://x/v1/things/t?" ++ alt, "{\"name\":\"n\",\"thing\":{}}");
+}
+
 test "a named body keeps nested path fields, and the rest go in the query" {
     const m = comptime method(&.{.{ .path = "/v1/{thing.name=things/*}", .body = .{ .field = "thing" } }});
     try expectBound(m, .{

@@ -317,6 +317,43 @@ test "encodeExcludingAlloc omits top-level fields" {
     try testing.expectEqualStrings("{\"smallInt\":1}", text);
 }
 
+test "encodeExcludingAlloc omits nested fields by dotted path" {
+    const grandparent: Child = .{ .name = "c" };
+    const parent: Child = .{ .name = "b", .parent = &grandparent };
+    const message: Sample = .{
+        .text = "t",
+        .child = .{ .name = "a", .parent = &parent },
+        .children = &.{.{ .name = "d" }},
+        .choice = .{ .pick_child = .{ .name = "e", .parent = &grandparent } },
+    };
+    const cases = [_]struct { []const []const u8, []const u8 }{
+        // Only the field at the exact path goes; "name" fields elsewhere stay.
+        .{
+            &.{"child.name"},
+            \\{"text":"t","child":{"parent":{"name":"b","parent":{"name":"c"}}},"children":[{"name":"d"}],"pickChild":{"name":"e","parent":{"name":"c"}}}
+        },
+        .{
+            &.{ "child.parent.name", "pick_child.name" },
+            \\{"text":"t","child":{"name":"a","parent":{"parent":{"name":"c"}}},"children":[{"name":"d"}],"pickChild":{"parent":{"name":"c"}}}
+        },
+        // A message stays when all its fields are omitted.
+        .{
+            &.{ "text", "child.name", "child.parent", "pick_child.parent.name" },
+            \\{"child":{},"children":[{"name":"d"}],"pickChild":{"name":"e","parent":{}}}
+        },
+        // Paths that are not exactly a field's, or that lead into a list, omit nothing.
+        .{
+            &.{ "name", "parent.name", "d.name", "xchild.name", "child.xname", ".text", "children.name", "choice.pick_child" },
+            \\{"text":"t","child":{"name":"a","parent":{"name":"b","parent":{"name":"c"}}},"children":[{"name":"d"}],"pickChild":{"name":"e","parent":{"name":"c"}}}
+        },
+    };
+    for (cases) |case| {
+        const text = try json.encodeExcludingAlloc(testing.allocator, message, case[0]);
+        defer testing.allocator.free(text);
+        try testing.expectEqualStrings(case[1], text);
+    }
+}
+
 test "values that JSON cannot represent are found at any depth" {
     const bad_child: Child = .{ .name = "\xff" };
     const cases = [_]struct { Sample, ?[]const u8 }{

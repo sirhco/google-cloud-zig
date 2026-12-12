@@ -29,12 +29,15 @@ pub fn encodeAlloc(gpa: Allocator, message: anytype) Allocator.Error![]u8 {
     return encodeExcludingAlloc(gpa, message, &.{});
 }
 
-/// Like encodeAlloc, but omits the named top-level proto fields.
+/// Like encodeAlloc, but omits the fields that "exclude" names by proto field
+/// path, such as "name" or "secret.name". A path may lead through messages,
+/// including members of a oneof, but not through lists or maps. A message stays
+/// even if all its fields are omitted.
 pub fn encodeExcludingAlloc(gpa: Allocator, message: anytype, exclude: []const []const u8) Allocator.Error![]u8 {
     var out: std.Io.Writer.Allocating = .init(gpa);
     defer out.deinit();
     var jw: Stringify = .{ .writer = &out.writer };
-    writeMessage(&jw, message, exclude) catch return error.OutOfMemory;
+    writeMessage(&jw, message, exclude, null) catch return error.OutOfMemory;
     return out.toOwnedSlice();
 }
 
@@ -205,7 +208,26 @@ fn lowerCamel(comptime name: []const u8) []const u8 {
 
 // Encoding
 
-fn writeMessage(jw: *Stringify, message: anytype, exclude: []const []const u8) Stringify.Error!void {
+/// Where a field is in the message being encoded.
+const FieldPath = struct {
+    /// The field holding this field's message, or null at the top level.
+    parent: ?*const FieldPath,
+    name: []const u8,
+
+    fn isIn(path: FieldPath, dotted_paths: []const []const u8) bool {
+        for (dotted_paths) |dotted| if (path.matches(dotted)) return true;
+        return false;
+    }
+
+    fn matches(path: FieldPath, dotted: []const u8) bool {
+        const before = std.mem.cutSuffix(u8, dotted, path.name) orelse return false;
+        const parent = path.parent orelse return before.len == 0;
+        return parent.matches(std.mem.cutSuffix(u8, before, ".") orelse return false);
+    }
+};
+
+/// "parent" is the field holding "message", or null at the top level.
+fn writeMessage(jw: *Stringify, message: anytype, exclude: []const []const u8, parent: ?*const FieldPath) Stringify.Error!void {
     const T = @TypeOf(message);
     @setEvalBranchQuota(Reflection(T).branch_quota);
     try jw.beginObject();
@@ -217,21 +239,33 @@ fn writeMessage(jw: *Stringify, message: anytype, exclude: []const []const u8) S
                 inline else => |payload, tag| {
                     const member = @tagName(tag);
                     const U = @TypeOf(u);
-                    if (!contains(exclude, member)) {
+                    const path: FieldPath = .{ .parent = parent, .name = member };
+                    if (!path.isIn(exclude)) {
                         try jw.objectField(jsonName(U, member));
-                        try writeValue(jw, payload, comptime isBytes(U, member));
+                        try writeValue(jw, payload, comptime isBytes(U, member), exclude, &path);
                     }
                 },
             };
-        } else if (!isUnset(field) and !contains(exclude, name)) {
-            try jw.objectField(jsonName(T, name));
-            try writeValue(jw, if (@typeInfo(F) == .optional) field.? else field, comptime isBytes(T, name));
+        } else if (!isUnset(field)) {
+            const path: FieldPath = .{ .parent = parent, .name = name };
+            if (!path.isIn(exclude)) {
+                try jw.objectField(jsonName(T, name));
+                try writeValue(jw, if (@typeInfo(F) == .optional) field.? else field, comptime isBytes(T, name), exclude, &path);
+            }
         }
     }
     try jw.endObject();
 }
 
-fn writeValue(jw: *Stringify, value: anytype, comptime bytes: bool) Stringify.Error!void {
+/// "path" is the field holding "value". Elements of lists and maps have no path
+/// of their own, so nothing is excluded from them.
+fn writeValue(
+    jw: *Stringify,
+    value: anytype,
+    comptime bytes: bool,
+    exclude: []const []const u8,
+    path: *const FieldPath,
+) Stringify.Error!void {
     const T = @TypeOf(value);
     switch (@typeInfo(T)) {
         .int => |info| if (info.bits == 64) try jw.print("\"{d}\"", .{value}) else try jw.write(value),
@@ -243,10 +277,10 @@ fn writeValue(jw: *Stringify, value: anytype, comptime bytes: bool) Stringify.Er
         .bool => try jw.write(value),
         .@"enum" => try jw.write(@as(i32, @backingInt(value))),
         .pointer => |info| switch (info.size) {
-            .one => try writeMessage(jw, value.*, &.{}),
+            .one => try writeMessage(jw, value.*, exclude, path),
             .slice => if (T != []const u8) {
                 try jw.beginArray();
-                for (value) |item| try writeValue(jw, item, bytes);
+                for (value) |item| try writeValue(jw, item, bytes, &.{}, path);
                 try jw.endArray();
             } else if (bytes) {
                 try jw.beginWriteRaw();
@@ -261,21 +295,16 @@ fn writeValue(jw: *Stringify, value: anytype, comptime bytes: bool) Stringify.Er
             try jw.beginObject();
             for (value.entries) |entry| {
                 try jw.objectField(entry.key);
-                try writeValue(jw, entry.value, bytes);
+                try writeValue(jw, entry.value, bytes, &.{}, path);
             }
             try jw.endObject();
         } else if (comptime isStringLike(T)) {
             try jw.print("\"{f}\"", .{value});
         } else if (T == types.Any) {
             try jw.print("{s}", .{value.json});
-        } else try writeMessage(jw, value, &.{}),
+        } else try writeMessage(jw, value, exclude, path),
         else => @compileError("unsupported field type " ++ @typeName(T)),
     }
-}
-
-fn contains(names: []const []const u8, name: []const u8) bool {
-    for (names) |candidate| if (std.mem.eql(u8, candidate, name)) return true;
-    return false;
 }
 
 // Decoding
