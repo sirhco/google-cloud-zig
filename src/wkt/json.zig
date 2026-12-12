@@ -20,6 +20,10 @@ pub const Meta = struct {
 
 pub const DecodeError = types.ParseError;
 
+/// The deepest nesting of objects and arrays that decode accepts. It bounds the
+/// recursion below, and keeps Stringify within its limit of 256 levels.
+const max_nesting = 100;
+
 /// Encodes "message" as ProtoJSON. The caller owns the result.
 pub fn encodeAlloc(gpa: Allocator, message: anytype) Allocator.Error![]u8 {
     return encodeExcludingAlloc(gpa, message, &.{});
@@ -34,8 +38,10 @@ pub fn encodeExcludingAlloc(gpa: Allocator, message: anytype, exclude: []const [
     return out.toOwnedSlice();
 }
 
-/// Decodes ProtoJSON text into a T. All memory comes from "arena".
+/// Decodes ProtoJSON text into a T. All memory comes from "arena". Text nested
+/// more than 100 levels deep is an error.
 pub fn decode(comptime T: type, arena: Allocator, text: []const u8) DecodeError!T {
+    if (nestsTooDeep(text)) return error.InvalidProtoJson;
     const value = std.json.parseFromSliceLeaky(Value, arena, text, .{
         .parse_numbers = false,
         .duplicate_field_behavior = .use_last,
@@ -49,19 +55,12 @@ pub fn decode(comptime T: type, arena: Allocator, text: []const u8) DecodeError!
 
 /// Returns the JSON name of proto field "name" in T.
 pub fn jsonName(comptime T: type, comptime name: []const u8) []const u8 {
-    return comptime found: {
-        for (metaOf(T).json_names) |entry| {
-            if (std.mem.eql(u8, entry.field, name)) break :found entry.json;
-        }
-        break :found lowerCamel(name);
-    };
+    return comptime FieldFacts(T, name).json_name;
 }
 
 /// Returns whether field "name" of T has proto type "bytes".
 pub fn isBytes(comptime T: type, comptime name: []const u8) bool {
-    return comptime for (metaOf(T).bytes) |entry| {
-        if (std.mem.eql(u8, entry, name)) break true;
-    } else false;
+    return comptime FieldFacts(T, name).is_bytes;
 }
 
 /// Returns whether ProtoJSON omits this field value.
@@ -99,6 +98,7 @@ pub fn isOneof(comptime T: type) bool {
 /// cannot represent, such as a string that is not UTF-8.
 pub fn findInvalid(message: anytype) ?[]const u8 {
     const T = @TypeOf(message);
+    @setEvalBranchQuota(Reflection(T).branch_quota);
     const info = @typeInfo(T).@"struct";
     inline for (info.field_names, info.field_types) |name, F| {
         const field = @field(message, name);
@@ -142,8 +142,51 @@ fn findInvalidValue(value: anytype, name: []const u8, comptime bytes: bool) ?[]c
     }
 }
 
-fn metaOf(comptime T: type) Meta {
-    return if (@hasDecl(T, "proto_meta")) T.proto_meta else .{};
+/// What the codec knows about a message or oneof type.
+fn Reflection(comptime T: type) type {
+    return struct {
+        const meta: Meta = if (@hasDecl(T, "proto_meta")) T.proto_meta else .{};
+
+        /// Enough comptime branches to look up every field of T, and every member
+        /// of its oneofs, in the metadata and to convert its name.
+        const branch_quota = quota: {
+            const names, const field_types = switch (@typeInfo(T)) {
+                inline .@"struct", .@"union" => |info| .{ info.field_names, info.field_types },
+                else => @compileError("not a message or oneof: " ++ @typeName(T)),
+            };
+            const entries = meta.bytes.len + meta.json_names.len;
+            @setEvalBranchQuota(1000 + 10 * names.len);
+            var longest = 0;
+            var oneofs = 0;
+            for (names, field_types) |name, F| {
+                longest = @max(longest, name.len);
+                if (isOneof(F)) oneofs += Reflection(@typeInfo(F).optional.child).branch_quota;
+            }
+            break :quota 1000 + oneofs + names.len * (entries + 1) * (longest + 16);
+        };
+    };
+}
+
+/// What the codec knows about one field. These are declarations so that each is
+/// evaluated once, with its own branch quota instead of its user's.
+fn FieldFacts(comptime T: type, comptime name: []const u8) type {
+    return struct {
+        const json_name: []const u8 = found: {
+            @setEvalBranchQuota(Reflection(T).branch_quota);
+            for (Reflection(T).meta.json_names) |entry| {
+                if (std.mem.eql(u8, entry.field, name)) break :found entry.json;
+            }
+            break :found lowerCamel(name);
+        };
+
+        const is_bytes: bool = found: {
+            @setEvalBranchQuota(Reflection(T).branch_quota);
+            for (Reflection(T).meta.bytes) |entry| {
+                if (std.mem.eql(u8, entry, name)) break :found true;
+            }
+            break :found false;
+        };
+    };
 }
 
 fn lowerCamel(comptime name: []const u8) []const u8 {
@@ -164,6 +207,7 @@ fn lowerCamel(comptime name: []const u8) []const u8 {
 
 fn writeMessage(jw: *Stringify, message: anytype, exclude: []const []const u8) Stringify.Error!void {
     const T = @TypeOf(message);
+    @setEvalBranchQuota(Reflection(T).branch_quota);
     try jw.beginObject();
     const info = @typeInfo(T).@"struct";
     inline for (info.field_names, info.field_types) |name, F| {
@@ -236,7 +280,29 @@ fn contains(names: []const []const u8, name: []const u8) bool {
 
 // Decoding
 
+/// Returns whether objects and arrays nest deeper than max_nesting. The answer
+/// only matters for valid JSON: the parser rejects everything else.
+fn nestsTooDeep(text: []const u8) bool {
+    var depth: usize = 0;
+    var in_string = false;
+    var i: usize = 0;
+    while (i < text.len) : (i += 1) switch (text[i]) {
+        '"' => in_string = !in_string,
+        '\\' => i += 1, // Skips the escaped character, which may be a quote.
+        '[', '{' => if (!in_string) {
+            depth += 1;
+            if (depth > max_nesting) return true;
+        },
+        ']', '}' => if (!in_string) {
+            depth -|= 1;
+        },
+        else => {},
+    };
+    return false;
+}
+
 fn readMessage(comptime T: type, arena: Allocator, value: Value) DecodeError!T {
+    @setEvalBranchQuota(Reflection(T).branch_quota);
     if (value != .object) return error.InvalidProtoJson;
     const object = value.object;
     var message: T = .{};
@@ -320,17 +386,67 @@ fn numberText(value: Value) ?[]const u8 {
 
 fn readInt(comptime T: type, value: Value) DecodeError!T {
     const text = numberText(value) orelse return error.InvalidProtoJson;
-    if (std.mem.findAny(u8, text, "_+ ") == null) {
-        if (std.fmt.parseInt(T, text, 10)) |parsed| return parsed else |err| switch (err) {
-            error.Overflow => return error.InvalidProtoJson,
-            error.InvalidCharacter => {},
-        }
+    return parseInteger(T, text) orelse error.InvalidProtoJson;
+}
+
+/// Parses a JSON number exactly. ProtoJSON also allows integral values in float
+/// notation, such as 1.0 or 1e3. Returns null if the text is not a JSON number,
+/// or its value is not an integer that fits T.
+fn parseInteger(comptime T: type, text: []const u8) ?T {
+    var rest = text;
+    const negative = takeAny(&rest, "-") != null;
+    const whole = takeDigits(&rest) orelse return null;
+    if (whole.len > 1 and whole[0] == '0') return null;
+    const fraction = if (takeAny(&rest, ".") != null) takeDigits(&rest) orelse return null else "";
+    var exponent: i64 = 0;
+    if (takeAny(&rest, "eE") != null) {
+        const sign = takeAny(&rest, "+-") orelse '+';
+        for (takeDigits(&rest) orelse return null) |c| exponent = exponent *| 10 +| (c - '0');
+        if (sign == '-') exponent = -exponent;
     }
-    // ProtoJSON also allows integral values in float notation, such as 1.0 or 1e3.
-    const float = try readFloat(f64, value);
-    const limit = 9007199254740992; // 2^53: every integer up to here is exact.
-    if (float != @trunc(float) or @abs(float) > limit) return error.InvalidProtoJson;
-    return std.math.cast(T, @as(i64, @intFromFloat(float))) orelse error.InvalidProtoJson;
+    if (rest.len != 0) return null;
+
+    // The value is magnitude * 10^(zeros + exponent - fraction.len), where
+    // "zeros" counts the zeros after the last nonzero digit.
+    var magnitude: u64 = 0;
+    var zeros: u64 = 0;
+    for ([_][]const u8{ whole, fraction }) |part| for (part) |c| {
+        if (c == '0') {
+            zeros += 1;
+            continue;
+        }
+        if (magnitude != 0) magnitude = timesPowerOfTen(magnitude, zeros + 1) orelse return null;
+        magnitude = std.math.add(u64, magnitude, c - '0') catch return null;
+        zeros = 0;
+    };
+    if (magnitude == 0) return 0;
+    const scale = exponent +| (@as(i64, @intCast(zeros)) - @as(i64, @intCast(fraction.len)));
+    if (scale < 0) return null; // The last nonzero digit is after the decimal point.
+    magnitude = timesPowerOfTen(magnitude, @intCast(scale)) orelse return null;
+    return std.math.cast(T, if (negative) -@as(i128, magnitude) else magnitude);
+}
+
+/// Returns null on overflow, which ends the loop within 20 steps because "n" is not 0.
+fn timesPowerOfTen(n: u64, power: u64) ?u64 {
+    std.debug.assert(n != 0);
+    var product = n;
+    for (0..power) |_| product = std.math.mul(u64, product, 10) catch return null;
+    return product;
+}
+
+/// Removes and returns the first character of "rest" if it is one of "chars".
+fn takeAny(rest: *[]const u8, chars: []const u8) ?u8 {
+    if (rest.len == 0 or std.mem.findScalar(u8, chars, rest.*[0]) == null) return null;
+    defer rest.* = rest.*[1..];
+    return rest.*[0];
+}
+
+/// Removes and returns the digits that "rest" starts with, if there are any.
+fn takeDigits(rest: *[]const u8) ?[]const u8 {
+    const end = std.mem.findNone(u8, rest.*, "0123456789") orelse rest.len;
+    if (end == 0) return null;
+    defer rest.* = rest.*[end..];
+    return rest.*[0..end];
 }
 
 fn readFloat(comptime T: type, value: Value) DecodeError!T {

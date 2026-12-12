@@ -129,6 +129,77 @@ test "bad integers are rejected" {
     try expectInvalid("{\"smallInt\":\"1_0\"}");
 }
 
+test "integers in float notation are exact" {
+    const Ints = struct { small: i32 = 0, signed: i64 = 0, unsigned: u64 = 0 };
+    const max = std.math.maxInt(i64);
+    const min = std.math.minInt(i64);
+    const signed_cases = [_]struct { []const u8, ?i64 }{
+        .{ "1.0", 1 },
+        .{ "1e3", 1000 },
+        .{ "1E+3", 1000 },
+        .{ "1e18", 1_000_000_000_000_000_000 },
+        .{ "9007199254740993.0", 9007199254740993 },
+        .{ "1.5e1", 15 },
+        .{ "100e-2", 1 },
+        .{ "0.001e3", 1 },
+        .{ "-2.50e1", -25 },
+        .{ "-0.0", 0 },
+        .{ "-0", 0 },
+        .{ "0e999999999", 0 },
+        .{ "0e-99999999999999999999999", 0 },
+        .{ "9223372036854775807.0", max },
+        .{ "-9223372036854775808.0", min },
+        .{ "-9.223372036854775808e18", min },
+        .{ "1.5", null },
+        .{ "1e-1", null },
+        .{ "9007199254740993.5", null },
+        .{ "9223372036854775808.0", null },
+        .{ "9223372036854775808", null },
+        .{ "-9223372036854775809.0", null },
+        .{ "18446744073709551616", null },
+        .{ "1e19", null },
+        .{ "1e400", null },
+        .{ "1e999999999", null },
+        .{ "1e-999999999", null },
+        .{ "1e99999999999999999999999", null },
+        .{ "", null },
+        .{ "-", null },
+        .{ "1.", null },
+        .{ ".5", null },
+        .{ "1.e1", null },
+        .{ "1e", null },
+        .{ "1e+", null },
+        .{ "--1", null },
+        .{ "+1", null },
+        .{ "01", null },
+        .{ "1_0", null },
+        .{ "0x1", null },
+        .{ "1 2", null },
+        .{ "NaN", null },
+        .{ "Infinity", null },
+    };
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    for (signed_cases) |case| {
+        errdefer std.debug.print("input: {s}\n", .{case[0]});
+        for ([_][]const u8{ "", "\"" }) |quote| {
+            const text = try std.fmt.allocPrint(arena, "{{\"signed\":{s}{s}{s}}}", .{ quote, case[0], quote });
+            if (case[1]) |expected| {
+                try testing.expectEqual(expected, (try json.decode(Ints, arena, text)).signed);
+            } else {
+                try testing.expectError(error.InvalidProtoJson, json.decode(Ints, arena, text));
+            }
+        }
+    }
+    const unsigned = try json.decode(Ints, arena, "{\"unsigned\":18446744073709551615.0}");
+    try testing.expectEqual(std.math.maxInt(u64), unsigned.unsigned);
+    for ([_][]const u8{
+        "{\"unsigned\":18446744073709551616.0}", "{\"unsigned\":-1.0}",
+        "{\"small\":2147483648.0}",              "{\"small\":\" 1\"}",
+    }) |text| try testing.expectError(error.InvalidProtoJson, json.decode(Ints, arena, text));
+}
+
 test "bytes are base64, and every alphabet and padding is accepted" {
     try expectRoundTrip(
         \\{"data":"+/8=","chunks":["AQ=="],"blobs":{"k":"Ag=="}}
@@ -201,6 +272,41 @@ test "unknown fields are ignored, and wrong shapes are errors" {
     }
 }
 
+/// An object holding one Any, nested "levels" deep in total.
+fn nestedText(gpa: std.mem.Allocator, levels: usize) ![]u8 {
+    const outer = "{\"details\":[{\"a\":";
+    const arrays = levels - 3;
+    const text = try gpa.alloc(u8, outer.len + 2 * arrays + "}]}".len);
+    @memcpy(text[0..outer.len], outer);
+    @memset(text[outer.len..][0..arrays], '[');
+    @memset(text[outer.len + arrays ..][0..arrays], ']');
+    @memcpy(text[outer.len + 2 * arrays ..], "}]}");
+    return text;
+}
+
+test "nesting is limited to 100 levels" {
+    const accepted = try nestedText(testing.allocator, 100);
+    defer testing.allocator.free(accepted);
+    var decoded = try Decoded.init(accepted);
+    defer decoded.deinit();
+    try expectEncoded(accepted, decoded.value);
+
+    for ([_]usize{ 101, 300, 100_000 }) |levels| {
+        const rejected = try nestedText(testing.allocator, levels);
+        defer testing.allocator.free(rejected);
+        try expectInvalid(rejected);
+    }
+}
+
+test "nesting ignores brackets inside strings and closed values" {
+    const brackets: [200]u8 = @splat('[');
+    try expectRoundTrip("{\"text\":\"\\\"" ++ brackets ++ "\\\\\"}", .{ .text = "\"" ++ brackets ++ "\\" });
+    const siblings: [200][3]u8 = @splat("{},".*);
+    var decoded = try Decoded.init("{\"children\":[" ++ @as(*const [600]u8, @ptrCast(&siblings)) ++ "{}]}");
+    defer decoded.deinit();
+    try testing.expectEqual(201, decoded.value.children.len);
+}
+
 test "strings are escaped" {
     try expectRoundTrip("{\"text\":\"a\\\"b\\n\"}", .{ .text = "a\"b\n" });
 }
@@ -232,4 +338,188 @@ test "values that JSON cannot represent are found at any depth" {
         .{ .{ .mask = .{ .paths = &.{"a_1"} } }, "mask" },
     };
     for (cases) |case| try testing.expectEqualDeep(case[1], json.findInvalid(case[0]));
+}
+
+/// Enough long names and metadata to exhaust the default comptime branch quota.
+const Wide = struct {
+    wide_message_field_number_00_x: []const u8 = "",
+    wide_message_field_number_01_x: []const u8 = "",
+    wide_message_field_number_02_x: []const u8 = "",
+    wide_message_field_number_03_x: []const u8 = "",
+    wide_message_field_number_04_x: []const u8 = "",
+    wide_message_field_number_05_x: []const u8 = "",
+    wide_message_field_number_06_x: []const u8 = "",
+    wide_message_field_number_07_x: []const u8 = "",
+    wide_message_field_number_08_x: []const u8 = "",
+    wide_message_field_number_09_x: []const u8 = "",
+    wide_message_field_number_10_x: []const u8 = "",
+    wide_message_field_number_11_x: []const u8 = "",
+    wide_message_field_number_12_x: []const u8 = "",
+    wide_message_field_number_13_x: []const u8 = "",
+    wide_message_field_number_14_x: []const u8 = "",
+    wide_message_field_number_15_x: []const u8 = "",
+    wide_message_field_number_16_x: []const u8 = "",
+    wide_message_field_number_17_x: []const u8 = "",
+    wide_message_field_number_18_x: []const u8 = "",
+    wide_message_field_number_19_x: []const u8 = "",
+    wide_message_field_number_20_x: []const u8 = "",
+    wide_message_field_number_21_x: []const u8 = "",
+    wide_message_field_number_22_x: []const u8 = "",
+    wide_message_field_number_23_x: []const u8 = "",
+    wide_message_field_number_24_x: []const u8 = "",
+    wide_message_field_number_25_x: []const u8 = "",
+    wide_message_field_number_26_x: []const u8 = "",
+    wide_message_field_number_27_x: []const u8 = "",
+    wide_message_field_number_28_x: []const u8 = "",
+    wide_message_field_number_29_x: []const u8 = "",
+    wide_message_field_number_30_x: []const u8 = "",
+    wide_message_field_number_31_x: []const u8 = "",
+    wide_message_field_number_32_x: []const u8 = "",
+    wide_message_field_number_33_x: []const u8 = "",
+    wide_message_field_number_34_x: []const u8 = "",
+    wide_message_field_number_35_x: []const u8 = "",
+    wide_message_field_number_36_x: []const u8 = "",
+    wide_message_field_number_37_x: []const u8 = "",
+    wide_message_field_number_38_x: []const u8 = "",
+    wide_message_field_number_39_x: []const u8 = "",
+    wide_message_field_number_40_x: []const u8 = "",
+    wide_message_field_number_41_x: []const u8 = "",
+    wide_message_field_number_42_x: []const u8 = "",
+    wide_message_field_number_43_x: []const u8 = "",
+    wide_message_field_number_44_x: []const u8 = "",
+    wide_message_field_number_45_x: []const u8 = "",
+    wide_message_field_number_46_x: []const u8 = "",
+    wide_message_field_number_47_x: []const u8 = "",
+    wide_message_field_number_48_x: []const u8 = "",
+    wide_message_field_number_49_x: []const u8 = "",
+    wide_message_field_number_50_x: []const u8 = "",
+    wide_message_field_number_51_x: []const u8 = "",
+    wide_message_field_number_52_x: []const u8 = "",
+    wide_message_field_number_53_x: []const u8 = "",
+    wide_message_field_number_54_x: []const u8 = "",
+    wide_message_field_number_55_x: []const u8 = "",
+    wide_message_field_number_56_x: []const u8 = "",
+    wide_message_field_number_57_x: []const u8 = "",
+    wide_message_field_number_58_x: []const u8 = "",
+    wide_message_field_number_59_x: []const u8 = "",
+    choice: ?ChoiceOneof = null,
+
+    pub const ChoiceOneof = union(enum) {
+        wide_oneof_member_number_00_xx: []const u8,
+        wide_oneof_member_number_01_xx: []const u8,
+        wide_oneof_member_number_02_xx: []const u8,
+        wide_oneof_member_number_03_xx: []const u8,
+        wide_oneof_member_number_04_xx: []const u8,
+        wide_oneof_member_number_05_xx: []const u8,
+        wide_oneof_member_number_06_xx: []const u8,
+        wide_oneof_member_number_07_xx: []const u8,
+        wide_oneof_member_number_08_xx: []const u8,
+        wide_oneof_member_number_09_xx: []const u8,
+        wide_oneof_member_number_10_xx: []const u8,
+        wide_oneof_member_number_11_xx: []const u8,
+        wide_oneof_member_number_12_xx: []const u8,
+        wide_oneof_member_number_13_xx: []const u8,
+        wide_oneof_member_number_14_xx: []const u8,
+        wide_oneof_member_number_15_xx: []const u8,
+        wide_oneof_member_number_16_xx: []const u8,
+        wide_oneof_member_number_17_xx: []const u8,
+        wide_oneof_member_number_18_xx: []const u8,
+        wide_oneof_member_number_19_xx: []const u8,
+
+        pub const proto_meta: json.Meta = .{
+            .bytes = &.{
+                "wide_oneof_member_number_01_xx",
+                "wide_oneof_member_number_03_xx",
+                "wide_oneof_member_number_05_xx",
+                "wide_oneof_member_number_07_xx",
+                "wide_oneof_member_number_09_xx",
+                "wide_oneof_member_number_11_xx",
+                "wide_oneof_member_number_13_xx",
+                "wide_oneof_member_number_15_xx",
+                "wide_oneof_member_number_17_xx",
+                "wide_oneof_member_number_19_xx",
+            },
+        };
+    };
+
+    pub const proto_meta: json.Meta = .{
+        .bytes = &.{
+            "wide_message_field_number_01_x",
+            "wide_message_field_number_04_x",
+            "wide_message_field_number_07_x",
+            "wide_message_field_number_10_x",
+            "wide_message_field_number_13_x",
+            "wide_message_field_number_16_x",
+            "wide_message_field_number_19_x",
+            "wide_message_field_number_22_x",
+            "wide_message_field_number_25_x",
+            "wide_message_field_number_28_x",
+            "wide_message_field_number_31_x",
+            "wide_message_field_number_34_x",
+            "wide_message_field_number_37_x",
+            "wide_message_field_number_40_x",
+            "wide_message_field_number_43_x",
+            "wide_message_field_number_46_x",
+            "wide_message_field_number_49_x",
+            "wide_message_field_number_52_x",
+            "wide_message_field_number_55_x",
+            "wide_message_field_number_58_x",
+        },
+        .json_names = &.{
+            .{ .field = "wide_message_field_number_00_x", .json = "renamed00" },
+            .{ .field = "wide_message_field_number_03_x", .json = "renamed03" },
+            .{ .field = "wide_message_field_number_06_x", .json = "renamed06" },
+            .{ .field = "wide_message_field_number_09_x", .json = "renamed09" },
+            .{ .field = "wide_message_field_number_12_x", .json = "renamed12" },
+            .{ .field = "wide_message_field_number_15_x", .json = "renamed15" },
+            .{ .field = "wide_message_field_number_18_x", .json = "renamed18" },
+            .{ .field = "wide_message_field_number_21_x", .json = "renamed21" },
+            .{ .field = "wide_message_field_number_24_x", .json = "renamed24" },
+            .{ .field = "wide_message_field_number_27_x", .json = "renamed27" },
+            .{ .field = "wide_message_field_number_30_x", .json = "renamed30" },
+            .{ .field = "wide_message_field_number_33_x", .json = "renamed33" },
+            .{ .field = "wide_message_field_number_36_x", .json = "renamed36" },
+            .{ .field = "wide_message_field_number_39_x", .json = "renamed39" },
+            .{ .field = "wide_message_field_number_42_x", .json = "renamed42" },
+            .{ .field = "wide_message_field_number_45_x", .json = "renamed45" },
+            .{ .field = "wide_message_field_number_48_x", .json = "renamed48" },
+            .{ .field = "wide_message_field_number_51_x", .json = "renamed51" },
+            .{ .field = "wide_message_field_number_54_x", .json = "renamed54" },
+            .{ .field = "wide_message_field_number_57_x", .json = "renamed57" },
+        },
+    };
+};
+
+test "wide messages compile and round-trip" {
+    const message: Wide = .{
+        .wide_message_field_number_57_x = "renamed",
+        .wide_message_field_number_58_x = "\xff",
+        .wide_message_field_number_59_x = "plain",
+        .choice = .{ .wide_oneof_member_number_19_xx = "\xff" },
+    };
+    try testing.expectEqual(null, json.findInvalid(message));
+    try testing.expectEqualStrings("wide_message_field_number_59_x", json.findInvalid(Wide{ .wide_message_field_number_59_x = "\xff" }).?);
+
+    const expected =
+        \\{"renamed57":"renamed","wideMessageFieldNumber58X":"/w==","wideMessageFieldNumber59X":"plain","wideOneofMemberNumber19Xx":"/w=="}
+    ;
+    const text = try json.encodeAlloc(testing.allocator, message);
+    defer testing.allocator.free(text);
+    try testing.expectEqualStrings(expected, text);
+
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    try testing.expectEqualDeep(message, try json.decode(Wide, arena.allocator(), expected));
+}
+
+test "comptime helpers need no branch quota from their caller" {
+    var renamed: usize = 0;
+    var bytes: usize = 0;
+    inline for (@typeInfo(Wide).@"struct".field_names) |name| {
+        const json_name = comptime json.jsonName(Wide, name);
+        if (std.mem.startsWith(u8, json_name, "renamed")) renamed += 1;
+        if (comptime json.isBytes(Wide, name)) bytes += 1;
+    }
+    try testing.expectEqual(20, renamed);
+    try testing.expectEqual(20, bytes);
 }
