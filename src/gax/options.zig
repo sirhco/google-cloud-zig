@@ -39,6 +39,10 @@ pub const RetryPolicy = struct {
 /// method's default.
 pub const CallOptions = struct {
     /// Limits the whole call: authentication, every attempt, and backoff.
+    ///
+    /// Looking up a host name can overrun it by several seconds on macOS, and
+    /// on Linux in programs that link libc: std then calls getaddrinfo, which
+    /// cannot be cancelled, and the call returns only after that has ended.
     timeout: ?Io.Duration = null,
     retry: ?RetryPolicy = null,
     diagnostics: ?*errors.Diagnostics = null,
@@ -52,6 +56,9 @@ pub const ClientOptions = struct {
     /// Such as "https://secretmanager.googleapis.com", which is the default for
     /// Secret Manager. An "http://" endpoint needs anonymous credentials.
     endpoint: ?[]const u8 = null,
+    /// Limits each call that does not set its own. CallOptions.timeout explains
+    /// why looking up a host name can overrun it on macOS, and on Linux in
+    /// programs that link libc.
     timeout: ?Io.Duration = null,
     retry: ?RetryPolicy = null,
 };
