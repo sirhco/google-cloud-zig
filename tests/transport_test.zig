@@ -171,6 +171,11 @@ test "a time limit during a token refresh ends the call without sending the RPC"
     try testing.expectError(error.DeadlineExceeded, f.call(.{ .timeout = .fromMilliseconds(200) }));
     try testing.expectEqual(2, tokens.requestCount());
     try testing.expectEqual(1, f.server.requestCount());
+
+    // The first token is still valid, so the next call does without a refresh.
+    var recovered = try f.call(.{ .timeout = .fromSeconds(10) });
+    recovered.deinit();
+    try testing.expectEqual(2, tokens.requestCount());
 }
 
 test "an unmatched name is error.InvalidRequest and sends nothing" {
