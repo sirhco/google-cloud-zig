@@ -116,6 +116,7 @@ pub const Model = struct {
             if (wrappedType(method.output) != null) {
                 return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a response is not supported", .{method.output[1..]}));
             }
+            for (method.bindings) |binding| try m.checkFields(name, method.input, binding);
             try m.markReachable(name, method.input);
             if (isLongRunning(method)) {
                 try m.addOperation(name, service.file.package, method.operation_info);
@@ -126,6 +127,42 @@ pub const Model = struct {
         if (service.descriptor.default_host.len == 0) {
             return m.reject(service.full_name, "the service has no google.api.default_host option");
         }
+    }
+
+    /// Checks that gax can read the request fields that "binding" refers to.
+    fn checkFields(m: *Model, method: []const u8, request: []const u8, binding: descriptor.Binding) Error!void {
+        var rest = binding.path;
+        while (std.mem.findScalar(u8, rest, '{')) |open| {
+            rest = rest[open + 1 ..];
+            const path = rest[0 .. std.mem.findAny(u8, rest, "=}") orelse rest.len];
+            if (!m.isStringPath(request, path)) {
+                return m.reject(method, try std.fmt.allocPrint(m.arena, "the path variable {s} is not a string field", .{path}));
+            }
+        }
+        if (binding.body.len == 0 or std.mem.eql(u8, binding.body, "*")) return;
+        const field = m.plainField(request, binding.body);
+        if (field == null or field.?.type != .message or wrappedType(field.?.type_name) != null) {
+            return m.reject(method, try std.fmt.allocPrint(m.arena, "the body {s} is not a message field", .{binding.body}));
+        }
+    }
+
+    /// Returns whether the dotted "path" leads from "message" to a string.
+    fn isStringPath(m: *const Model, message: []const u8, path: []const u8) bool {
+        const dot = std.mem.findScalar(u8, path, '.') orelse {
+            const field = m.plainField(message, path) orelse return false;
+            return (wrappedType(field.type_name) orelse field.type) == .string;
+        };
+        const parent = m.plainField(message, path[0..dot]) orelse return false;
+        return wrappedType(parent.type_name) == null and m.isStringPath(parent.type_name, path[dot + 1 ..]);
+    }
+
+    /// Returns the field if it exists and is neither repeated nor in a oneof.
+    fn plainField(m: *const Model, message: []const u8, name: []const u8) ?descriptor.Field {
+        const container = m.messageNamed(message) orelse return null;
+        for (container.fields) |field| {
+            if (std.mem.eql(u8, field.name, name)) return if (field.repeated or field.oneof_index != null) null else field;
+        }
+        return null;
     }
 
     /// Marks the types inside a long-running operation as reachable. The
@@ -212,13 +249,19 @@ pub const Model = struct {
 
     /// Returns how to page through "method", or null if it is not a List method.
     pub fn pagination(m: *const Model, method: descriptor.Method) ?Pagination {
-        const request = m.messageNamed(method.input) orelse return null;
         const response = m.messageNamed(method.output) orelse return null;
-        if (!hasField(request, "page_size", .int32) or !hasField(request, "page_token", .string) or
-            !hasField(response, "next_page_token", .string)) return null;
+        // A method with a page token but no limit is not a List method.
+        const limit = m.plainField(method.input, "page_size") orelse m.plainField(method.input, "max_results") orelse return null;
+        switch (wrappedType(limit.type_name) orelse limit.type) {
+            .int32, .uint32 => {},
+            else => return null,
+        }
+        for ([_]?descriptor.Field{ m.plainField(method.input, "page_token"), m.plainField(method.output, "next_page_token") }) |token| {
+            if (token == null or token.?.type != .string) return null;
+        }
         var items: ?descriptor.Field = null;
         for (response.fields) |field| {
-            if (field.type != .message or !field.repeated or m.mapEntry(field) != null) continue;
+            if (field.type != .message or !field.repeated or m.mapEntry(field) != null or wrappedType(field.type_name) != null) continue;
             if (items == null or field.number < items.?.number) items = field;
         }
         return .{ .items_field = (items orelse return null).name };
@@ -229,13 +272,6 @@ pub const Model = struct {
         return if (t.kind == .message) t.kind.message else null;
     }
 };
-
-fn hasField(message: *const descriptor.Message, name: []const u8, field_type: descriptor.Field.Type) bool {
-    for (message.fields) |field| {
-        if (std.mem.eql(u8, field.name, name)) return field.type == field_type and !field.repeated;
-    }
-    return false;
-}
 
 pub fn isLongRunning(method: descriptor.Method) bool {
     return std.mem.eql(u8, method.output, ".google.longrunning.Operation");

@@ -119,6 +119,28 @@ test "remaining fields become query parameters" {
         "&since=1970-01-01T00%3A00%3A00Z&pickA=7&" ++ alt, null);
 }
 
+test "optional fields are sent when set, even to zero" {
+    const Optional = struct {
+        name: ?[]const u8 = null,
+        count: ?u32 = null,
+        flag: ?bool = null,
+        text: ?[]const u8 = null,
+        data: ?[]const u8 = null,
+        pub const proto_meta: wkt.Meta = .{ .bytes = &.{"data"} };
+    };
+    const url = "https://x/v1/projects/p/things/t:go?";
+    try expectBoundAs(Optional, get, .{ .name = "projects/p/things/t" }, url ++ alt, null);
+    try expectBoundAs(Optional, get, .{
+        .name = "projects/p/things/t",
+        .count = 0,
+        .flag = false,
+        .text = "",
+        .data = "",
+    }, url ++ "count=0&flag=false&text=&data=&" ++ alt, null);
+    try expectBoundAs(Optional, get, .{ .name = "projects/p/things/t", .data = "\xfb\xff" }, url ++ "data=%2B%2F8%3D&" ++ alt, null);
+    try expectInvalidAs(Optional, get, .{ .count = 1 }, "name like");
+}
+
 test "repeated messages cannot be query parameters" {
     try expectInvalid(get, .{ .name = "projects/p/things/t", .things = &.{.{}} }, "query parameter");
 }

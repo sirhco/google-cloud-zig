@@ -10,7 +10,20 @@ fn expectRejected(bindings: []const descriptor.Binding, expected: []const u8) !v
         .name = "a.proto",
         .package = "a",
         .syntax = "proto3",
-        .messages = &.{.{ .name = "M" }},
+        .messages = &.{
+            .{ .name = "M", .fields = &.{
+                .{ .name = "name", .number = 1, .type = .string },
+                .{ .name = "other", .number = 2, .type = .string, .optional = true },
+                .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.M" },
+                .{ .name = "wrapped", .number = 4, .type = .message, .type_name = ".google.protobuf.StringValue" },
+                .{ .name = "id", .number = 5, .type = .int64 },
+                .{ .name = "wrapped_id", .number = 6, .type = .message, .type_name = ".google.protobuf.Int64Value" },
+                .{ .name = "names", .number = 7, .type = .string, .repeated = true },
+                .{ .name = "children", .number = 8, .type = .message, .type_name = ".a.M", .repeated = true },
+                .{ .name = "picked", .number = 9, .type = .string, .oneof_index = 0 },
+                .{ .name = "picked_child", .number = 10, .type = .message, .type_name = ".a.M", .oneof_index = 0 },
+            }, .oneofs = &.{.{ .name = "choice" }} },
+        },
         .services = &.{.{
             .name = "S",
             .methods = &.{.{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = bindings }},
@@ -33,6 +46,78 @@ test "HTTP rules that gax.Method cannot express are rejected" {
     for ([_][]const u8{ "/v1/{name=**}", "/v1/{name=a/*/**}:go", "/v1/{name=a/**}/{other=**}" }) |path| {
         try expectRejected(&.{.{ .verb = "GET", .path = path }}, "a.S: the service has no google.api.default_host option");
     }
+}
+
+const accepted = "a.S: the service has no google.api.default_host option";
+
+test "a path variable must be a string field" {
+    for ([_][]const u8{ "name", "other", "wrapped", "child.name", "child.child.wrapped" }) |field| {
+        try expectPathField(field, accepted);
+    }
+    for ([_][]const u8{
+        "id",                "wrapped_id", "names",         "picked", "child", "gone", "child.id", "children.name",
+        "picked_child.name", "name.name",  "wrapped.value",
+    }) |field| {
+        var buffer: [128]u8 = undefined;
+        try expectPathField(field, try std.fmt.bufPrint(&buffer, "a.S.Get: the path variable {s} is not a string field", .{field}));
+    }
+}
+
+fn expectPathField(field: []const u8, expected: []const u8) !void {
+    inline for (.{ "/v1/{{{s}}}", "/v1/{{name}}/{{{s}=a/*}}:go" }) |format| {
+        var buffer: [128]u8 = undefined;
+        const path = try std.fmt.bufPrint(&buffer, format, .{field});
+        try expectRejected(&.{ .{ .verb = "GET", .path = "/v1/a" }, .{ .verb = "GET", .path = path } }, expected);
+    }
+}
+
+test "a body must be the whole request or a message field" {
+    for ([_][]const u8{ "", "*", "child" }) |body| {
+        try expectRejected(&.{.{ .verb = "POST", .path = "/v1/a", .body = body }}, accepted);
+    }
+    for ([_][]const u8{ "name", "wrapped", "wrapped_id", "children", "picked_child", "gone" }) |body| {
+        var buffer: [128]u8 = undefined;
+        const expected = try std.fmt.bufPrint(&buffer, "a.S.Get: the body {s} is not a message field", .{body});
+        try expectRejected(&.{.{ .verb = "POST", .path = "/v1/a", .body = body }}, expected);
+    }
+}
+
+/// Returns the items field of a method with these fields.
+fn itemsField(request: []const descriptor.Field, response: []const descriptor.Field) !?[]const u8 {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const files = [_]descriptor.File{.{ .name = "a.proto", .package = "a", .syntax = "proto3", .messages = &.{
+        .{ .name = "Request", .fields = request },
+        .{ .name = "Response", .fields = response },
+    } }};
+    const m: model.Model = try .init(arena.allocator(), &files);
+    const paging = m.pagination(.{ .name = "List", .input = ".a.Request", .output = ".a.Response" }) orelse return null;
+    return paging.items_field;
+}
+
+test "List methods are found by their fields" {
+    const token: descriptor.Field = .{ .name = "page_token", .number = 1, .type = .string };
+    const size: descriptor.Field = .{ .name = "page_size", .number = 2, .type = .int32 };
+    const next: descriptor.Field = .{ .name = "next_page_token", .number = 1, .type = .string };
+    const things: descriptor.Field = .{ .name = "things", .number = 3, .type = .message, .type_name = ".a.Request", .repeated = true };
+    const warnings: descriptor.Field = .{ .name = "warnings", .number = 2, .type = .message, .type_name = ".google.protobuf.StringValue", .repeated = true };
+    try testing.expectEqualStrings("things", (try itemsField(&.{ token, size }, &.{ next, warnings, things })).?);
+    try testing.expectEqual(null, try itemsField(&.{ token, size }, &.{ next, warnings }));
+    try testing.expectEqual(null, try itemsField(&.{token}, &.{ next, things }));
+
+    // BigQuery uses max_results, which is often a wrapper.
+    for ([_]descriptor.Field{
+        .{ .name = "max_results", .number = 2, .type = .int32 },
+        .{ .name = "max_results", .number = 2, .type = .uint32 },
+        .{ .name = "max_results", .number = 2, .type = .message, .type_name = ".google.protobuf.UInt32Value" },
+        .{ .name = "page_size", .number = 2, .type = .message, .type_name = ".google.protobuf.Int32Value" },
+    }) |limit| try testing.expectEqualStrings("things", (try itemsField(&.{ token, limit }, &.{ next, things })).?);
+    try testing.expectEqual(null, try itemsField(&.{ token, .{ .name = "max_results", .number = 2, .type = .string } }, &.{ next, things }));
+
+    // The pager cannot set a token inside a oneof.
+    var picked = token;
+    picked.oneof_index = 0;
+    try testing.expectEqual(null, try itemsField(&.{ picked, size }, &.{ next, things }));
 }
 
 test "a request that is a well-known type is rejected, except Empty" {
