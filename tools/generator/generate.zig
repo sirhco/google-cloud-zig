@@ -14,6 +14,8 @@ pub const Service = struct {
     module: []const u8,
     /// The text of its gRPC service config.
     config: []const u8,
+    /// Files that must be in the descriptor set.
+    proto_files: []const []const u8 = &.{},
 };
 
 pub const File = struct {
@@ -39,6 +41,9 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, services: []const 
 
     const inputs = try arena.alloc(writer.ServiceInput, services.len);
     for (inputs, services) |*input, requested| {
+        for (requested.proto_files) |name| {
+            if (!contains(files, name)) return m.reject(name, "not in the descriptor set; add it to proto_files in build.zig");
+        }
         const service = try m.findService(requested.name);
         const module = try writer.moduleName(arena, service.file.package);
         if (!std.mem.eql(u8, module, requested.module)) {
@@ -62,10 +67,7 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, services: []const 
         std.mem.replaceScalar(u8, path[0..package.len], '.', '/');
         output.* = .{
             .path = path,
-            .source = writer.writePackage(&m, package, in_package.items) catch |err| switch (err) {
-                error.OutOfMemory => |e| return e,
-                error.InvalidOutput => return m.reject(package, "the generated code does not parse"),
-            },
+            .source = try writer.writePackage(&m, package, in_package.items),
         };
     }
     return outputs;
@@ -82,4 +84,9 @@ fn methodSettings(m: *model.Model, service: model.Service, text: []const u8) Err
             return m.reject(service.full_name, "the gRPC service config has a malformed duration");
     }
     return settings;
+}
+
+fn contains(files: []const descriptor.File, name: []const u8) bool {
+    for (files) |file| if (std.mem.eql(u8, file.name, name)) return true;
+    return false;
 }

@@ -17,6 +17,13 @@ pub const Type = struct {
     parent: ?*Type,
     kind: union(enum) { message: *const descriptor.Message, @"enum": *const descriptor.Enum },
     reachable: bool = false,
+    /// Whether a reachable type is nested inside. If the message is not
+    /// reachable itself, only its nested types are generated.
+    holds_reachable: bool = false,
+
+    pub fn isGenerated(t: *const Type) bool {
+        return t.reachable or t.holds_reachable;
+    }
 };
 
 pub const Service = struct {
@@ -105,6 +112,9 @@ pub const Model = struct {
             try m.markReachable(name, method.input);
             try m.markReachable(name, method.output);
         }
+        if (service.descriptor.default_host.len == 0) {
+            return m.reject(service.full_name, "the service has no google.api.default_host option");
+        }
     }
 
     fn requireProto3(m: *Model, file: *const descriptor.File) Error!void {
@@ -120,8 +130,8 @@ pub const Model = struct {
         if (t.reachable) return;
         t.reachable = true;
         try m.requireProto3(t.file);
-        // A nested type is declared inside its parent, so the parent is needed too.
-        if (t.parent) |parent| try m.markReachable(used_by, parent.full_name);
+        var parent = t.parent;
+        while (parent) |p| : (parent = p.parent) p.holds_reachable = true;
         if (t.kind != .message) return;
         for (t.kind.message.fields) |field| {
             const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ t.full_name[1..], field.name });

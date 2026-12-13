@@ -1,7 +1,7 @@
 .{
     .services = .{
         .{
-            .proto_files = .{},
+            .proto_files = .{ "shared.proto", "library.proto" },
             .service = "golden.library.v1.Library",
             .service_config = "library_config.json",
             .module = "golden_library_v1",

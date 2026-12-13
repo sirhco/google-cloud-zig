@@ -22,6 +22,8 @@ pub const Message = struct {
     fields: []const Field = &.{},
     messages: []const Message = &.{},
     enums: []const Enum = &.{},
+    /// Includes the synthetic oneofs of fields marked "optional", which no
+    /// field's oneof_index refers to.
     oneofs: []const Oneof = &.{},
     is_map_entry: bool = false,
 };

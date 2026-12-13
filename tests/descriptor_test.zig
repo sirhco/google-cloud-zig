@@ -7,6 +7,11 @@ fn findFile(files: []const descriptor.File, name: []const u8) !descriptor.File {
     return error.FileNotFound;
 }
 
+fn findField(message: descriptor.Message, name: []const u8) !descriptor.Field {
+    for (message.fields) |field| if (std.mem.eql(u8, field.name, name)) return field;
+    return error.FieldNotFound;
+}
+
 test "decodes messages, fields, comments and options" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
@@ -23,20 +28,15 @@ test "decodes messages, fields, comments and options" {
     try testing.expectEqualStrings(" On the shelf.\n", book.enums[0].values[1].comment);
     try testing.expectEqualStrings(" A chapter.\n", book.messages[0].comment);
 
-    for (book.fields) |field| {
-        if (std.mem.eql(u8, field.name, "pages")) {
-            try testing.expect(field.optional);
-            try testing.expectEqual(null, field.oneof_index);
-            try testing.expectEqual(.int64, field.type);
-        } else if (std.mem.eql(u8, field.name, "isbn")) {
-            try testing.expectEqualStrings("ISBN", field.json_name);
-        } else if (std.mem.eql(u8, field.name, "bundle")) {
-            try testing.expectEqual(0, field.oneof_index);
-            try testing.expectEqualStrings(".golden.library.v1.Book", field.type_name);
-        } else if (std.mem.eql(u8, field.name, "chapters")) {
-            try testing.expect(field.repeated);
-        }
-    }
+    const pages = try findField(book, "pages");
+    try testing.expect(pages.optional);
+    try testing.expectEqual(null, pages.oneof_index);
+    try testing.expectEqual(.int64, pages.type);
+    try testing.expectEqualStrings("ISBN", (try findField(book, "isbn")).json_name);
+    const bundle = try findField(book, "bundle");
+    try testing.expectEqual(0, bundle.oneof_index);
+    try testing.expectEqualStrings(".golden.library.v1.Book", bundle.type_name);
+    try testing.expect((try findField(book, "chapters")).repeated);
     var map_entries: usize = 0;
     for (book.messages) |nested| map_entries += @intFromBool(nested.is_map_entry);
     try testing.expectEqual(2, map_entries);

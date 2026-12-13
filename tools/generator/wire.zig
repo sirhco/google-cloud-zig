@@ -42,6 +42,7 @@ pub const Reader = struct {
         if (r.rest.len == 0) return null;
         const tag = try r.varint();
         const number = std.math.cast(u29, tag >> 3) orelse return error.InvalidProtobuf;
+        if (number == 0) return error.InvalidProtobuf;
         const value: Field.Value = switch (@as(u3, @truncate(tag))) {
             0 => .{ .varint = try r.varint() },
             1 => .{ .fixed64 = std.mem.readInt(u64, (try r.take(8))[0..8], .little) },

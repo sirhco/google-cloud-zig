@@ -18,7 +18,7 @@ test "reads negative int32 values" {
 }
 
 test "rejects truncated and malformed input" {
-    for ([_][]const u8{ "\x08", "\x08\x80", "\x12\x05hi", "\x0b", "\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01" }) |bytes| {
+    for ([_][]const u8{ "\x08", "\x08\x80", "\x12\x05hi", "\x0b", "\x00\x01", "\x08\xff\xff\xff\xff\xff\xff\xff\xff\xff\xff\x01" }) |bytes| {
         var r: Reader = .init(bytes);
         try std.testing.expectError(error.InvalidProtobuf, r.next());
     }
