@@ -69,7 +69,9 @@ pub fn Pager(
             var page = try pager.transport.call(Page, method, pager.request, pager.options);
             errdefer page.deinit();
             const gpa = pager.transport.gpa;
-            const token: ?[]u8 = if (page.value.next_page_token.len > 0) try gpa.dupe(u8, page.value.next_page_token) else null;
+            // Some services declare their tokens as optional fields.
+            const next: []const u8 = @as(?[]const u8, page.value.next_page_token) orelse "";
+            const token: ?[]u8 = if (next.len > 0) try gpa.dupe(u8, next) else null;
             if (pager.token) |old| gpa.free(old);
             pager.token = token;
             pager.request.page_token = token orelse "";
