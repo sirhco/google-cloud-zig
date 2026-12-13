@@ -3,7 +3,7 @@ syntax = "proto3";
 package golden.reject.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/struct.proto";
+import "google/protobuf/wrappers.proto";
 
 service Service {
   rpc Get(Request) returns (Reply) {
@@ -15,7 +15,7 @@ service Service {
 
 message Request {
   string name = 1;
-  google.protobuf.Struct extra = 2;
+  google.protobuf.Int64Value extra = 2;
 }
 
 message Reply {}

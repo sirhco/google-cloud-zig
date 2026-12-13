@@ -37,7 +37,11 @@ pub fn encodeExcludingAlloc(gpa: Allocator, message: anytype, exclude: []const [
     var out: std.Io.Writer.Allocating = .init(gpa);
     defer out.deinit();
     var jw: Stringify = .{ .writer = &out.writer };
-    writeMessage(&jw, message, exclude, null) catch return error.OutOfMemory;
+    if (comptime isFreeform(@TypeOf(message))) {
+        writeFreeform(&jw, message) catch return error.OutOfMemory;
+    } else {
+        writeMessage(&jw, message, exclude, null) catch return error.OutOfMemory;
+    }
     return out.toOwnedSlice();
 }
 
@@ -54,6 +58,14 @@ pub fn decode(comptime T: type, arena: Allocator, text: []const u8) DecodeError!
         else => return error.InvalidProtoJson,
     };
     return readValue(T, arena, value, false);
+}
+
+/// Decodes a google.protobuf.Any that holds a T. All memory comes from "arena".
+pub fn decodeAny(comptime T: type, arena: Allocator, any: types.Any) DecodeError!T {
+    if (T != types.Struct) return decode(T, arena, any.json);
+    // A type with a JSON form of its own is in a member next to "@type".
+    const Holder = struct { value: ?T = null };
+    return (try decode(Holder, arena, any.json)).value orelse .{};
 }
 
 /// Returns the JSON name of proto field "name" in T.
@@ -89,10 +101,15 @@ pub fn isStringLike(comptime T: type) bool {
     return T == types.Timestamp or T == types.Duration or T == types.FieldMask;
 }
 
+/// Returns whether T holds free-form JSON.
+pub fn isFreeform(comptime T: type) bool {
+    return T == types.Struct or T == types.Value or T == types.ListValue;
+}
+
 /// Returns whether T is an optional tagged union, which represents a oneof.
 pub fn isOneof(comptime T: type) bool {
     return switch (@typeInfo(T)) {
-        .optional => |info| @typeInfo(info.child) == .@"union",
+        .optional => |info| @typeInfo(info.child) == .@"union" and info.child != types.Value,
         else => false,
     };
 }
@@ -141,6 +158,7 @@ fn findInvalidValue(value: anytype, name: []const u8, comptime bytes: bool) ?[]c
             if (comptime isStringLike(T)) return if (value.isValid()) null else name;
             return if (T == types.Any) null else findInvalid(value);
         },
+        .@"union" => return if (value.isValid()) null else name, // Only Value: oneofs are handled by findInvalid.
         else => return null,
     }
 }
@@ -275,7 +293,8 @@ fn writeValue(
             try jw.write(value);
         },
         .bool => try jw.write(value),
-        .@"enum" => try jw.write(@as(i32, @backingInt(value))),
+        .@"enum" => if (T == types.NullValue) try jw.write(null) else try jw.write(@as(i32, @backingInt(value))),
+        .@"union" => try writeFreeform(jw, value), // Only Value: oneofs are handled by writeMessage.
         .pointer => |info| switch (info.size) {
             .one => try writeMessage(jw, value.*, exclude, path),
             .slice => if (T != []const u8) {
@@ -309,6 +328,31 @@ fn writeValue(
             try jw.print("{s}", .{value.json});
         } else try writeMessage(jw, value, exclude, path),
         else => @compileError("unsupported field type " ++ @typeName(T)),
+    }
+}
+
+/// Writes a Struct, Value or ListValue.
+fn writeFreeform(jw: *Stringify, value: anytype) Stringify.Error!void {
+    switch (@TypeOf(value)) {
+        types.Struct => {
+            try jw.beginObject();
+            for (value.entries) |entry| {
+                try jw.objectField(entry.key);
+                try writeFreeform(jw, entry.value);
+            }
+            try jw.endObject();
+        },
+        types.ListValue => {
+            try jw.beginArray();
+            for (value) |item| try writeFreeform(jw, item);
+            try jw.endArray();
+        },
+        types.Value => switch (value) {
+            .null => try jw.write(null),
+            inline .number, .string, .bool => |scalar| try jw.write(scalar),
+            inline .list, .object => |nested| try writeFreeform(jw, nested),
+        },
+        else => comptime unreachable,
     }
 }
 
@@ -346,21 +390,26 @@ fn readMessage(comptime T: type, arena: Allocator, value: Value) DecodeError!T {
             const U = @typeInfo(F).optional.child;
             const members = @typeInfo(U).@"union";
             inline for (members.field_names, members.field_types) |member, M| {
-                if (lookup(object, comptime jsonName(U, member), member)) |found| {
+                if (lookup(M, object, comptime jsonName(U, member), member)) |found| {
                     if (@field(message, name) != null) return error.InvalidProtoJson;
                     @field(message, name) = @unionInit(U, member, try readValue(M, arena, found, comptime isBytes(U, member)));
                 }
             }
-        } else if (lookup(object, comptime jsonName(T, name), name)) |found| {
+        } else {
             const V = if (@typeInfo(F) == .optional) @typeInfo(F).optional.child else F;
-            @field(message, name) = try readValue(V, arena, found, comptime isBytes(T, name));
+            if (lookup(V, object, comptime jsonName(T, name), name)) |found| {
+                @field(message, name) = try readValue(V, arena, found, comptime isBytes(T, name));
+            }
         }
     }
     return message;
 }
 
-fn lookup(object: std.json.ObjectMap, json_name: []const u8, proto_name: []const u8) ?Value {
+/// Returns the JSON for a field of type T, or null if it is not set. JSON's null
+/// means that too, unless T has a null of its own.
+fn lookup(comptime T: type, object: std.json.ObjectMap, json_name: []const u8, proto_name: []const u8) ?Value {
     const found = object.get(json_name) orelse object.get(proto_name) orelse return null;
+    if (T == types.Value or T == types.NullValue) return found;
     return if (found == .null) null else found;
 }
 
@@ -369,7 +418,8 @@ fn readValue(comptime T: type, arena: Allocator, value: Value, comptime bytes: b
         .int => return readInt(T, value),
         .float => return readFloat(T, value),
         .bool => return if (value == .bool) value.bool else error.InvalidProtoJson,
-        .@"enum" => return readEnum(T, value),
+        .@"enum" => return if (T == types.NullValue) readNull(value) else readEnum(T, value),
+        .@"union" => return readFreeform(arena, value),
         .pointer => |info| switch (info.size) {
             .one => {
                 const child = try arena.create(info.child);
@@ -412,6 +462,29 @@ fn readValue(comptime T: type, arena: Allocator, value: Value, comptime bytes: b
         },
         else => @compileError("unsupported field type " ++ @typeName(T)),
     }
+}
+
+fn readFreeform(arena: Allocator, value: Value) DecodeError!types.Value {
+    return switch (value) {
+        .null => .null,
+        .bool => |flag| .{ .bool = flag },
+        .string => |text| .{ .string = text },
+        .array => .{ .list = try readValue(types.ListValue, arena, value, false) },
+        .object => .{ .object = try readValue(types.Struct, arena, value, false) },
+        .number_string => .{ .number = try readFloat(f64, value) },
+        .integer, .float => unreachable, // decode does not parse numbers.
+    };
+}
+
+/// Accepts the forms of other enums too, since a service may use them here.
+fn readNull(value: Value) DecodeError!types.NullValue {
+    const is_null = switch (value) {
+        .null => true,
+        .string => |text| std.mem.eql(u8, text, "NULL_VALUE"),
+        .number_string => try readInt(i32, value) == 0,
+        else => false,
+    };
+    return if (is_null) .null_value else error.InvalidProtoJson;
 }
 
 fn numberText(value: Value) ?[]const u8 {

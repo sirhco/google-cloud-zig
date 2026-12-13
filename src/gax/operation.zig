@@ -150,7 +150,7 @@ pub fn Operation(
             next.arena.child_allocator = operation.transport.safe.allocator();
             errdefer next.deinit();
             const metadata: ?Metadata = if (next.value.metadata) |any|
-                wkt.json.decode(Metadata, next.arena.allocator(), any.json) catch |err| switch (err) {
+                wkt.json.decodeAny(Metadata, next.arena.allocator(), any) catch |err| switch (err) {
                     error.OutOfMemory => |e| return e,
                     error.InvalidProtoJson => return operation.invalid(report, "the operation's metadata is not valid ProtoJSON"),
                 }
@@ -183,7 +183,7 @@ pub fn Operation(
             if (Result == wkt.Empty) return;
             var arena: std.heap.ArenaAllocator = .init(operation.transport.safe.allocator());
             errdefer arena.deinit();
-            const value = wkt.json.decode(Result, arena.allocator(), any.json) catch |err| switch (err) {
+            const value = wkt.json.decodeAny(Result, arena.allocator(), any) catch |err| switch (err) {
                 error.OutOfMemory => |e| return e,
                 error.InvalidProtoJson => return operation.invalid(report, "the operation's result is not valid ProtoJSON"),
             };

@@ -125,7 +125,7 @@ pub const Model = struct {
             return m.reject(method, "the method has no google.longrunning.operation_info");
         }
         for ([_][]const u8{ info.response_type, info.metadata_type }) |name| {
-            if (std.mem.startsWith(u8, name, "google.protobuf.") and !std.mem.eql(u8, name, "google.protobuf.Empty")) {
+            if (std.mem.startsWith(u8, name, "google.protobuf.") and operationWellKnown(name) == null) {
                 return m.reject(method, try std.fmt.allocPrint(m.arena, "operation_info: {s} is not supported", .{name}));
             }
             const full_name = try m.operationType(package, name) orelse
@@ -137,8 +137,7 @@ pub const Model = struct {
     /// Returns the fully qualified name of the message that operation_info
     /// calls "name" in a proto of "package".
     pub fn operationType(m: *const Model, package: []const u8, name: []const u8) Allocator.Error!?[]const u8 {
-        // Its file need not be imported.
-        if (std.mem.eql(u8, name, "google.protobuf.Empty")) return ".google.protobuf.Empty";
+        if (operationWellKnown(name)) |full_name| return full_name;
         const relative = try std.fmt.allocPrint(m.arena, ".{s}.{s}", .{ package, name });
         if (m.messageNamed(relative) != null) return relative;
         const absolute = relative[package.len + 1 ..];
@@ -232,11 +231,20 @@ pub fn isLongRunning(method: descriptor.Method) bool {
     return std.mem.eql(u8, method.output, ".google.longrunning.Operation");
 }
 
+/// Returns the fully qualified name of a well-known type that an operation may
+/// hold. Its file need not be imported.
+fn operationWellKnown(name: []const u8) ?[]const u8 {
+    for ([_][]const u8{ ".google.protobuf.Empty", ".google.protobuf.Struct" }) |full_name| {
+        if (std.mem.eql(u8, name, full_name[1..])) return full_name;
+    }
+    return null;
+}
+
 /// Returns the name in the wkt module of a supported well-known type.
 pub fn wellKnown(type_name: []const u8) ?[]const u8 {
     const prefix = ".google.protobuf.";
     if (!std.mem.startsWith(u8, type_name, prefix)) return null;
-    for ([_][]const u8{ "Any", "Duration", "Empty", "FieldMask", "Timestamp" }) |name| {
+    for ([_][]const u8{ "Any", "Duration", "Empty", "FieldMask", "ListValue", "NullValue", "Struct", "Timestamp", "Value" }) |name| {
         if (std.mem.eql(u8, type_name[prefix.len..], name)) return name;
     }
     return null;

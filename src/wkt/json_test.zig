@@ -300,6 +300,153 @@ test "bad integer map keys are rejected" {
     }
 }
 
+const Freeform = struct {
+    object: ?types.Struct = null,
+    value: ?types.Value = null,
+    list: ?types.ListValue = null,
+    objects: []const types.Struct = &.{},
+    values: []const types.Value = &.{},
+    lists: []const types.ListValue = &.{},
+    value_map: types.Map(types.Value) = .{},
+    object_map: types.Map(types.Struct) = .{},
+    nothing: types.NullValue = .null_value,
+    choice: ?ChoiceOneof = null,
+
+    const ChoiceOneof = union(enum) { pick_null: types.NullValue, pick_value: types.Value, pick_text: []const u8 };
+};
+
+/// Encodes to exactly "text", and "text" decodes to an equal message.
+fn expectFreeform(text: []const u8, message: Freeform) !void {
+    try testing.expectEqual(null, json.findInvalid(message));
+    const encoded = try json.encodeAlloc(testing.allocator, message);
+    defer testing.allocator.free(encoded);
+    try testing.expectEqualStrings(text, encoded);
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    try testing.expectEqualDeep(message, try json.decode(Freeform, arena.allocator(), text));
+}
+
+test "free-form values of every kind, at any depth" {
+    try expectFreeform(
+        \\{"object":{"none":null,"n":-1.5,"s":"a\"b","yes":true,"no":false,"list":[1,[],{}],"nested":{"k":{"deep":"er"}}}}
+    , .{ .object = .{ .entries = &.{
+        .{ .key = "none", .value = .null },
+        .{ .key = "n", .value = .{ .number = -1.5 } },
+        .{ .key = "s", .value = .{ .string = "a\"b" } },
+        .{ .key = "yes", .value = .{ .bool = true } },
+        .{ .key = "no", .value = .{ .bool = false } },
+        .{ .key = "list", .value = .{ .list = &.{ .{ .number = 1 }, .{ .list = &.{} }, .{ .object = .{} } } } },
+        .{ .key = "nested", .value = .{ .object = .{ .entries = &.{
+            .{ .key = "k", .value = .{ .object = .{ .entries = &.{.{ .key = "deep", .value = .{ .string = "er" } }} } } },
+        } } } },
+    } } });
+}
+
+test "free-form fields can be repeated, in maps and in oneofs" {
+    try expectFreeform(
+        \\{"objects":[{},{"a":1}],"values":[null,"x"],"lists":[[],[null]],"valueMap":{"v":null},"objectMap":{"o":{}},"pickValue":false}
+    , .{
+        .objects = &.{ .{}, .{ .entries = &.{.{ .key = "a", .value = .{ .number = 1 } }} } },
+        .values = &.{ .null, .{ .string = "x" } },
+        .lists = &.{ &.{}, &.{.null} },
+        .value_map = .{ .entries = &.{.{ .key = "v", .value = .null }} },
+        .object_map = .{ .entries = &.{.{ .key = "o", .value = .{} }} },
+        .choice = .{ .pick_value = .{ .bool = false } },
+    });
+}
+
+test "an unset free-form field differs from an empty or null one" {
+    try expectFreeform("{}", .{});
+    try expectFreeform(
+        \\{"object":{},"value":null,"list":[]}
+    , .{ .object = .{}, .value = .null, .list = &.{} });
+    try expectFreeform("{\"pickNull\":null}", .{ .choice = .{ .pick_null = .null_value } });
+    try expectFreeform("{\"pickValue\":null}", .{ .choice = .{ .pick_value = .null } });
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    // Null is a value only for Value and NullValue.
+    try testing.expectEqualDeep(Freeform{}, try json.decode(Freeform, arena.allocator(),
+        \\{"object":null,"list":null,"objects":null,"nothing":null,"pickText":null}
+    ));
+    for ([_][]const u8{ "null", "\"NULL_VALUE\"", "0" }) |text| {
+        const message = try std.fmt.allocPrint(arena.allocator(), "{{\"pickNull\":{s}}}", .{text});
+        try testing.expectEqual(.null_value, (try json.decode(Freeform, arena.allocator(), message)).choice.?.pick_null);
+    }
+}
+
+test "bad free-form values are rejected" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    for ([_][]const u8{
+        "{\"object\":[]}",   "{\"object\":1}",       "{\"list\":{}}",                          "{\"list\":null,\"lists\":[null]}",
+        "{\"value\":1e999}", "{\"objects\":[null]}", "{\"pickNull\":\"null\"}",                "{\"pickNull\":1}",
+        "{\"pickNull\":{}}", "{\"value\":}",         "{\"pickNull\":null,\"pickText\":\"a\"}",
+    }) |text| {
+        errdefer std.debug.print("input: {s}\n", .{text});
+        try testing.expectError(error.InvalidProtoJson, json.decode(Freeform, arena.allocator(), text));
+    }
+}
+
+/// Holds "text" or a number inside "levels" lists.
+fn nestedValue(arena: std.mem.Allocator, levels: usize) !types.Value {
+    var value: types.Value = .{ .number = 1 };
+    for (0..levels) |_| {
+        const items = try arena.alloc(types.Value, 1);
+        items[0] = value;
+        value = .{ .list = items };
+    }
+    return value;
+}
+
+test "free-form values that JSON cannot represent are found" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    for ([_]types.Value{
+        .{ .number = std.math.nan(f64) },
+        .{ .number = std.math.inf(f64) },
+        .{ .number = -std.math.inf(f64) },
+        .{ .string = "\xff" },
+        .{ .object = .{ .entries = &.{.{ .key = "\xff", .value = .null }} } },
+        .{ .object = .{ .entries = &.{.{ .key = "k", .value = .{ .string = "\xff" } }} } },
+        try nestedValue(arena.allocator(), 101),
+        try nestedValue(arena.allocator(), 100_000),
+    }) |bad| {
+        try testing.expect(!bad.isValid());
+        try testing.expectEqualStrings("value", json.findInvalid(Freeform{ .value = bad }).?);
+        try testing.expectEqualStrings("list", json.findInvalid(Freeform{ .list = &.{ .null, bad } }).?);
+        try testing.expectEqualStrings("object", json.findInvalid(Freeform{ .object = .{ .entries = &.{.{ .key = "k", .value = bad }} } }).?);
+    }
+    // The deepest value that is accepted can also be encoded.
+    const message: Freeform = .{ .value = try nestedValue(arena.allocator(), 100) };
+    try testing.expectEqual(null, json.findInvalid(message));
+    _ = try json.encodeAlloc(arena.allocator(), message);
+}
+
+test "free-form values can be the whole text" {
+    const object: types.Struct = .{ .entries = &.{.{ .key = "a", .value = .null }} };
+    inline for (.{ object, types.Value{ .object = object }, types.Struct{}, @as(types.ListValue, &.{.null}) }, .{ "{\"a\":null}", "{\"a\":null}", "{}", "[null]" }) |value, text| {
+        const encoded = try json.encodeAlloc(testing.allocator, value);
+        defer testing.allocator.free(encoded);
+        try testing.expectEqualStrings(text, encoded);
+        var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+        defer arena.deinit();
+        try testing.expectEqualDeep(value, try json.decode(@TypeOf(value), arena.allocator(), text));
+    }
+}
+
+test "decodeAny reads a Struct from its value member" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const object = try json.decodeAny(types.Struct, arena.allocator(), .{ .json =
+        \\{"@type":"type.googleapis.com/google.protobuf.Struct","value":{"a":"b"}}
+    });
+    try testing.expectEqual(1, object.entries.len);
+    try testing.expectEqualStrings("b", object.get("a").?.string);
+    try testing.expectEqual(0, (try json.decodeAny(types.Struct, arena.allocator(), .{})).entries.len);
+    const child = try json.decodeAny(Child, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"name\":\"n\"}" });
+    try testing.expectEqualStrings("n", child.name);
+}
+
 test "well-known types" {
     try expectRoundTrip(
         \\{"createTime":"1970-01-01T00:00:01Z","ttl":"3600s","mask":"labels,versionAliases","details":[{"@type":"t","n":1}]}

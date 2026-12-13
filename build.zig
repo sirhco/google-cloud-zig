@@ -53,7 +53,7 @@ const reject_cases = [_]RejectCase{
     .{ .name = "reject_operation", .message = "golden.reject.v1.Service.Start: the method has no google.longrunning.operation_info" },
     .{ .name = "reject_no_http", .message = "golden.reject.v1.Service.Get: the method has no google.api.http rule" },
     .{ .name = "reject_map_key", .message = "golden.reject.v1.Request.by_flag: only maps with string or integer keys are supported" },
-    .{ .name = "reject_struct", .message = "golden.reject.v1.Request.extra: google.protobuf.Struct is not supported" },
+    .{ .name = "reject_wrapper", .message = "golden.reject.v1.Request.extra: google.protobuf.Int64Value is not supported" },
     .{ .name = "reject_proto2", .message = "reject_proto2.proto: only proto3 files are supported" },
     .{ .name = "reject_proto2_message", .message = "legacy.proto: only proto3 files are supported" },
 };

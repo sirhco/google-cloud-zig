@@ -201,6 +201,19 @@ test "an operation without a result waits for nothing" {
     }
 }
 
+test "free-form metadata and results are read from their value member" {
+    const prefix = "{\"@type\":\"type.googleapis.com/google.protobuf.Struct\",\"value\":";
+    var f: Fixture = try .init(&.{.{ .body = "{\"name\":\"operations/a\",\"done\":true,\"metadata\":" ++ prefix ++ "{\"step\":2}}," ++
+        "\"response\":" ++ prefix ++ "{\"title\":\"Zig\"}}}" }}, null);
+    defer f.deinit();
+    var operation: gax.Operation(wkt.Struct, wkt.Struct, get_operation) = try .fromName(&f.transport, "operations/a");
+    defer operation.deinit();
+    var result = try operation.wait(f.waitOptions());
+    defer result.deinit();
+    try testing.expectEqual(2, operation.metadata.?.get("step").?.number);
+    try testing.expectEqualStrings("Zig", result.value.get("title").?.string);
+}
+
 test "poll checks once and keeps the latest metadata" {
     var f: Fixture = try .init(&.{
         .{ .body = running },

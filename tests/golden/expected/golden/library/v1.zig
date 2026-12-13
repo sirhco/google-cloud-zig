@@ -74,6 +74,18 @@ pub const Library = struct {
         return .fromName(&client.transport, name);
     }
 
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn sortShelf(client: *Library, request: _root.ClearShelfRequest, options: gax.CallOptions) gax.Error!SortShelfOperation {
+        return .start(&client.transport, methods.sort_shelf, request, options);
+    }
+
+    pub const SortShelfOperation = gax.Operation(wkt.Struct, wkt.Struct, methods.get_operation);
+
+    /// Continues an operation that sortShelf started, from its name.
+    pub fn sortShelfOperation(client: *Library, name: []const u8) std.mem.Allocator.Error!SortShelfOperation {
+        return .fromName(&client.transport, name);
+    }
+
     /// The HTTP mapping and default settings of each method.
     pub const methods = struct {
         pub const list_books: gax.Method = .{
@@ -124,6 +136,14 @@ pub const Library = struct {
             },
             .timeout = .fromMilliseconds(30000),
         };
+        pub const sort_shelf: gax.Method = .{
+            .name = "SortShelf",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*}:sort", .body = .all },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
         pub const get_operation: gax.Method = .{
             .name = "GetOperation",
             .http_method = .GET,
@@ -166,6 +186,7 @@ pub const Book = struct {
     appendices: wkt.MapOf(i32, _root.Book.Chapter) = .{},
     plates: wkt.MapOf(u64, []const u8) = .{},
     index: ?_root.Index = null,
+    extras: ?_root.Extras = null,
 
     pub const AccessOneof = union(enum) {
         /// A link.
@@ -218,6 +239,22 @@ pub const Index = struct {
     by_fixed64: wkt.MapOf(u64, []const u8) = .{},
     by_sfixed32: wkt.MapOf(i32, []const u8) = .{},
     by_sfixed64: wkt.MapOf(i64, []const u8) = .{},
+};
+
+/// Free-form fields.
+pub const Extras = struct {
+    object: ?wkt.Struct = null,
+    value: ?wkt.Value = null,
+    list: ?wkt.ListValue = null,
+    objects: []const wkt.Struct = &.{},
+    by_name: wkt.Map(wkt.Value) = .{},
+    nothing: wkt.NullValue = .null_value,
+    choice: ?ChoiceOneof = null,
+
+    pub const ChoiceOneof = union(enum) {
+        none: wkt.NullValue,
+        some: wkt.Value,
+    };
 };
 
 pub const ListBooksRequest = struct {

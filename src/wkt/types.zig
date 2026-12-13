@@ -43,6 +43,57 @@ pub fn MapOf(comptime K: type, comptime V: type) type {
     };
 }
 
+/// google.protobuf.Struct: a free-form JSON object. Build one with a struct
+/// literal: ".{ .entries = &.{.{ .key = "env", .value = .{ .string = "prod" } }} }".
+pub const Struct = Map(Value);
+
+/// google.protobuf.ListValue: a free-form JSON array.
+pub const ListValue = []const Value;
+
+/// google.protobuf.Value: any JSON value.
+pub const Value = union(enum) {
+    null,
+    /// Every number is an f64, so integers beyond 2^53 can lose precision. JSON
+    /// cannot represent NaN or the infinities.
+    number: f64,
+    string: []const u8,
+    bool: bool,
+    list: ListValue,
+    object: Struct,
+
+    /// How many lists and objects may contain each other. The limit bounds the
+    /// recursion, and matches what decoding accepts.
+    const max_nesting = 100;
+
+    /// Returns whether JSON can represent the value.
+    pub fn isValid(value: Value) bool {
+        return value.isValidWithin(max_nesting);
+    }
+
+    fn isValidWithin(value: Value, levels: usize) bool {
+        switch (value) {
+            .null, .bool => return true,
+            .number => |number| return std.math.isFinite(number),
+            .string => |text| return std.unicode.utf8ValidateSlice(text),
+            .list => |items| {
+                if (levels == 0) return false;
+                for (items) |item| if (!item.isValidWithin(levels - 1)) return false;
+                return true;
+            },
+            .object => |object| {
+                if (levels == 0) return false;
+                for (object.entries) |entry| {
+                    if (!std.unicode.utf8ValidateSlice(entry.key) or !entry.value.isValidWithin(levels - 1)) return false;
+                }
+                return true;
+            },
+        }
+    }
+};
+
+/// google.protobuf.NullValue, whose only value is JSON's null.
+pub const NullValue = enum(i32) { null_value = 0 };
+
 /// google.protobuf.Timestamp: seconds and nanoseconds since the Unix epoch.
 pub const Timestamp = struct {
     seconds: i64 = 0,
