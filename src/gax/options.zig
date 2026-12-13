@@ -38,7 +38,9 @@ pub const RetryPolicy = struct {
 /// Settings for one call. Null fields use the client's setting, or else the
 /// method's default.
 pub const CallOptions = struct {
-    /// Limits the whole call: authentication, every attempt, and backoff.
+    /// Limits the whole call: authentication, every attempt, and backoff. For a
+    /// method that streams its responses, it limits the wait for the first one
+    /// in this way, and then each wait for another one.
     ///
     /// Looking up a host name can overrun it by several seconds on macOS, and
     /// on Linux in programs that link libc: std then calls getaddrinfo, which

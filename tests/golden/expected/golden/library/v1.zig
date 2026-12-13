@@ -100,7 +100,8 @@ pub const Library = struct {
 
     /// Sends lists of books as they are found.
     ///
-    /// Returns once the first response has arrived. next() gives each response.
+    /// Returns once the first response has arrived, or the stream has ended without
+    /// one. next() gives each response. The caller must deinit the stream.
     pub fn streamBooks(client: *Library, request: _root.ListBooksRequest, options: gax.CallOptions) gax.Error!gax.Stream(_root.ListBooksResponse) {
         return .start(&client.transport, methods.stream_books, request, options);
     }

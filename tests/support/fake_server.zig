@@ -18,6 +18,13 @@ pub const Reply = struct {
     pieces: ?[]const []const u8 = null,
     /// The pause before each piece.
     pause: Io.Duration = .zero,
+    /// How the client can tell where the pieces end.
+    framing: union(enum) {
+        chunked,
+        content_length: u64,
+        /// The connection closes. Needs "disconnect".
+        close,
+    } = .chunked,
 };
 
 pub const Recorded = struct {
@@ -143,7 +150,15 @@ pub const FakeServer = struct {
     fn sendPieces(server: *FakeServer, incoming: *http.Server.Request, reply: Reply, pieces: []const []const u8) !void {
         var buffer: [1024]u8 = undefined;
         var body = try incoming.respondStreaming(&buffer, .{
-            .respond_options = .{ .status = reply.status, .extra_headers = reply.headers },
+            .content_length = switch (reply.framing) {
+                .content_length => |length| length,
+                .chunked, .close => null,
+            },
+            .respond_options = .{
+                .status = reply.status,
+                .extra_headers = reply.headers,
+                .transfer_encoding = if (reply.framing == .close) .none else null,
+            },
         });
         try body.flush();
         for (pieces) |piece| {

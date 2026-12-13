@@ -13,6 +13,9 @@ const Failure = errors.Failure;
 /// arrive. Client methods return it. The client must outlive it and must not
 /// move. Do not use one from several tasks at once.
 ///
+/// CallOptions.diagnostics must outlive the stream too, and serve no other call
+/// meanwhile.
+///
 /// The call's time limit applies to the wait for the first response, and then
 /// to each wait for another one, so it does not limit the stream as a whole.
 /// Only failures before the first response are retried.
@@ -28,7 +31,7 @@ pub fn Stream(comptime T: type) type {
             const incoming = try Incoming.create(transport, .{
                 .timeout = options.timeout orelse transport.timeout orelse method.timeout,
                 .diagnostics = options.diagnostics,
-                .has_error_field = hasField(T, "error"),
+                .ambiguous_error = mayHoldError(T),
             });
             errdefer incoming.destroy();
             const success = try transport.execute(incoming.request_arena.allocator(), method, request, options, incoming);
@@ -75,14 +78,14 @@ pub fn Stream(comptime T: type) type {
     };
 }
 
-/// Whether the message has a field "name", perhaps in a oneof.
-fn hasField(comptime T: type, comptime name: []const u8) bool {
-    if (@typeInfo(T) != .@"struct") return false;
-    if (@hasField(T, name)) return true;
+/// Whether the JSON form of a response can have a key "error".
+fn mayHoldError(comptime T: type) bool {
+    if (T == wkt.Struct or T == wkt.Any) return true;
+    if (@hasField(T, "error")) return true;
     inline for (@typeInfo(T).@"struct".field_types) |F| {
         if (@typeInfo(F) != .optional) continue;
         const Child = @typeInfo(F).optional.child;
-        if (@typeInfo(Child) == .@"union" and @hasField(Child, name)) return true;
+        if (@typeInfo(Child) == .@"union" and @hasField(Child, "error")) return true;
     }
     return false;
 }
@@ -99,7 +102,7 @@ const Incoming = struct {
     /// Undefined unless "is_open".
     exchange: http.Exchange = undefined,
     is_open: bool = false,
-    /// Whether the body has been read to its end.
+    /// Whether the stream has ended as it should.
     at_end: bool = false,
     http_status: u16 = 0,
     splitter: Splitter = .{},
@@ -112,7 +115,8 @@ const Incoming = struct {
     const Settings = struct {
         timeout: std.Io.Duration,
         diagnostics: ?*errors.Diagnostics,
-        has_error_field: bool,
+        /// Whether a key "error" may belong to a response.
+        ambiguous_error: bool,
     };
 
     fn create(transport: *Transport, settings: Settings) Allocator.Error!*Incoming {
@@ -199,9 +203,15 @@ const Incoming = struct {
     fn receiveNext(in: *Incoming) Transport.Outcome {
         while (true) {
             if (in.takeBuffered()) |outcome| return outcome;
-            if (in.exchange.waitForBody() catch |err| return .fromError(err)) continue;
+            const progress = in.exchange.waitForBody() catch |err| return .fromError(err);
+            const may_end = switch (progress) {
+                .more => continue,
+                // An empty body has no responses.
+                .complete => in.splitter.place == .before_array or in.splitter.place == .after_array,
+                .closed => in.splitter.place == .after_array,
+            };
+            if (!may_end) return .{ .malformed = in.http_status };
             in.at_end = true;
-            if (!in.splitter.mayEnd()) return .{ .malformed = in.http_status };
             return .{ .success = .{ .http_status = in.http_status, .body = "" } };
         }
     }
@@ -219,7 +229,7 @@ const Incoming = struct {
             body.toss(step.end);
             if (!step.complete) continue;
             const text = in.text.items;
-            const failure = Failure.fromStream(arena, in.http_status, text, in.settings.has_error_field) catch |err| return .{ .fatal = err };
+            const failure = Failure.fromStream(arena, in.http_status, text, in.settings.ambiguous_error) catch |err| return .{ .fatal = err };
             if (failure) |f| return .{ .failure = f };
             return .{ .success = .{ .http_status = in.http_status, .body = text } };
         }
@@ -296,10 +306,5 @@ const Splitter = struct {
             else => return error.Malformed,
         }
         return true;
-    }
-
-    /// Whether the text may end here. An empty body has no responses.
-    fn mayEnd(s: *const Splitter) bool {
-        return s.place == .before_array or s.place == .after_array;
     }
 };
