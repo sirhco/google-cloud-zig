@@ -77,12 +77,22 @@ const failure_cases = [_]FailureCase{
     },
 };
 
+/// A program in tests/ that calls a real API. "regional" ones also get -Dlocation.
+const LiveTest = struct { name: []const u8, step: []const u8, service: []const u8, regional: bool = true };
+
+const live_tests = [_]LiveTest{
+    .{ .name = "live", .step = "test-live", .service = "Secret Manager", .regional = false },
+    .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
+    .{ .name = "live_tasks", .step = "test-live-tasks", .service = "Cloud Tasks" },
+    .{ .name = "live_workflows", .step = "test-live-workflows", .service = "Cloud Workflows" },
+};
+
 pub fn build(b: *std.Build) !void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
     const regenerate = b.option(bool, "regenerate", "Fetch googleapis (about 170 MB) and allow the generate steps") orelse false;
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
-    const location = b.option([]const u8, "location", "Region for test-live-scheduler and test-live-workflows (default: us-central1)") orelse "us-central1";
+    const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1)") orelse "us-central1";
 
     const wkt = b.addModule("google_cloud_wkt", .{
         .root_source_file = b.path("src/wkt/root.zig"),
@@ -220,33 +230,29 @@ pub fn build(b: *std.Build) !void {
         },
     }));
 
-    // The offline suite compiles the live tests but never runs them.
-    const live = addLiveTest(b, "live", "tests/live.zig", target, optimize, &test_imports);
-    test_step.dependOn(&live.step);
-    const live_scheduler = addLiveTest(b, "live_scheduler", "tests/live_scheduler.zig", target, optimize, &test_imports);
-    test_step.dependOn(&live_scheduler.step);
-    const live_workflows = addLiveTest(b, "live_workflows", "tests/live_workflows.zig", target, optimize, &test_imports);
-    test_step.dependOn(&live_workflows.step);
-    const live_step = b.step("test-live", "Run against the real Secret Manager API (needs -Dproject=<id>)");
-    const live_scheduler_step = b.step("test-live-scheduler", "Run against the real Cloud Scheduler API (needs -Dproject=<id>)");
-    const live_workflows_step = b.step("test-live-workflows", "Run against the real Cloud Workflows API (needs -Dproject=<id>)");
-    if (project) |id| {
-        const run = b.addRunArtifact(live);
-        run.addArg(id);
-        run.has_side_effects = true;
-        live_step.dependOn(&run.step);
-        const run_scheduler = b.addRunArtifact(live_scheduler);
-        run_scheduler.addArgs(&.{ id, location });
-        run_scheduler.has_side_effects = true;
-        live_scheduler_step.dependOn(&run_scheduler.step);
-        const run_workflows = b.addRunArtifact(live_workflows);
-        run_workflows.addArgs(&.{ id, location });
-        run_workflows.has_side_effects = true;
-        live_workflows_step.dependOn(&run_workflows.step);
-    } else {
-        live_step.dependOn(&b.addFail("usage: zig build test-live -Dproject=<Google Cloud project ID>").step);
-        live_scheduler_step.dependOn(&b.addFail("usage: zig build test-live-scheduler -Dproject=<Google Cloud project ID> [-Dlocation=<region>]").step);
-        live_workflows_step.dependOn(&b.addFail("usage: zig build test-live-workflows -Dproject=<Google Cloud project ID> [-Dlocation=<region>]").step);
+    for (live_tests) |case| {
+        const compile = b.addExecutable(.{
+            .name = case.name,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path(b.fmt("tests/{s}.zig", .{case.name})),
+                .target = target,
+                .optimize = optimize,
+                .imports = &test_imports,
+            }),
+        });
+        // The offline suite compiles the live tests but never runs them.
+        test_step.dependOn(&compile.step);
+        const step = b.step(case.step, b.fmt("Run against the real {s} API (needs -Dproject=<id>)", .{case.service}));
+        if (project) |id| {
+            const run = b.addRunArtifact(compile);
+            run.addArg(id);
+            if (case.regional) run.addArg(location);
+            run.has_side_effects = true;
+            step.dependOn(&run.step);
+        } else {
+            const region = if (case.regional) " [-Dlocation=<region>]" else "";
+            step.dependOn(&b.addFail(b.fmt("usage: zig build {s} -Dproject=<Google Cloud project ID>{s}", .{ case.step, region })).step);
+        }
     }
 
     const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
@@ -292,25 +298,6 @@ fn addRegeneration(
         update_golden.addCopyFileToSource(set, b.fmt("tests/golden/{s}", .{name}));
     }
     golden_step.dependOn(&update_golden.step);
-}
-
-fn addLiveTest(
-    b: *std.Build,
-    name: []const u8,
-    path: []const u8,
-    target: std.Build.ResolvedTarget,
-    optimize: std.builtin.OptimizeMode,
-    imports: []const std.Build.Module.Import,
-) *std.Build.Step.Compile {
-    return b.addExecutable(.{
-        .name = name,
-        .root_module = b.createModule(.{
-            .root_source_file = b.path(path),
-            .target = target,
-            .optimize = optimize,
-            .imports = imports,
-        }),
-    });
 }
 
 fn addTest(b: *std.Build, step: *std.Build.Step, name: []const u8, module: *std.Build.Module) void {

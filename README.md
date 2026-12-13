@@ -11,6 +11,7 @@ product.
 |---|---|---|
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
+| Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
 | Cloud Workflows | `google_cloud_workflows_v1` | `Workflows` |
 
 ## Requirements
@@ -144,6 +145,9 @@ std.debug.print("created {s}\n", .{workflow.value.name});
 - To continue in another process, save `operation.name` and pass it to
   `client.createWorkflowOperation`.
 - Deleting a workflow is an operation too, but its `wait` returns nothing.
+- Batch methods, such as Cloud Tasks' `batchCreateTasks`, can succeed in part.
+  Then `wait` returns no error, so check `operation.metadata` for
+  `failed_requests`, which gives the error for each request by its index.
 
 ## Time limits and retries
 
@@ -185,6 +189,7 @@ if you want them to.
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
+| `zig build test-live-tasks -Dproject=<id>` | Tests Cloud Tasks against the real API |
 | `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |
 
 Regenerating needs `protoc` and downloads about 170 MB. The live tests create
