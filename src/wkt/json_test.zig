@@ -278,8 +278,15 @@ test "integer map keys are written as strings" {
     try testing.expectEqualDeep(message, try json.decode(Wider, arena.allocator(), expected));
 }
 
+test "integer map keys may use float notation, as integers may" {
+    var decoded = try Decoded.init("{\"failures\":{\"1.0\":{\"name\":\"a\"},\"2e2\":{\"name\":\"b\"}}}");
+    defer decoded.deinit();
+    try testing.expectEqualStrings("a", decoded.value.failures.get(1).?.name);
+    try testing.expectEqualStrings("b", decoded.value.failures.get(200).?.name);
+}
+
 test "bad integer map keys are rejected" {
-    for ([_][]const u8{ "", "a", "1a", " 1", "1.5", "0x1", "2147483648", "-2147483649", "true" }) |key| {
+    for ([_][]const u8{ "", "a", "1a", " 1", "1.5", "+1", "01", "1_0", "0x1", "2147483648", "-2147483649", "true" }) |key| {
         var buffer: [64]u8 = undefined;
         errdefer std.debug.print("key: {s}\n", .{key});
         try expectInvalid(try std.fmt.bufPrint(&buffer, "{{\"failures\":{{\"{s}\":{{}}}}}}", .{key}));

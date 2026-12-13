@@ -65,15 +65,23 @@ pub fn run(
     };
 
     std.debug.print("1. create {s}\n", .{queue});
-    // Registered first, because a create that fails here may still have
-    // succeeded on the server.
-    var deleted = false;
-    defer if (!deleted) client.deleteQueue(.{ .name = queue }, .{}) catch |err| if (err != error.NotFound) {
-        std.debug.print("could not delete the queue ({t}); if it exists, remove it with:\n" ++
-            "  gcloud tasks queues delete {s} --project={s} --location={s}\n", .{ err, queue_id, project, location });
+    // Registered first, because a create that fails here may still succeed on
+    // the server, even after a cleanup that finds nothing.
+    var create_finished = false;
+    var may_remain = true;
+    defer if (may_remain) std.debug.print("the queue may still exist; if it does, remove it with:\n" ++
+        "  gcloud tasks queues delete {s} --project={s} --location={s}\n", .{ queue_id, project, location });
+    var needs_cleanup = true;
+    defer if (needs_cleanup) {
+        if (client.deleteQueue(.{ .name = queue }, .{})) {
+            may_remain = false;
+        } else |err| if (err == error.NotFound) {
+            may_remain = !create_finished;
+        } else std.debug.print("could not delete the queue: {t}\n", .{err});
     };
     var created = try client.createQueue(.{ .parent = parent, .queue = .{ .name = queue } }, options);
     defer created.deinit();
+    create_finished = true;
     if (!std.mem.endsWith(u8, created.value.name, queue_id)) return error.WrongName;
 
     std.debug.print("2. pause it\n", .{});
@@ -124,11 +132,12 @@ pub fn run(
 
     std.debug.print("7. delete the queue\n", .{});
     client.deleteQueue(.{ .name = queue }, options) catch |err| if (err != error.NotFound) return err;
-    deleted = true;
+    needs_cleanup = false;
     const deletion: Settling = .init(io);
     while (try exists(client, queue, options)) {
         if (!try deletion.pause()) return error.StillExists;
     }
+    may_remain = false;
 }
 
 fn futureTask(name: []const u8, seconds: i64) tasks.Task {

@@ -169,7 +169,7 @@ fn runBatches(_: ?*anyopaque, _: Allocator, index: usize, _: fake.Recorded) anye
         1 => start ++ "BatchCreateTasksMetadata\",\"state\":5,\"failedRequests\":{\"0\":{\"code\":6,\"message\":\"exists\"},\"12\":{\"code\":3}}}," ++
             "\"done\":true,\"response\":{\"@type\":\"type.googleapis.com/google.cloud.tasks.v2.BatchCreateTasksResponse\",\"tasks\":[{\"name\":\"" ++ name ++ "\"}]}}",
         2 => start ++ "BatchDeleteTasksMetadata\",\"state\":1}}",
-        else => start ++ "BatchDeleteTasksMetadata\",\"state\":4,\"failedRequests\":{\"0\":{\"code\":7}}}," ++
+        else => start ++ "BatchDeleteTasksMetadata\",\"state\":3,\"failedRequests\":{\"0\":{\"code\":7}}}," ++
             "\"done\":true,\"error\":{\"code\":10,\"message\":\"None of the requests succeeded\"}}",
     } };
 }
@@ -202,7 +202,7 @@ test "batches report each failed request by its index" {
     try testing.expectEqual(7, deleting.metadata.?.failed_requests.get(0).?.code);
 }
 
-test "reads and deletes retry by default, and the rest do not" {
+test "methods retry by default only where the service config says so" {
     const retried = [_][]const u8{ "list_queues", "get_queue", "delete_queue", "get_iam_policy", "test_iam_permissions", "list_tasks", "get_task", "delete_task" };
     const names = @typeInfo(Client.methods).@"struct".decl_names;
     try testing.expectEqual(21, names.len); // The 20 methods, and the check on operations.

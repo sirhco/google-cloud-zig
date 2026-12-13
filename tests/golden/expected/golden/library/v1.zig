@@ -165,6 +165,7 @@ pub const Book = struct {
     /// Keyed by page.
     appendices: wkt.MapOf(i32, _root.Book.Chapter) = .{},
     plates: wkt.MapOf(u64, []const u8) = .{},
+    index: ?_root.Index = null,
 
     pub const AccessOneof = union(enum) {
         /// A link.
@@ -203,6 +204,20 @@ pub const Book = struct {
             .{ .field = "isbn", .json = "ISBN" },
         },
     };
+};
+
+/// Has a map for every type of integer key.
+pub const Index = struct {
+    by_int32: wkt.MapOf(i32, []const u8) = .{},
+    by_int64: wkt.MapOf(i64, []const u8) = .{},
+    by_uint32: wkt.MapOf(u32, []const u8) = .{},
+    by_uint64: wkt.MapOf(u64, []const u8) = .{},
+    by_sint32: wkt.MapOf(i32, []const u8) = .{},
+    by_sint64: wkt.MapOf(i64, []const u8) = .{},
+    by_fixed32: wkt.MapOf(u32, []const u8) = .{},
+    by_fixed64: wkt.MapOf(u64, []const u8) = .{},
+    by_sfixed32: wkt.MapOf(i32, []const u8) = .{},
+    by_sfixed64: wkt.MapOf(i64, []const u8) = .{},
 };
 
 pub const ListBooksRequest = struct {
