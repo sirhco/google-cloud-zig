@@ -92,8 +92,8 @@ test "an alias whose name only differs in case is left out" {
         .{ .name = "minimal", .number = 0 },
         .{ .name = "MINIMAL", .number = 0 },
         .{ .name = "least", .number = 0 },
-        .{ .name = "LEAST", .number = 0 },
         .{ .name = "full", .number = 1 },
+        .{ .name = "LEAST", .number = 0 },
         .{ .name = "FULL", .number = 1 },
     });
     try testing.expect(std.mem.endsWith(u8, source,
@@ -110,6 +110,12 @@ test "an alias whose name only differs in case is left out" {
     try testing.expectError(error.Rejected, writeValues(arena.allocator(), &m, &.{
         .{ .name = "ZERO", .number = 0 },
         .{ .name = "one", .number = 1 },
+        .{ .name = "ONE", .number = 2 },
+    }));
+    try testing.expectError(error.Rejected, writeValues(arena.allocator(), &m, &.{
+        .{ .name = "zero", .number = 0 },
+        .{ .name = "one", .number = 1 },
+        .{ .name = "two", .number = 2 },
         .{ .name = "ONE", .number = 2 },
     }));
 }

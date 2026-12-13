@@ -1,7 +1,10 @@
 //! Exercises the real Artifact Registry API:
 //! zig build test-live-artifact-registry -Dproject=<id> [-Dlocation=<region>]
 //!
-//! It creates a repository, uploads one small file, and deletes both again.
+//! It creates a repository, uploads one small file, and deletes both again. The
+//! project needs the Artifact Registry API enabled, and you need permission to
+//! create, use and delete repositories, such as the role
+//! roles/artifactregistry.admin.
 
 const std = @import("std");
 const artifactregistry = @import("google_devtools_artifactregistry_v1");
@@ -71,7 +74,8 @@ pub fn run(
         "  gcloud artifacts repositories delete {s} --project={s} --location={s}\n", .{ repository_id, project, location });
     var needs_cleanup = true;
     defer if (needs_cleanup) {
-        if (delete(client, name, .{}, .{ .timeout = wait_options.timeout })) |found| {
+        const retry: gax.RetryPolicy = .{ .max_attempts = 5, .retryable = &.{.unavailable} };
+        if (delete(client, name, .{ .retry = retry }, .{ .timeout = wait_options.timeout })) |found| {
             may_remain = !found and !create_finished;
         } else |err| std.debug.print("could not delete the repository: {t}\n", .{err});
     };
@@ -99,19 +103,25 @@ pub fn run(
     }
 
     std.debug.print("3. upload folder/hello.txt\n", .{});
-    try upload(arena, client, name);
+    try upload(arena, client, name, wait_options);
 
     std.debug.print("4. list the files until it appears\n", .{});
     const uploading: Settling = .init(io);
     const file_name = while (true) {
-        if (try findFile(arena, client, name, options)) |found| break found;
+        if (try findFile(arena, client, name, repository_id, options)) |found| break found;
         if (!try uploading.pause()) return error.FileNotListed;
     };
-    std.debug.print("   {s}\n", .{file_name[name.len..]});
+    std.debug.print("   {s}\n", .{file_name[std.mem.find(u8, file_name, "/files/").?..]});
 
     std.debug.print("5. read the file's details by that name\n", .{});
     {
-        var file = try client.getFile(.{ .name = file_name }, options);
+        const reading: Settling = .init(io);
+        var file = while (true) {
+            break client.getFile(.{ .name = file_name }, options) catch |err| {
+                if (err == error.NotFound and try reading.pause()) continue;
+                return err;
+            };
+        };
         defer file.deinit();
         if (!std.mem.eql(u8, file.value.name, file_name)) return error.WrongFileName;
         if (file.value.size_bytes != content.len) return error.WrongSize;
@@ -125,7 +135,13 @@ pub fn run(
 
     std.debug.print("6. read the version with its free-form metadata\n", .{});
     {
-        var read = try client.getVersion(.{ .name = version, .view = .full }, options);
+        const reading: Settling = .init(io);
+        var read = while (true) {
+            break client.getVersion(.{ .name = version, .view = .full }, options) catch |err| {
+                if (err == error.NotFound and try reading.pause()) continue;
+                return err;
+            };
+        };
         defer read.deinit();
         if (!std.mem.endsWith(u8, read.value.name, version_id)) return error.WrongVersion;
         if (read.value.metadata) |metadata| {
@@ -148,9 +164,9 @@ pub fn run(
     may_remain = false;
 }
 
-/// Uploads "content". Uploads are not part of the published API definitions,
-/// so the client has no method for them.
-fn upload(arena: std.mem.Allocator, client: *Client, repository: []const u8) !void {
+/// Uploads "content" and waits until the server has stored it. Uploads are not
+/// part of the published API definitions, so the client has no method for them.
+fn upload(arena: std.mem.Allocator, client: *Client, repository: []const u8, wait_options: gax.WaitOptions) !void {
     const boundary = "google-cloud-zig-live-test";
     const transport = &client.transport;
     const body = try std.mem.concat(arena, u8, &.{
@@ -177,17 +193,27 @@ fn upload(arena: std.mem.Allocator, client: *Client, repository: []const u8) !vo
             .max_response_bytes = 1024 * 1024,
         } },
     ) catch |err| return err);
-    if (response.status.class() == .success) return;
-    std.debug.print("   HTTP {d}: {s}\n", .{ @backingInt(response.status), response.body orelse "" });
-    return error.UploadFailed;
+    const text = response.body orelse "";
+    errdefer std.debug.print("   the upload's reply: HTTP {d}: {s}\n", .{ @backingInt(response.status), text });
+    if (response.status.class() != .success) return error.UploadFailed;
+    const Reply = struct { operation: struct { name: []const u8 = "", done: bool = false, @"error": ?std.json.Value = null } };
+    const reply = try std.json.parseFromSliceLeaky(Reply, arena, text, .{ .ignore_unknown_fields = true });
+    if (reply.operation.@"error" != null) return error.UploadFailed;
+    if (reply.operation.done) return;
+    // Any operation without a result can stand in for the upload's own type.
+    var storing = try client.deleteVersionOperation(reply.operation.name);
+    defer storing.deinit();
+    try storing.wait(wait_options);
 }
 
 /// Returns the name of the uploaded file, or null if it is not listed yet.
-fn findFile(arena: std.mem.Allocator, client: *Client, repository: []const u8, options: gax.CallOptions) !?[]const u8 {
+fn findFile(arena: std.mem.Allocator, client: *Client, repository: []const u8, id: []const u8, options: gax.CallOptions) !?[]const u8 {
+    // The server may name the project by its number.
+    const expected = try std.fmt.allocPrint(arena, "/repositories/{s}/files/", .{id});
     var pager = client.listFilesPager(.{ .parent = repository, .page_size = 1 }, options);
     defer pager.deinit();
     while (try pager.nextItem()) |file| {
-        if (!std.mem.startsWith(u8, file.name, repository)) return error.WrongFileName;
+        if (std.mem.find(u8, file.name, expected) == null) return error.WrongFileName;
         if (std.mem.endsWith(u8, file.name, "hello.txt")) return try arena.dupe(u8, file.name);
     }
     return null;
@@ -208,7 +234,7 @@ fn delete(client: *Client, name: []const u8, options: gax.CallOptions, wait_opti
         else => |e| return e,
     };
     defer deleting.deinit();
-    try deleting.wait(wait_options);
+    deleting.wait(wait_options) catch |err| if (err != error.NotFound) return err;
     return true;
 }
 

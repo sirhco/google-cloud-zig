@@ -245,6 +245,28 @@ test "every pager walks items across pages" {
     }
 }
 
+test "operations have the documented results and metadata" {
+    const ar = artifactregistry;
+    const Empty = @import("google_cloud_wkt").Empty;
+    inline for (.{
+        .{ "ImportAptArtifacts", ar.ImportAptArtifactsResponse, ar.ImportAptArtifactsMetadata },
+        .{ "ImportYumArtifacts", ar.ImportYumArtifactsResponse, ar.ImportYumArtifactsMetadata },
+        .{ "CreateRepository", ar.Repository, ar.OperationMetadata },
+        .{ "DeleteRepository", Empty, ar.OperationMetadata },
+        .{ "DeletePackage", Empty, ar.OperationMetadata },
+        .{ "DeleteVersion", Empty, ar.OperationMetadata },
+        .{ "BatchDeleteVersions", Empty, ar.BatchDeleteVersionsMetadata },
+        .{ "DeleteFile", Empty, ar.OperationMetadata },
+        .{ "CreateAttachment", ar.Attachment, ar.OperationMetadata },
+        .{ "DeleteAttachment", Empty, ar.OperationMetadata },
+        .{ "ExportArtifact", ar.ExportArtifactResponse, ar.ExportArtifactMetadata },
+    }) |case| {
+        const name, const Result, const Metadata = case;
+        errdefer std.debug.print("operation: {s}\n", .{name});
+        try testing.expect(@field(Client, name ++ "Operation") == gax.Operation(Result, Metadata, Client.methods.get_operation));
+    }
+}
+
 test "creating and deleting a repository wait for their operations" {
     const server = try fake.FakeServer.create(gpa, io, null, struct {
         fn handle(_: ?*anyopaque, _: Allocator, index: usize, _: fake.Recorded) anyerror!fake.Reply {

@@ -146,9 +146,10 @@ std.debug.print("created {s}\n", .{workflow.value.name});
 - To continue in another process, save `operation.name` and pass it to
   `client.createWorkflowOperation`.
 - Deleting a workflow is an operation too, but its `wait` returns nothing.
-- Batch methods, such as Cloud Tasks' `batchCreateTasks`, can succeed in part.
-  Then `wait` returns no error, so check `operation.metadata` for
-  `failed_requests`, which gives the error for each request by its index.
+- Batch methods can succeed in part. Then `wait` returns no error, so check
+  `operation.metadata`. For Cloud Tasks' `batchCreateTasks`, `failed_requests`
+  gives the error for each request by its index. For Artifact Registry's
+  `batchDeleteVersions`, `failed_versions` lists the versions that failed.
 
 ## Free-form JSON
 
