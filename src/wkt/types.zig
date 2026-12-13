@@ -18,18 +18,25 @@ pub const Any = struct {
 /// A protobuf map with string keys. Build one with a struct literal:
 /// ".{ .entries = &.{.{ .key = "env", .value = "prod" }} }".
 pub fn Map(comptime V: type) type {
+    return MapOf([]const u8, V);
+}
+
+/// A protobuf map whose keys are strings ([]const u8) or integers.
+pub fn MapOf(comptime K: type, comptime V: type) type {
     return struct {
         entries: []const Entry = &.{},
 
-        pub const Entry = struct { key: []const u8, value: V };
+        pub const Entry = struct { key: K, value: V };
+        pub const ProtoMapKey = K;
         pub const ProtoMapValue = V;
 
         /// Returns the value for "key". If the key is repeated, the last one wins.
-        pub fn get(map: @This(), key: []const u8) ?V {
+        pub fn get(map: @This(), key: K) ?V {
             var i = map.entries.len;
             while (i > 0) {
                 i -= 1;
-                if (std.mem.eql(u8, map.entries[i].key, key)) return map.entries[i].value;
+                const found = map.entries[i].key;
+                if (if (K == []const u8) std.mem.eql(u8, found, key) else found == key) return map.entries[i].value;
             }
             return null;
         }

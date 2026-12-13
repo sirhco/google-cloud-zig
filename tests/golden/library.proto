@@ -101,6 +101,10 @@ message Book {
     bytes file = 15;
     Book bundle = 16;
   }
+
+  // Keyed by page.
+  map<int32, Chapter> appendices = 17;
+  map<fixed64, bytes> plates = 18;
 }
 
 message ListBooksRequest {

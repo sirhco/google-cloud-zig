@@ -188,7 +188,13 @@ const Printer = struct {
 
     fn writeFieldType(p: *Printer, t: *const model.Type, field: descriptor.Field) Error!void {
         if (p.m.mapEntry(field)) |entry| {
-            try p.w.writeAll("wkt.Map(");
+            if (entry.fields[0].type == .string) {
+                try p.w.writeAll("wkt.Map(");
+            } else {
+                try p.w.writeAll("wkt.MapOf(");
+                try p.writeElementType(entry.fields[0]);
+                try p.w.writeAll(", ");
+            }
             try p.writeElementType(entry.fields[1]);
             return p.w.writeAll(") = .{}");
         }

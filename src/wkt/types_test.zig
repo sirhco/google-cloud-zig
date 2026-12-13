@@ -58,6 +58,15 @@ test "FieldMask converts between snake_case and lowerCamelCase" {
     try testing.expectError(error.InvalidProtoJson, FieldMask.parse(arena_state.allocator(), "version_aliases"));
 }
 
+test "MapOf.get compares integer keys, and returns the last duplicate" {
+    const map: types.MapOf(i32, []const u8) = .{ .entries = &.{
+        .{ .key = -1, .value = "a" }, .{ .key = 7, .value = "b" }, .{ .key = -1, .value = "c" },
+    } };
+    try testing.expectEqualStrings("c", map.get(-1).?);
+    try testing.expectEqualStrings("b", map.get(7).?);
+    try testing.expectEqual(null, map.get(0));
+}
+
 test "Map.get returns the last duplicate" {
     const map: types.Map(i64) = .{ .entries = &.{
         .{ .key = "a", .value = 1 }, .{ .key = "b", .value = 2 }, .{ .key = "a", .value = 3 },

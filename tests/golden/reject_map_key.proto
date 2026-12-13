@@ -14,7 +14,7 @@ service Service {
 
 message Request {
   string name = 1;
-  map<int32, string> by_id = 2;
+  map<bool, string> by_flag = 2;
 }
 
 message Reply {}

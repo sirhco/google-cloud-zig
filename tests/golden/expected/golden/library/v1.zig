@@ -162,6 +162,9 @@ pub const Book = struct {
     rating: f64 = 0,
     /// How the book can be obtained.
     access: ?AccessOneof = null,
+    /// Keyed by page.
+    appendices: wkt.MapOf(i32, _root.Book.Chapter) = .{},
+    plates: wkt.MapOf(u64, []const u8) = .{},
 
     pub const AccessOneof = union(enum) {
         /// A link.
@@ -194,6 +197,7 @@ pub const Book = struct {
         .bytes = &.{
             "cover",
             "scans",
+            "plates",
         },
         .json_names = &.{
             .{ .field = "isbn", .json = "ISBN" },

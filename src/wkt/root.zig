@@ -7,6 +7,7 @@ pub const Duration = types.Duration;
 pub const Empty = types.Empty;
 pub const FieldMask = types.FieldMask;
 pub const Map = types.Map;
+pub const MapOf = types.MapOf;
 pub const Timestamp = types.Timestamp;
 
 pub const json = @import("json.zig");

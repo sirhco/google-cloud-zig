@@ -165,7 +165,7 @@ pub const Model = struct {
             const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ t.full_name[1..], field.name });
             switch (field.type) {
                 .message => if (m.mapEntry(field)) |entry| {
-                    if (entry.fields[0].type != .string) return m.reject(name, "only maps with string keys are supported");
+                    if (entry.fields[0].type == .bool) return m.reject(name, "only maps with string or integer keys are supported");
                     const value = entry.fields[1];
                     if (value.type_name.len > 0) try m.markReachable(name, value.type_name);
                 } else try m.markReachable(name, field.type_name),
