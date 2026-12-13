@@ -72,7 +72,7 @@ pub fn build(b: *std.Build) !void {
     const optimize = b.standardOptimizeOption(.{});
     const regenerate = b.option(bool, "regenerate", "Fetch googleapis (about 170 MB) and allow the generate steps") orelse false;
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
-    const location = b.option([]const u8, "location", "Region for test-live-scheduler (default: us-central1)") orelse "us-central1";
+    const location = b.option([]const u8, "location", "Region for test-live-scheduler and test-live-workflows (default: us-central1)") orelse "us-central1";
 
     const wkt = b.addModule("google_cloud_wkt", .{
         .root_source_file = b.path("src/wkt/root.zig"),
@@ -214,8 +214,11 @@ pub fn build(b: *std.Build) !void {
     test_step.dependOn(&live.step);
     const live_scheduler = addLiveTest(b, "live_scheduler", "tests/live_scheduler.zig", target, optimize, &test_imports);
     test_step.dependOn(&live_scheduler.step);
+    const live_workflows = addLiveTest(b, "live_workflows", "tests/live_workflows.zig", target, optimize, &test_imports);
+    test_step.dependOn(&live_workflows.step);
     const live_step = b.step("test-live", "Run against the real Secret Manager API (needs -Dproject=<id>)");
     const live_scheduler_step = b.step("test-live-scheduler", "Run against the real Cloud Scheduler API (needs -Dproject=<id>)");
+    const live_workflows_step = b.step("test-live-workflows", "Run against the real Cloud Workflows API (needs -Dproject=<id>)");
     if (project) |id| {
         const run = b.addRunArtifact(live);
         run.addArg(id);
@@ -225,9 +228,14 @@ pub fn build(b: *std.Build) !void {
         run_scheduler.addArgs(&.{ id, location });
         run_scheduler.has_side_effects = true;
         live_scheduler_step.dependOn(&run_scheduler.step);
+        const run_workflows = b.addRunArtifact(live_workflows);
+        run_workflows.addArgs(&.{ id, location });
+        run_workflows.has_side_effects = true;
+        live_workflows_step.dependOn(&run_workflows.step);
     } else {
         live_step.dependOn(&b.addFail("usage: zig build test-live -Dproject=<Google Cloud project ID>").step);
         live_scheduler_step.dependOn(&b.addFail("usage: zig build test-live-scheduler -Dproject=<Google Cloud project ID> [-Dlocation=<region>]").step);
+        live_workflows_step.dependOn(&b.addFail("usage: zig build test-live-workflows -Dproject=<Google Cloud project ID> [-Dlocation=<region>]").step);
     }
 
     const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
