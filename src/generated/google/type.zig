@@ -2,10 +2,53 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
+//   google/type/latlng.proto
+//   google/type/date.proto
 //   google/type/expr.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
+
+/// An object that represents a latitude/longitude pair. This is expressed as a
+/// pair of doubles to represent degrees latitude and degrees longitude. Unless
+/// specified otherwise, this object must conform to the
+/// <a href="https://en.wikipedia.org/wiki/World_Geodetic_System#1984_version">
+/// WGS84 standard</a>. Values must be within normalized ranges.
+pub const LatLng = struct {
+    /// The latitude in degrees. It must be in the range [-90.0, +90.0].
+    latitude: f64 = 0,
+    /// The longitude in degrees. It must be in the range [-180.0, +180.0].
+    longitude: f64 = 0,
+};
+
+/// Represents a whole or partial calendar date, such as a birthday. The time of
+/// day and time zone are either specified elsewhere or are insignificant. The
+/// date is relative to the Gregorian Calendar. This can represent one of the
+/// following:
+///
+/// * A full date, with non-zero year, month, and day values.
+/// * A month and day, with a zero year (for example, an anniversary).
+/// * A year on its own, with a zero month and a zero day.
+/// * A year and month, with a zero day (for example, a credit card expiration
+///   date).
+///
+/// Related types:
+///
+/// * [google.type.TimeOfDay][google.type.TimeOfDay]
+/// * [google.type.DateTime][google.type.DateTime]
+/// * [google.protobuf.Timestamp][google.protobuf.Timestamp]
+pub const Date = struct {
+    /// Year of the date. Must be from 1 to 9999, or 0 to specify a date without
+    /// a year.
+    year: i32 = 0,
+    /// Month of a year. Must be from 1 to 12, or 0 to specify a year without a
+    /// month and day.
+    month: i32 = 0,
+    /// Day of a month. Must be from 1 to 31 and valid for the year and month, or 0
+    /// to specify a year by itself or a year and month where the day isn't
+    /// significant.
+    day: i32 = 0,
+};
 
 /// Represents a textual expression in the Common Expression Language (CEL)
 /// syntax. CEL is a C-like expression language. The syntax and semantics of CEL
