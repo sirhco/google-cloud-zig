@@ -109,7 +109,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "http", "token", "adc", "transport", "secret_manager" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "secret_manager" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,
