@@ -322,3 +322,46 @@ test "streamed responses must be JSON objects" {
         );
     }
 }
+
+test "methods that send raw data are left out" {
+    // With fields that gax cannot bind, so any other treatment is an error.
+    const fields: []const descriptor.Field = &.{
+        .{ .name = "name", .number = 1, .type = .bool },
+        .{ .name = "data", .number = 2, .type = .message, .type_name = ".google.api.HttpBody" },
+    };
+    const path = "/v1/{name=things/*}";
+    for ([_]struct { []const u8, []const u8 }{
+        .{ ".a.Raw", "data" },
+        .{ ".a.Raw", "*" },
+        .{ ".a.Raw", "" },
+        .{ ".google.api.HttpBody", "*" },
+    }) |case| {
+        const input, const body = case;
+        var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+        defer arena.deinit();
+        const files = [_]descriptor.File{ .{
+            .name = "httpbody.proto",
+            .package = "google.api",
+            .syntax = "proto3",
+            .messages = &.{.{ .name = "HttpBody" }},
+        }, .{
+            .name = "a.proto",
+            .package = "a",
+            .syntax = "proto3",
+            .messages = &.{ .{ .name = "M" }, .{ .name = "Raw", .fields = fields } },
+            .services = &.{.{
+                .name = "S",
+                .default_host = "example.com",
+                .methods = &.{
+                    .{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = &.{.{ .verb = "GET", .path = "/v1/x" }} },
+                    .{ .name = "Send", .input = input, .output = ".a.M", .bindings = &.{.{ .verb = "POST", .path = path, .body = body }} },
+                },
+            }},
+        } };
+        var m: model.Model = try .init(arena.allocator(), &files);
+        const service = try m.findService("a.S");
+        try m.addService(service);
+        try testing.expectEqual(null, m.omission(service.descriptor.methods[0]));
+        try testing.expectEqual(.raw_data, m.omission(service.descriptor.methods[1]));
+    }
+}

@@ -105,6 +105,13 @@ service Library {
     };
   }
 
+  rpc ReceiveCover(ReceiveCoverRequest) returns (Book) {
+    option (google.api.http) = {
+      post: "/v1/{name=shelves/*/books/*}:cover"
+      body: "cover"
+    };
+  }
+
   rpc DownloadBook(DeleteBookRequest) returns (stream google.api.HttpBody) {
     option (google.api.http) = {
       get: "/v1/{name=shelves/*/books/*}:download"
@@ -256,4 +263,9 @@ message Orphan {
 // Used only by methods that the client leaves out.
 message UploadBooksRequest {
   Book book = 1;
+}
+
+message ReceiveCoverRequest {
+  string name = 1;
+  google.api.HttpBody cover = 2;
 }

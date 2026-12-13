@@ -306,7 +306,7 @@ const Printer = struct {
             \\
         , .{ name, service.default_host, name, name });
         for (service.methods) |method| {
-            if (model.omission(method) != null) continue;
+            if (p.m.omission(method) != null) continue;
             if (method.server_streaming) {
                 try p.writeStream(name, method);
             } else if (model.isLongRunning(method)) {
@@ -317,7 +317,7 @@ const Printer = struct {
         }
         try p.w.writeAll("\n/// The HTTP mapping and default settings of each method.\npub const methods = struct {\n");
         for (service.methods, input.settings) |method, settings| {
-            if (model.omission(method) == null) try p.writeMethodConstant(method, settings);
+            if (p.m.omission(method) == null) try p.writeMethodConstant(method, settings);
         }
         if (input.get_operation.len > 0) {
             try p.writeMethodConstant(.{ .name = "GetOperation", .bindings = input.get_operation }, get_operation_settings);
@@ -330,12 +330,12 @@ const Printer = struct {
         var follows_text = service.comment.len > 0;
         for ([_]struct { model.Omission, []const u8 }{
             .{ .needs_grpc, "Left out, because they need gRPC:" },
-            .{ .raw_data, "Left out, because they return data that is not JSON:" },
+            .{ .raw_data, "Left out, because they send or return data that is not JSON:" },
         }) |entry| {
             const reason, const heading = entry;
             var found = false;
             for (service.methods) |method| {
-                if (model.omission(method) != reason) continue;
+                if (p.m.omission(method) != reason) continue;
                 if (!found) try p.w.print("{s}/// {s}\n", .{ if (follows_text) "///\n" else "", heading });
                 found = true;
                 follows_text = true;

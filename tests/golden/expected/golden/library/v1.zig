@@ -19,8 +19,9 @@ const golden_shared = @import("golden_shared");
 /// - DiscussBooks
 /// - WatchBooks
 ///
-/// Left out, because they return data that is not JSON:
+/// Left out, because they send or return data that is not JSON:
 /// - FetchCover
+/// - ReceiveCover
 /// - DownloadBook
 pub const Library = struct {
     transport: gax.Transport,
