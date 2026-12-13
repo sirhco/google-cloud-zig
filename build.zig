@@ -71,7 +71,7 @@ const proto_files = [_][]const u8{
 const RejectCase = struct { name: []const u8, message: []const u8 };
 
 const reject_cases = [_]RejectCase{
-    .{ .name = "reject_streaming", .message = "golden.reject.v1.Service.Watch: streaming methods are not supported" },
+    .{ .name = "reject_streaming", .message = "golden.reject.v1.Service: the client would leave out every method" },
     .{ .name = "reject_operation", .message = "golden.reject.v1.Service.Start: the method has no google.longrunning.operation_info" },
     .{ .name = "reject_no_http", .message = "golden.reject.v1.Service.Get: the method has no google.api.http rule" },
     .{ .name = "reject_map_key", .message = "golden.reject.v1.Request.by_flag: only maps with string or integer keys are supported" },
@@ -174,7 +174,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "artifact_registry", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "stream", "artifact_registry", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,

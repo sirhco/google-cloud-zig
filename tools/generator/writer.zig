@@ -288,6 +288,7 @@ const Printer = struct {
         const service = input.service.descriptor;
         const name = service.name;
         try p.writeComment(service.comment);
+        try p.writeOmissions(service);
         try p.w.print(
             \\pub const {s} = struct {{
             \\    transport: gax.Transport,
@@ -305,14 +306,58 @@ const Printer = struct {
             \\
         , .{ name, service.default_host, name, name });
         for (service.methods) |method| {
-            if (model.isLongRunning(method)) try p.writeOperation(name, method) else try p.writeMethod(name, method);
+            if (model.omission(method) != null) continue;
+            if (method.server_streaming) {
+                try p.writeStream(name, method);
+            } else if (model.isLongRunning(method)) {
+                try p.writeOperation(name, method);
+            } else {
+                try p.writeMethod(name, method);
+            }
         }
         try p.w.writeAll("\n/// The HTTP mapping and default settings of each method.\npub const methods = struct {\n");
-        for (service.methods, input.settings) |method, settings| try p.writeMethodConstant(method, settings);
+        for (service.methods, input.settings) |method, settings| {
+            if (model.omission(method) == null) try p.writeMethodConstant(method, settings);
+        }
         if (input.get_operation.len > 0) {
             try p.writeMethodConstant(.{ .name = "GetOperation", .bindings = input.get_operation }, get_operation_settings);
         }
         try p.w.writeAll("};\n};\n\n");
+    }
+
+    /// Names the methods that the client does not have.
+    fn writeOmissions(p: *Printer, service: *const descriptor.Service) Error!void {
+        var follows_text = service.comment.len > 0;
+        for ([_]struct { model.Omission, []const u8 }{
+            .{ .needs_grpc, "Left out, because they need gRPC:" },
+            .{ .raw_data, "Left out, because they stream data that is not JSON:" },
+        }) |entry| {
+            const reason, const heading = entry;
+            var found = false;
+            for (service.methods) |method| {
+                if (model.omission(method) != reason) continue;
+                if (!found) try p.w.print("{s}/// {s}\n", .{ if (follows_text) "///\n" else "", heading });
+                found = true;
+                follows_text = true;
+                try p.w.print("/// - {s}\n", .{method.name});
+            }
+        }
+    }
+
+    /// Writes a method that returns a stream of responses.
+    fn writeStream(p: *Printer, service: []const u8, method: descriptor.Method) Error!void {
+        try p.w.writeByte('\n');
+        try p.writeComment(method.comment);
+        if (method.comment.len > 0) try p.w.writeAll("///\n");
+        try p.w.print("/// Returns once the first response has arrived. next() gives each response.\npub fn {f}(client: *{s}, request: ", .{
+            std.zig.fmtId(try lowerFirst(p.m.arena, method.name)), service,
+        });
+        try p.writeTypeReference(method.input);
+        try p.w.writeAll(", options: gax.CallOptions) gax.Error!gax.Stream(");
+        try p.writeTypeReference(method.output);
+        try p.w.print(") {{\nreturn .start(&client.transport, methods.{f}, request, options);\n}}\n", .{
+            std.zig.fmtId(try snake(p.m.arena, method.name)),
+        });
     }
 
     /// Writes a method that starts a long-running operation.

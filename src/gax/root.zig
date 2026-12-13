@@ -16,6 +16,7 @@ pub const RetryPolicy = options.RetryPolicy;
 pub const InitError = Transport.InitError;
 pub const Operation = @import("operation.zig").Operation;
 pub const Pager = @import("pager.zig").Pager;
+pub const Stream = @import("stream.zig").Stream;
 pub const Transport = @import("Transport.zig");
 pub const WaitOptions = @import("operation.zig").WaitOptions;
 

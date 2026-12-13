@@ -13,6 +13,11 @@ pub const Reply = struct {
     hang: bool = false,
     /// Close the connection after replying, without announcing it in the reply.
     disconnect: bool = false,
+    /// Replaces "body": pieces to send one at a time. "hang" and "disconnect"
+    /// then apply after the last one, with the reply left unfinished.
+    pieces: ?[]const []const u8 = null,
+    /// The pause before each piece.
+    pause: Io.Duration = .zero,
 };
 
 pub const Recorded = struct {
@@ -118,15 +123,37 @@ pub const FakeServer = struct {
         while (true) {
             var incoming = connection.receiveHead() catch return;
             const reply = server.handle(&incoming) catch return;
+            if (reply.pieces) |pieces| {
+                server.sendPieces(&incoming, reply, pieces) catch return;
+                if (!reply.hang and !reply.disconnect) continue;
+            }
             if (reply.hang) {
                 // Returns once the client closes the connection.
                 _ = reader.interface.discardRemaining() catch {};
                 server.disconnected.set(server.io);
                 return;
             }
-            incoming.respond(reply.body, .{ .status = reply.status, .extra_headers = reply.headers }) catch return;
+            if (reply.pieces == null) {
+                incoming.respond(reply.body, .{ .status = reply.status, .extra_headers = reply.headers }) catch return;
+            }
             if (reply.disconnect) return;
         }
+    }
+
+    fn sendPieces(server: *FakeServer, incoming: *http.Server.Request, reply: Reply, pieces: []const []const u8) !void {
+        var buffer: [1024]u8 = undefined;
+        var body = try incoming.respondStreaming(&buffer, .{
+            .respond_options = .{ .status = reply.status, .extra_headers = reply.headers },
+        });
+        try body.flush();
+        for (pieces) |piece| {
+            if (reply.pause.nanoseconds > 0) try server.io.sleep(reply.pause, .awake);
+            try body.writer.writeAll(piece);
+            // Each flushes a buffer of its own.
+            try body.writer.flush();
+            try body.flush();
+        }
+        if (!reply.hang and !reply.disconnect) try body.end();
     }
 
     fn handle(server: *FakeServer, incoming: *http.Server.Request) !Reply {

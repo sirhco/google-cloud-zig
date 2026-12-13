@@ -95,9 +95,13 @@ pub const Model = struct {
     /// Checks "service" and marks every type its methods use as reachable.
     pub fn addService(m: *Model, service: Service) Error!void {
         try m.requireProto3(service.file);
+        var omitted: usize = 0;
         for (service.descriptor.methods) |method| {
+            if (omission(method) != null) {
+                omitted += 1;
+                continue;
+            }
             const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ service.full_name, method.name });
-            if (method.streaming) return m.reject(name, "streaming methods are not supported");
             if (method.bindings.len == 0) return m.reject(name, "the method has no google.api.http rule");
             for (method.bindings) |binding| {
                 if (binding.verb.len == 0) return m.reject(name, "custom HTTP verbs are not supported");
@@ -116,6 +120,12 @@ pub const Model = struct {
             if (wrappedType(method.output) != null) {
                 return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a response is not supported", .{method.output[1..]}));
             }
+            // gax finds the responses in a stream by their braces.
+            if (method.server_streaming) if (wellKnown(method.output)) |output| {
+                for ([_][]const u8{ "Any", "Empty", "Struct" }) |object| {
+                    if (std.mem.eql(u8, output, object)) break;
+                } else return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a streamed response is not supported", .{method.output[1..]}));
+            };
             for (method.bindings) |binding| try m.checkFields(name, method.input, binding);
             try m.markReachable(name, method.input);
             if (isLongRunning(method)) {
@@ -123,6 +133,9 @@ pub const Model = struct {
             } else {
                 try m.markReachable(name, method.output);
             }
+        }
+        if (omitted > 0 and omitted == service.descriptor.methods.len) {
+            return m.reject(service.full_name, "the client would leave out every method");
         }
         if (service.descriptor.default_host.len == 0) {
             return m.reject(service.full_name, "the service has no google.api.default_host option");
@@ -298,7 +311,25 @@ pub fn isPathType(field_type: descriptor.Field.Type) bool {
 }
 
 pub fn isLongRunning(method: descriptor.Method) bool {
-    return std.mem.eql(u8, method.output, ".google.longrunning.Operation");
+    return !method.client_streaming and !method.server_streaming and std.mem.eql(u8, method.output, ".google.longrunning.Operation");
+}
+
+/// Why a client leaves out a streaming method.
+pub const Omission = enum {
+    /// Requests can only be streamed over gRPC, and some other streaming
+    /// methods have no HTTP form either.
+    needs_grpc,
+    /// The responses are pieces of arbitrary data instead of JSON.
+    raw_data,
+};
+
+/// Returns null if the client should have the method. One that does not stream
+/// is never left out, so that a service with an unusable one is rejected.
+pub fn omission(method: descriptor.Method) ?Omission {
+    if (method.client_streaming) return .needs_grpc;
+    if (!method.server_streaming) return null;
+    if (method.bindings.len == 0) return .needs_grpc;
+    return if (std.mem.eql(u8, method.output, ".google.api.HttpBody")) .raw_data else null;
 }
 
 /// Returns the fully qualified name of a well-known type that an operation may

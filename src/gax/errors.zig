@@ -119,9 +119,12 @@ pub const Failure = struct {
     details: []const wkt.Any = &.{},
 
     /// Reads the JSON error envelope that Google APIs send, if there is one.
+    /// Methods that stream their responses send it in an array.
     pub fn fromResponse(arena: Allocator, status: u16, body: []const u8) Failure {
         const fallback: Failure = .{ .code = .fromHttpStatus(status), .http_status = status };
-        const envelope = wkt.json.decode(Envelope, arena, body) catch return fallback;
+        var text = std.mem.trim(u8, body, " \t\r\n");
+        if (std.mem.startsWith(u8, text, "[") and std.mem.endsWith(u8, text, "]")) text = text[1 .. text.len - 1];
+        const envelope = wkt.json.decode(Envelope, arena, text) catch return fallback;
         const status_info = envelope.@"error" orelse return fallback;
         return .{
             .code = Code.fromName(status_info.status) orelse fallback.code,
@@ -131,8 +134,28 @@ pub const Failure = struct {
         };
     }
 
+    /// Returns the failure if "text", an object in a stream, is an error
+    /// envelope and not a response. With "ambiguous", responses can have a field
+    /// of the same name, and only the name of a known status marks a failure.
+    pub fn fromStream(arena: Allocator, http_status: u16, text: []const u8, ambiguous: bool) Allocator.Error!?Failure {
+        // Spares most responses from being decoded twice.
+        const inside = std.mem.trimStart(u8, text[1..], " \t\r\n");
+        if (!std.mem.startsWith(u8, inside, "\"error\"")) return null;
+        const envelope = wkt.json.decode(Envelope, arena, text) catch |err| switch (err) {
+            error.OutOfMemory => |e| return e,
+            error.InvalidProtoJson => return null,
+        };
+        const status_info = envelope.@"error" orelse return null;
+        const code = Code.fromName(status_info.status) orelse code: {
+            if (ambiguous) return null;
+            break :code Code.fromHttpStatus(std.math.cast(u16, status_info.code) orelse 0);
+        };
+        return .{ .code = code, .http_status = http_status, .message = status_info.message, .details = status_info.details };
+    }
+
     const Envelope = struct { @"error": ?StatusInfo = null };
     const StatusInfo = struct {
+        code: i32 = 0,
         status: []const u8 = "",
         message: []const u8 = "",
         details: []const wkt.Any = &.{},

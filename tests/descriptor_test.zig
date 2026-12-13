@@ -57,14 +57,33 @@ test "decodes services, hosts and HTTP rules" {
     const update = service.methods[1];
     try testing.expectEqualStrings("PATCH", update.bindings[0].verb);
     try testing.expectEqualStrings("book", update.bindings[0].body);
-    try testing.expect(!update.streaming);
+    try testing.expect(!update.client_streaming);
+    try testing.expect(!update.server_streaming);
 }
 
-test "detects streaming methods and proto2 files" {
+test "detects which side of a method streams" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const streaming = try descriptor.decode(arena.allocator(), @embedFile("golden/reject_streaming.binpb"));
-    try testing.expect((try findFile(streaming, "reject_streaming.proto")).services[0].methods[0].streaming);
+    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library.binpb"));
+    const methods = (try findFile(files, "library.proto")).services[0].methods;
+    for ([_]struct { []const u8, bool, bool }{
+        .{ "StreamBooks", false, true },
+        .{ "UploadBooks", true, false },
+        .{ "DiscussBooks", true, true },
+    }) |case| {
+        const name, const client_streaming, const server_streaming = case;
+        for (methods) |method| {
+            if (!std.mem.eql(u8, method.name, name)) continue;
+            try testing.expectEqual(client_streaming, method.client_streaming);
+            try testing.expectEqual(server_streaming, method.server_streaming);
+            break;
+        } else return error.MissingMethod;
+    }
+}
+
+test "detects proto2 files" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
     const proto2 = try descriptor.decode(arena.allocator(), @embedFile("golden/reject_proto2.binpb"));
     try testing.expectEqualStrings("proto2", (try findFile(proto2, "reject_proto2.proto")).syntax);
 }

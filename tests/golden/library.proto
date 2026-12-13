@@ -4,6 +4,7 @@ package golden.library.v1;
 
 import "google/api/annotations.proto";
 import "google/api/client.proto";
+import "google/api/httpbody.proto";
 import "google/longrunning/operations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
@@ -77,6 +78,30 @@ service Library {
     option (google.longrunning.operation_info) = {
       response_type: "google.protobuf.Struct"
       metadata_type: "google.protobuf.Struct"
+    };
+  }
+
+  // Sends lists of books as they are found.
+  rpc StreamBooks(ListBooksRequest) returns (stream ListBooksResponse) {
+    option (google.api.http) = {
+      get: "/v1/{parent=shelves/*}/books:stream"
+    };
+  }
+
+  rpc UploadBooks(stream UploadBooksRequest) returns (Book) {
+    option (google.api.http) = {
+      post: "/v1/books:upload"
+      body: "*"
+    };
+  }
+
+  rpc DiscussBooks(stream UploadBooksRequest) returns (stream Book) {}
+
+  rpc WatchBooks(UploadBooksRequest) returns (stream Book) {}
+
+  rpc DownloadBook(DeleteBookRequest) returns (stream google.api.HttpBody) {
+    option (google.api.http) = {
+      get: "/v1/{name=shelves/*/books/*}:download"
     };
   }
 }
@@ -220,4 +245,9 @@ message ClearShelfRequest {
 // Never used by the service, so it must not be generated.
 message Orphan {
   string name = 1;
+}
+
+// Used only by methods that the client leaves out.
+message UploadBooksRequest {
+  Book book = 1;
 }

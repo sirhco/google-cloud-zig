@@ -15,7 +15,7 @@ const Method = options_.Method;
 const Response = options_.Response;
 const Transport = @This();
 
-const max_response_bytes = 64 * 1024 * 1024;
+pub const max_response_bytes = 64 * 1024 * 1024;
 
 gpa: Allocator,
 /// What calls allocate with. Heap-allocated so its address is stable.
@@ -72,7 +72,7 @@ pub fn deinit(t: *Transport) void {
 pub fn call(t: *Transport, comptime T: type, comptime method: Method, request: anytype, options: CallOptions) Error!Response(T) {
     var arena: std.heap.ArenaAllocator = .init(t.safe.allocator());
     errdefer arena.deinit();
-    const success = try t.execute(arena.allocator(), method, request, options);
+    const success = try t.execute(arena.allocator(), method, request, options, WholeBody{});
     const value = wkt.json.decode(T, arena.allocator(), success.body) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidProtoJson => {
@@ -94,22 +94,66 @@ pub fn call(t: *Transport, comptime T: type, comptime method: Method, request: a
 pub fn callEmpty(t: *Transport, comptime method: Method, request: anytype, options: CallOptions) Error!void {
     var arena: std.heap.ArenaAllocator = .init(t.safe.allocator());
     defer arena.deinit();
-    _ = try t.execute(arena.allocator(), method, request, options);
+    _ = try t.execute(arena.allocator(), method, request, options, WholeBody{});
 }
 
 /// A 2xx response.
-const Success = struct { http_status: u16, body: []const u8 };
+pub const Success = struct { http_status: u16, body: []const u8 };
 
-const Outcome = union(enum) {
+/// How one attempt ended.
+pub const Outcome = union(enum) {
     success: Success,
     failure: Failure,
     /// The HTTP status of a response with an oversized body.
     too_large: u16,
+    /// The service sent a success response that does not have the right form.
+    malformed: u16,
     /// A local problem that no retry can fix.
     fatal: Error,
+
+    pub fn fromError(err: auth.internal.http.Error) Outcome {
+        return switch (err) {
+            error.RequestFailed => .{ .failure = .{ .code = .unavailable, .message = "the connection failed" } },
+            error.OutOfMemory, error.Canceled => |e| .{ .fatal = e },
+        };
+    }
+
+    /// Records everything but success. Failures may be worth another attempt.
+    pub fn check(outcome: Outcome, report: errors.Reporter) Error!union(enum) { success: Success, failure: Failure } {
+        switch (outcome) {
+            .success => |success| {
+                report.clear(success.http_status);
+                return .{ .success = success };
+            },
+            .failure => |failure| {
+                report.record(failure);
+                return .{ .failure = failure };
+            },
+            .too_large => |http_status| {
+                report.record(.{ .code = .internal, .http_status = http_status, .message = "the response is larger than 64 MiB" });
+                return error.ResponseTooLarge;
+            },
+            .malformed => |http_status| {
+                report.record(.{ .code = .internal, .http_status = http_status, .message = "the response is not a JSON array of objects" });
+                return error.InvalidResponse;
+            },
+            .fatal => |err| return err,
+        }
+    }
 };
 
-fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: anytype, options: CallOptions) Error!Success {
+/// Sends a request until it succeeds, as often as the retry policy allows.
+/// For each attempt, calls "receiver.receive" with the transport, "arena" and
+/// the HTTP request, which returns an Outcome. That call may be cancelled, and
+/// its result lost, when the time is up.
+pub fn execute(
+    t: *Transport,
+    arena: Allocator,
+    comptime method: Method,
+    request: anytype,
+    options: CallOptions,
+    receiver: anytype,
+) Error!Success {
     const io = t.http_client.io;
     const timeout = options.timeout orelse t.timeout orelse method.timeout;
     const retry = options.retry orelse t.retry orelse method.retry;
@@ -128,8 +172,8 @@ fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: an
     var attempt: u32 = 1;
     while (true) : (attempt += 1) {
         if (options.diagnostics) |d| d.attempts = attempt;
-        const outcome = auth.internal.callWithTimeout(io, .{ .deadline = deadline }, send, .{
-            t, arena, method.http_method, bound.url, bound.body,
+        const outcome = auth.internal.callWithTimeout(io, .{ .deadline = deadline }, Attempt(@TypeOf(receiver)).send, .{
+            t, arena, receiver, method.http_method, bound.url, bound.body,
         }) catch |err| switch (err) {
             error.Timeout => {
                 report.record(.{ .code = .deadline_exceeded, .message = "the call exceeded its time limit" });
@@ -137,19 +181,10 @@ fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: an
             },
             error.ConcurrencyUnavailable, error.Canceled => |e| return e,
         };
-        const failure = switch (outcome) {
-            .success => |success| {
-                report.clear(success.http_status);
-                return success;
-            },
-            .too_large => |http_status| {
-                report.record(.{ .code = .internal, .http_status = http_status, .message = "the response is larger than 64 MiB" });
-                return error.ResponseTooLarge;
-            },
-            .fatal => |err| return err,
+        const failure = switch (try outcome.check(report)) {
+            .success => |success| return success,
             .failure => |failure| failure,
         };
-        report.record(failure);
         if (attempt >= retry.max_attempts or !retry.allows(failure.code)) return failure.code.toError();
         const wait = retry.backoff(attempt, randomFraction(io));
         if (wait.nanoseconds >= deadline.durationFromNow(io).raw.nanoseconds) return failure.code.toError();
@@ -157,33 +192,40 @@ fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: an
     }
 }
 
-/// Makes one attempt. Results are allocated from "arena".
-fn send(t: *Transport, arena: Allocator, http_method: std.http.Method, url: []const u8, body: ?[]const u8) Outcome {
-    var diagnostics: auth.Diagnostics = .{};
-    const headers = t.credentials.getHeaders(arena, &diagnostics) catch |err| switch (err) {
-        error.OutOfMemory, error.Canceled, error.ConcurrencyUnavailable => |e| return .{ .fatal = e },
-        else => |e| return .{ .failure = .{
-            .code = if (e == error.TokenRefreshFailed) .unavailable else .unauthenticated,
-            .message = arena.dupe(u8, diagnostics.message()) catch "",
-        } },
+fn Attempt(comptime Receiver: type) type {
+    return struct {
+        /// Results are allocated from "arena".
+        fn send(t: *Transport, arena: Allocator, receiver: Receiver, http_method: std.http.Method, url: []const u8, body: ?[]const u8) Outcome {
+            var diagnostics: auth.Diagnostics = .{};
+            const headers = t.credentials.getHeaders(arena, &diagnostics) catch |err| switch (err) {
+                error.OutOfMemory, error.Canceled, error.ConcurrencyUnavailable => |e| return .{ .fatal = e },
+                else => |e| return .{ .failure = .{
+                    .code = if (e == error.TokenRefreshFailed) .unavailable else .unauthenticated,
+                    .message = arena.dupe(u8, diagnostics.message()) catch "",
+                } },
+            };
+            return receiver.receive(t, arena, .{
+                .method = http_method,
+                .url = url,
+                .headers = headers,
+                // Sending can overwrite the body, so a retry needs an intact original.
+                .body = if (body) |original| arena.dupe(u8, original) catch |err| return .{ .fatal = err } else null,
+                .max_response_bytes = max_response_bytes,
+            });
+        }
     };
-    // Sending can overwrite the body, so a retry needs an intact original.
-    const body_copy = if (body) |original| arena.dupe(u8, original) catch |err| return .{ .fatal = err } else null;
-    const response = auth.internal.http.send(&t.http_client, arena, .{
-        .method = http_method,
-        .url = url,
-        .headers = headers,
-        .body = body_copy,
-        .max_response_bytes = max_response_bytes,
-    }) catch |err| switch (err) {
-        error.RequestFailed => return .{ .failure = .{ .code = .unavailable, .message = "the connection failed" } },
-        error.OutOfMemory, error.Canceled => |e| return .{ .fatal = e },
-    };
-    const http_status: u16 = @backingInt(response.status);
-    const response_body = response.body orelse return .{ .too_large = http_status };
-    if (response.status.class() == .success) return .{ .success = .{ .http_status = http_status, .body = response_body } };
-    return .{ .failure = .fromResponse(arena, http_status, response_body) };
 }
+
+/// Receives a response as a whole.
+const WholeBody = struct {
+    fn receive(_: WholeBody, t: *Transport, arena: Allocator, request: auth.internal.http.Request) Outcome {
+        const response = auth.internal.http.send(&t.http_client, arena, request) catch |err| return .fromError(err);
+        const http_status: u16 = @backingInt(response.status);
+        const body = response.body orelse return .{ .too_large = http_status };
+        if (response.status.class() == .success) return .{ .success = .{ .http_status = http_status, .body = body } };
+        return .{ .failure = .fromResponse(arena, http_status, body) };
+    }
+};
 
 /// Returns a random number in [0, 1).
 fn randomFraction(io: Io) f64 {
