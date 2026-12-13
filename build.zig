@@ -12,6 +12,11 @@ const generated_modules = [_]Generated{
     .{ .module = "google_rpc", .path = "google/rpc.zig" },
     .{ .module = "google_iam_v1", .path = "google/iam/v1.zig", .imports = &.{"google_type"} },
     .{
+        .module = "google_cloud_aiplatform_v1",
+        .path = "google/cloud/aiplatform/v1.zig",
+        .imports = &.{"google_type"},
+    },
+    .{
         .module = "google_cloud_secretmanager_v1",
         .path = "google/cloud/secretmanager/v1.zig",
         .imports = &.{ "google_iam_v1", "google_rpc" },
@@ -37,6 +42,18 @@ const generated_modules = [_]Generated{
 /// Protos passed to protoc. The generator checks that they include every file
 /// listed in tools/generator/services.zon.
 const proto_files = [_][]const u8{
+    "google/cloud/aiplatform/v1/api_auth.proto",
+    "google/cloud/aiplatform/v1/content.proto",
+    "google/cloud/aiplatform/v1/encryption_spec.proto",
+    "google/cloud/aiplatform/v1/explanation.proto",
+    "google/cloud/aiplatform/v1/explanation_metadata.proto",
+    "google/cloud/aiplatform/v1/io.proto",
+    "google/cloud/aiplatform/v1/openapi.proto",
+    "google/cloud/aiplatform/v1/prediction_service.proto",
+    "google/cloud/aiplatform/v1/tool.proto",
+    "google/cloud/aiplatform/v1/types.proto",
+    "google/cloud/aiplatform/v1/usage_metadata.proto",
+    "google/cloud/aiplatform/v1/vertex_rag_data.proto",
     "google/cloud/scheduler/v1/cloudscheduler.proto",
     "google/cloud/scheduler/v1/job.proto",
     "google/cloud/scheduler/v1/target.proto",
@@ -99,12 +116,20 @@ const failure_cases = [_]FailureCase{
     },
 };
 
-/// A program in tests/ that calls a real API. "regional" ones also get -Dlocation.
-const LiveTest = struct { name: []const u8, step: []const u8, service: []const u8, regional: bool = true };
+/// A program in tests/ that calls a real API. It gets -Dproject, then -Dlocation
+/// if it has a default location, and then -Dmodel if it has a default model.
+const LiveTest = struct {
+    name: []const u8,
+    step: []const u8,
+    service: []const u8,
+    location: ?[]const u8 = "us-central1",
+    model: ?[]const u8 = null,
+};
 
 const live_tests = [_]LiveTest{
-    .{ .name = "live", .step = "test-live", .service = "Secret Manager", .regional = false },
+    .{ .name = "live", .step = "test-live", .service = "Secret Manager", .location = null },
     .{ .name = "live_artifact_registry", .step = "test-live-artifact-registry", .service = "Artifact Registry" },
+    .{ .name = "live_gemini", .step = "test-live-gemini", .service = "Vertex AI", .location = "global", .model = "gemini-3.5-flash-lite" },
     .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
     .{ .name = "live_tasks", .step = "test-live-tasks", .service = "Cloud Tasks" },
     .{ .name = "live_workflows", .step = "test-live-workflows", .service = "Cloud Workflows" },
@@ -115,7 +140,8 @@ pub fn build(b: *std.Build) !void {
     const optimize = b.standardOptimizeOption(.{});
     const regenerate = b.option(bool, "regenerate", "Fetch googleapis (about 170 MB) and allow the generate steps") orelse false;
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
-    const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1)") orelse "us-central1";
+    const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1, or global for Gemini)");
+    const model = b.option([]const u8, "model", "Model for test-live-gemini (default: gemini-3.5-flash-lite)");
 
     const wkt = b.addModule("google_cloud_wkt", .{
         .root_source_file = b.path("src/wkt/root.zig"),
@@ -150,6 +176,7 @@ pub fn build(b: *std.Build) !void {
     }
 
     const test_imports = [_]std.Build.Module.Import{
+        .{ .name = "google_cloud_aiplatform_v1", .module = b.modules.get("google_cloud_aiplatform_v1").? },
         .{ .name = "google_cloud_auth", .module = auth },
         .{ .name = "google_cloud_gax", .module = gax },
         .{ .name = "google_cloud_scheduler_v1", .module = b.modules.get("google_cloud_scheduler_v1").? },
@@ -174,7 +201,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "stream", "artifact_registry", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "stream", "aiplatform", "artifact_registry", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,
@@ -271,12 +298,16 @@ pub fn build(b: *std.Build) !void {
         if (project) |id| {
             const run = b.addRunArtifact(compile);
             run.addArg(id);
-            if (case.regional) run.addArg(location);
+            if (case.location) |default| run.addArg(location orelse default);
+            if (case.model) |default| run.addArg(model orelse default);
             run.has_side_effects = true;
             step.dependOn(&run.step);
         } else {
-            const region = if (case.regional) " [-Dlocation=<region>]" else "";
-            step.dependOn(&b.addFail(b.fmt("usage: zig build {s} -Dproject=<Google Cloud project ID>{s}", .{ case.step, region })).step);
+            step.dependOn(&b.addFail(b.fmt("usage: zig build {s} -Dproject=<Google Cloud project ID>{s}{s}", .{
+                case.step,
+                if (case.location != null) " [-Dlocation=<region>]" else "",
+                if (case.model != null) " [-Dmodel=<model>]" else "",
+            })).step);
         }
     }
 

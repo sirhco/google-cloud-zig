@@ -10,6 +10,7 @@ product.
 | Service | Module | Client |
 |---|---|---|
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
+| Vertex AI (Gemini) | `google_cloud_aiplatform_v1` | `PredictionService` |
 | Artifact Registry | `google_devtools_artifactregistry_v1` | `ArtifactRegistry` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
 | Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
@@ -151,6 +152,38 @@ std.debug.print("created {s}\n", .{workflow.value.name});
   gives the error for each request by its index. For Artifact Registry's
   `batchDeleteVersions`, `failed_versions` lists the versions that failed.
 
+## Stream a response
+
+Some methods send many responses to one request. They return a stream, whose
+`next` gives each response as it arrives. This prints an answer from Gemini:
+
+```zig
+var stream = try client.streamGenerateContent(.{
+    .model = "projects/my-project/locations/global/publishers/google/models/gemini-3.5-flash-lite",
+    .contents = &.{.{ .role = "user", .parts = &.{.{ .data = .{ .text = "Why is the sky blue?" } }} }},
+}, .{});
+defer stream.deinit();
+while (try stream.next()) |response| {
+    for (response.candidates) |candidate| {
+        const content = candidate.content orelse continue;
+        for (content.parts) |part| switch (part.data orelse continue) {
+            .text => |text| std.debug.print("{s}", .{text}),
+            else => {},
+        };
+    }
+}
+```
+
+- A response is valid until the next call to `next`.
+- The time limit applies to the wait for the first response, and then to each
+  wait for another one. A long stream is not cut off while responses arrive.
+- Only failures before the first response are retried. After that, an error from
+  `next` ends the stream.
+- To stop early, call `deinit`. That closes the connection.
+- To use Gemini in one region instead of `global`, name the region in `.model`,
+  and set the client's `.endpoint`, such as
+  `https://us-central1-aiplatform.googleapis.com`.
+
 ## Free-form JSON
 
 Some fields hold any JSON object, such as the `metadata` of an Artifact Registry
@@ -195,8 +228,8 @@ by default; set `.retry` if you want them to.
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
 - Methods that need gRPC, such as those that stream requests, are left out. So
-  are methods that stream data other than JSON. A client's documentation lists
-  any that are missing. None of the services above has such methods.
+  are methods that return data other than JSON. A client's documentation lists
+  any that are missing. Of the services above, only Vertex AI has such methods.
 - Uploads and downloads of content, such as the files in Artifact Registry, are
   not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.
@@ -209,12 +242,14 @@ by default; set `.retry` if you want them to.
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
+| `zig build test-live-gemini -Dproject=<id>` | Tests Gemini on Vertex AI against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
 | `zig build test-live-tasks -Dproject=<id>` | Tests Cloud Tasks against the real API |
 | `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |
 
 Regenerating needs `protoc` and downloads about 170 MB. The live tests create
-resources in your project and delete them afterwards.
+resources in your project and delete them afterwards. The Gemini test creates
+nothing, but sends a few short prompts, which are billed.
 
 To add a service, list it in `tools/generator/services.zon`, and add its protos
 and modules to `build.zig`. If it has long-running operations, the list entry

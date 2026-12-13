@@ -2,6 +2,25 @@
     .services = .{
         .{
             .proto_files = .{
+                "google/cloud/aiplatform/v1/api_auth.proto",
+                "google/cloud/aiplatform/v1/content.proto",
+                "google/cloud/aiplatform/v1/encryption_spec.proto",
+                "google/cloud/aiplatform/v1/explanation.proto",
+                "google/cloud/aiplatform/v1/explanation_metadata.proto",
+                "google/cloud/aiplatform/v1/io.proto",
+                "google/cloud/aiplatform/v1/openapi.proto",
+                "google/cloud/aiplatform/v1/prediction_service.proto",
+                "google/cloud/aiplatform/v1/tool.proto",
+                "google/cloud/aiplatform/v1/types.proto",
+                "google/cloud/aiplatform/v1/usage_metadata.proto",
+                "google/cloud/aiplatform/v1/vertex_rag_data.proto",
+            },
+            .service = "google.cloud.aiplatform.v1.PredictionService",
+            .service_config = "google/cloud/aiplatform/v1/aiplatform_grpc_service_config.json",
+            .module = "google_cloud_aiplatform_v1",
+        },
+        .{
+            .proto_files = .{
                 "google/cloud/scheduler/v1/cloudscheduler.proto",
                 "google/cloud/scheduler/v1/job.proto",
                 "google/cloud/scheduler/v1/target.proto",
