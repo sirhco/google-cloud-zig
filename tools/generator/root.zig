@@ -7,6 +7,7 @@ pub const Service = @import("generate.zig").Service;
 test {
     _ = @import("wire_test.zig");
     _ = @import("service_config_test.zig");
+    _ = @import("service_yaml_test.zig");
     _ = @import("model_test.zig");
     _ = @import("writer_test.zig");
 }
