@@ -29,7 +29,25 @@ test "a method without an entry gets 60 seconds and no retries" {
 }
 
 test "malformed durations are rejected" {
-    for ([_][]const u8{ "", "60", "xs", "-1s", "nans" }) |text| {
+    for ([_][]const u8{
+        "",              "60",   "xs",   "-1s", "nans", "infs",
+        // Zig's number syntax allows these; protobuf's does not.
+        "1e3s",          "0x1s", "1_0s", "+1s", ".5s",  "1.s",
+        "1.0000000001s",
+    }) |text| {
         try std.testing.expectError(error.InvalidServiceConfig, service_config.parseMilliseconds(text));
     }
+}
+
+test "a duration may have up to nine decimals" {
+    try std.testing.expectEqual(60_000, try service_config.parseMilliseconds("60s"));
+    try std.testing.expectEqual(1_500, try service_config.parseMilliseconds("1.500000000s"));
+}
+
+test "an entry naming a method but no service is rejected" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    try std.testing.expectError(error.InvalidServiceConfig, ServiceConfig.parse(arena.allocator(),
+        \\{"methodConfig":[{"name":[{"method":"M"}],"timeout":"10s"}]}
+    ));
 }

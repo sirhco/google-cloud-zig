@@ -1,0 +1,5 @@
+.{
+    .services = .{
+        .{ .servce = "golden.library.v1.Library" },
+    },
+}

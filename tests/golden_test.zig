@@ -44,5 +44,8 @@ test "bad inputs are explained" {
     requested = service;
     requested.config = "[";
     try expectRejected(library, requested, "golden.library.v1.Library: the gRPC service config is malformed");
+    requested = service;
+    requested.proto_files = &.{ "library.proto", "other.proto" };
+    try expectRejected(library, requested, "other.proto: not in the descriptor set; add it to proto_files in build.zig");
     try expectRejected("\x0a\xff", service, "the descriptor set is malformed");
 }

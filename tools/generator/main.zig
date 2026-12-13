@@ -1,4 +1,7 @@
-//! Usage: generator <descriptor set> <services.zon> <service config root> <output directory>
+//! Usage: generator <descriptor set> <services.zon> <service config root> <output directory> [<module file>...]
+//!
+//! The module files, such as "google/rpc.zig", are the outputs build.zig knows
+//! about. Any other output is an error, because nothing would use it.
 
 const std = @import("std");
 const generate = @import("generate.zig");
@@ -7,7 +10,7 @@ const Io = std.Io;
 /// The contents of services.zon.
 const Config = struct {
     services: []const struct {
-        /// Passed to protoc by build.zig; not used here.
+        /// Must be in the descriptor set, which build.zig makes from its own list.
         proto_files: []const []const u8,
         service: []const u8,
         /// Relative to the service config root.
@@ -20,13 +23,13 @@ pub fn main(init: std.process.Init) !u8 {
     const arena = init.arena.allocator();
     const io = init.io;
     const args = try init.minimal.args.toSlice(arena);
-    if (args.len != 5) {
-        std.debug.print("usage: generator <descriptor set> <services.zon> <service config root> <output directory>\n", .{});
+    if (args.len < 5) {
+        std.debug.print("usage: generator <descriptor set> <services.zon> <service config root> <output directory> [<module file>...]\n", .{});
         return 2;
     }
     const cwd = Io.Dir.cwd();
-    const descriptor_set = try cwd.readFileAlloc(io, args[1], arena, .unlimited);
-    const config_text = try cwd.readFileAllocOptions(io, args[2], arena, .unlimited, .of(u8), 0);
+    const descriptor_set = cwd.readFileAlloc(io, args[1], arena, .unlimited) catch |err| return cannotRead(args[1], err);
+    const config_text = cwd.readFileAllocOptions(io, args[2], arena, .unlimited, .of(u8), 0) catch |err| return cannotRead(args[2], err);
     var diagnostics: std.zon.parse.Diagnostics = undefined;
     const config = std.zon.parse.fromSlice(Config, .{
         .gpa = init.gpa,
@@ -36,7 +39,7 @@ pub fn main(init: std.process.Init) !u8 {
     }) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.ParseZon => {
-            std.debug.print("error: {s} is not a valid services.zon file\n", .{args[2]});
+            std.debug.print("{f}\n", .{diagnostics.fmt(args[2])});
             return 1;
         },
     };
@@ -47,7 +50,8 @@ pub fn main(init: std.process.Init) !u8 {
         service.* = .{
             .name = entry.service,
             .module = entry.module,
-            .config = try cwd.readFileAlloc(io, path, arena, .unlimited),
+            .config = cwd.readFileAlloc(io, path, arena, .unlimited) catch |err| return cannotRead(path, err),
+            .proto_files = entry.proto_files,
         };
     }
 
@@ -59,10 +63,24 @@ pub fn main(init: std.process.Init) !u8 {
             return 1;
         },
     };
+    const modules = args[5..];
+    for (files) |file| {
+        for (modules) |module| {
+            if (std.mem.eql(u8, module, file.path)) break;
+        } else {
+            std.debug.print("error: {s}: add this module to generated_modules in build.zig\n", .{file.path});
+            return 1;
+        }
+    }
     for (files) |file| {
         const path = try std.fs.path.join(arena, &.{ args[4], file.path });
         try cwd.createDirPath(io, std.fs.path.dirname(path).?);
         try cwd.writeFile(io, .{ .sub_path = path, .data = file.source });
     }
     return 0;
+}
+
+fn cannotRead(path: []const u8, err: anyerror) u8 {
+    std.debug.print("error: cannot read {s}: {t}\n", .{ path, err });
+    return 1;
 }

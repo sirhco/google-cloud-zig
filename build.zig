@@ -18,7 +18,8 @@ const generated_modules = [_]Generated{
     },
 };
 
-/// Protos passed to protoc; keep in step with tools/generator/services.zon.
+/// Protos passed to protoc. The generator checks that they include every file
+/// listed in tools/generator/services.zon.
 const proto_files = [_][]const u8{
     "google/cloud/secretmanager/v1/resources.proto",
     "google/cloud/secretmanager/v1/service.proto",
@@ -35,6 +36,19 @@ const reject_cases = [_]RejectCase{
     .{ .name = "reject_struct", .message = "golden.reject.v1.Request.extra: google.protobuf.Struct is not supported" },
     .{ .name = "reject_proto2", .message = "reject_proto2.proto: only proto3 files are supported" },
     .{ .name = "reject_proto2_message", .message = "legacy.proto: only proto3 files are supported" },
+};
+
+/// Other ways to run the generator that must fail, with files in tests/golden/.
+const FailureCase = struct { config: []const u8, modules: []const []const u8 = &.{}, message: []const u8 };
+
+const failure_cases = [_]FailureCase{
+    .{ .config = "malformed.zon", .message = "malformed.zon:3:13: error: unexpected field 'servce'" },
+    .{ .config = "missing_config.zon", .message = "no_such_config.json: FileNotFound" },
+    .{
+        .config = "library.zon",
+        .modules = &.{"golden/library/v1.zig"},
+        .message = "golden/shared.zig: add this module to generated_modules in build.zig",
+    },
 };
 
 pub fn build(b: *std.Build) !void {
@@ -135,6 +149,46 @@ pub fn build(b: *std.Build) !void {
         test_step.dependOn(&run.step);
     }
 
+    for (failure_cases) |case| {
+        const run = b.addRunArtifact(generator);
+        run.addFileArg(b.path("tests/golden/library.binpb"));
+        run.addFileArg(b.path(b.fmt("tests/golden/{s}", .{case.config})));
+        run.addDirectoryArg(b.path("tests/golden"));
+        _ = run.addOutputDirectoryArg("unused");
+        run.addArgs(case.modules);
+        run.expectExitCode(1);
+        run.expectStdErrMatch(case.message);
+        test_step.dependOn(&run.step);
+    }
+
+    const golden_shared = b.createModule(.{
+        .root_source_file = b.path("tests/golden/expected/golden/shared.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "google_cloud_wkt", .module = wkt }},
+    });
+    const golden_library = b.createModule(.{
+        .root_source_file = b.path("tests/golden/expected/golden/library/v1.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "google_cloud_gax", .module = gax },
+            .{ .name = "google_cloud_wkt", .module = wkt },
+            .{ .name = "golden_shared", .module = golden_shared },
+        },
+    });
+    addTest(b, test_step, "golden_output", b.createModule(.{
+        .root_source_file = b.path("tests/golden_output_test.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "google_cloud_auth", .module = auth },
+            .{ .name = "google_cloud_gax", .module = gax },
+            .{ .name = "golden_library_v1", .module = golden_library },
+            .{ .name = "golden_shared", .module = golden_shared },
+        },
+    }));
+
     const live = b.addExecutable(.{
         .name = "live",
         .root_module = b.createModule(.{
@@ -158,11 +212,21 @@ pub fn build(b: *std.Build) !void {
 
     const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
     const golden_step = b.step("golden-descriptors", "Rebuild tests/golden/*.binpb (needs -Dregenerate)");
-    if (!regenerate) {
+    if (regenerate) {
+        try addRegeneration(b, generator, generate_step, golden_step);
+    } else {
         generate_step.dependOn(&b.addFail("run: zig build generate -Dregenerate (downloads about 170 MB)").step);
         golden_step.dependOn(&b.addFail("run: zig build golden-descriptors -Dregenerate (downloads about 170 MB)").step);
-        return;
     }
+}
+
+/// Adds the steps that need googleapis and protoc.
+fn addRegeneration(
+    b: *std.Build,
+    generator: *std.Build.Step.Compile,
+    generate_step: *std.Build.Step,
+    golden_step: *std.Build.Step,
+) !void {
     // Zig resolves this while configuring, whichever step was requested, so it
     // must stay behind the option.
     const googleapis = (try b.dependencyLazy("googleapis", .{})).path(".");
@@ -172,6 +236,7 @@ pub fn build(b: *std.Build) !void {
     run_generator.addFileArg(b.path("tools/generator/services.zon"));
     run_generator.addDirectoryArg(googleapis);
     const output = run_generator.addOutputDirectoryArg("generated");
+    for (generated_modules) |entry| run_generator.addArg(entry.path);
     const update = b.addUpdateSourceFiles();
     for (generated_modules) |entry| {
         update.addCopyFileToSource(output.path(b, entry.path), b.fmt("src/generated/{s}", .{entry.path}));
