@@ -27,6 +27,11 @@ const generated_modules = [_]Generated{
         .imports = &.{ "google_iam_v1", "google_rpc" },
     },
     .{ .module = "google_cloud_workflows_v1", .path = "google/cloud/workflows/v1.zig" },
+    .{
+        .module = "google_devtools_artifactregistry_v1",
+        .path = "google/devtools/artifactregistry/v1.zig",
+        .imports = &.{ "google_iam_v1", "google_rpc", "google_type" },
+    },
 };
 
 /// Protos passed to protoc. The generator checks that they include every file
@@ -43,6 +48,23 @@ const proto_files = [_][]const u8{
     "google/cloud/tasks/v2/target.proto",
     "google/cloud/tasks/v2/task.proto",
     "google/cloud/workflows/v1/workflows.proto",
+    "google/devtools/artifactregistry/v1/apt_artifact.proto",
+    "google/devtools/artifactregistry/v1/artifact.proto",
+    "google/devtools/artifactregistry/v1/attachment.proto",
+    "google/devtools/artifactregistry/v1/export.proto",
+    "google/devtools/artifactregistry/v1/file.proto",
+    "google/devtools/artifactregistry/v1/generic.proto",
+    "google/devtools/artifactregistry/v1/go.proto",
+    "google/devtools/artifactregistry/v1/kfp_artifact.proto",
+    "google/devtools/artifactregistry/v1/package.proto",
+    "google/devtools/artifactregistry/v1/repository.proto",
+    "google/devtools/artifactregistry/v1/rule.proto",
+    "google/devtools/artifactregistry/v1/service.proto",
+    "google/devtools/artifactregistry/v1/settings.proto",
+    "google/devtools/artifactregistry/v1/tag.proto",
+    "google/devtools/artifactregistry/v1/version.proto",
+    "google/devtools/artifactregistry/v1/vpcsc_config.proto",
+    "google/devtools/artifactregistry/v1/yum_artifact.proto",
 };
 
 /// Protos in tests/golden/ that the generator must refuse, and part of the message.
@@ -82,6 +104,7 @@ const LiveTest = struct { name: []const u8, step: []const u8, service: []const u
 
 const live_tests = [_]LiveTest{
     .{ .name = "live", .step = "test-live", .service = "Secret Manager", .regional = false },
+    .{ .name = "live_artifact_registry", .step = "test-live-artifact-registry", .service = "Artifact Registry" },
     .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
     .{ .name = "live_tasks", .step = "test-live-tasks", .service = "Cloud Tasks" },
     .{ .name = "live_workflows", .step = "test-live-workflows", .service = "Cloud Workflows" },
@@ -134,6 +157,7 @@ pub fn build(b: *std.Build) !void {
         .{ .name = "google_cloud_tasks_v2", .module = b.modules.get("google_cloud_tasks_v2").? },
         .{ .name = "google_cloud_wkt", .module = wkt },
         .{ .name = "google_cloud_workflows_v1", .module = b.modules.get("google_cloud_workflows_v1").? },
+        .{ .name = "google_devtools_artifactregistry_v1", .module = b.modules.get("google_devtools_artifactregistry_v1").? },
         .{ .name = "google_iam_v1", .module = b.modules.get("google_iam_v1").? },
         .{ .name = "fake_server", .module = b.createModule(.{
             .root_source_file = b.path("tests/support/fake_server.zig"),
@@ -150,7 +174,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "artifact_registry", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,
