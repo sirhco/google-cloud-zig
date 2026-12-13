@@ -10,6 +10,7 @@ product.
 | Service | Module | Client |
 |---|---|---|
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
+| Artifact Registry | `google_devtools_artifactregistry_v1` | `ArtifactRegistry` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
 | Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
 | Cloud Workflows | `google_cloud_workflows_v1` | `Workflows` |
@@ -149,6 +150,20 @@ std.debug.print("created {s}\n", .{workflow.value.name});
   Then `wait` returns no error, so check `operation.metadata` for
   `failed_requests`, which gives the error for each request by its index.
 
+## Free-form JSON
+
+Some fields hold any JSON object, such as the `metadata` of an Artifact Registry
+version. Their type is `wkt.Struct`, a list of entries with a `get` function:
+
+```zig
+if (version.metadata) |metadata| if (metadata.get("mediaType")) |value| switch (value) {
+    .string => |text| std.debug.print("{s}\n", .{text}),
+    else => {},
+};
+```
+
+Numbers are 64-bit floats, so integers beyond 2^53 may lose precision.
+
 ## Time limits and retries
 
 Each method's defaults come from Google's published configuration. You can
@@ -168,8 +183,8 @@ defer secret.deinit();
 The time limit covers the whole call: signing in, every attempt, and the waits
 between them. Only some methods retry by default. Cloud Scheduler's `deleteJob`
 is one: if a delete works but its reply is lost, the retry gives `error.NotFound`.
-Cloud Workflows' methods, including reads, do not retry by default; set `.retry`
-if you want them to.
+Artifact Registry's and Cloud Workflows' methods, including reads, do not retry
+by default; set `.retry` if you want them to.
 
 ## Known limits
 
@@ -179,6 +194,8 @@ if you want them to.
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
 - Streaming is not supported, so services that need it cannot be generated yet.
+- Uploads and downloads of content, such as the files in Artifact Registry, are
+  not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.
 
 ## Development
@@ -188,6 +205,7 @@ if you want them to.
 | `zig build test` | Runs all offline tests |
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
+| `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
 | `zig build test-live-tasks -Dproject=<id>` | Tests Cloud Tasks against the real API |
 | `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |
