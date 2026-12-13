@@ -48,6 +48,10 @@ pub const Library = struct {
         return client.transport.callEmpty(methods.delete_book, request, options);
     }
 
+    pub fn findBook(client: *Library, request: _root.DeleteBookRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Book) {
+        return client.transport.call(_root.Book, methods.find_book, request, options);
+    }
+
     /// Prints a book.
     ///
     /// Returns once the operation has started. Its wait() gives the result.
@@ -120,6 +124,14 @@ pub const Library = struct {
             },
             .timeout = .fromMilliseconds(30000),
         };
+        pub const find_book: gax.Method = .{
+            .name = "FindBook",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=catalog/**}:find" },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
         pub const print_book: gax.Method = .{
             .name = "PrintBook",
             .http_method = .POST,
@@ -187,6 +199,7 @@ pub const Book = struct {
     plates: wkt.MapOf(u64, []const u8) = .{},
     index: ?_root.Index = null,
     extras: ?_root.Extras = null,
+    wrapped: ?_root.Wrapped = null,
 
     pub const AccessOneof = union(enum) {
         /// A link.
@@ -254,6 +267,40 @@ pub const Extras = struct {
     pub const ChoiceOneof = union(enum) {
         none: wkt.NullValue,
         some: wkt.Value,
+    };
+};
+
+/// Wrappers are optional fields.
+pub const Wrapped = struct {
+    a_bool: ?bool = null,
+    a_bytes: ?[]const u8 = null,
+    a_double: ?f64 = null,
+    a_float: ?f32 = null,
+    a_int32: ?i32 = null,
+    a_int64: ?i64 = null,
+    a_string: ?[]const u8 = null,
+    a_uint32: ?u32 = null,
+    a_uint64: ?u64 = null,
+    numbers: []const i64 = &.{},
+    blobs: wkt.Map([]const u8) = .{},
+    choice: ?ChoiceOneof = null,
+
+    pub const ChoiceOneof = union(enum) {
+        text: []const u8,
+        data: []const u8,
+
+        pub const proto_meta: wkt.Meta = .{
+            .bytes = &.{
+                "data",
+            },
+        };
+    };
+
+    pub const proto_meta: wkt.Meta = .{
+        .bytes = &.{
+            "a_bytes",
+            "blobs",
+        },
     };
 };
 

@@ -40,11 +40,11 @@ pub fn getBindings(arena: Allocator, text: []const u8, selector: []const u8) err
         if (!in_additional and bindings.items.len > 0) return error.InvalidServiceYaml;
         const rest = std.mem.cutPrefix(u8, line, start) orelse return error.InvalidServiceYaml;
         const path = std.mem.cutSuffix(u8, rest, "'") orelse return error.InvalidServiceYaml;
-        // YAML doubles a quote inside quotes, and gax has no "**".
-        if (path.len == 0 or std.mem.findScalar(u8, path, '\'') != null or std.mem.find(u8, path, "**") != null) {
-            return error.InvalidServiceYaml;
-        }
-        try bindings.append(arena, .{ .verb = "GET", .path = path });
+        // YAML doubles a quote inside quotes.
+        if (path.len == 0 or std.mem.findScalar(u8, path, '\'') != null) return error.InvalidServiceYaml;
+        const binding: Binding = .{ .verb = "GET", .path = path };
+        if (!binding.hasUsableWildcards()) return error.InvalidServiceYaml;
+        try bindings.append(arena, binding);
     }
     if (bindings.items.len == 0) return error.InvalidServiceYaml;
     return bindings.items;

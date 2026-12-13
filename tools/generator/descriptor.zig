@@ -106,6 +106,18 @@ pub const Binding = struct {
     verb: []const u8 = "",
     path: []const u8 = "",
     body: []const u8 = "",
+
+    /// Returns whether each "**" in the path is the last part of a variable. gax
+    /// supports it nowhere else.
+    pub fn hasUsableWildcards(binding: Binding) bool {
+        const path = binding.path;
+        var start: usize = 0;
+        while (std.mem.findPos(u8, path, start, "**")) |i| : (start = i + 2) {
+            if (i == 0 or (path[i - 1] != '/' and path[i - 1] != '=')) return false;
+            if (i + 2 == path.len or path[i + 2] != '}') return false;
+        }
+        return true;
+    }
 };
 
 /// Decodes a FileDescriptorSet. The result refers to "bytes".

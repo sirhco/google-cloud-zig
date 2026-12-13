@@ -27,12 +27,19 @@ test "HTTP rules that gax.Method cannot express are rejected" {
         .{ .verb = "GET", .path = "/v1/a" },
         .{ .verb = "POST", .path = "/v1/b", .body = "*" },
     }, "a.S.Get: bindings with different HTTP verbs are not supported");
+    for ([_][]const u8{ "/v1/{name=**/b}", "/v1/{name=a**}", "/v1/{name=a/***}", "/v1/**", "/v1/{name=a/**}/{other=**/c}" }) |path| {
+        try expectRejected(&.{.{ .verb = "GET", .path = path }}, "a.S.Get: a ** that is not the last part of a variable is not supported");
+    }
+    for ([_][]const u8{ "/v1/{name=**}", "/v1/{name=a/*/**}:go", "/v1/{name=a/**}/{other=**}" }) |path| {
+        try expectRejected(&.{.{ .verb = "GET", .path = path }}, "a.S: the service has no google.api.default_host option");
+    }
 }
 
 test "a request that is a well-known type is rejected, except Empty" {
     for ([_]struct { []const u8, []const u8 }{
         .{ ".google.protobuf.Value", "a.S.Get: google.protobuf.Value as a request is not supported" },
         .{ ".google.protobuf.Struct", "a.S.Get: google.protobuf.Struct as a request is not supported" },
+        .{ ".google.protobuf.Int64Value", "a.S.Get: google.protobuf.Int64Value as a request is not supported" },
         .{ ".google.protobuf.Empty", "a.S: the service has no google.api.default_host option" },
     }) |case| {
         var arena: std.heap.ArenaAllocator = .init(testing.allocator);
@@ -48,6 +55,21 @@ test "a request that is a well-known type is rejected, except Empty" {
         try testing.expectError(error.Rejected, m.addService(try m.findService("a.S")));
         try testing.expectEqualStrings(case[1], m.problem);
     }
+}
+
+test "a response that is a wrapper is rejected" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const methods = [_]descriptor.Method{.{
+        .name = "Get",
+        .input = ".google.protobuf.Empty",
+        .output = ".google.protobuf.BoolValue",
+        .bindings = &.{.{ .verb = "GET", .path = "/v1/a" }},
+    }};
+    const files = [_]descriptor.File{.{ .name = "a.proto", .package = "a", .syntax = "proto3", .services = &.{.{ .name = "S", .methods = &methods }} }};
+    var m: model.Model = try .init(arena.allocator(), &files);
+    try testing.expectError(error.Rejected, m.addService(try m.findService("a.S")));
+    try testing.expectEqualStrings("a.S.Get: google.protobuf.BoolValue as a response is not supported", m.problem);
 }
 
 test "a service without a default host is rejected" {

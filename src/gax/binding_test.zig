@@ -75,6 +75,29 @@ test "a name that matches no binding is invalid, and the message names the field
     }) |name| try expectInvalid(get, .{ .name = name }, "name like \"projects/*/things/*\"");
 }
 
+test "** matches the rest of a name, which may be nothing" {
+    const file = comptime method(&.{.{ .path = "/v1/{name=repos/*/files/**}:read" }});
+    try expectBound(file, .{ .name = "repos/r/files/a" }, "https://x/v1/repos/r/files/a:read?" ++ alt, null);
+    try expectBound(file, .{ .name = "repos/r/files/a/b c/d%2Fe" }, "https://x/v1/repos/r/files/a/b%20c/d%252Fe:read?" ++ alt, null);
+    try expectBound(file, .{ .name = "repos/r/files" }, "https://x/v1/repos/r/files:read?" ++ alt, null);
+    for ([_][]const u8{
+        "",                 "repos/r",            "repos/r/other/a",  "repos//files/a",       "repos/r/files/",
+        "repos/r/files/a/", "repos/r/files/a//b", "repos/r/files/..", "repos/r/files/a/../b", "repos/r/files/a/.",
+        "/repos/r/files/a",
+    }) |name| try expectInvalid(file, .{ .name = name }, "name like \"repos/*/files/**\"");
+
+    const any = comptime method(&.{.{ .path = "/v1/{name=**}/versions" }});
+    try expectBound(any, .{ .name = "a" }, "https://x/v1/a/versions?" ++ alt, null);
+    try expectBound(any, .{ .name = "a/b/c" }, "https://x/v1/a/b/c/versions?" ++ alt, null);
+    for ([_][]const u8{ "", "/", "/a", "a/", ".", "a/.." }) |name| try expectInvalid(any, .{ .name = name }, "name like \"**\"");
+
+    // The first binding that fits is used, so a ** can take over later ones.
+    const several = comptime method(&.{ .{ .path = "/v1/{name=a/*}" }, .{ .path = "/v2/{name=a/**}" }, .{ .path = "/v3/{name=**}" } });
+    try expectBound(several, .{ .name = "a/b" }, "https://x/v1/a/b?" ++ alt, null);
+    try expectBound(several, .{ .name = "a/b/c" }, "https://x/v2/a/b/c?" ++ alt, null);
+    try expectBound(several, .{ .name = "b/c" }, "https://x/v3/b/c?" ++ alt, null);
+}
+
 test "path values are percent-encoded" {
     try expectBound(get, .{ .name = "projects/p q/things/a?b#c%" }, "https://x/v1/projects/p%20q/things/a%3Fb%23c%25:go?" ++ alt, null);
 }
