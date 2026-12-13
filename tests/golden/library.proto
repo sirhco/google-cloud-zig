@@ -7,6 +7,7 @@ import "google/api/client.proto";
 import "google/longrunning/operations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
+import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "shared.proto";
 
@@ -60,6 +61,17 @@ service Library {
       metadata_type: "PrintProgress"
     };
   }
+
+  rpc SortShelf(ClearShelfRequest) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      post: "/v1/{name=shelves/*}:sort"
+      body: "*"
+    };
+    option (google.longrunning.operation_info) = {
+      response_type: "google.protobuf.Struct"
+      metadata_type: "google.protobuf.Struct"
+    };
+  }
 }
 
 // A book.
@@ -106,6 +118,7 @@ message Book {
   map<int32, Chapter> appendices = 17;
   map<fixed64, bytes> plates = 18;
   Index index = 19;
+  Extras extras = 20;
 }
 
 // Has a map for every type of integer key.
@@ -120,6 +133,21 @@ message Index {
   map<fixed64, string> by_fixed64 = 8;
   map<sfixed32, string> by_sfixed32 = 9;
   map<sfixed64, string> by_sfixed64 = 10;
+}
+
+// Free-form fields.
+message Extras {
+  google.protobuf.Struct object = 1;
+  google.protobuf.Value value = 2;
+  google.protobuf.ListValue list = 3;
+  repeated google.protobuf.Struct objects = 4;
+  map<string, google.protobuf.Value> by_name = 5;
+  google.protobuf.NullValue nothing = 6;
+
+  oneof choice {
+    google.protobuf.NullValue none = 7;
+    google.protobuf.Value some = 8;
+  }
 }
 
 message ListBooksRequest {

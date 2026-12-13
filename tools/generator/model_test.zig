@@ -80,7 +80,7 @@ test "operations without usable types are rejected" {
     try expectOperationRejected(.{ .response_type = "Gone", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info refers to a missing type: Gone");
     try expectOperationRejected(.{ .response_type = "Kind", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info refers to a missing type: Kind");
     // Rejected whether or not its file is imported.
-    try expectOperationRejected(.{ .response_type = "Result", .metadata_type = "google.protobuf.Struct" }, "a.v1.S.Start: operation_info: google.protobuf.Struct is not supported");
+    try expectOperationRejected(.{ .response_type = "Result", .metadata_type = "google.protobuf.Any" }, "a.v1.S.Start: operation_info: google.protobuf.Any is not supported");
 }
 
 test "the types inside an operation are reachable, but the operation is not" {

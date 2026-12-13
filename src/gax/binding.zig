@@ -28,7 +28,7 @@ pub fn bind(arena: Allocator, comptime method: Method, endpoint: []const u8, req
         if (pathMatches(segments, request)) {
             return bindTo(arena, binding, segments, endpoint, request) catch |err| switch (err) {
                 error.WriteFailed => error.OutOfMemory,
-                error.UnsupportedQueryField => .{ .invalid = "a repeated message, map or Any field cannot be sent as a query parameter" },
+                error.UnsupportedQueryField => .{ .invalid = "a repeated message, map, Any or free-form field cannot be sent as a query parameter" },
             };
         }
     }
@@ -195,7 +195,7 @@ fn writeParameter(
         if (path.len == prefix.len + json_name.len and std.mem.startsWith(u8, path, prefix) and
             std.mem.endsWith(u8, path, json_name)) return;
     }
-    if (comptime T == wkt.Any or wkt.json.isMap(T)) return error.UnsupportedQueryField;
+    if (comptime T == wkt.Any or wkt.json.isMap(T) or wkt.json.isFreeform(T)) return error.UnsupportedQueryField;
     const bytes = comptime wkt.json.isBytes(Parent, name);
     if (comptime isMessage(T)) {
         const nested = if (@typeInfo(T) == .pointer) value.* else value;
@@ -205,7 +205,7 @@ fn writeParameter(
     }
     if (comptime @typeInfo(T) == .pointer and T != []const u8) {
         for (value) |item| {
-            if (comptime isMessage(@TypeOf(item))) return error.UnsupportedQueryField;
+            if (comptime isMessage(@TypeOf(item)) or wkt.json.isFreeform(@TypeOf(item))) return error.UnsupportedQueryField;
             try writePair(w, prefix, json_name, item, bytes);
         }
         return;

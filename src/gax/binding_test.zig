@@ -100,6 +100,24 @@ test "repeated messages cannot be query parameters" {
     try expectInvalid(get, .{ .name = "projects/p/things/t", .things = &.{.{}} }, "query parameter");
 }
 
+test "free-form fields cannot be query parameters, but can be a body" {
+    const Freeform = struct {
+        name: []const u8 = "projects/p/things/t",
+        object: ?wkt.Struct = null,
+        value: ?wkt.Value = null,
+        list: ?wkt.ListValue = null,
+        objects: []const wkt.Struct = &.{},
+        values: []const wkt.Value = &.{},
+        lists: []const wkt.ListValue = &.{},
+    };
+    for ([_]Freeform{
+        .{ .object = .{} }, .{ .value = .null }, .{ .list = &.{} }, .{ .objects = &.{.{}} }, .{ .values = &.{.null} }, .{ .lists = &.{&.{}} },
+    }) |request| try expectInvalidAs(Freeform, get, request, "query parameter");
+    const m = comptime method(&.{.{ .path = "/v1/{name=projects/*/things/*}", .body = .{ .field = "object" } }});
+    const object: wkt.Struct = .{ .entries = &.{.{ .key = "entries", .value = .{ .number = 1 } }} };
+    try expectBoundAs(Freeform, m, .{ .object = object }, "https://x/v1/projects/p/things/t?" ++ alt, "{\"entries\":1}");
+}
+
 test "body * holds every field outside the path" {
     const m = comptime method(&.{.{ .path = "/v1/{name=projects/*}:go", .body = .all }});
     try expectBound(m, .{ .name = "projects/p", .page_size = 5 }, "https://x/v1/projects/p:go?" ++ alt, "{\"pageSize\":5}");
