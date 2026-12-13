@@ -59,7 +59,9 @@ fn parsePath(comptime path: []const u8) []const Segment {
         const inside = rest[open + 1 .. close];
         const equals = std.mem.findScalar(u8, inside, '=');
         const pattern = if (equals) |i| inside[i + 1 ..] else "*";
-        if (std.mem.find(u8, pattern, "**") != null) @compileError("unsupported pattern ** in " ++ path);
+        if (std.mem.find(u8, pattern, "**")) |i| {
+            if (i + 2 != pattern.len or (i > 0 and pattern[i - 1] != '/')) @compileError("** must be the last part of a variable in " ++ path);
+        }
         if (open > 0) segments = segments ++ &[_]Segment{.{ .literal = rest[0..open] }};
         segments = segments ++ &[_]Segment{.{ .variable = .{ .field = inside[0 .. equals orelse inside.len], .pattern = pattern } }};
         rest = rest[close + 1 ..];
@@ -103,17 +105,27 @@ fn stringField(message: anytype, comptime path: []const u8) ?[]const u8 {
     return field;
 }
 
+/// In "pattern", "*" matches one segment. A final "**" matches all the remaining
+/// ones, of which there may be none.
 fn matches(pattern: []const u8, value: []const u8) bool {
     var patterns = std.mem.splitScalar(u8, pattern, '/');
     var values = std.mem.splitScalar(u8, value, '/');
     while (patterns.next()) |expected| {
+        if (std.mem.eql(u8, expected, "**")) {
+            while (values.next()) |actual| if (!isSafeSegment(actual)) return false;
+            return true;
+        }
         const actual = values.next() orelse return false;
-        if (actual.len == 0) return false;
-        // "." and ".." could be normalized away by a proxy, changing the resource.
-        if (std.mem.eql(u8, actual, ".") or std.mem.eql(u8, actual, "..")) return false;
+        if (!isSafeSegment(actual)) return false;
         if (!std.mem.eql(u8, expected, "*") and !std.mem.eql(u8, expected, actual)) return false;
     }
     return values.next() == null;
+}
+
+/// A proxy could normalize away an empty segment, "." or "..", which would
+/// change the resource.
+fn isSafeSegment(segment: []const u8) bool {
+    return segment.len > 0 and !std.mem.eql(u8, segment, ".") and !std.mem.eql(u8, segment, "..");
 }
 
 const BindError = Writer.Error || error{UnsupportedQueryField};

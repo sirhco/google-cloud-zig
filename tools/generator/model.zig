@@ -101,14 +101,21 @@ pub const Model = struct {
             if (method.bindings.len == 0) return m.reject(name, "the method has no google.api.http rule");
             for (method.bindings) |binding| {
                 if (binding.verb.len == 0) return m.reject(name, "custom HTTP verbs are not supported");
+                if (!binding.hasUsableWildcards()) {
+                    return m.reject(name, "a ** that is not the last part of a variable is not supported");
+                }
                 // gax.Method holds one verb for all its bindings.
                 if (!std.mem.eql(u8, binding.verb, method.bindings[0].verb)) {
                     return m.reject(name, "bindings with different HTTP verbs are not supported");
                 }
             }
-            if (wellKnown(method.input)) |input| if (!std.mem.eql(u8, input, "Empty")) {
+            const input_is_special = if (wellKnown(method.input)) |input| !std.mem.eql(u8, input, "Empty") else false;
+            if (input_is_special or wrappedType(method.input) != null) {
                 return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a request is not supported", .{method.input[1..]}));
-            };
+            }
+            if (wrappedType(method.output) != null) {
+                return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a response is not supported", .{method.output[1..]}));
+            }
             try m.markReachable(name, method.input);
             if (isLongRunning(method)) {
                 try m.addOperation(name, service.file.package, method.operation_info);
@@ -152,7 +159,7 @@ pub const Model = struct {
     }
 
     fn markReachable(m: *Model, used_by: []const u8, type_name: []const u8) Error!void {
-        if (wellKnown(type_name) != null) return;
+        if (wellKnown(type_name) != null or wrappedType(type_name) != null) return;
         if (std.mem.startsWith(u8, type_name, ".google.protobuf.")) {
             return m.reject(used_by, try std.fmt.allocPrint(m.arena, "{s} is not supported", .{type_name[1..]}));
         }
@@ -240,6 +247,24 @@ fn operationWellKnown(name: []const u8) ?[]const u8 {
     for ([_][]const u8{ ".google.protobuf.Empty", ".google.protobuf.Struct" }) |full_name| {
         if (std.mem.eql(u8, name, full_name[1..])) return full_name;
     }
+    return null;
+}
+
+/// Returns the type of the value in a wrapper such as google.protobuf.Int64Value.
+/// ProtoJSON writes a wrapper as that value, so an optional field represents it.
+pub fn wrappedType(type_name: []const u8) ?descriptor.Field.Type {
+    const wrappers = [_]struct { []const u8, descriptor.Field.Type }{
+        .{ ".google.protobuf.BoolValue", .bool },
+        .{ ".google.protobuf.BytesValue", .bytes },
+        .{ ".google.protobuf.DoubleValue", .double },
+        .{ ".google.protobuf.FloatValue", .float },
+        .{ ".google.protobuf.Int32Value", .int32 },
+        .{ ".google.protobuf.Int64Value", .int64 },
+        .{ ".google.protobuf.StringValue", .string },
+        .{ ".google.protobuf.UInt32Value", .uint32 },
+        .{ ".google.protobuf.UInt64Value", .uint64 },
+    };
+    for (wrappers) |wrapper| if (std.mem.eql(u8, type_name, wrapper[0])) return wrapper[1];
     return null;
 }
 

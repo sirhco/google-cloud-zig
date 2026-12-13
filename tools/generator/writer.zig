@@ -171,8 +171,8 @@ const Printer = struct {
         var names: Writer.Allocating = .init(p.m.arena);
         for (message.fields) |field| {
             if (field.oneof_index != oneof_index) continue;
-            const element = if (p.m.mapEntry(field)) |entry| entry.fields[1].type else field.type;
-            if (element == .bytes) try bytes.writer.print("\"{f}\",", .{std.zig.fmtString(field.name)});
+            const element = if (p.m.mapEntry(field)) |entry| entry.fields[1] else field;
+            if ((model.wrappedType(element.type_name) orelse element.type) == .bytes) try bytes.writer.print("\"{f}\",", .{std.zig.fmtString(field.name)});
             if (!std.mem.eql(u8, field.json_name, try lowerCamel(p.m.arena, field.name))) {
                 try names.writer.print(".{{ .field = \"{f}\", .json = \"{f}\" }},", .{
                     std.zig.fmtString(field.name), std.zig.fmtString(field.json_name),
@@ -223,7 +223,7 @@ const Printer = struct {
     }
 
     fn writeElementType(p: *Printer, field: descriptor.Field) Error!void {
-        try p.w.writeAll(switch (field.type) {
+        try p.w.writeAll(switch (model.wrappedType(field.type_name) orelse field.type) {
             .double => "f64",
             .float => "f32",
             .int64, .sint64, .sfixed64 => "i64",

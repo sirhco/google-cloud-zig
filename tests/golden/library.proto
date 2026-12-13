@@ -9,6 +9,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/wrappers.proto";
 import "shared.proto";
 
 // Manages books.
@@ -36,6 +37,12 @@ service Library {
   rpc DeleteBook(DeleteBookRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       delete: "/v1/{name=shelves/*/books/*}"
+    };
+  }
+
+  rpc FindBook(DeleteBookRequest) returns (Book) {
+    option (google.api.http) = {
+      get: "/v1/{name=catalog/**}:find"
     };
   }
 
@@ -119,6 +126,7 @@ message Book {
   map<fixed64, bytes> plates = 18;
   Index index = 19;
   Extras extras = 20;
+  Wrapped wrapped = 21;
 }
 
 // Has a map for every type of integer key.
@@ -147,6 +155,26 @@ message Extras {
   oneof choice {
     google.protobuf.NullValue none = 7;
     google.protobuf.Value some = 8;
+  }
+}
+
+// Wrappers are optional fields.
+message Wrapped {
+  google.protobuf.BoolValue a_bool = 1;
+  google.protobuf.BytesValue a_bytes = 2;
+  google.protobuf.DoubleValue a_double = 3;
+  google.protobuf.FloatValue a_float = 4;
+  google.protobuf.Int32Value a_int32 = 5;
+  google.protobuf.Int64Value a_int64 = 6;
+  google.protobuf.StringValue a_string = 7;
+  google.protobuf.UInt32Value a_uint32 = 8;
+  google.protobuf.UInt64Value a_uint64 = 9;
+  repeated google.protobuf.Int64Value numbers = 10;
+  map<string, google.protobuf.BytesValue> blobs = 11;
+
+  oneof choice {
+    google.protobuf.StringValue text = 12;
+    google.protobuf.BytesValue data = 13;
   }
 }
 

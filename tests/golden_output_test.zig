@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const gax = @import("google_cloud_gax");
+const wkt = @import("google_cloud_wkt");
 const library = @import("golden_library_v1");
 const shared = @import("golden_shared");
 
@@ -19,6 +20,42 @@ fn refAll(comptime T: type) void {
 test "the golden output compiles" {
     refAll(library);
     refAll(shared);
+}
+
+test "wrapped fields keep the difference between unset and zero" {
+    const gpa = std.testing.allocator;
+    var arena: std.heap.ArenaAllocator = .init(gpa);
+    defer arena.deinit();
+    const cases = [_]struct { library.Wrapped, []const u8 }{
+        .{ .{}, "{}" },
+        .{
+            .{ .a_bool = false, .a_int64 = 0, .a_string = "", .a_bytes = "" },
+            \\{"aBool":false,"aBytes":"","aInt64":"0","aString":""}
+        },
+        .{
+            .{
+                .a_bool = true,
+                .a_bytes = "hi",
+                .a_double = 1.5,
+                .a_float = 0.5,
+                .a_int32 = -1,
+                .a_int64 = std.math.maxInt(i64),
+                .a_string = "s",
+                .a_uint32 = 2,
+                .a_uint64 = std.math.maxInt(u64),
+                .numbers = &.{ 0, 3 },
+                .blobs = .{ .entries = &.{.{ .key = "k", .value = "hi" }} },
+                .choice = .{ .data = "" },
+            },
+            \\{"aBool":true,"aBytes":"aGk=","aDouble":1.5,"aFloat":0.5,"aInt32":-1,"aInt64":"9223372036854775807","aString":"s","aUint32":2,"aUint64":"18446744073709551615","numbers":["0","3"],"blobs":{"k":"aGk="},"data":""}
+        },
+    };
+    for (cases) |case| {
+        const text = try wkt.json.encodeAlloc(arena.allocator(), case[0]);
+        try std.testing.expectEqualStrings(case[1], text);
+        try std.testing.expectEqualDeep(case[0], try wkt.json.decode(library.Wrapped, arena.allocator(), text));
+    }
+    try std.testing.expectEqualDeep(library.Wrapped{}, try wkt.json.decode(library.Wrapped, arena.allocator(), "{\"aBool\":null,\"text\":null}"));
 }
 
 test "the golden client can be created" {
