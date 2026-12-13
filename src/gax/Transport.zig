@@ -76,7 +76,8 @@ pub fn call(t: *Transport, comptime T: type, comptime method: Method, request: a
     const value = wkt.json.decode(T, arena.allocator(), success.body) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidProtoJson => {
-            if (options.diagnostics) |d| d.record(.{
+            const report: errors.Reporter = .{ .io = t.http_client.io, .diagnostics = options.diagnostics };
+            report.record(.{
                 .code = .internal,
                 .http_status = success.http_status,
                 .message = "the response is not valid ProtoJSON for " ++ method.name,
@@ -113,12 +114,13 @@ fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: an
     const timeout = options.timeout orelse t.timeout orelse method.timeout;
     const retry = options.retry orelse t.retry orelse method.retry;
     const deadline: Io.Clock.Timestamp = .fromNow(io, .{ .raw = timeout, .clock = .awake });
-    if (options.diagnostics) |d| d.reset();
+    const report: errors.Reporter = .{ .io = io, .diagnostics = options.diagnostics };
+    report.reset();
 
     const bound = switch (try bind(arena, method, t.endpoint, request)) {
         .bound => |bound| bound,
         .invalid => |message| {
-            if (options.diagnostics) |d| d.record(.{ .code = .invalid_argument, .message = message });
+            report.record(.{ .code = .invalid_argument, .message = message });
             return error.InvalidRequest;
         },
     };
@@ -130,24 +132,24 @@ fn execute(t: *Transport, arena: Allocator, comptime method: Method, request: an
             t, arena, method.http_method, bound.url, bound.body,
         }) catch |err| switch (err) {
             error.Timeout => {
-                if (options.diagnostics) |d| d.record(.{ .code = .deadline_exceeded, .message = "the call exceeded its time limit" });
+                report.record(.{ .code = .deadline_exceeded, .message = "the call exceeded its time limit" });
                 return error.DeadlineExceeded;
             },
             error.ConcurrencyUnavailable, error.Canceled => |e| return e,
         };
         const failure = switch (outcome) {
             .success => |success| {
-                if (options.diagnostics) |d| d.clear(success.http_status);
+                report.clear(success.http_status);
                 return success;
             },
             .too_large => |http_status| {
-                if (options.diagnostics) |d| d.record(.{ .code = .internal, .http_status = http_status, .message = "the response is larger than 64 MiB" });
+                report.record(.{ .code = .internal, .http_status = http_status, .message = "the response is larger than 64 MiB" });
                 return error.ResponseTooLarge;
             },
             .fatal => |err| return err,
             .failure => |failure| failure,
         };
-        if (options.diagnostics) |d| d.record(failure);
+        report.record(failure);
         if (attempt >= retry.max_attempts or !retry.allows(failure.code)) return failure.code.toError();
         const wait = retry.backoff(attempt, randomFraction(io));
         if (wait.nanoseconds >= deadline.durationFromNow(io).raw.nanoseconds) return failure.code.toError();

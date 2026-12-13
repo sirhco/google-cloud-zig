@@ -1,6 +1,7 @@
 const std = @import("std");
 const wkt = @import("google_cloud_wkt");
 const Allocator = std.mem.Allocator;
+const Io = std.Io;
 
 /// Everything a client call can return.
 pub const Error = error{
@@ -82,6 +83,13 @@ pub const Code = enum {
             if (std.ascii.eqlIgnoreCase(field, name)) return @field(Code, field);
         }
         return null;
+    }
+
+    /// The code that google.rpc.Status gives as "number".
+    pub fn fromNumber(number: i32) Code {
+        // The fields are declared in the order of their numbers, from 1.
+        const count = @typeInfo(Code).@"enum".field_names.len;
+        return if (number >= 1 and number <= count) @fromBackingInt(@intCast(number - 1)) else .unknown;
     }
 
     /// The code for a response that does not name one.
@@ -174,5 +182,34 @@ pub const Diagnostics = struct {
         const details = arena.alloc(wkt.Any, failure.details.len) catch return;
         for (details, failure.details) |*copy, detail| copy.* = .{ .json = arena.dupe(u8, detail.json) catch return };
         d.details = details;
+    }
+};
+
+/// Updates the caller's diagnostics, if there are any. Their memory comes from
+/// the caller's allocator, which can lose a cancellation that arrives while it
+/// works (see cancel_safe.zig), so every update is protected from that.
+pub const Reporter = struct {
+    io: Io,
+    diagnostics: ?*Diagnostics,
+
+    pub fn reset(r: Reporter) void {
+        const d = r.diagnostics orelse return;
+        const previous = r.io.swapCancelProtection(.blocked);
+        defer _ = r.io.swapCancelProtection(previous);
+        d.reset();
+    }
+
+    pub fn clear(r: Reporter, http_status: ?u16) void {
+        const d = r.diagnostics orelse return;
+        const previous = r.io.swapCancelProtection(.blocked);
+        defer _ = r.io.swapCancelProtection(previous);
+        d.clear(http_status);
+    }
+
+    pub fn record(r: Reporter, failure: Failure) void {
+        const d = r.diagnostics orelse return;
+        const previous = r.io.swapCancelProtection(.blocked);
+        defer _ = r.io.swapCancelProtection(previous);
+        d.record(failure);
     }
 };
