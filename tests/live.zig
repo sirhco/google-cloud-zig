@@ -5,14 +5,12 @@ const Io = std.Io;
 const auth = @import("google_cloud_auth");
 const gax = @import("google_cloud_gax");
 const secretmanager = @import("google_cloud_secretmanager_v1");
+const Settling = @import("support/Settling.zig");
 
 const payload = "hello from google-cloud-zig";
 
 /// The 1 ms call may take this long to stop, as the spec allows for R13.
 const overrun_limit: Io.Duration = .fromSeconds(2);
-/// Total wait, over the whole run, for eventually consistent results.
-const settle_limit: Io.Duration = .fromSeconds(180);
-const settle_pause: Io.Duration = .fromSeconds(2);
 
 pub fn main(init: std.process.Init) !u8 {
     const args = try init.minimal.args.toSlice(init.arena.allocator());
@@ -128,27 +126,6 @@ fn checkTimeLimit(io: Io, client: *secretmanager.SecretManagerService, name: []c
     std.debug.print("   stopped after {d} ms\n", .{elapsed.toMilliseconds()});
     if (elapsed.nanoseconds > overrun_limit.nanoseconds) return error.TimeLimitOverrun;
 }
-
-/// Limits the time spent waiting for eventually consistent results.
-const Settling = struct {
-    io: Io,
-    deadline: Io.Clock.Timestamp,
-
-    fn init(io: Io) Settling {
-        return .{ .io = io, .deadline = .fromNow(io, .{ .raw = settle_limit, .clock = .awake }) };
-    }
-
-    /// Pauses before another attempt, or returns false if none is left.
-    fn pause(settling: Settling) Io.Cancelable!bool {
-        if (settling.deadline.durationFromNow(settling.io).raw.nanoseconds <= settle_pause.nanoseconds) {
-            std.debug.print("   still out of date after {d} s\n", .{settle_limit.toSeconds()});
-            return false;
-        }
-        std.debug.print("   not up to date yet, trying again\n", .{});
-        try settling.io.sleep(settle_pause, .awake);
-        return true;
-    }
-};
 
 fn checkAccess(client: *secretmanager.SecretManagerService, version_name: []const u8, options: gax.CallOptions) !void {
     var accessed = try client.accessSecretVersion(.{ .name = version_name }, options);
