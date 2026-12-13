@@ -60,35 +60,6 @@ pub const Value = union(enum) {
     bool: bool,
     list: ListValue,
     object: Struct,
-
-    /// How many lists and objects may contain each other. The limit bounds the
-    /// recursion, and matches what decoding accepts.
-    const max_nesting = 100;
-
-    /// Returns whether JSON can represent the value.
-    pub fn isValid(value: Value) bool {
-        return value.isValidWithin(max_nesting);
-    }
-
-    fn isValidWithin(value: Value, levels: usize) bool {
-        switch (value) {
-            .null, .bool => return true,
-            .number => |number| return std.math.isFinite(number),
-            .string => |text| return std.unicode.utf8ValidateSlice(text),
-            .list => |items| {
-                if (levels == 0) return false;
-                for (items) |item| if (!item.isValidWithin(levels - 1)) return false;
-                return true;
-            },
-            .object => |object| {
-                if (levels == 0) return false;
-                for (object.entries) |entry| {
-                    if (!std.unicode.utf8ValidateSlice(entry.key) or !entry.value.isValidWithin(levels - 1)) return false;
-                }
-                return true;
-            },
-        }
-    }
 };
 
 /// google.protobuf.NullValue, whose only value is JSON's null.

@@ -20,19 +20,20 @@ pub const Meta = struct {
 
 pub const DecodeError = types.ParseError;
 
-/// The deepest nesting of objects and arrays that decode accepts. It bounds the
-/// recursion below, and keeps Stringify within its limit of 256 levels.
+/// The deepest nesting of objects and arrays that decode and findInvalid accept.
+/// It bounds the recursion below, and keeps Stringify within its limit of 256.
 const max_nesting = 100;
 
-/// Encodes "message" as ProtoJSON. The caller owns the result.
+/// Encodes a message or free-form value as ProtoJSON. The caller owns the
+/// result. The text is only valid if findInvalid accepts the message.
 pub fn encodeAlloc(gpa: Allocator, message: anytype) Allocator.Error![]u8 {
     return encodeExcludingAlloc(gpa, message, &.{});
 }
 
 /// Like encodeAlloc, but omits the fields that "exclude" names by proto field
 /// path, such as "name" or "secret.name". A path may lead through messages,
-/// including members of a oneof, but not through lists or maps. A message stays
-/// even if all its fields are omitted.
+/// including members of a oneof, but not through lists, maps or free-form
+/// values. A message stays even if all its fields are omitted.
 pub fn encodeExcludingAlloc(gpa: Allocator, message: anytype, exclude: []const []const u8) Allocator.Error![]u8 {
     var out: std.Io.Writer.Allocating = .init(gpa);
     defer out.deinit();
@@ -48,7 +49,7 @@ pub fn encodeExcludingAlloc(gpa: Allocator, message: anytype, exclude: []const [
 /// Decodes ProtoJSON text into a T. All memory comes from "arena". Text nested
 /// more than 100 levels deep is an error.
 pub fn decode(comptime T: type, arena: Allocator, text: []const u8) DecodeError!T {
-    if (nestsTooDeep(text)) return error.InvalidProtoJson;
+    if (nestsDeeperThan(max_nesting, text)) return error.InvalidProtoJson;
     const value = std.json.parseFromSliceLeaky(Value, arena, text, .{
         .parse_numbers = false,
         .duplicate_field_behavior = .use_last,
@@ -62,10 +63,11 @@ pub fn decode(comptime T: type, arena: Allocator, text: []const u8) DecodeError!
 
 /// Decodes a google.protobuf.Any that holds a T. All memory comes from "arena".
 pub fn decodeAny(comptime T: type, arena: Allocator, any: types.Any) DecodeError!T {
-    if (T != types.Struct) return decode(T, arena, any.json);
+    if (comptime !isFreeform(T) and !isStringLike(T)) return decode(T, arena, any.json);
     // A type with a JSON form of its own is in a member next to "@type".
     const Holder = struct { value: ?T = null };
-    return (try decode(Holder, arena, any.json)).value orelse .{};
+    const held = try decode(Holder, arena, any.json);
+    return held.value orelse if (T == types.Struct) .{} else error.InvalidProtoJson;
 }
 
 /// Returns the JSON name of proto field "name" in T.
@@ -115,8 +117,14 @@ pub fn isOneof(comptime T: type) bool {
 }
 
 /// Returns the name of the first field, at any depth, whose value ProtoJSON
-/// cannot represent, such as a string that is not UTF-8.
+/// cannot represent, such as a string that is not UTF-8, or that nests deeper
+/// than decode accepts.
 pub fn findInvalid(message: anytype) ?[]const u8 {
+    return findInvalidWithin(message, max_nesting - 1);
+}
+
+/// "levels" is how many objects and arrays may contain each other inside "message".
+fn findInvalidWithin(message: anytype, levels: usize) ?[]const u8 {
     const T = @TypeOf(message);
     @setEvalBranchQuota(Reflection(T).branch_quota);
     const info = @typeInfo(T).@"struct";
@@ -126,39 +134,44 @@ pub fn findInvalid(message: anytype) ?[]const u8 {
             if (field) |u| switch (u) {
                 inline else => |payload, tag| {
                     const bytes = comptime isBytes(@TypeOf(u), @tagName(tag));
-                    if (findInvalidValue(payload, @tagName(tag), bytes)) |invalid| return invalid;
+                    if (findInvalidValue(payload, @tagName(tag), bytes, levels)) |invalid| return invalid;
                 },
             };
-        } else if (@typeInfo(F) == .optional) {
-            if (field) |value| if (findInvalidValue(value, name, comptime isBytes(T, name))) |invalid| return invalid;
-        } else {
-            if (findInvalidValue(field, name, comptime isBytes(T, name))) |invalid| return invalid;
+        } else if (!isUnset(field)) {
+            const value = if (@typeInfo(F) == .optional) field.? else field;
+            if (findInvalidValue(value, name, comptime isBytes(T, name), levels)) |invalid| return invalid;
         }
     }
     return null;
 }
 
-fn findInvalidValue(value: anytype, name: []const u8, comptime bytes: bool) ?[]const u8 {
+fn findInvalidValue(value: anytype, name: []const u8, comptime bytes: bool, levels: usize) ?[]const u8 {
     const T = @TypeOf(value);
     switch (@typeInfo(T)) {
         .pointer => |info| {
-            if (info.size == .one) return findInvalid(value.*);
             if (T == []const u8) return if (bytes or std.unicode.utf8ValidateSlice(value)) null else name;
-            for (value) |item| if (findInvalidValue(item, name, bytes)) |invalid| return invalid;
+            if (levels == 0) return name;
+            if (info.size == .one) return findInvalidWithin(value.*, levels - 1);
+            for (value) |item| if (findInvalidValue(item, name, bytes, levels - 1)) |invalid| return invalid;
             return null;
         },
         .@"struct" => {
-            if (comptime isMap(T)) {
-                for (value.entries) |entry| {
-                    if (T.ProtoMapKey == []const u8 and !std.unicode.utf8ValidateSlice(entry.key)) return name;
-                    if (findInvalidValue(entry.value, name, bytes)) |invalid| return invalid;
-                }
-                return null;
-            }
             if (comptime isStringLike(T)) return if (value.isValid()) null else name;
-            return if (T == types.Any) null else findInvalid(value);
+            if (T == types.Any) return if (nestsDeeperThan(levels, value.json)) name else null;
+            if (levels == 0) return name;
+            if (comptime !isMap(T)) return findInvalidWithin(value, levels - 1);
+            for (value.entries) |entry| {
+                if (T.ProtoMapKey == []const u8 and !std.unicode.utf8ValidateSlice(entry.key)) return name;
+                if (findInvalidValue(entry.value, name, bytes, levels - 1)) |invalid| return invalid;
+            }
+            return null;
         },
-        .@"union" => return if (value.isValid()) null else name, // Only Value: oneofs are handled by findInvalid.
+        // Only Value: oneofs are handled by findInvalidWithin.
+        .@"union" => switch (value) {
+            .null, .bool => return null,
+            .number => |number| return if (std.math.isFinite(number)) null else name,
+            inline .string, .list, .object => |nested| return findInvalidValue(nested, name, false, levels),
+        },
         else => return null,
     }
 }
@@ -358,9 +371,9 @@ fn writeFreeform(jw: *Stringify, value: anytype) Stringify.Error!void {
 
 // Decoding
 
-/// Returns whether objects and arrays nest deeper than max_nesting. The answer
-/// only matters for valid JSON: the parser rejects everything else.
-fn nestsTooDeep(text: []const u8) bool {
+/// Returns whether more than "levels" objects and arrays contain each other. The
+/// answer is only meaningful for valid JSON.
+fn nestsDeeperThan(levels: usize, text: []const u8) bool {
     var depth: usize = 0;
     var in_string = false;
     var i: usize = 0;
@@ -369,7 +382,7 @@ fn nestsTooDeep(text: []const u8) bool {
         '\\' => i += 1, // Skips the escaped character, which may be a quote.
         '[', '{' => if (!in_string) {
             depth += 1;
-            if (depth > max_nesting) return true;
+            if (depth > levels) return true;
         },
         ']', '}' => if (!in_string) {
             depth -|= 1;

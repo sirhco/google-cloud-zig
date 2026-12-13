@@ -387,14 +387,21 @@ test "bad free-form values are rejected" {
     }
 }
 
-/// Holds "text" or a number inside "levels" lists.
-fn nestedValue(arena: std.mem.Allocator, levels: usize) !types.Value {
+/// Returns a number inside "levels" lists or objects.
+fn nestedValue(arena: std.mem.Allocator, levels: usize, kind: enum { list, object }) !types.Value {
     var value: types.Value = .{ .number = 1 };
-    for (0..levels) |_| {
-        const items = try arena.alloc(types.Value, 1);
-        items[0] = value;
-        value = .{ .list = items };
-    }
+    for (0..levels) |_| switch (kind) {
+        .list => {
+            const items = try arena.alloc(types.Value, 1);
+            items[0] = value;
+            value = .{ .list = items };
+        },
+        .object => {
+            const entries = try arena.alloc(types.Struct.Entry, 1);
+            entries[0] = .{ .key = "k", .value = value };
+            value = .{ .object = .{ .entries = entries } };
+        },
+    };
     return value;
 }
 
@@ -408,18 +415,69 @@ test "free-form values that JSON cannot represent are found" {
         .{ .string = "\xff" },
         .{ .object = .{ .entries = &.{.{ .key = "\xff", .value = .null }} } },
         .{ .object = .{ .entries = &.{.{ .key = "k", .value = .{ .string = "\xff" } }} } },
-        try nestedValue(arena.allocator(), 101),
-        try nestedValue(arena.allocator(), 100_000),
+        try nestedValue(arena.allocator(), 100, .list),
+        try nestedValue(arena.allocator(), 100, .object),
+        try nestedValue(arena.allocator(), 100_000, .list),
+        try nestedValue(arena.allocator(), 100_000, .object),
     }) |bad| {
-        try testing.expect(!bad.isValid());
         try testing.expectEqualStrings("value", json.findInvalid(Freeform{ .value = bad }).?);
         try testing.expectEqualStrings("list", json.findInvalid(Freeform{ .list = &.{ .null, bad } }).?);
         try testing.expectEqualStrings("object", json.findInvalid(Freeform{ .object = .{ .entries = &.{.{ .key = "k", .value = bad }} } }).?);
     }
-    // The deepest value that is accepted can also be encoded.
-    const message: Freeform = .{ .value = try nestedValue(arena.allocator(), 100) };
-    try testing.expectEqual(null, json.findInvalid(message));
-    _ = try json.encodeAlloc(arena.allocator(), message);
+}
+
+/// Checks that findInvalid accepts exactly the messages that decode accepts.
+fn expectNesting(comptime T: type, arena: std.mem.Allocator, message: T, accepted: bool) !void {
+    try testing.expectEqual(accepted, json.findInvalid(message) == null);
+    if (!accepted) return;
+    _ = try json.decode(T, arena, try json.encodeAlloc(arena, message));
+}
+
+test "a message may nest as deep as decoding accepts, counting every level" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    // The message itself is the first level.
+    inline for (.{ .list, .object }) |kind| {
+        try expectNesting(Freeform, arena, .{ .value = try nestedValue(arena, 99, kind) }, true);
+        try expectNesting(Freeform, arena, .{ .value = try nestedValue(arena, 100, kind) }, false);
+        try expectNesting(Freeform, arena, .{ .list = &.{try nestedValue(arena, 98, kind)} }, true);
+        try expectNesting(Freeform, arena, .{ .list = &.{try nestedValue(arena, 99, kind)} }, false);
+        try expectNesting(Freeform, arena, .{ .value_map = .{ .entries = &.{.{ .key = "k", .value = try nestedValue(arena, 98, kind) }} } }, true);
+        try expectNesting(Freeform, arena, .{ .value_map = .{ .entries = &.{.{ .key = "k", .value = try nestedValue(arena, 99, kind) }} } }, false);
+    }
+    const Node = struct { next: ?*const @This() = null, value: ?types.Value = null, unset: []const i32 = &.{} };
+    for ([_]usize{ 99, 100, 300 }) |messages| {
+        var node: Node = .{};
+        for (1..messages) |_| {
+            const next = try arena.create(Node);
+            next.* = node;
+            node = .{ .next = next };
+        }
+        try expectNesting(Node, arena, node, messages <= 100);
+    }
+    const inner: Node = .{ .value = try nestedValue(arena, 98, .list) };
+    try expectNesting(Node, arena, .{ .next = &inner }, true);
+    const deeper: Node = .{ .next = &inner };
+    try expectNesting(Node, arena, .{ .next = &deeper }, false);
+
+    const accepted = try nestedText(arena, 100);
+    const any = accepted["{\"details\":[".len .. accepted.len - "]}".len];
+    try expectNesting(Sample, arena, .{ .details = &.{.{ .json = any }} }, true);
+    try expectNesting(Sample, arena, .{ .details = &.{.{ .json = try std.fmt.allocPrint(arena, "{{\"b\":{s}}}", .{any}) }} }, false);
+}
+
+test "free-form numbers are exact up to 2^53, and strings are never numbers" {
+    try expectFreeform(
+        \\{"values":[0.1,9007199254740991,-9007199254740992,"NaN","5","null"]}
+    , .{ .values = &.{
+        .{ .number = 0.1 },
+        .{ .number = 9007199254740991 },
+        .{ .number = -9007199254740992 },
+        .{ .string = "NaN" },
+        .{ .string = "5" },
+        .{ .string = "null" },
+    } });
 }
 
 test "free-form values can be the whole text" {
@@ -434,7 +492,7 @@ test "free-form values can be the whole text" {
     }
 }
 
-test "decodeAny reads a Struct from its value member" {
+test "decodeAny reads types with their own JSON form from the value member" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     const object = try json.decodeAny(types.Struct, arena.allocator(), .{ .json =
@@ -445,6 +503,10 @@ test "decodeAny reads a Struct from its value member" {
     try testing.expectEqual(0, (try json.decodeAny(types.Struct, arena.allocator(), .{})).entries.len);
     const child = try json.decodeAny(Child, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"name\":\"n\"}" });
     try testing.expectEqualStrings("n", child.name);
+    try testing.expectEqual(.null, try json.decodeAny(types.Value, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"value\":null}" }));
+    try testing.expectEqual(1, (try json.decodeAny(types.ListValue, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"value\":[1]}" })).len);
+    try testing.expectEqual(3, (try json.decodeAny(types.Duration, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"value\":\"3s\"}" })).seconds);
+    try testing.expectError(error.InvalidProtoJson, json.decodeAny(types.Duration, arena.allocator(), .{}));
 }
 
 test "well-known types" {

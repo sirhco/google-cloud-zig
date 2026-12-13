@@ -21,7 +21,7 @@ pub const Result = union(enum) {
 pub fn bind(arena: Allocator, comptime method: Method, endpoint: []const u8, request: anytype) Allocator.Error!Result {
     @setEvalBranchQuota(comptime parseQuota(method));
     if (wkt.json.findInvalid(request)) |field| {
-        return .{ .invalid = try std.fmt.allocPrint(arena, "field {s} holds a value that JSON cannot represent", .{field}) };
+        return .{ .invalid = try std.fmt.allocPrint(arena, "field {s} holds a value that JSON cannot represent, or that nests too deep", .{field}) };
     }
     inline for (method.bindings) |binding| {
         const segments = comptime parsePath(binding.path);
@@ -148,7 +148,14 @@ fn bindTo(
         .all => wkt.json.encodeExcludingAlloc(arena, request, path_fields) catch return error.WriteFailed,
         .field => |name| field: {
             try writeQuery(w, request, "", path_parameters ++ &[_][]const u8{comptime jsonPath(Request, name)});
-            const value = @field(request, name) orelse break :field arena.dupe(u8, "{}") catch return error.WriteFailed;
+            const value = @field(request, name) orelse {
+                const unset = switch (@typeInfo(@FieldType(Request, name)).optional.child) {
+                    wkt.Value => return .{ .invalid = "field " ++ name ++ " is not set" },
+                    wkt.ListValue => "[]",
+                    else => "{}",
+                };
+                break :field arena.dupe(u8, unset) catch return error.WriteFailed;
+            };
             break :field wkt.json.encodeAlloc(arena, value) catch return error.WriteFailed;
         },
     };

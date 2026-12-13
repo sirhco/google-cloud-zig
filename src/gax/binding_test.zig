@@ -116,6 +116,13 @@ test "free-form fields cannot be query parameters, but can be a body" {
     const m = comptime method(&.{.{ .path = "/v1/{name=projects/*/things/*}", .body = .{ .field = "object" } }});
     const object: wkt.Struct = .{ .entries = &.{.{ .key = "entries", .value = .{ .number = 1 } }} };
     try expectBoundAs(Freeform, m, .{ .object = object }, "https://x/v1/projects/p/things/t?" ++ alt, "{\"entries\":1}");
+    try expectBoundAs(Freeform, m, .{}, "https://x/v1/projects/p/things/t?" ++ alt, "{}");
+    const list_body = comptime method(&.{.{ .path = "/v1/{name=projects/*/things/*}", .body = .{ .field = "list" } }});
+    try expectBoundAs(Freeform, list_body, .{}, "https://x/v1/projects/p/things/t?" ++ alt, "[]");
+    // Any body would be a value that the caller did not give.
+    const value_body = comptime method(&.{.{ .path = "/v1/{name=projects/*/things/*}", .body = .{ .field = "value" } }});
+    try expectBoundAs(Freeform, value_body, .{ .value = .null }, "https://x/v1/projects/p/things/t?" ++ alt, "null");
+    try expectInvalidAs(Freeform, value_body, .{}, "field value is not set");
 }
 
 test "body * holds every field outside the path" {

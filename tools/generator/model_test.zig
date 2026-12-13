@@ -29,6 +29,27 @@ test "HTTP rules that gax.Method cannot express are rejected" {
     }, "a.S.Get: bindings with different HTTP verbs are not supported");
 }
 
+test "a request that is a well-known type is rejected, except Empty" {
+    for ([_]struct { []const u8, []const u8 }{
+        .{ ".google.protobuf.Value", "a.S.Get: google.protobuf.Value as a request is not supported" },
+        .{ ".google.protobuf.Struct", "a.S.Get: google.protobuf.Struct as a request is not supported" },
+        .{ ".google.protobuf.Empty", "a.S: the service has no google.api.default_host option" },
+    }) |case| {
+        var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+        defer arena.deinit();
+        const methods = [_]descriptor.Method{.{
+            .name = "Get",
+            .input = case[0],
+            .output = ".google.protobuf.Empty",
+            .bindings = &.{.{ .verb = "POST", .path = "/v1/a" }},
+        }};
+        const files = [_]descriptor.File{.{ .name = "a.proto", .package = "a", .syntax = "proto3", .services = &.{.{ .name = "S", .methods = &methods }} }};
+        var m: model.Model = try .init(arena.allocator(), &files);
+        try testing.expectError(error.Rejected, m.addService(try m.findService("a.S")));
+        try testing.expectEqualStrings(case[1], m.problem);
+    }
+}
+
 test "a service without a default host is rejected" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
@@ -81,6 +102,7 @@ test "operations without usable types are rejected" {
     try expectOperationRejected(.{ .response_type = "Kind", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info refers to a missing type: Kind");
     // Rejected whether or not its file is imported.
     try expectOperationRejected(.{ .response_type = "Result", .metadata_type = "google.protobuf.Any" }, "a.v1.S.Start: operation_info: google.protobuf.Any is not supported");
+    try expectOperationRejected(.{ .response_type = "google.protobuf.Value", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info: google.protobuf.Value is not supported");
 }
 
 test "the types inside an operation are reachable, but the operation is not" {
