@@ -38,6 +38,14 @@ test "HTTP statuses map to codes" {
     for (cases) |case| try testing.expectEqual(case[1], Code.fromHttpStatus(case[0]));
 }
 
+test "status numbers map to codes" {
+    try testing.expectEqual(Code.cancelled, Code.fromNumber(1));
+    try testing.expectEqual(Code.not_found, Code.fromNumber(5));
+    try testing.expectEqual(Code.already_exists, Code.fromNumber(6));
+    try testing.expectEqual(Code.unauthenticated, Code.fromNumber(16));
+    for ([_]i32{ -1, 0, 17, 99 }) |number| try testing.expectEqual(Code.unknown, Code.fromNumber(number));
+}
+
 test "Failure prefers the named status and falls back to the HTTP status" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();

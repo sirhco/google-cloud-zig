@@ -459,3 +459,79 @@ test "a time limit holds when the allocator loses cancellations" {
         try testing.expect(start.durationTo(Io.Clock.awake.now(io)).toSeconds() < 5);
     }
 }
+
+/// Loses a cancellation that arrives during one chosen operation.
+const PausingAllocator = struct {
+    /// Counts down to the operation to pause in; null never pauses.
+    remaining: ?usize = null,
+    paused: Io.Event = .unset,
+
+    fn allocator(p: *PausingAllocator) Allocator {
+        return .{ .ptr = p, .vtable = &.{ .alloc = alloc, .resize = Allocator.noResize, .remap = Allocator.noRemap, .free = free } };
+    }
+
+    fn step(p: *PausingAllocator) void {
+        const remaining = p.remaining orelse return;
+        p.remaining = if (remaining > 0) remaining - 1 else null;
+        if (remaining > 0) return;
+        p.paused.set(io);
+        const previous = io.swapCancelProtection(.blocked);
+        io.sleep(.fromMilliseconds(100), .awake) catch unreachable;
+        _ = io.swapCancelProtection(previous);
+        io.checkCancel() catch {};
+    }
+
+    fn alloc(context: *anyopaque, len: usize, alignment: std.mem.Alignment, ret_addr: usize) ?[*]u8 {
+        step(@ptrCast(@alignCast(context)));
+        return std.heap.page_allocator.rawAlloc(len, alignment, ret_addr);
+    }
+
+    fn free(context: *anyopaque, memory: []u8, alignment: std.mem.Alignment, ret_addr: usize) void {
+        step(@ptrCast(@alignCast(context)));
+        std.heap.page_allocator.rawFree(memory, alignment, ret_addr);
+    }
+};
+
+/// Returns early only if a call fails.
+fn callRepeatedly(transport: *gax.Transport, diagnostics: *gax.Diagnostics) gax.Error!void {
+    for (0..100) |_| {
+        var response = try transport.call(Reply, get, request, .{ .retry = fast_retry, .diagnostics = diagnostics });
+        response.deinit();
+    }
+}
+
+test "a cancellation that arrives while diagnostics are written is kept" {
+    const Server = struct {
+        /// Alternates between "busy", with ever longer messages, and success.
+        fn handle(_: ?*anyopaque, arena: Allocator, index: usize, _: fake.Recorded) anyerror!fake.Reply {
+            if (index % 2 == 1) return .{};
+            const message = try arena.alloc(u8, 5000 * (index + 1));
+            @memset(message, 'x');
+            return .{
+                .status = .service_unavailable,
+                .body = try std.fmt.allocPrint(arena, "{{\"error\":{{\"message\":\"{s}\",\"details\":[{{\"a\":\"{s}\"}}]}}}}", .{ message, message }),
+            };
+        }
+    };
+    for (0..12) |i| {
+        const server = try fake.FakeServer.create(gpa, io, null, Server.handle);
+        defer server.destroy();
+        var transport: gax.Transport = try .init(.{
+            .gpa = gpa,
+            .io = io,
+            .credentials = auth.anonymous,
+            .endpoint = try server.url(""),
+        }, "https://unused.example.com");
+        defer transport.deinit();
+        var pausing: PausingAllocator = .{};
+        var diagnostics: gax.Diagnostics = .init(pausing.allocator());
+        defer diagnostics.deinit();
+        // Gives the first reset something to free.
+        for (0..2) |_| _ = try diagnostics.arena.allocator().alloc(u8, 20_000);
+
+        pausing.remaining = i;
+        var task = try io.concurrent(callRepeatedly, .{ &transport, &diagnostics });
+        pausing.paused.waitUncancelable(io);
+        try testing.expectError(error.Canceled, task.cancel(io));
+    }
+}
