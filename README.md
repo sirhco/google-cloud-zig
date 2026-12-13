@@ -11,6 +11,7 @@ product.
 |---|---|---|
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
+| Cloud Workflows | `google_cloud_workflows_v1` | `Workflows` |
 
 ## Requirements
 
@@ -114,6 +115,36 @@ while (try pager.nextItem()) |secret| {
 
 An item is valid until the next call to `nextItem`.
 
+## Wait for a long-running operation
+
+Some methods only start work that continues on the server. They return an
+operation, and its `wait` gives the result:
+
+```zig
+var operation = try client.createWorkflow(.{
+    .parent = "projects/my-project/locations/us-central1",
+    .workflow_id = "my-workflow",
+    .workflow = .{ .source_code = .{ .source_contents = source } },
+}, .{});
+defer operation.deinit();
+
+var workflow = try operation.wait(.{});
+defer workflow.deinit();
+std.debug.print("created {s}\n", .{workflow.value.name});
+```
+
+- `wait` has no time limit unless you set `.timeout`. A limit stops only the
+  waiting: the operation continues, and you can call `wait` again.
+- If a check on the operation fails and its retries do too, `wait` returns that
+  error, such as `error.Unavailable`. You can call `wait` again then as well.
+- If the operation itself failed, `wait` returns the error for its status, such
+  as `error.AlreadyExists`. To tell this from a failed check, call `poll`: it
+  returns `true` if the operation itself failed.
+- `poll` checks once, and `operation.metadata` holds the latest progress.
+- To continue in another process, save `operation.name` and pass it to
+  `client.createWorkflowOperation`.
+- Deleting a workflow is an operation too, but its `wait` returns nothing.
+
 ## Time limits and retries
 
 Each method's defaults come from Google's published configuration. You can
@@ -133,6 +164,8 @@ defer secret.deinit();
 The time limit covers the whole call: signing in, every attempt, and the waits
 between them. Only some methods retry by default. Cloud Scheduler's `deleteJob`
 is one: if a delete works but its reply is lost, the retry gives `error.NotFound`.
+Cloud Workflows' methods, including reads, do not retry by default; set `.retry`
+if you want them to.
 
 ## Known limits
 
@@ -141,8 +174,8 @@ is one: if a delete works but its reply is lost, the retry gives `error.NotFound
 - The workarounds for standard library bugs apply only to the standard
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
-- Streaming and long-running operations are not supported, so services that need
-  them cannot be generated yet.
+- Streaming is not supported, so services that need it cannot be generated yet.
+- Long-running operations cannot be cancelled or listed.
 
 ## Development
 
@@ -152,12 +185,14 @@ is one: if a delete works but its reply is lost, the retry gives `error.NotFound
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
+| `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |
 
 Regenerating needs `protoc` and downloads about 170 MB. The live tests create
 resources in your project and delete them afterwards.
 
 To add a service, list it in `tools/generator/services.zon`, and add its protos
-and modules to `build.zig`. The generator stops with an explanation if the
+and modules to `build.zig`. If it has long-running operations, the list entry
+also needs its `service_yaml`. The generator stops with an explanation if the
 service needs something it does not support.
 
 ## License
