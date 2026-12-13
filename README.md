@@ -12,6 +12,7 @@ product.
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
 | Vertex AI (Gemini) | `google_cloud_aiplatform_v1` | `PredictionService` |
 | Artifact Registry | `google_devtools_artifactregistry_v1` | `ArtifactRegistry` |
+| Pub/Sub | `google_pubsub_v1` | `Publisher`, `Subscriber`, `SchemaService` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
 | Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
 | Cloud Workflows | `google_cloud_workflows_v1` | `Workflows` |
@@ -184,6 +185,34 @@ while (try stream.next()) |response| {
   and set the client's `.endpoint`, such as
   `https://us-central1-aiplatform.googleapis.com`.
 
+## Send and receive messages
+
+Pub/Sub's `Publisher` and `Subscriber` are separate clients. This receives up to
+10 messages and acknowledges them:
+
+```zig
+var pulled = try subscriber.pull(.{
+    .subscription = "projects/my-project/subscriptions/my-subscription",
+    .max_messages = 10,
+}, .{});
+defer pulled.deinit();
+for (pulled.value.received_messages) |received| {
+    const message = received.message orelse continue;
+    std.debug.print("{s}\n", .{message.data});
+    try subscriber.acknowledge(.{
+        .subscription = "projects/my-project/subscriptions/my-subscription",
+        .ack_ids = &.{received.ack_id},
+    }, .{});
+}
+```
+
+- `data` holds plain bytes. The client converts them to and from base64.
+- If no message arrives in time, `pull` returns an empty list or
+  `error.DeadlineExceeded`. Call it again to keep waiting.
+- `publish` retries by default, also after its reply was lost, so a message can
+  be published twice. Pub/Sub may deliver a message more than once as well.
+- `StreamingPull` needs gRPC, so it is not available.
+
 ## Free-form JSON
 
 Some fields hold any JSON object, such as the `metadata` of an Artifact Registry
@@ -229,8 +258,8 @@ by default; set `.retry` if you want them to.
   their time limits, and connections on macOS may fail.
 - Methods that need gRPC, such as those that stream requests, are left out. So
   are methods that send or return data other than JSON. A client's documentation
-  lists any that are missing. Of the services above, only Vertex AI has such
-  methods.
+  lists any that are missing. Of the services above, only Vertex AI and Pub/Sub
+  have such methods.
 - Uploads and downloads of content, such as the files in Artifact Registry, are
   not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.
@@ -244,6 +273,7 @@ by default; set `.retry` if you want them to.
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
 | `zig build test-live-gemini -Dproject=<id>` | Tests Gemini on Vertex AI against the real API |
+| `zig build test-live-pubsub -Dproject=<id>` | Tests Pub/Sub against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
 | `zig build test-live-tasks -Dproject=<id>` | Tests Cloud Tasks against the real API |
 | `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |

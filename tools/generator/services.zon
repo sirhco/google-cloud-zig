@@ -83,5 +83,23 @@
             .service_yaml = "google/devtools/artifactregistry/v1/artifactregistry_v1.yaml",
             .module = "google_devtools_artifactregistry_v1",
         },
+        .{
+            .proto_files = .{ "google/pubsub/v1/pubsub.proto", "google/pubsub/v1/schema.proto" },
+            .service = "google.pubsub.v1.Publisher",
+            .service_config = "google/pubsub/v1/pubsub_grpc_service_config.json",
+            .module = "google_pubsub_v1",
+        },
+        .{
+            .proto_files = .{ "google/pubsub/v1/pubsub.proto", "google/pubsub/v1/schema.proto" },
+            .service = "google.pubsub.v1.SchemaService",
+            .service_config = "google/pubsub/v1/pubsub_grpc_service_config.json",
+            .module = "google_pubsub_v1",
+        },
+        .{
+            .proto_files = .{ "google/pubsub/v1/pubsub.proto", "google/pubsub/v1/schema.proto" },
+            .service = "google.pubsub.v1.Subscriber",
+            .service_config = "google/pubsub/v1/pubsub_grpc_service_config.json",
+            .module = "google_pubsub_v1",
+        },
     },
 }
