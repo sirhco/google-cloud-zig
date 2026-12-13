@@ -22,7 +22,9 @@ const Json = struct {
         name: []const struct { service: []const u8 = "", method: []const u8 = "" } = &.{},
         timeout: ?[]const u8 = null,
         retryPolicy: ?struct {
-            maxAttempts: u32,
+            /// gRPC requires this, but many files in googleapis leave it out.
+            /// Those that set it nearly all use 5, which is also gRPC's own cap.
+            maxAttempts: u32 = 5,
             initialBackoff: []const u8,
             maxBackoff: []const u8,
             backoffMultiplier: f64,
