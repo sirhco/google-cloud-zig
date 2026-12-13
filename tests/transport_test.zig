@@ -24,6 +24,12 @@ const post: gax.Method = .{
     .bindings = &.{.{ .path = "/v1/things", .body = .all }},
     .timeout = .fromSeconds(60),
 };
+const list: gax.Method = .{
+    .name = "List",
+    .http_method = .GET,
+    .bindings = &.{.{ .path = "/v1/things" }},
+    .timeout = .fromSeconds(60),
+};
 const request: Request = .{ .name = "things/t" };
 
 const fast_retry: gax.RetryPolicy = .{
@@ -273,6 +279,39 @@ test "one transport serves 16 concurrent calls" {
     }
     try group.await(io);
     try testing.expectEqual(16, succeeded.load(.monotonic));
+}
+
+/// Serves two pages. The context tells whether the last one has an empty token
+/// or none.
+fn twoPages(context: ?*anyopaque, _: Allocator, index: usize, _: fake.Recorded) anyerror!fake.Reply {
+    if (index == 0) return .{ .body = "{\"things\":[{\"name\":\"a\"}],\"nextPageToken\":\"two\"}" };
+    const empty: *const bool = @ptrCast(@alignCast(context.?));
+    return .{ .body = if (empty.*) "{\"things\":[{\"name\":\"b\"}],\"nextPageToken\":\"\"}" else "{\"things\":[{\"name\":\"b\"}]}" };
+}
+
+test "page tokens may be optional fields, as in Compute Engine" {
+    const List = struct { max_results: ?u32 = null, page_token: ?[]const u8 = null };
+    const Page = struct { things: []const Reply = &.{}, next_page_token: ?[]const u8 = null };
+    for ([_]bool{ false, true }) |empty_token| {
+        var empty = empty_token;
+        const server = try fake.FakeServer.create(gpa, io, &empty, twoPages);
+        defer server.destroy();
+        var transport: gax.Transport = try .init(.{
+            .gpa = gpa,
+            .io = io,
+            .credentials = auth.anonymous,
+            .endpoint = try server.url(""),
+        }, "https://unused.example.com");
+        defer transport.deinit();
+        var pager: gax.Pager(List, Page, list, "things") = .init(&transport, .{ .max_results = 1 }, .{});
+        defer pager.deinit();
+        for ([_][]const u8{ "a", "b" }) |name| try testing.expectEqualStrings(name, (try pager.nextItem()).?.name);
+        try testing.expectEqual(null, try pager.nextItem());
+        try testing.expectEqual(2, server.requestCount());
+        const alt = "%24alt=json%3Benum-encoding%3Dint";
+        try testing.expectEqualStrings("/v1/things?maxResults=1&" ++ alt, server.request(0).target);
+        try testing.expectEqualStrings("/v1/things?maxResults=1&pageToken=two&" ++ alt, server.request(1).target);
+    }
 }
 
 fn fixedHeaders(_: *anyopaque, _: Allocator, _: ?*auth.Diagnostics) auth.Error![]const std.http.Header {
