@@ -63,7 +63,7 @@ pub fn decode(comptime T: type, arena: Allocator, text: []const u8) DecodeError!
 
 /// Decodes a google.protobuf.Any that holds a T. All memory comes from "arena".
 pub fn decodeAny(comptime T: type, arena: Allocator, any: types.Any) DecodeError!T {
-    if (comptime !isFreeform(T) and !isStringLike(T)) return decode(T, arena, any.json);
+    if (comptime !isFreeform(T) and !isStringLike(T) and T != types.Any) return decode(T, arena, any.json);
     // A type with a JSON form of its own is in a member next to "@type".
     const Holder = struct { value: ?T = null };
     const held = try decode(Holder, arena, any.json);
@@ -118,8 +118,9 @@ pub fn isOneof(comptime T: type) bool {
 
 /// Returns the name of the first field, at any depth, whose value ProtoJSON
 /// cannot represent, such as a string that is not UTF-8, or that nests deeper
-/// than decode accepts.
+/// than decode accepts. A free-form value outside any message is called "value".
 pub fn findInvalid(message: anytype) ?[]const u8 {
+    if (comptime isFreeform(@TypeOf(message))) return findInvalidValue(message, "value", false, max_nesting);
     return findInvalidWithin(message, max_nesting - 1);
 }
 
