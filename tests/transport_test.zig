@@ -517,7 +517,8 @@ test "a cancellation that arrives while diagnostics are written is kept" {
         const server = try fake.FakeServer.create(gpa, io, null, Server.handle);
         defer server.destroy();
         var transport: gax.Transport = try .init(.{
-            .gpa = gpa,
+            // Frees the responses. testing.allocator could lose the cancellation.
+            .gpa = std.heap.page_allocator,
             .io = io,
             .credentials = auth.anonymous,
             .endpoint = try server.url(""),

@@ -65,6 +65,19 @@ test "additional bindings follow the first one" {
     , &.{ "/v1/{name=a/*}", "/v1/{name=b/*}", "/v1/{name=c/*}" });
 }
 
+test "blank lines in a rule are skipped, and the file can end without a newline" {
+    try expectPaths(
+        \\http:
+        \\  rules:
+        \\  - selector: google.longrunning.Operations.GetOperation
+        \\
+        \\    get: '/v1/{name=a/*}'
+        \\
+        \\    additional_bindings:
+        \\    - get: '/v1/{name=b/*}'
+    , &.{ "/v1/{name=a/*}", "/v1/{name=b/*}" });
+}
+
 test "a rule that is missing or written differently is an error" {
     try expectInvalid("");
     try expectInvalid("http:\n  rules:\n  - selector: google.longrunning.Operations.ListOperations\n    get: '/v1/a'\n");
@@ -80,6 +93,7 @@ test "a rule that is missing or written differently is an error" {
         "    get: '/v1/a'\n    get: '/v1/b'\n",
         "    get: '/v1/a'\n    body: '*'\n",
         "    get: '/v1/a'\n    additional_bindings:\n    - post: '/v1/b'\n",
+        "    get: '/v1/a'\n    additional_bindings:\n    - get: '/v1/{name=b/**}'\n",
         "    get: '/v1/a'\n    additional_bindings:\n    additional_bindings:\n",
         "    additional_bindings:\n    - get: '/v1/a'\n",
         "    get: '/v1/a'\n# note\n    additional_bindings:\n    - get: '/v1/b'\n",
