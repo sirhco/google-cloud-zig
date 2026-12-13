@@ -37,6 +37,7 @@ const generated_modules = [_]Generated{
         .path = "google/devtools/artifactregistry/v1.zig",
         .imports = &.{ "google_iam_v1", "google_rpc", "google_type" },
     },
+    .{ .module = "google_pubsub_v1", .path = "google/pubsub/v1.zig" },
 };
 
 /// Protos passed to protoc. The generator checks that they include every file
@@ -82,6 +83,8 @@ const proto_files = [_][]const u8{
     "google/devtools/artifactregistry/v1/version.proto",
     "google/devtools/artifactregistry/v1/vpcsc_config.proto",
     "google/devtools/artifactregistry/v1/yum_artifact.proto",
+    "google/pubsub/v1/pubsub.proto",
+    "google/pubsub/v1/schema.proto",
 };
 
 /// Protos in tests/golden/ that the generator must refuse, and part of the message.
@@ -130,6 +133,7 @@ const live_tests = [_]LiveTest{
     .{ .name = "live", .step = "test-live", .service = "Secret Manager", .location = null },
     .{ .name = "live_artifact_registry", .step = "test-live-artifact-registry", .service = "Artifact Registry" },
     .{ .name = "live_gemini", .step = "test-live-gemini", .service = "Vertex AI", .location = "global", .model = "gemini-3.5-flash-lite" },
+    .{ .name = "live_pubsub", .step = "test-live-pubsub", .service = "Pub/Sub", .location = null },
     .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
     .{ .name = "live_tasks", .step = "test-live-tasks", .service = "Cloud Tasks" },
     .{ .name = "live_workflows", .step = "test-live-workflows", .service = "Cloud Workflows" },
@@ -186,6 +190,7 @@ pub fn build(b: *std.Build) !void {
         .{ .name = "google_cloud_workflows_v1", .module = b.modules.get("google_cloud_workflows_v1").? },
         .{ .name = "google_devtools_artifactregistry_v1", .module = b.modules.get("google_devtools_artifactregistry_v1").? },
         .{ .name = "google_iam_v1", .module = b.modules.get("google_iam_v1").? },
+        .{ .name = "google_pubsub_v1", .module = b.modules.get("google_pubsub_v1").? },
         .{ .name = "fake_server", .module = b.createModule(.{
             .root_source_file = b.path("tests/support/fake_server.zig"),
             .target = target,
@@ -201,7 +206,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "stream", "aiplatform", "artifact_registry", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "stream", "aiplatform", "artifact_registry", "pubsub", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,
