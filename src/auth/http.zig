@@ -198,6 +198,9 @@ pub const Exchange = struct {
 
         if (request.body) |body| {
             req.sendBodyComplete(body) catch |err| return mapRequestError(req, err);
+        } else if (request.method.requestHasBody()) {
+            // Google's servers refuse such a request without a Content-Length.
+            req.sendBodyComplete(&.{}) catch |err| return mapRequestError(req, err);
         } else {
             req.sendBodiless() catch |err| return mapRequestError(req, err);
         }
