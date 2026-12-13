@@ -14,11 +14,14 @@ pub const Response = options.Response;
 pub const RetryPolicy = options.RetryPolicy;
 
 pub const InitError = Transport.InitError;
+pub const Operation = @import("operation.zig").Operation;
 pub const Pager = @import("pager.zig").Pager;
 pub const Transport = @import("Transport.zig");
+pub const WaitOptions = @import("operation.zig").WaitOptions;
 
 test {
     _ = @import("errors_test.zig");
     _ = @import("options_test.zig");
     _ = @import("binding_test.zig");
+    _ = @import("operation_test.zig");
 }
