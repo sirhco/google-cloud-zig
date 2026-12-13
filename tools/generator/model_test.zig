@@ -6,7 +6,15 @@ const testing = std.testing;
 fn expectRejected(bindings: []const descriptor.Binding, expected: []const u8) !void {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const files = [_]descriptor.File{.{
+    const files = [_]descriptor.File{ .{
+        .name = "google.proto",
+        .package = "google.protobuf",
+        .syntax = "proto3",
+        .messages = &.{
+            .{ .name = "Any", .fields = &.{.{ .name = "type_url", .number = 1, .type = .string }} },
+            .{ .name = "StringValue", .fields = &.{.{ .name = "value", .number = 1, .type = .string }} },
+        },
+    }, .{
         .name = "a.proto",
         .package = "a",
         .syntax = "proto3",
@@ -14,21 +22,33 @@ fn expectRejected(bindings: []const descriptor.Binding, expected: []const u8) !v
             .{ .name = "M", .fields = &.{
                 .{ .name = "name", .number = 1, .type = .string },
                 .{ .name = "other", .number = 2, .type = .string, .optional = true },
-                .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.M" },
+                .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.Child" },
                 .{ .name = "wrapped", .number = 4, .type = .message, .type_name = ".google.protobuf.StringValue" },
                 .{ .name = "id", .number = 5, .type = .int64 },
                 .{ .name = "wrapped_id", .number = 6, .type = .message, .type_name = ".google.protobuf.Int64Value" },
                 .{ .name = "names", .number = 7, .type = .string, .repeated = true },
                 .{ .name = "children", .number = 8, .type = .message, .type_name = ".a.M", .repeated = true },
                 .{ .name = "picked", .number = 9, .type = .string, .oneof_index = 0 },
-                .{ .name = "picked_child", .number = 10, .type = .message, .type_name = ".a.M", .oneof_index = 0 },
+                .{ .name = "picked_child", .number = 10, .type = .message, .type_name = ".a.Child", .oneof_index = 0 },
+                .{ .name = "recursive", .number = 11, .type = .message, .type_name = ".a.M" },
+                .{ .name = "time", .number = 12, .type = .message, .type_name = ".google.protobuf.Timestamp" },
+                .{ .name = "any", .number = 13, .type = .message, .type_name = ".google.protobuf.Any" },
+                .{ .name = "object", .number = 14, .type = .message, .type_name = ".google.protobuf.Struct" },
             }, .oneofs = &.{.{ .name = "choice" }} },
+            .{ .name = "Child", .fields = &.{
+                .{ .name = "name", .number = 1, .type = .string },
+                .{ .name = "id", .number = 2, .type = .int64 },
+                .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.Grandchild" },
+            } },
+            .{ .name = "Grandchild", .fields = &.{
+                .{ .name = "wrapped", .number = 1, .type = .message, .type_name = ".google.protobuf.StringValue" },
+            } },
         },
         .services = &.{.{
             .name = "S",
             .methods = &.{.{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = bindings }},
         }},
-    }};
+    } };
     var m: model.Model = try .init(arena.allocator(), &files);
     try testing.expectError(error.Rejected, m.addService(try m.findService("a.S")));
     try testing.expectEqualStrings(expected, m.problem);
@@ -55,8 +75,8 @@ test "a path variable must be a string field" {
         try expectPathField(field, accepted);
     }
     for ([_][]const u8{
-        "id",                "wrapped_id", "names",         "picked", "child", "gone", "child.id", "children.name",
-        "picked_child.name", "name.name",  "wrapped.value",
+        "id",                "wrapped_id",     "names",        "picked",    "child",         "gone", "child.id", "children.name",
+        "picked_child.name", "recursive.name", "any.type_url", "name.name", "wrapped.value",
     }) |field| {
         var buffer: [128]u8 = undefined;
         try expectPathField(field, try std.fmt.bufPrint(&buffer, "a.S.Get: the path variable {s} is not a string field", .{field}));
@@ -72,10 +92,10 @@ fn expectPathField(field: []const u8, expected: []const u8) !void {
 }
 
 test "a body must be the whole request or a message field" {
-    for ([_][]const u8{ "", "*", "child" }) |body| {
+    for ([_][]const u8{ "", "*", "child", "object" }) |body| {
         try expectRejected(&.{.{ .verb = "POST", .path = "/v1/a", .body = body }}, accepted);
     }
-    for ([_][]const u8{ "name", "wrapped", "wrapped_id", "children", "picked_child", "gone" }) |body| {
+    for ([_][]const u8{ "name", "wrapped", "wrapped_id", "children", "picked_child", "recursive", "time", "any", "gone" }) |body| {
         var buffer: [128]u8 = undefined;
         const expected = try std.fmt.bufPrint(&buffer, "a.S.Get: the body {s} is not a message field", .{body});
         try expectRejected(&.{.{ .verb = "POST", .path = "/v1/a", .body = body }}, expected);
@@ -104,6 +124,21 @@ test "List methods are found by their fields" {
     try testing.expectEqualStrings("things", (try itemsField(&.{ token, size }, &.{ next, warnings, things })).?);
     try testing.expectEqual(null, try itemsField(&.{ token, size }, &.{ next, warnings }));
     try testing.expectEqual(null, try itemsField(&.{token}, &.{ next, things }));
+    try testing.expectEqual(null, try itemsField(&.{ token, size }, &.{things}));
+    var numbered = token;
+    numbered.type = .int32;
+    try testing.expectEqual(null, try itemsField(&.{ numbered, size }, &.{ next, things }));
+
+    // Cloud SQL lists warnings before its items.
+    const api_warnings: descriptor.Field = .{ .name = "warnings", .number = 2, .type = .message, .type_name = ".a.Request", .repeated = true };
+    const items: descriptor.Field = .{ .name = "items", .number = 3, .type = .message, .type_name = ".a.Request", .repeated = true };
+    try testing.expectEqualStrings("items", (try itemsField(&.{ token, size }, &.{ next, api_warnings, items })).?);
+    try testing.expectEqualStrings("items", (try itemsField(&.{ token, size }, &.{ next, items, api_warnings })).?);
+    // Otherwise the lowest number counts, not the order.
+    try testing.expectEqualStrings("warnings", (try itemsField(&.{ token, size }, &.{ next, things, api_warnings })).?);
+    var names = items;
+    names.type = .string;
+    try testing.expectEqualStrings("things", (try itemsField(&.{ token, size }, &.{ next, names, things })).?);
 
     // BigQuery uses max_results, which is often a wrapper.
     for ([_]descriptor.Field{

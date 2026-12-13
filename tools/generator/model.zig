@@ -135,25 +135,38 @@ pub const Model = struct {
         while (std.mem.findScalar(u8, rest, '{')) |open| {
             rest = rest[open + 1 ..];
             const path = rest[0 .. std.mem.findAny(u8, rest, "=}") orelse rest.len];
-            if (!m.isStringPath(request, path)) {
+            if (!try m.isStringPath(request, path)) {
                 return m.reject(method, try std.fmt.allocPrint(m.arena, "the path variable {s} is not a string field", .{path}));
             }
         }
         if (binding.body.len == 0 or std.mem.eql(u8, binding.body, "*")) return;
-        const field = m.plainField(request, binding.body);
-        if (field == null or field.?.type != .message or wrappedType(field.?.type_name) != null) {
+        if (try m.plainMessage(request, binding.body) == null) {
             return m.reject(method, try std.fmt.allocPrint(m.arena, "the body {s} is not a message field", .{binding.body}));
         }
     }
 
     /// Returns whether the dotted "path" leads from "message" to a string.
-    fn isStringPath(m: *const Model, message: []const u8, path: []const u8) bool {
+    fn isStringPath(m: *const Model, message: []const u8, path: []const u8) Allocator.Error!bool {
         const dot = std.mem.findScalar(u8, path, '.') orelse {
             const field = m.plainField(message, path) orelse return false;
             return (wrappedType(field.type_name) orelse field.type) == .string;
         };
-        const parent = m.plainField(message, path[0..dot]) orelse return false;
-        return wrappedType(parent.type_name) == null and m.isStringPath(parent.type_name, path[dot + 1 ..]);
+        const parent = try m.plainMessage(message, path[0..dot]) orelse return false;
+        return m.isStringPath(parent, path[dot + 1 ..]);
+    }
+
+    /// Returns the type of a field that is an optional struct in Zig and a JSON
+    /// object, or free-form JSON. Recursive fields are pointers instead.
+    fn plainMessage(m: *const Model, message: []const u8, name: []const u8) Allocator.Error!?[]const u8 {
+        const field = m.plainField(message, name) orelse return null;
+        if (field.type != .message or wrappedType(field.type_name) != null) return null;
+        if (wellKnown(field.type_name)) |known| {
+            for ([_][]const u8{ "Any", "Duration", "FieldMask", "Timestamp" }) |special| {
+                if (std.mem.eql(u8, known, special)) return null;
+            }
+        }
+        const container = m.types.get(message) orelse return null;
+        return if (try m.isRecursive(container, field.type_name)) null else field.type_name;
     }
 
     /// Returns the field if it exists and is neither repeated nor in a oneof.
@@ -262,6 +275,8 @@ pub const Model = struct {
         var items: ?descriptor.Field = null;
         for (response.fields) |field| {
             if (field.type != .message or !field.repeated or m.mapEntry(field) != null or wrappedType(field.type_name) != null) continue;
+            // Cloud SQL lists warnings before its items.
+            if (std.mem.eql(u8, field.name, "items")) return .{ .items_field = field.name };
             if (items == null or field.number < items.?.number) items = field;
         }
         return .{ .items_field = (items orelse return null).name };
