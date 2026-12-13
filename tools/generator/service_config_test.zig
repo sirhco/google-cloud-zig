@@ -23,6 +23,16 @@ test "the most specific entry wins" {
     try std.testing.expectEqual(10_000, (try config.lookup("t", "M")).timeout_ms);
 }
 
+test "a retry policy without maxAttempts allows five attempts" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const config: ServiceConfig = try .parse(arena.allocator(),
+        \\{"methodConfig":[{"name":[{"service":"s"}],"timeout":"600s","retryPolicy":{
+        \\  "initialBackoff":"0.1s","maxBackoff":"60s","backoffMultiplier":1.3,"retryableStatusCodes":["UNAVAILABLE"]}}]}
+    );
+    try std.testing.expectEqual(5, (try config.lookup("s", "M")).retry.?.max_attempts);
+}
+
 test "a method without an entry gets 60 seconds and no retries" {
     const config: ServiceConfig = .{ .json = .{} };
     try std.testing.expectEqual(Settings{}, try config.lookup("s", "M"));
