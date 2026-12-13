@@ -499,6 +499,32 @@ test "a time limit holds when the allocator loses cancellations" {
     }
 }
 
+test "a request that could have a body gives its length, even without one" {
+    inline for (.{ .POST, .PUT, .PATCH, .GET, .DELETE }) |name| {
+        const http_method: std.http.Method = name;
+        const method: gax.Method = comptime .{
+            .name = "Detach",
+            .http_method = http_method,
+            .bindings = &.{.{ .path = "/v1/{name=things/*}:detach" }},
+            .timeout = .fromSeconds(60),
+        };
+        var f = try Fixture.init(.{}, .{});
+        defer f.deinit();
+        var response = try f.transport.call(Reply, method, request, .{});
+        response.deinit();
+        const sent = f.server.request(0);
+        try testing.expectEqual(http_method, sent.method);
+        try testing.expectEqualStrings("", sent.body);
+        try testing.expectEqual(null, sent.header("content-type"));
+        // Google refuses a POST without a length, with HTTP status 411.
+        if (http_method.requestHasBody()) {
+            try testing.expectEqualStrings("0", sent.header("content-length") orelse "none");
+        } else {
+            try testing.expectEqual(null, sent.header("content-length"));
+        }
+    }
+}
+
 /// Loses a cancellation that arrives during one chosen operation.
 const PausingAllocator = struct {
     /// Counts down to the operation to pause in; null never pauses.
