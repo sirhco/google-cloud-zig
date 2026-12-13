@@ -433,6 +433,17 @@ fn expectNesting(comptime T: type, arena: std.mem.Allocator, message: T, accepte
     _ = try json.decode(T, arena, try json.encodeAlloc(arena, message));
 }
 
+test "free-form values outside a message can be checked too" {
+    var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena_state.deinit();
+    const arena = arena_state.allocator();
+    try expectNesting(types.Value, arena, .null, true);
+    try expectNesting(types.Value, arena, try nestedValue(arena, 100, .object), true);
+    try expectNesting(types.Value, arena, try nestedValue(arena, 101, .object), false);
+    try expectNesting(types.ListValue, arena, &.{.{ .number = std.math.nan(f64) }}, false);
+    try expectNesting(types.Struct, arena, .{ .entries = &.{.{ .key = "\xff", .value = .null }} }, false);
+}
+
 test "a message may nest as deep as decoding accepts, counting every level" {
     var arena_state: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena_state.deinit();
@@ -455,6 +466,16 @@ test "a message may nest as deep as decoding accepts, counting every level" {
             node = .{ .next = next };
         }
         try expectNesting(Node, arena, node, messages <= 100);
+    }
+    const Tree = struct { children: []const @This() = &.{} };
+    for ([_]usize{ 50, 51 }) |messages| { // Each needs a level for itself and one for its list.
+        var tree: Tree = .{};
+        for (1..messages) |_| {
+            const children = try arena.alloc(Tree, 1);
+            children[0] = tree;
+            tree = .{ .children = children };
+        }
+        try expectNesting(Tree, arena, tree, messages == 50);
     }
     const inner: Node = .{ .value = try nestedValue(arena, 98, .list) };
     try expectNesting(Node, arena, .{ .next = &inner }, true);
@@ -507,6 +528,8 @@ test "decodeAny reads types with their own JSON form from the value member" {
     try testing.expectEqual(1, (try json.decodeAny(types.ListValue, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"value\":[1]}" })).len);
     try testing.expectEqual(3, (try json.decodeAny(types.Duration, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"value\":\"3s\"}" })).seconds);
     try testing.expectError(error.InvalidProtoJson, json.decodeAny(types.Duration, arena.allocator(), .{}));
+    const any = try json.decodeAny(types.Any, arena.allocator(), .{ .json = "{\"@type\":\"t\",\"value\":{\"@type\":\"u\"}}" });
+    try testing.expectEqualStrings("{\"@type\":\"u\"}", any.json);
 }
 
 test "well-known types" {
