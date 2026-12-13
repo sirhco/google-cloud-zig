@@ -90,19 +90,26 @@ fn pathMatches(comptime segments: []const Segment, request: anytype) bool {
     inline for (segments) |segment| switch (segment) {
         .literal => {},
         .variable => |variable| {
-            const value = stringField(request, variable.field) orelse return false;
+            var buffer: [max_integer_len]u8 = undefined;
+            const value = pathValue(&buffer, request, variable.field) orelse return false;
             if (!matches(variable.pattern, value)) return false;
         },
     };
     return true;
 }
 
-/// Reads a dotted string field, or null if a message on the way is unset.
-fn stringField(message: anytype, comptime path: []const u8) ?[]const u8 {
+/// Enough for every i64 and u64.
+const max_integer_len = 20;
+
+/// Returns the text of a dotted string or integer field, or null if it or a
+/// message on the way is unset. An integer is written to "buffer".
+fn pathValue(buffer: *[max_integer_len]u8, message: anytype, comptime path: []const u8) ?[]const u8 {
     const dot = comptime std.mem.findScalar(u8, path, '.');
     const field = @field(message, path[0 .. dot orelse path.len]);
-    if (dot) |i| return stringField(field orelse return null, path[i + 1 ..]);
-    return field;
+    if (dot) |i| return pathValue(buffer, field orelse return null, path[i + 1 ..]);
+    const value = if (@typeInfo(@TypeOf(field)) == .optional) field orelse return null else field;
+    if (@typeInfo(@TypeOf(value)) == .int) return std.fmt.bufPrint(buffer, "{d}", .{value}) catch unreachable;
+    return value;
 }
 
 /// In "pattern", "*" matches one segment. A final "**" matches all the remaining
@@ -148,7 +155,8 @@ fn bindTo(
         .variable => |variable| {
             path_fields = path_fields ++ &[_][]const u8{variable.field};
             path_parameters = path_parameters ++ &[_][]const u8{comptime jsonPath(Request, variable.field)};
-            try std.Uri.Component.percentEncode(w, stringField(request, variable.field).?, isPathChar);
+            var buffer: [max_integer_len]u8 = undefined;
+            try std.Uri.Component.percentEncode(w, pathValue(&buffer, request, variable.field).?, isPathChar);
         },
     };
     try w.writeByte('?');

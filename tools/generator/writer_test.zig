@@ -4,6 +4,7 @@ const model = @import("model.zig");
 const Settings = @import("service_config.zig").Settings;
 const writer = @import("writer.zig");
 const testing = std.testing;
+const Allocator = std.mem.Allocator;
 
 test "a comment line starting with a slash is still a doc comment" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
@@ -69,6 +70,48 @@ test "names that clash in the generated code are rejected" {
         .oneofs = &.{.{ .name = "choice" }},
         .messages = &.{.{ .name = "ChoiceOneof" }},
     }}, "a: the generated code is not valid Zig: duplicate struct member name 'ChoiceOneof'");
+}
+
+/// Generates an enum with these values.
+fn writeValues(arena: Allocator, m: *model.Model, values: []const descriptor.Enum.Value) ![]const u8 {
+    const files = try arena.alloc(descriptor.File, 1);
+    const enums = try arena.alloc(descriptor.Enum, 1);
+    enums[0] = .{ .name = "E", .values = values };
+    files[0] = .{ .name = "a.proto", .package = "a", .syntax = "proto3", .enums = enums };
+    m.* = try .init(arena, files);
+    m.types.get(".a.E").?.reachable = true;
+    return writer.writePackage(m, "a", &.{});
+}
+
+test "an alias whose name only differs in case is left out" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    var m: model.Model = undefined;
+    // From BigQuery's ListJobsRequest.Projection, plus another alias.
+    const source = try writeValues(arena.allocator(), &m, &.{
+        .{ .name = "minimal", .number = 0 },
+        .{ .name = "MINIMAL", .number = 0 },
+        .{ .name = "least", .number = 0 },
+        .{ .name = "LEAST", .number = 0 },
+        .{ .name = "full", .number = 1 },
+        .{ .name = "FULL", .number = 1 },
+    });
+    try testing.expect(std.mem.endsWith(u8, source,
+        \\pub const E = enum(i32) {
+        \\    minimal = 0,
+        \\    full = 1,
+        \\    _,
+        \\
+        \\    pub const least: @This() = .minimal;
+        \\};
+        \\
+    ));
+    // Different values with the same name in Zig are still an error.
+    try testing.expectError(error.Rejected, writeValues(arena.allocator(), &m, &.{
+        .{ .name = "ZERO", .number = 0 },
+        .{ .name = "one", .number = 1 },
+        .{ .name = "ONE", .number = 2 },
+    }));
 }
 
 test "a message that only holds a needed type is generated without its fields" {

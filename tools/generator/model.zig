@@ -135,8 +135,8 @@ pub const Model = struct {
         while (std.mem.findScalar(u8, rest, '{')) |open| {
             rest = rest[open + 1 ..];
             const path = rest[0 .. std.mem.findAny(u8, rest, "=}") orelse rest.len];
-            if (!try m.isStringPath(request, path)) {
-                return m.reject(method, try std.fmt.allocPrint(m.arena, "the path variable {s} is not a string field", .{path}));
+            if (!try m.isUsablePath(request, path)) {
+                return m.reject(method, try std.fmt.allocPrint(m.arena, "the path variable {s} is not a string or integer field", .{path}));
             }
         }
         if (binding.body.len == 0 or std.mem.eql(u8, binding.body, "*")) return;
@@ -145,14 +145,15 @@ pub const Model = struct {
         }
     }
 
-    /// Returns whether the dotted "path" leads from "message" to a string.
-    fn isStringPath(m: *const Model, message: []const u8, path: []const u8) Allocator.Error!bool {
+    /// Returns whether the dotted "path" leads from "message" to a
+    /// string or an integer.
+    fn isUsablePath(m: *const Model, message: []const u8, path: []const u8) Allocator.Error!bool {
         const dot = std.mem.findScalar(u8, path, '.') orelse {
             const field = m.plainField(message, path) orelse return false;
-            return (wrappedType(field.type_name) orelse field.type) == .string;
+            return isPathType(wrappedType(field.type_name) orelse field.type);
         };
         const parent = try m.plainMessage(message, path[0..dot]) orelse return false;
-        return m.isStringPath(parent, path[dot + 1 ..]);
+        return m.isUsablePath(parent, path[dot + 1 ..]);
     }
 
     /// Returns the type of a field that is an optional struct in Zig and a JSON
@@ -287,6 +288,14 @@ pub const Model = struct {
         return if (t.kind == .message) t.kind.message else null;
     }
 };
+
+/// Returns whether gax can write a field of this type into a URL path.
+pub fn isPathType(field_type: descriptor.Field.Type) bool {
+    return switch (field_type) {
+        .string, .int32, .int64, .uint32, .uint64, .sint32, .sint64, .fixed32, .fixed64, .sfixed32, .sfixed64 => true,
+        else => false,
+    };
+}
 
 pub fn isLongRunning(method: descriptor.Method) bool {
     return std.mem.eql(u8, method.output, ".google.longrunning.Operation");
