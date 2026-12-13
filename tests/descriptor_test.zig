@@ -39,7 +39,7 @@ test "decodes messages, fields, comments and options" {
     try testing.expect((try findField(book, "chapters")).repeated);
     var map_entries: usize = 0;
     for (book.messages) |nested| map_entries += @intFromBool(nested.is_map_entry);
-    try testing.expectEqual(2, map_entries);
+    try testing.expectEqual(4, map_entries);
 }
 
 test "decodes services, hosts and HTTP rules" {

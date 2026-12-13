@@ -133,7 +133,7 @@ fn findInvalidValue(value: anytype, name: []const u8, comptime bytes: bool) ?[]c
         .@"struct" => {
             if (comptime isMap(T)) {
                 for (value.entries) |entry| {
-                    if (!std.unicode.utf8ValidateSlice(entry.key)) return name;
+                    if (T.ProtoMapKey == []const u8 and !std.unicode.utf8ValidateSlice(entry.key)) return name;
                     if (findInvalidValue(entry.value, name, bytes)) |invalid| return invalid;
                 }
                 return null;
@@ -294,7 +294,12 @@ fn writeValue(
         .@"struct" => if (comptime isMap(T)) {
             try jw.beginObject();
             for (value.entries) |entry| {
-                try jw.objectField(entry.key);
+                if (T.ProtoMapKey == []const u8) {
+                    try jw.objectField(entry.key);
+                } else {
+                    var digits: [20]u8 = undefined; // Fits every 64-bit integer.
+                    try jw.objectField(std.fmt.bufPrint(&digits, "{d}", .{entry.key}) catch unreachable);
+                }
                 try writeValue(jw, entry.value, bytes, &.{}, path);
             }
             try jw.endObject();
@@ -388,7 +393,10 @@ fn readValue(comptime T: type, arena: Allocator, value: Value, comptime bytes: b
                 if (value != .object) return error.InvalidProtoJson;
                 const entries = try arena.alloc(T.Entry, value.object.count());
                 for (entries, value.object.keys(), value.object.values()) |*entry, key, element| {
-                    entry.* = .{ .key = key, .value = try readValue(T.ProtoMapValue, arena, element, bytes) };
+                    entry.* = .{
+                        .key = if (T.ProtoMapKey == []const u8) key else parseInteger(T.ProtoMapKey, key) orelse return error.InvalidProtoJson,
+                        .value = try readValue(T.ProtoMapValue, arena, element, bytes),
+                    };
                 }
                 return .{ .entries = entries };
             }

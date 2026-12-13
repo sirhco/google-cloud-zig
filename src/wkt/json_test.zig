@@ -24,6 +24,7 @@ const Sample = struct {
     labels: types.Map([]const u8) = .{},
     aliases: types.Map(i64) = .{},
     blobs: types.Map([]const u8) = .{},
+    failures: types.MapOf(i32, Child) = .{},
     create_time: ?types.Timestamp = null,
     ttl: ?types.Duration = null,
     mask: ?types.FieldMask = null,
@@ -244,6 +245,54 @@ test "messages, recursive messages, repeated messages and maps" {
     });
 }
 
+test "integer map keys are written as strings" {
+    try expectRoundTrip(
+        \\{"failures":{"-2147483648":{},"0":{"name":"a"},"2147483647":{"name":"b"}}}
+    , .{ .failures = .{ .entries = &.{
+        .{ .key = std.math.minInt(i32), .value = .{} },
+        .{ .key = 0, .value = .{ .name = "a" } },
+        .{ .key = std.math.maxInt(i32), .value = .{ .name = "b" } },
+    } } });
+
+    const Wider = struct {
+        signed: types.MapOf(i64, bool) = .{},
+        unsigned: types.MapOf(u64, []const u8) = .{},
+        small: types.MapOf(u32, i64) = .{},
+
+        pub const proto_meta: json.Meta = .{ .bytes = &.{"unsigned"} };
+    };
+    const message: Wider = .{
+        .signed = .{ .entries = &.{.{ .key = std.math.minInt(i64), .value = true }} },
+        .unsigned = .{ .entries = &.{.{ .key = std.math.maxInt(u64), .value = "\x02" }} },
+        .small = .{ .entries = &.{.{ .key = std.math.maxInt(u32), .value = -1 }} },
+    };
+    try testing.expectEqual(null, json.findInvalid(message));
+    const expected =
+        \\{"signed":{"-9223372036854775808":true},"unsigned":{"18446744073709551615":"Ag=="},"small":{"4294967295":"-1"}}
+    ;
+    const text = try json.encodeAlloc(testing.allocator, message);
+    defer testing.allocator.free(text);
+    try testing.expectEqualStrings(expected, text);
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    try testing.expectEqualDeep(message, try json.decode(Wider, arena.allocator(), expected));
+}
+
+test "bad integer map keys are rejected" {
+    for ([_][]const u8{ "", "a", "1a", " 1", "1.5", "0x1", "2147483648", "-2147483649", "true" }) |key| {
+        var buffer: [64]u8 = undefined;
+        errdefer std.debug.print("key: {s}\n", .{key});
+        try expectInvalid(try std.fmt.bufPrint(&buffer, "{{\"failures\":{{\"{s}\":{{}}}}}}", .{key}));
+    }
+    const Unsigned = struct { counts: types.MapOf(u64, i32) = .{} };
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    for ([_][]const u8{ "-1", "18446744073709551616" }) |key| {
+        const text = try std.fmt.allocPrint(arena.allocator(), "{{\"counts\":{{\"{s}\":1}}}}", .{key});
+        try testing.expectError(error.InvalidProtoJson, json.decode(Unsigned, arena.allocator(), text));
+    }
+}
+
 test "well-known types" {
     try expectRoundTrip(
         \\{"createTime":"1970-01-01T00:00:01Z","ttl":"3600s","mask":"labels,versionAliases","details":[{"@type":"t","n":1}]}
@@ -365,6 +414,8 @@ test "values that JSON cannot represent are found at any depth" {
         .{ .{ .children = &.{bad_child} }, "name" },
         .{ .{ .labels = .{ .entries = &.{.{ .key = "\xff", .value = "" }} } }, "labels" },
         .{ .{ .labels = .{ .entries = &.{.{ .key = "k", .value = "\xff" }} } }, "labels" },
+        .{ .{ .failures = .{ .entries = &.{.{ .key = 1, .value = .{ .name = "ok" } }} } }, null },
+        .{ .{ .failures = .{ .entries = &.{.{ .key = 1, .value = bad_child }} } }, "name" },
         .{ .{ .create_time = .{ .nanos = -5 } }, "create_time" },
         .{ .{ .create_time = .{ .seconds = 253402300800 } }, "create_time" },
         .{ .{ .ttl = .{ .seconds = -1, .nanos = -5 } }, null },
