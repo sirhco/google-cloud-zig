@@ -15,6 +15,8 @@ const Config = struct {
         service: []const u8,
         /// Relative to the service config root.
         service_config: []const u8,
+        /// Also relative to it. Needed only for long-running operations.
+        service_yaml: ?[]const u8 = null,
         module: []const u8,
     },
 };
@@ -51,6 +53,10 @@ pub fn main(init: std.process.Init) !u8 {
             .name = entry.service,
             .module = entry.module,
             .config = cwd.readFileAlloc(io, path, arena, .unlimited) catch |err| return cannotRead(path, err),
+            .service_yaml = if (entry.service_yaml) |name| yaml: {
+                const yaml_path = try std.fs.path.join(arena, &.{ args[3], name });
+                break :yaml cwd.readFileAlloc(io, yaml_path, arena, .unlimited) catch |err| return cannotRead(yaml_path, err);
+            } else null,
             .proto_files = entry.proto_files,
         };
     }

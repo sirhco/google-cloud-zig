@@ -1,0 +1,22 @@
+type: google.api.Service
+name: library.example.com
+
+apis:
+- name: golden.library.v1.Library
+- name: google.longrunning.Operations
+
+http:
+  rules:
+  - selector: google.longrunning.Operations.DeleteOperation
+    delete: '/v1/{name=operations/**}'
+  - selector: google.longrunning.Operations.GetOperation
+    get: '/v1/{name=shelves/*/operations/*}'
+    additional_bindings:
+    - get: '/v1/{name=rooms/*/shelves/*/operations/*}'
+
+authentication:
+  rules:
+  - selector: google.longrunning.Operations.GetOperation
+    oauth:
+      canonical_scopes: |-
+        https://www.googleapis.com/auth/cloud-platform

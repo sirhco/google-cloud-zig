@@ -4,6 +4,7 @@
 // (see LICENSE-APACHE):
 //   library.proto
 
+const std = @import("std");
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
 const gax = @import("google_cloud_gax");
@@ -47,6 +48,32 @@ pub const Library = struct {
         return client.transport.callEmpty(methods.delete_book, request, options);
     }
 
+    /// Prints a book.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn printBook(client: *Library, request: _root.PrintBookRequest, options: gax.CallOptions) gax.Error!PrintBookOperation {
+        return .start(&client.transport, methods.print_book, request, options);
+    }
+
+    pub const PrintBookOperation = gax.Operation(_root.PrintedBook, _root.PrintProgress, methods.get_operation);
+
+    /// Continues an operation that printBook started, from its name.
+    pub fn printBookOperation(client: *Library, name: []const u8) std.mem.Allocator.Error!PrintBookOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn clearShelf(client: *Library, request: _root.ClearShelfRequest, options: gax.CallOptions) gax.Error!ClearShelfOperation {
+        return .start(&client.transport, methods.clear_shelf, request, options);
+    }
+
+    pub const ClearShelfOperation = gax.Operation(wkt.Empty, _root.PrintProgress, methods.get_operation);
+
+    /// Continues an operation that clearShelf started, from its name.
+    pub fn clearShelfOperation(client: *Library, name: []const u8) std.mem.Allocator.Error!ClearShelfOperation {
+        return .fromName(&client.transport, name);
+    }
+
     /// The HTTP mapping and default settings of each method.
     pub const methods = struct {
         pub const list_books: gax.Method = .{
@@ -80,6 +107,38 @@ pub const Library = struct {
                 .{ .path = "/v1/{name=shelves/*/books/*}" },
             },
             .timeout = .fromMilliseconds(30000),
+        };
+        pub const print_book: gax.Method = .{
+            .name = "PrintBook",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/books/*}:print", .body = .all },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
+        pub const clear_shelf: gax.Method = .{
+            .name = "ClearShelf",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*}:clear", .body = .all },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
+        pub const get_operation: gax.Method = .{
+            .name = "GetOperation",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/operations/*}" },
+                .{ .path = "/v1/{name=rooms/*/shelves/*/operations/*}" },
+            },
+            .timeout = .fromMilliseconds(10000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(500),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 2,
+                .retryable = &.{.unavailable},
+            },
         };
     };
 };
@@ -159,5 +218,24 @@ pub const UpdateBookRequest = struct {
 };
 
 pub const DeleteBookRequest = struct {
+    name: []const u8 = "",
+};
+
+pub const PrintBookRequest = struct {
+    name: []const u8 = "",
+};
+
+/// Only an operation's result.
+pub const PrintedBook = struct {
+    name: []const u8 = "",
+    copies: i32 = 0,
+};
+
+/// Only an operation's metadata.
+pub const PrintProgress = struct {
+    percent: i32 = 0,
+};
+
+pub const ClearShelfRequest = struct {
     name: []const u8 = "",
 };

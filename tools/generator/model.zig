@@ -98,9 +98,6 @@ pub const Model = struct {
         for (service.descriptor.methods) |method| {
             const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ service.full_name, method.name });
             if (method.streaming) return m.reject(name, "streaming methods are not supported");
-            if (std.mem.eql(u8, method.output, ".google.longrunning.Operation")) {
-                return m.reject(name, "long-running operations are not supported");
-            }
             if (method.bindings.len == 0) return m.reject(name, "the method has no google.api.http rule");
             for (method.bindings) |binding| {
                 if (binding.verb.len == 0) return m.reject(name, "custom HTTP verbs are not supported");
@@ -110,11 +107,42 @@ pub const Model = struct {
                 }
             }
             try m.markReachable(name, method.input);
-            try m.markReachable(name, method.output);
+            if (isLongRunning(method)) {
+                try m.addOperation(name, service.file.package, method.operation_info);
+            } else {
+                try m.markReachable(name, method.output);
+            }
         }
         if (service.descriptor.default_host.len == 0) {
             return m.reject(service.full_name, "the service has no google.api.default_host option");
         }
+    }
+
+    /// Marks the types inside a long-running operation as reachable. The
+    /// operation itself is part of gax.
+    fn addOperation(m: *Model, method: []const u8, package: []const u8, info: descriptor.OperationInfo) Error!void {
+        if (info.response_type.len == 0 or info.metadata_type.len == 0) {
+            return m.reject(method, "the method has no google.longrunning.operation_info");
+        }
+        for ([_][]const u8{ info.response_type, info.metadata_type }) |name| {
+            if (std.mem.startsWith(u8, name, "google.protobuf.") and !std.mem.eql(u8, name, "google.protobuf.Empty")) {
+                return m.reject(method, try std.fmt.allocPrint(m.arena, "operation_info: {s} is not supported", .{name}));
+            }
+            const full_name = try m.operationType(package, name) orelse
+                return m.reject(method, try std.fmt.allocPrint(m.arena, "operation_info refers to a missing type: {s}", .{name}));
+            try m.markReachable(method, full_name);
+        }
+    }
+
+    /// Returns the fully qualified name of the message that operation_info
+    /// calls "name" in a proto of "package".
+    pub fn operationType(m: *const Model, package: []const u8, name: []const u8) Allocator.Error!?[]const u8 {
+        // Its file need not be imported.
+        if (std.mem.eql(u8, name, "google.protobuf.Empty")) return ".google.protobuf.Empty";
+        const relative = try std.fmt.allocPrint(m.arena, ".{s}.{s}", .{ package, name });
+        if (m.messageNamed(relative) != null) return relative;
+        const absolute = relative[package.len + 1 ..];
+        return if (m.messageNamed(absolute) != null) absolute else null;
     }
 
     fn requireProto3(m: *Model, file: *const descriptor.File) Error!void {
@@ -198,6 +226,10 @@ fn hasField(message: *const descriptor.Message, name: []const u8, field_type: de
         if (std.mem.eql(u8, field.name, name)) return field.type == field_type and !field.repeated;
     }
     return false;
+}
+
+pub fn isLongRunning(method: descriptor.Method) bool {
+    return std.mem.eql(u8, method.output, ".google.longrunning.Operation");
 }
 
 /// Returns the name in the wkt module of a supported well-known type.

@@ -11,9 +11,23 @@ pub const ServiceInput = struct {
     service: model.Service,
     /// One entry per method, in order.
     settings: []const Settings,
+    /// Where to check long-running operations. Empty if no method starts one.
+    get_operation: []const descriptor.Binding = &.{},
 };
 
 const Error = Writer.Error || Allocator.Error;
+
+/// What google/longrunning/longrunning_grpc_service_config.json says.
+const get_operation_settings: Settings = .{
+    .timeout_ms = 10_000,
+    .retry = .{
+        .max_attempts = 5,
+        .initial_backoff_ms = 500,
+        .max_backoff_ms = 10_000,
+        .multiplier = 2.0,
+        .codes = &.{"UNAVAILABLE"},
+    },
+};
 
 /// Turns "google.cloud.secretmanager.v1" into "google_cloud_secretmanager_v1".
 pub fn moduleName(arena: Allocator, package: []const u8) Allocator.Error![]const u8 {
@@ -63,7 +77,12 @@ const Printer = struct {
         for (p.m.files) |*file| {
             if (std.mem.eql(u8, file.package, p.package) and p.contributes(file, services)) try p.w.print("//   {s}\n", .{file.name});
         }
-        try p.w.writeAll("\nconst _root = @This();\nconst wkt = @import(\"google_cloud_wkt\");\n");
+        try p.w.writeByte('\n');
+        for (services) |input| if (input.get_operation.len > 0) {
+            try p.w.writeAll("const std = @import(\"std\");\n");
+            break;
+        };
+        try p.w.writeAll("const _root = @This();\nconst wkt = @import(\"google_cloud_wkt\");\n");
         if (services.len > 0) try p.w.writeAll("const gax = @import(\"google_cloud_gax\");\n");
         const Sorter = struct {
             names: []const []const u8,
@@ -268,10 +287,47 @@ const Printer = struct {
             \\    }}
             \\
         , .{ name, service.default_host, name, name });
-        for (service.methods) |method| try p.writeMethod(name, method);
+        for (service.methods) |method| {
+            if (model.isLongRunning(method)) try p.writeOperation(name, method) else try p.writeMethod(name, method);
+        }
         try p.w.writeAll("\n/// The HTTP mapping and default settings of each method.\npub const methods = struct {\n");
         for (service.methods, input.settings) |method, settings| try p.writeMethodConstant(method, settings);
+        if (input.get_operation.len > 0) {
+            try p.writeMethodConstant(.{ .name = "GetOperation", .bindings = input.get_operation }, get_operation_settings);
+        }
         try p.w.writeAll("};\n};\n\n");
+    }
+
+    /// Writes a method that starts a long-running operation.
+    fn writeOperation(p: *Printer, service: []const u8, method: descriptor.Method) Error!void {
+        const function = try lowerFirst(p.m.arena, method.name);
+        const constant = try snake(p.m.arena, method.name);
+        try p.w.writeByte('\n');
+        try p.writeComment(method.comment);
+        if (method.comment.len > 0) try p.w.writeAll("///\n");
+        try p.w.print("/// Returns once the operation has started. Its wait() gives the result.\npub fn {f}(client: *{s}, request: ", .{ std.zig.fmtId(function), service });
+        try p.writeTypeReference(method.input);
+        try p.w.print(
+            \\, options: gax.CallOptions) gax.Error!{s}Operation {{
+            \\    return .start(&client.transport, methods.{f}, request, options);
+            \\}}
+            \\
+            \\pub const {s}Operation = gax.Operation(
+        , .{ method.name, std.zig.fmtId(constant), method.name });
+        for ([_][]const u8{ method.operation_info.response_type, method.operation_info.metadata_type }) |name| {
+            // The model has checked that both exist.
+            try p.writeTypeReference((try p.m.operationType(p.package, name)).?);
+            try p.w.writeAll(", ");
+        }
+        try p.w.print(
+            \\methods.get_operation);
+            \\
+            \\/// Continues an operation that {s} started, from its name.
+            \\pub fn {s}Operation(client: *{s}, name: []const u8) std.mem.Allocator.Error!{s}Operation {{
+            \\    return .fromName(&client.transport, name);
+            \\}}
+            \\
+        , .{ function, function, service, method.name });
     }
 
     fn writeMethod(p: *Printer, service: []const u8, method: descriptor.Method) Error!void {
