@@ -92,12 +92,30 @@ pub const Model = struct {
         return m.reject(full_name, "service not found");
     }
 
+    /// Returns null if the client should have the method. Methods that cannot be
+    /// used for any other reason are not left out, so their service is rejected.
+    pub fn omission(m: *const Model, method: descriptor.Method) ?Omission {
+        if (method.client_streaming) return .needs_grpc;
+        if (method.server_streaming and method.bindings.len == 0) return .needs_grpc;
+        if (isRaw(method.input) or isRaw(method.output)) return .raw_data;
+        // Services take the HTTP body as it is for such a field, whatever the
+        // google.api.http rule says about the body.
+        if (m.messageNamed(method.input)) |input| {
+            for (input.fields) |field| if (isRaw(field.type_name)) return .raw_data;
+        }
+        return null;
+    }
+
+    fn isRaw(type_name: []const u8) bool {
+        return std.mem.eql(u8, type_name, ".google.api.HttpBody");
+    }
+
     /// Checks "service" and marks every type its methods use as reachable.
     pub fn addService(m: *Model, service: Service) Error!void {
         try m.requireProto3(service.file);
         var omitted: usize = 0;
         for (service.descriptor.methods) |method| {
-            if (omission(method) != null) {
+            if (m.omission(method) != null) {
                 omitted += 1;
                 continue;
             }
@@ -319,17 +337,9 @@ pub const Omission = enum {
     /// Requests can only be streamed over gRPC, and some other streaming
     /// methods have no HTTP form either.
     needs_grpc,
-    /// The response is arbitrary data instead of JSON.
+    /// The request or the response is arbitrary data instead of JSON.
     raw_data,
 };
-
-/// Returns null if the client should have the method. Methods that cannot be
-/// used for any other reason are not left out, so their service is rejected.
-pub fn omission(method: descriptor.Method) ?Omission {
-    if (method.client_streaming) return .needs_grpc;
-    if (method.server_streaming and method.bindings.len == 0) return .needs_grpc;
-    return if (std.mem.eql(u8, method.output, ".google.api.HttpBody")) .raw_data else null;
-}
 
 /// Returns the fully qualified name of a well-known type that an operation may
 /// hold. Its file need not be imported.

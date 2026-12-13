@@ -25,7 +25,7 @@ const google_type = @import("google_type");
 /// - StreamingPredict
 /// - StreamingRawPredict
 ///
-/// Left out, because they return data that is not JSON:
+/// Left out, because they send or return data that is not JSON:
 /// - RawPredict
 /// - StreamRawPredict
 pub const PredictionService = struct {

@@ -228,8 +228,9 @@ by default; set `.retry` if you want them to.
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
 - Methods that need gRPC, such as those that stream requests, are left out. So
-  are methods that return data other than JSON. A client's documentation lists
-  any that are missing. Of the services above, only Vertex AI has such methods.
+  are methods that send or return data other than JSON. A client's documentation
+  lists any that are missing. Of the services above, only Vertex AI has such
+  methods.
 - Uploads and downloads of content, such as the files in Artifact Registry, are
   not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.

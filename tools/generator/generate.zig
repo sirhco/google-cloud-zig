@@ -97,7 +97,7 @@ fn methodSettings(m: *model.Model, service: model.Service, text: []const u8) Err
 /// Returns how to check the service's long-running operations, if it has any.
 fn operationBindings(m: *model.Model, service: model.Service, service_yaml: ?[]const u8) Error![]const descriptor.Binding {
     for (service.descriptor.methods) |method| {
-        if (model.isLongRunning(method)) break;
+        if (m.omission(method) == null and model.isLongRunning(method)) break;
     } else return &.{};
     const text = service_yaml orelse return m.reject(service.full_name, "long-running operations need service_yaml in services.zon");
     const selector = "google.longrunning.Operations.GetOperation";
