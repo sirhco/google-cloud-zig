@@ -262,7 +262,7 @@ const Printer = struct {
         // Values that share a number (allow_alias) become declarations.
         for (e.values, 0..) |value, i| {
             const first = firstWithNumber(e, value.number);
-            if (first == i) continue;
+            if (first == i or try p.repeatsName(e, i)) continue;
             try p.w.writeByte('\n');
             try p.writeComment(value.comment);
             try p.w.print("pub const {f}: @This() = .{f};\n", .{
@@ -271,6 +271,17 @@ const Printer = struct {
             });
         }
         try p.w.writeAll("};\n\n");
+    }
+
+    /// Returns whether value "index" has the same number, and in Zig the same
+    /// name, as an earlier one. BigQuery declares both "minimal" and "MINIMAL".
+    fn repeatsName(p: *Printer, e: *const descriptor.Enum, index: usize) Error!bool {
+        const value = e.values[index];
+        const name = try lower(p.m.arena, value.name);
+        for (e.values[0..index]) |earlier| {
+            if (earlier.number == value.number and std.mem.eql(u8, try lower(p.m.arena, earlier.name), name)) return true;
+        }
+        return false;
     }
 
     fn writeService(p: *Printer, input: ServiceInput) Error!void {

@@ -34,6 +34,9 @@ fn expectRejected(bindings: []const descriptor.Binding, expected: []const u8) !v
                 .{ .name = "time", .number = 12, .type = .message, .type_name = ".google.protobuf.Timestamp" },
                 .{ .name = "any", .number = 13, .type = .message, .type_name = ".google.protobuf.Any" },
                 .{ .name = "object", .number = 14, .type = .message, .type_name = ".google.protobuf.Struct" },
+                .{ .name = "flag", .number = 15, .type = .bool },
+                .{ .name = "data", .number = 16, .type = .bytes },
+                .{ .name = "ratio", .number = 17, .type = .double },
             }, .oneofs = &.{.{ .name = "choice" }} },
             .{ .name = "Child", .fields = &.{
                 .{ .name = "name", .number = 1, .type = .string },
@@ -70,16 +73,24 @@ test "HTTP rules that gax.Method cannot express are rejected" {
 
 const accepted = "a.S: the service has no google.api.default_host option";
 
-test "a path variable must be a string field" {
-    for ([_][]const u8{ "name", "other", "wrapped", "child.name", "child.child.wrapped" }) |field| {
-        try expectPathField(field, accepted);
-    }
+test "a path variable must be a string or integer field" {
     for ([_][]const u8{
-        "id",                "wrapped_id",     "names",        "picked",    "child",         "gone", "child.id", "children.name",
-        "picked_child.name", "recursive.name", "any.type_url", "name.name", "wrapped.value",
+        "name", "other", "wrapped", "child.name", "child.child.wrapped", "id", "wrapped_id", "child.id",
+    }) |field| try expectPathField(field, accepted);
+    for ([_][]const u8{
+        "names",          "picked",       "child",     "gone",          "children.name", "picked_child.name",
+        "recursive.name", "any.type_url", "name.name", "wrapped.value", "flag",          "data",
+        "ratio",
     }) |field| {
         var buffer: [128]u8 = undefined;
-        try expectPathField(field, try std.fmt.bufPrint(&buffer, "a.S.Get: the path variable {s} is not a string field", .{field}));
+        try expectPathField(field, try std.fmt.bufPrint(&buffer, "a.S.Get: the path variable {s} is not a string or integer field", .{field}));
+    }
+    for (std.enums.values(descriptor.Field.Type)) |field_type| {
+        const usable = switch (field_type) {
+            .string, .int32, .int64, .uint32, .uint64, .sint32, .sint64, .fixed32, .fixed64, .sfixed32, .sfixed64 => true,
+            else => false,
+        };
+        try testing.expectEqual(usable, model.isPathType(field_type));
     }
 }
 

@@ -98,6 +98,23 @@ test "** matches the rest of a name, which may be nothing" {
     try expectBound(several, .{ .name = "b/c" }, "https://x/v3/b/c?" ++ alt, null);
 }
 
+test "integers can be path variables" {
+    const Run = struct { project: []const u8 = "p", id: i64 = 0, size: u64 = 0, inner: ?Numbered = null, wrapped: ?i32 = null };
+    const run = comptime method(&.{.{ .path = "/v1/projects/{project}/runs/{id}:go", .body = .all }});
+    try expectBoundAs(Run, run, .{ .id = 12, .size = 3 }, "https://x/v1/projects/p/runs/12:go?" ++ alt, "{\"size\":\"3\"}");
+    try expectBoundAs(Run, run, .{ .id = std.math.minInt(i64) }, "https://x/v1/projects/p/runs/-9223372036854775808:go?" ++ alt, "{}");
+    try expectBoundAs(Run, run, .{}, "https://x/v1/projects/p/runs/0:go?" ++ alt, "{}");
+
+    const size = comptime method(&.{.{ .path = "/v1/{size}" }});
+    try expectBoundAs(Run, size, .{ .project = "", .size = std.math.maxInt(u64) }, "https://x/v1/18446744073709551615?" ++ alt, null);
+    const nested = comptime method(&.{.{ .path = "/v1/{inner.id}/{wrapped}" }});
+    try expectBoundAs(Run, nested, .{ .inner = .{ .id = 7 }, .wrapped = 0 }, "https://x/v1/7/0?project=p&" ++ alt, null);
+    try expectInvalidAs(Run, nested, .{ .inner = .{ .id = 7 } }, "wrapped like \"*\"");
+    try expectInvalidAs(Run, nested, .{ .wrapped = 0 }, "inner.id like \"*\"");
+}
+
+const Numbered = struct { id: u32 = 0 };
+
 test "path values are percent-encoded" {
     try expectBound(get, .{ .name = "projects/p q/things/a?b#c%" }, "https://x/v1/projects/p%20q/things/a%3Fb%23c%25:go?" ++ alt, null);
 }
