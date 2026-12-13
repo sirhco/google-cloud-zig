@@ -84,6 +84,7 @@ test "both pagers walk workflows across pages" {
     try testing.expectEqualStrings("a", (try all.nextItem()).?.name);
     try testing.expectEqualStrings("b", (try all.nextItem()).?.name);
     try testing.expectEqual(null, try all.nextItem());
+    try testing.expectEqualStrings("/v1/" ++ parent ++ "/workflows?pageToken=two&" ++ alt, server.request(1).target);
 
     var revisions = client.listWorkflowRevisionsPager(.{ .name = name }, .{});
     defer revisions.deinit();
@@ -135,4 +136,23 @@ test "a workflow is created and deleted through operations" {
     defer deleted.deinit();
     try deleted.wait(.{});
     try testing.expectEqual(4, server.requestCount());
+}
+
+test "an update is continued from its operation's name" {
+    const server = try fake.FakeServer.create(gpa, io, null, struct {
+        fn handle(_: ?*anyopaque, _: Allocator, _: usize, _: fake.Recorded) anyerror!fake.Reply {
+            return .{ .body = "{\"name\":\"" ++ operation_name ++ "\",\"done\":true,\"response\":{" ++
+                "\"@type\":\"type.googleapis.com/google.cloud.workflows.v1.Workflow\",\"description\":\"e\"}}" };
+        }
+    }.handle);
+    defer server.destroy();
+    var client = try connect(server);
+    defer client.deinit();
+
+    var updating = try client.updateWorkflowOperation(operation_name);
+    defer updating.deinit();
+    var workflow = try updating.wait(.{});
+    defer workflow.deinit();
+    try testing.expectEqualStrings("e", workflow.value.description);
+    try testing.expectEqualStrings("/v1/" ++ operation_name ++ "?" ++ alt, server.request(0).target);
 }

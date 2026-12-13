@@ -3,7 +3,8 @@ const testing = std.testing;
 const errors = @import("errors.zig");
 const Code = errors.Code;
 
-test "every canonical code has a name and an error" {
+test "every canonical code has a name, a number and an error" {
+    // In the order of their numbers, from 1.
     const cases = [_]struct { []const u8, errors.Error }{
         .{ "CANCELLED", error.RpcCancelled },
         .{ "UNKNOWN", error.Unknown },
@@ -23,7 +24,10 @@ test "every canonical code has a name and an error" {
         .{ "UNAUTHENTICATED", error.Unauthenticated },
     };
     try testing.expectEqual(@typeInfo(Code).@"enum".field_names.len, cases.len);
-    for (cases) |case| try testing.expectEqual(case[1], Code.fromName(case[0]).?.toError());
+    for (cases, 1..) |case, number| {
+        try testing.expectEqual(case[1], Code.fromName(case[0]).?.toError());
+        try testing.expectEqual(case[1], Code.fromNumber(@intCast(number)).toError());
+    }
     try testing.expectEqual(null, Code.fromName("OK"));
 }
 
@@ -38,11 +42,7 @@ test "HTTP statuses map to codes" {
     for (cases) |case| try testing.expectEqual(case[1], Code.fromHttpStatus(case[0]));
 }
 
-test "status numbers map to codes" {
-    try testing.expectEqual(Code.cancelled, Code.fromNumber(1));
-    try testing.expectEqual(Code.not_found, Code.fromNumber(5));
-    try testing.expectEqual(Code.already_exists, Code.fromNumber(6));
-    try testing.expectEqual(Code.unauthenticated, Code.fromNumber(16));
+test "other status numbers are unknown" {
     for ([_]i32{ -1, 0, 17, 99 }) |number| try testing.expectEqual(Code.unknown, Code.fromNumber(number));
 }
 

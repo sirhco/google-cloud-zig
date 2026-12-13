@@ -12,9 +12,13 @@ pub const WaitOptions = struct {
     /// Limits the wait, not the operation, which continues on the server. Null
     /// waits until the operation is done, however long that takes.
     ///
-    /// A check in progress can overrun it: see CallOptions.timeout.
+    /// A check in progress can overrun it: see CallOptions.timeout. The last
+    /// pause before the limit is not followed by a check, so an operation that
+    /// finishes during it is still reported as running. Waiting again finds it.
     timeout: ?Io.Duration = null,
     /// The pause before the first check. Each later one is half as long again.
+    /// An operation made from a name is first checked at once, without this
+    /// pause. An interval of zero checks continuously.
     initial_interval: Io.Duration = .fromSeconds(1),
     max_interval: Io.Duration = .fromSeconds(20),
     diagnostics: ?*errors.Diagnostics = null,
@@ -95,6 +99,11 @@ pub fn Operation(
         /// caller must deinit, or nothing if the operation has none. A failed
         /// operation gives the error for its status code. After any error from
         /// a check, including a time limit, wait can be called again.
+        ///
+        /// An error such as DeadlineExceeded, NotFound or Unavailable can come
+        /// from the operation, from a check or from the time limit. Call poll to
+        /// tell: if the operation itself failed, it returns true without sending
+        /// a request. Otherwise it checks again.
         pub fn wait(operation: *Self, options: WaitOptions) Error!(if (Result == wkt.Empty) void else options_.Response(Result)) {
             const io = operation.transport.http_client.io;
             const report: errors.Reporter = .{ .io = io, .diagnostics = options.diagnostics };

@@ -4,7 +4,7 @@ const std = @import("std");
 const Io = std.Io;
 const Settling = @This();
 
-/// Total wait, over the whole run.
+/// Total wait, counted from init.
 const limit: Io.Duration = .fromSeconds(180);
 const interval: Io.Duration = .fromSeconds(2);
 

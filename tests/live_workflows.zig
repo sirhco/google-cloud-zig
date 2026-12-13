@@ -70,12 +70,17 @@ pub fn run(
     const name = try std.fmt.allocPrint(arena, "{s}/workflows/{s}", .{ parent, workflow_id });
 
     std.debug.print("1. create {s}\n", .{name});
-    // Registered first, because a create that fails here may still have
-    // succeeded on the server.
-    var deleted = false;
-    defer if (!deleted) delete(client, name, .{}, .{ .timeout = wait_limit }) catch |err| {
-        std.debug.print("could not delete the workflow ({t}); if it exists, remove it with:\n" ++
-            "  gcloud workflows delete {s} --project={s} --location={s}\n", .{ err, workflow_id, project, location });
+    // Registered first, because a create that fails here may still succeed on
+    // the server, even after a cleanup that finds nothing.
+    var create_finished = false;
+    var may_remain = true;
+    defer if (may_remain) std.debug.print("the workflow may still exist; if it does, remove it with:\n" ++
+        "  gcloud workflows delete {s} --project={s} --location={s}\n", .{ workflow_id, project, location });
+    var needs_cleanup = true;
+    defer if (needs_cleanup) {
+        if (delete(client, name, .{}, .{ .timeout = wait_limit })) |found| {
+            may_remain = !found and !create_finished;
+        } else |err| std.debug.print("could not delete the workflow: {t}\n", .{err});
     };
     var creating = try client.createWorkflow(.{
         .parent = parent,
@@ -85,6 +90,7 @@ pub fn run(
     defer creating.deinit();
     var created = try creating.wait(wait_options);
     defer created.deinit();
+    create_finished = true;
     if (created.value.state != .active) return error.UnexpectedState;
     if (!std.mem.endsWith(u8, created.value.name, workflow_id)) return error.WrongName;
     const metadata = creating.metadata orelse return error.MissingMetadata;
@@ -113,28 +119,34 @@ pub fn run(
     if (!std.mem.eql(u8, updated.value.description, description)) return error.WrongDescription;
 
     std.debug.print("4. find it by listing\n", .{});
-    const settling: Settling = .init(io);
+    const listing: Settling = .init(io);
     while (!try isListed(client, parent, workflow_id, options)) {
-        if (!try settling.pause()) return error.NotListed;
+        if (!try listing.pause()) return error.NotListed;
     }
 
     std.debug.print("5. delete it\n", .{});
-    try delete(client, name, options, wait_options);
-    deleted = true;
+    _ = try delete(client, name, options, wait_options);
+    needs_cleanup = false;
+    const deletion: Settling = .init(io);
     while (try exists(client, name, options)) {
-        if (!try settling.pause()) return error.StillExists;
+        if (!try deletion.pause()) return error.StillExists;
     }
+    may_remain = false;
 }
 
-/// Deletes the workflow and waits until that is done. A missing one counts as
-/// deleted.
-fn delete(client: *Client, name: []const u8, options: gax.CallOptions, wait_options: gax.WaitOptions) !void {
+/// Deletes the workflow and waits until that is done. Returns false if there was
+/// none.
+fn delete(client: *Client, name: []const u8, options: gax.CallOptions, wait_options: gax.WaitOptions) !bool {
     var deleting = client.deleteWorkflow(.{ .name = name }, options) catch |err| switch (err) {
-        error.NotFound => return,
+        error.NotFound => return false,
         else => |e| return e,
     };
     defer deleting.deinit();
-    deleting.wait(wait_options) catch |err| if (err != error.NotFound) return err;
+    deleting.wait(wait_options) catch |err| switch (err) {
+        error.NotFound => return false,
+        else => |e| return e,
+    };
+    return true;
 }
 
 fn isListed(client: *Client, parent: []const u8, workflow_id: []const u8, options: gax.CallOptions) !bool {
