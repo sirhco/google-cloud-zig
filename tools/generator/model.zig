@@ -314,21 +314,20 @@ pub fn isLongRunning(method: descriptor.Method) bool {
     return !method.client_streaming and !method.server_streaming and std.mem.eql(u8, method.output, ".google.longrunning.Operation");
 }
 
-/// Why a client leaves out a streaming method.
+/// Why a client leaves out a method.
 pub const Omission = enum {
     /// Requests can only be streamed over gRPC, and some other streaming
     /// methods have no HTTP form either.
     needs_grpc,
-    /// The responses are pieces of arbitrary data instead of JSON.
+    /// The response is arbitrary data instead of JSON.
     raw_data,
 };
 
-/// Returns null if the client should have the method. One that does not stream
-/// is never left out, so that a service with an unusable one is rejected.
+/// Returns null if the client should have the method. Methods that cannot be
+/// used for any other reason are not left out, so their service is rejected.
 pub fn omission(method: descriptor.Method) ?Omission {
     if (method.client_streaming) return .needs_grpc;
-    if (!method.server_streaming) return null;
-    if (method.bindings.len == 0) return .needs_grpc;
+    if (method.server_streaming and method.bindings.len == 0) return .needs_grpc;
     return if (std.mem.eql(u8, method.output, ".google.api.HttpBody")) .raw_data else null;
 }
 

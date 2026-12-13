@@ -99,6 +99,12 @@ service Library {
 
   rpc WatchBooks(UploadBooksRequest) returns (stream Book) {}
 
+  rpc FetchCover(DeleteBookRequest) returns (google.api.HttpBody) {
+    option (google.api.http) = {
+      get: "/v1/{name=shelves/*/books/*}:cover"
+    };
+  }
+
   rpc DownloadBook(DeleteBookRequest) returns (stream google.api.HttpBody) {
     option (google.api.http) = {
       get: "/v1/{name=shelves/*/books/*}:download"

@@ -330,7 +330,7 @@ const Printer = struct {
         var follows_text = service.comment.len > 0;
         for ([_]struct { model.Omission, []const u8 }{
             .{ .needs_grpc, "Left out, because they need gRPC:" },
-            .{ .raw_data, "Left out, because they stream data that is not JSON:" },
+            .{ .raw_data, "Left out, because they return data that is not JSON:" },
         }) |entry| {
             const reason, const heading = entry;
             var found = false;
