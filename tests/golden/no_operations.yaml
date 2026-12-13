@@ -1,0 +1,7 @@
+type: google.api.Service
+name: library.example.com
+
+http:
+  rules:
+  - selector: google.longrunning.Operations.ListOperations
+    get: '/v1/{name=shelves/*}/operations'

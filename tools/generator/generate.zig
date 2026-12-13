@@ -4,6 +4,7 @@ const std = @import("std");
 const descriptor = @import("descriptor.zig");
 const model = @import("model.zig");
 const service_config = @import("service_config.zig");
+const getBindings = @import("service_yaml.zig").getBindings;
 const writer = @import("writer.zig");
 const Allocator = std.mem.Allocator;
 
@@ -14,6 +15,9 @@ pub const Service = struct {
     module: []const u8,
     /// The text of its gRPC service config.
     config: []const u8,
+    /// The text of its service YAML file. Needed only if it has long-running
+    /// operations.
+    service_yaml: ?[]const u8 = null,
     /// Files that must be in the descriptor set.
     proto_files: []const []const u8 = &.{},
 };
@@ -50,7 +54,11 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, services: []const 
             return m.reject(requested.name, try std.fmt.allocPrint(arena, "belongs to module {s}, not {s}", .{ module, requested.module }));
         }
         try m.addService(service);
-        input.* = .{ .service = service, .settings = try methodSettings(&m, service, requested.config) };
+        input.* = .{
+            .service = service,
+            .settings = try methodSettings(&m, service, requested.config),
+            .get_operation = try operationBindings(&m, service, requested.service_yaml),
+        };
     }
 
     var packages: std.StringArrayHashMapUnmanaged(void) = .empty;
@@ -84,6 +92,19 @@ fn methodSettings(m: *model.Model, service: model.Service, text: []const u8) Err
             return m.reject(service.full_name, "the gRPC service config has a malformed duration");
     }
     return settings;
+}
+
+/// Returns how to check the service's long-running operations, if it has any.
+fn operationBindings(m: *model.Model, service: model.Service, service_yaml: ?[]const u8) Error![]const descriptor.Binding {
+    for (service.descriptor.methods) |method| {
+        if (model.isLongRunning(method)) break;
+    } else return &.{};
+    const text = service_yaml orelse return m.reject(service.full_name, "long-running operations need service_yaml in services.zon");
+    const selector = "google.longrunning.Operations.GetOperation";
+    return getBindings(m.arena, text, selector) catch |err| switch (err) {
+        error.OutOfMemory => |e| return e,
+        error.InvalidServiceYaml => return m.reject(service.full_name, "the service YAML has no usable HTTP rule for " ++ selector),
+    };
 }
 
 fn contains(files: []const descriptor.File, name: []const u8) bool {

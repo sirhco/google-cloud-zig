@@ -4,6 +4,7 @@ package golden.library.v1;
 
 import "google/api/annotations.proto";
 import "google/api/client.proto";
+import "google/longrunning/operations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
@@ -34,6 +35,29 @@ service Library {
   rpc DeleteBook(DeleteBookRequest) returns (google.protobuf.Empty) {
     option (google.api.http) = {
       delete: "/v1/{name=shelves/*/books/*}"
+    };
+  }
+
+  // Prints a book.
+  rpc PrintBook(PrintBookRequest) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      post: "/v1/{name=shelves/*/books/*}:print"
+      body: "*"
+    };
+    option (google.longrunning.operation_info) = {
+      response_type: "PrintedBook"
+      metadata_type: "golden.library.v1.PrintProgress"
+    };
+  }
+
+  rpc ClearShelf(ClearShelfRequest) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      post: "/v1/{name=shelves/*}:clear"
+      body: "*"
+    };
+    option (google.longrunning.operation_info) = {
+      response_type: "google.protobuf.Empty"
+      metadata_type: "PrintProgress"
     };
   }
 }
@@ -96,6 +120,25 @@ message UpdateBookRequest {
 }
 
 message DeleteBookRequest {
+  string name = 1;
+}
+
+message PrintBookRequest {
+  string name = 1;
+}
+
+// Only an operation's result.
+message PrintedBook {
+  string name = 1;
+  int32 copies = 2;
+}
+
+// Only an operation's metadata.
+message PrintProgress {
+  int32 percent = 1;
+}
+
+message ClearShelfRequest {
   string name = 1;
 }
 

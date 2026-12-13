@@ -1,0 +1,10 @@
+.{
+    .services = .{
+        .{
+            .proto_files = .{},
+            .service = "golden.library.v1.Library",
+            .service_config = "library_config.json",
+            .module = "golden_library_v1",
+        },
+    },
+}

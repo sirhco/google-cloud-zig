@@ -6,6 +6,7 @@ const service: generator.Service = .{
     .name = "golden.library.v1.Library",
     .module = "golden_library_v1",
     .config = @embedFile("golden/library_config.json"),
+    .service_yaml = @embedFile("golden/library.yaml"),
 };
 
 test "the library descriptor set generates the expected files" {

@@ -38,7 +38,7 @@ const RejectCase = struct { name: []const u8, message: []const u8 };
 
 const reject_cases = [_]RejectCase{
     .{ .name = "reject_streaming", .message = "golden.reject.v1.Service.Watch: streaming methods are not supported" },
-    .{ .name = "reject_operation", .message = "golden.reject.v1.Service.Start: long-running operations are not supported" },
+    .{ .name = "reject_operation", .message = "golden.reject.v1.Service.Start: the method has no google.longrunning.operation_info" },
     .{ .name = "reject_no_http", .message = "golden.reject.v1.Service.Get: the method has no google.api.http rule" },
     .{ .name = "reject_map_key", .message = "golden.reject.v1.Request.by_id: only maps with string keys are supported" },
     .{ .name = "reject_struct", .message = "golden.reject.v1.Request.extra: google.protobuf.Struct is not supported" },
@@ -52,6 +52,12 @@ const FailureCase = struct { config: []const u8, modules: []const []const u8 = &
 const failure_cases = [_]FailureCase{
     .{ .config = "malformed.zon", .message = "malformed.zon:3:13: error: unexpected field 'servce'" },
     .{ .config = "missing_config.zon", .message = "no_such_config.json: FileNotFound" },
+    .{ .config = "no_yaml.zon", .message = "golden.library.v1.Library: long-running operations need service_yaml in services.zon" },
+    .{ .config = "missing_yaml.zon", .message = "no_such.yaml: FileNotFound" },
+    .{
+        .config = "no_operations.zon",
+        .message = "golden.library.v1.Library: the service YAML has no usable HTTP rule for google.longrunning.Operations.GetOperation",
+    },
     .{
         .config = "library.zon",
         .modules = &.{"golden/library/v1.zig"},

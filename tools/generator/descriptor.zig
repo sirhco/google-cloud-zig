@@ -91,6 +91,14 @@ pub const Method = struct {
     streaming: bool = false,
     /// The google.api.http rule followed by its additional bindings.
     bindings: []const Binding = &.{},
+    operation_info: OperationInfo = .{},
+};
+
+/// From google.longrunning.operation_info. Names are as written in the proto:
+/// relative to its package, or fully qualified without a leading dot.
+pub const OperationInfo = struct {
+    response_type: []const u8 = "",
+    metadata_type: []const u8 = "",
 };
 
 pub const Binding = struct {
@@ -282,9 +290,19 @@ fn decodeMethod(c: Context, bytes: []const u8, path: []const u8) DecodeError!Met
         3 => method.output = try f.string(),
         4 => {
             var options: wire.Reader = .init(try f.string());
-            // google.api.http
-            while (try options.next()) |option| if (option.number == 72295728) {
-                try decodeHttpRule(c.arena, try option.string(), &bindings);
+            while (try options.next()) |option| switch (option.number) {
+                // google.api.http
+                72295728 => try decodeHttpRule(c.arena, try option.string(), &bindings),
+                // google.longrunning.operation_info
+                1049 => {
+                    var info: wire.Reader = .init(try option.string());
+                    while (try info.next()) |part| switch (part.number) {
+                        1 => method.operation_info.response_type = try part.string(),
+                        2 => method.operation_info.metadata_type = try part.string(),
+                        else => {},
+                    };
+                },
+                else => {},
             };
         },
         5, 6 => method.streaming = method.streaming or f.boolean(),
