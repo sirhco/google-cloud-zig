@@ -298,12 +298,13 @@ fn expectStreaming(method: descriptor.Method, problem: ?[]const u8) !void {
     } else try m.addService(service);
 }
 
-test "only methods that stream may be left out" {
+test "methods may be left out only if they stream or do not return JSON" {
     const bindings: []const descriptor.Binding = &.{.{ .verb = "GET", .path = "/v1/x" }};
     // These would be rejected if the client had them.
     try expectStreaming(.{ .output = ".a.M", .server_streaming = true }, null);
     try expectStreaming(.{ .output = ".a.M", .client_streaming = true }, null);
     try expectStreaming(.{ .output = ".google.api.HttpBody", .server_streaming = true, .bindings = bindings }, null);
+    try expectStreaming(.{ .output = ".google.api.HttpBody", .bindings = bindings }, null);
     try expectStreaming(.{ .output = ".a.M" }, "a.S.Watch: the method has no google.api.http rule");
 }
 
