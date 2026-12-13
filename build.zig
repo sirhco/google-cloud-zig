@@ -21,6 +21,7 @@ const generated_modules = [_]Generated{
         .path = "google/cloud/scheduler/v1.zig",
         .imports = &.{"google_rpc"},
     },
+    .{ .module = "google_cloud_workflows_v1", .path = "google/cloud/workflows/v1.zig" },
 };
 
 /// Protos passed to protoc. The generator checks that they include every file
@@ -31,6 +32,7 @@ const proto_files = [_][]const u8{
     "google/cloud/scheduler/v1/target.proto",
     "google/cloud/secretmanager/v1/resources.proto",
     "google/cloud/secretmanager/v1/service.proto",
+    "google/cloud/workflows/v1/workflows.proto",
 };
 
 /// Protos in tests/golden/ that the generator must refuse, and part of the message.
@@ -110,6 +112,7 @@ pub fn build(b: *std.Build) !void {
         .{ .name = "google_cloud_scheduler_v1", .module = b.modules.get("google_cloud_scheduler_v1").? },
         .{ .name = "google_cloud_secretmanager_v1", .module = b.modules.get("google_cloud_secretmanager_v1").? },
         .{ .name = "google_cloud_wkt", .module = wkt },
+        .{ .name = "google_cloud_workflows_v1", .module = b.modules.get("google_cloud_workflows_v1").? },
         .{ .name = "google_iam_v1", .module = b.modules.get("google_iam_v1").? },
         .{ .name = "fake_server", .module = b.createModule(.{
             .root_source_file = b.path("tests/support/fake_server.zig"),
@@ -126,7 +129,7 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "scheduler", "secret_manager" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "transport", "operation", "scheduler", "secret_manager", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,
