@@ -2,6 +2,7 @@ const std = @import("std");
 const auth = @import("google_cloud_auth");
 const gax = @import("google_cloud_gax");
 const fake = @import("fake_server");
+const wkt = @import("google_cloud_wkt");
 const testing = std.testing;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
@@ -252,16 +253,80 @@ test "a response may have a field named error" {
 }
 
 test "a connection that breaks is not mistaken for the end" {
-    for ([_][]const u8{ "[{\"name\":\"a\"}", "[{\"name\":\"a\"},{\"na", "[{\"name\":\"a\"}]" }) |piece| {
-        const replies: []const fake.Reply = &.{.{ .pieces = &.{piece}, .disconnect = true }};
+    for ([_]@FieldType(fake.Reply, "framing"){ .chunked, .{ .content_length = 100 } }) |framing| {
+        errdefer std.debug.print("framing: {t}\n", .{framing});
+        for ([_][]const u8{ "", "[", "[{\"na" }) |piece| {
+            const replies: []const fake.Reply = &.{.{ .pieces = &.{piece}, .disconnect = true, .framing = framing }};
+            var f = try Fixture.init(gpa, &replies);
+            defer f.deinit();
+            try testing.expectError(error.Unavailable, f.start(.{ .retry = fast_retry }));
+            try testing.expectEqual(3, f.server.requestCount());
+        }
+        for ([_][]const u8{ "[{\"name\":\"a\"}", "[{\"name\":\"a\"},{\"na", "[{\"name\":\"a\"}]" }) |piece| {
+            const replies: []const fake.Reply = &.{.{ .pieces = &.{piece}, .disconnect = true, .framing = framing }};
+            var f = try Fixture.init(gpa, &replies);
+            defer f.deinit();
+            var stream = try f.start(.{});
+            defer stream.deinit();
+            try expectNext(&stream, "a");
+            try testing.expectError(error.Unavailable, stream.next());
+            try testing.expectError(error.Unavailable, stream.next());
+        }
+    }
+}
+
+test "without a length, only the end of the array ends the stream" {
+    for ([_][]const u8{ "", "[" }) |piece| {
+        const replies: []const fake.Reply = &.{.{ .pieces = &.{piece}, .disconnect = true, .framing = .close }};
+        var f = try Fixture.init(gpa, &replies);
+        defer f.deinit();
+        try testing.expectError(error.InvalidResponse, f.start(.{}));
+    }
+    for ([_][]const u8{ "[{\"name\":\"a\"}", "[{\"name\":\"a\"}]" }, [_]bool{ false, true }) |piece, complete| {
+        const replies: []const fake.Reply = &.{.{ .pieces = &.{piece}, .disconnect = true, .framing = .close }};
         var f = try Fixture.init(gpa, &replies);
         defer f.deinit();
         var stream = try f.start(.{});
         defer stream.deinit();
         try expectNext(&stream, "a");
-        try testing.expectError(error.Unavailable, stream.next());
-        try testing.expectError(error.Unavailable, stream.next());
+        if (complete) {
+            try testing.expectEqual(null, try stream.next());
+        } else {
+            try testing.expectError(error.InvalidResponse, stream.next());
+        }
     }
+}
+
+test "an error in an unexpected form is still an error" {
+    for ([_]struct { []const u8, gax.Error }{
+        .{ "{\"error\":\"boom\"}", error.Unknown },
+        .{ "{\"error\":{\"status\":14}}", error.Unknown },
+        .{ "{\"error\":{\"status\":\"UNAVAILABLE\",\"code\":\"oops\"}}", error.Unavailable },
+        .{ "{\"error\":{\"status\":\"NOT_FOUND\",\"details\":[\"text\"]}}", error.NotFound },
+        .{ "{\"x\":1, \"error\":{\"status\":\"NOT_FOUND\"}}", error.NotFound },
+    }) |case| {
+        const text, const expected = case;
+        errdefer std.debug.print("text: {s}\n", .{text});
+        const body = try std.mem.concat(gpa, u8, &.{ "[{\"name\":\"a\"},", text, "]" });
+        defer gpa.free(body);
+        const replies: []const fake.Reply = &.{.{ .body = body }};
+        var f = try Fixture.init(gpa, &replies);
+        defer f.deinit();
+        var stream = try f.start(.{});
+        defer stream.deinit();
+        try expectNext(&stream, "a");
+        try testing.expectError(expected, stream.next());
+    }
+}
+
+test "free-form responses may have a key named error" {
+    const replies: []const fake.Reply = &.{.{ .body = "[{\"error\":{\"rate\":1}},{\"error\":\"text\"}," ++ unavailable ++ "]" }};
+    var f = try Fixture.init(gpa, &replies);
+    defer f.deinit();
+    var stream: gax.Stream(wkt.Struct) = try .start(&f.transport, watch, request, .{});
+    defer stream.deinit();
+    for (0..2) |_| try testing.expect((try stream.next()).?.get("error") != null);
+    try testing.expectError(error.Unavailable, stream.next());
 }
 
 test "a body that is not an array of objects is invalid" {

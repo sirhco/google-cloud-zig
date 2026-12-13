@@ -349,7 +349,7 @@ const Printer = struct {
         try p.w.writeByte('\n');
         try p.writeComment(method.comment);
         if (method.comment.len > 0) try p.w.writeAll("///\n");
-        try p.w.print("/// Returns once the first response has arrived. next() gives each response.\npub fn {f}(client: *{s}, request: ", .{
+        try p.w.print("/// Returns once the first response has arrived, or the stream has ended without\n/// one. next() gives each response. The caller must deinit the stream.\npub fn {f}(client: *{s}, request: ", .{
             std.zig.fmtId(try lowerFirst(p.m.arena, method.name)), service,
         });
         try p.writeTypeReference(method.input);

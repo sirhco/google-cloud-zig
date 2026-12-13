@@ -223,13 +223,28 @@ pub const Exchange = struct {
         };
     }
 
-    /// Waits until "body" has more bytes buffered. Returns false at its end.
-    pub fn waitForBody(exchange: *Exchange) Error!bool {
+    pub const Progress = enum {
+        /// "body" may have more bytes buffered.
+        more,
+        /// The body has ended where the server said it would.
+        complete,
+        /// The connection has closed, and the server had not said where the body
+        /// ends, so some of it may be missing.
+        closed,
+    };
+
+    /// Waits for more of the body, all of whose buffered bytes must be used up.
+    pub fn waitForBody(exchange: *Exchange) Error!Progress {
         exchange.body.fillMore() catch |err| switch (err) {
-            error.EndOfStream => return false,
+            error.EndOfStream => return switch (exchange.request.reader.state) {
+                .ready => .complete,
+                .body_none => .closed,
+                // std does not report that a body is shorter than its Content-Length.
+                else => error.RequestFailed,
+            },
             else => |e| return mapRequestError(&exchange.request, e),
         };
-        return true;
+        return .more;
     }
 
     /// Keeps the connection from being used again. Call before close.

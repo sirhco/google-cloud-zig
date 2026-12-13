@@ -139,12 +139,15 @@ pub const Failure = struct {
     /// of the same name, and only the name of a known status marks a failure.
     pub fn fromStream(arena: Allocator, http_status: u16, text: []const u8, ambiguous: bool) Allocator.Error!?Failure {
         // Spares most responses from being decoded twice.
-        const inside = std.mem.trimStart(u8, text[1..], " \t\r\n");
-        if (!std.mem.startsWith(u8, inside, "\"error\"")) return null;
-        const envelope = wkt.json.decode(Envelope, arena, text) catch |err| switch (err) {
-            error.OutOfMemory => |e| return e,
-            error.InvalidProtoJson => return null,
-        };
+        if (std.mem.find(u8, text, "\"error\"") == null) return null;
+        const envelope = try decodeOrNull(Envelope, arena, text) orelse
+            // Keeps what it can of an error in an unexpected form.
+            if (try decodeOrNull(BriefEnvelope, arena, text)) |brief|
+                Envelope{ .@"error" = if (brief.@"error") |e| .{ .status = e.status, .message = e.message } else null }
+            else if (ambiguous)
+                return null
+            else
+                return .{ .code = .unknown, .http_status = http_status, .message = "the stream ended with an error that could not be read" };
         const status_info = envelope.@"error" orelse return null;
         const code = Code.fromName(status_info.status) orelse code: {
             if (ambiguous) return null;
@@ -153,6 +156,14 @@ pub const Failure = struct {
         return .{ .code = code, .http_status = http_status, .message = status_info.message, .details = status_info.details };
     }
 
+    fn decodeOrNull(comptime T: type, arena: Allocator, text: []const u8) Allocator.Error!?T {
+        return wkt.json.decode(T, arena, text) catch |err| switch (err) {
+            error.OutOfMemory => |e| e,
+            error.InvalidProtoJson => null,
+        };
+    }
+
+    const BriefEnvelope = struct { @"error": ?struct { status: []const u8 = "", message: []const u8 = "" } = null };
     const Envelope = struct { @"error": ?StatusInfo = null };
     const StatusInfo = struct {
         code: i32 = 0,
@@ -164,7 +175,7 @@ pub const Failure = struct {
 
 /// Receives details about a failed call through CallOptions.diagnostics. Reset
 /// at the start of every call that uses it. Do not share one between
-/// concurrent calls.
+/// concurrent calls. A stream uses it until its deinit.
 pub const Diagnostics = struct {
     arena: std.heap.ArenaAllocator,
     /// Null when no response was received.
