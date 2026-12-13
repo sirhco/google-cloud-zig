@@ -13,6 +13,14 @@ const golden_shared = @import("golden_shared");
 /// Manages books.
 ///
 /// A second paragraph.
+///
+/// Left out, because they need gRPC:
+/// - UploadBooks
+/// - DiscussBooks
+/// - WatchBooks
+///
+/// Left out, because they stream data that is not JSON:
+/// - DownloadBook
 pub const Library = struct {
     transport: gax.Transport,
 
@@ -90,6 +98,13 @@ pub const Library = struct {
         return .fromName(&client.transport, name);
     }
 
+    /// Sends lists of books as they are found.
+    ///
+    /// Returns once the first response has arrived. next() gives each response.
+    pub fn streamBooks(client: *Library, request: _root.ListBooksRequest, options: gax.CallOptions) gax.Error!gax.Stream(_root.ListBooksResponse) {
+        return .start(&client.transport, methods.stream_books, request, options);
+    }
+
     /// The HTTP mapping and default settings of each method.
     pub const methods = struct {
         pub const list_books: gax.Method = .{
@@ -153,6 +168,14 @@ pub const Library = struct {
             .http_method = .POST,
             .bindings = &.{
                 .{ .path = "/v1/{name=shelves/*}:sort", .body = .all },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
+        pub const stream_books: gax.Method = .{
+            .name = "StreamBooks",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=shelves/*}/books:stream" },
             },
             .timeout = .fromMilliseconds(30000),
         };

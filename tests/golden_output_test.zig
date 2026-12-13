@@ -58,6 +58,17 @@ test "wrapped fields keep the difference between unset and zero" {
     try std.testing.expectEqualDeep(library.Wrapped{}, try wkt.json.decode(library.Wrapped, arena.allocator(), "{\"aBool\":null,\"text\":null}"));
 }
 
+test "streaming methods are streams, and the client leaves out what it cannot call" {
+    const Library = library.Library;
+    const StreamBooks = @typeInfo(@TypeOf(Library.streamBooks)).@"fn";
+    try std.testing.expectEqual(gax.Error!gax.Stream(library.ListBooksResponse), StreamBooks.return_type.?);
+    // A stream is not a list with pages.
+    try std.testing.expect(!@hasDecl(Library, "StreamBooksPager"));
+    inline for (.{ "uploadBooks", "discussBooks", "watchBooks", "downloadBook" }) |name| try std.testing.expect(!@hasDecl(Library, name));
+    inline for (.{ "upload_books", "discuss_books", "watch_books", "download_book" }) |name| try std.testing.expect(!@hasDecl(Library.methods, name));
+    try std.testing.expect(!@hasDecl(library, "UploadBooksRequest"));
+}
+
 test "the golden client can be created" {
     var client: library.Library = try .init(.{
         .gpa = std.testing.allocator,

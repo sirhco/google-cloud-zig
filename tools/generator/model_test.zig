@@ -271,3 +271,53 @@ test "the types inside an operation are reachable, but the operation is not" {
     try testing.expect(m.types.get(".a.v1.Progress").?.reachable);
     try testing.expect(!m.types.get(".a.v1.Result").?.reachable);
 }
+
+fn expectStreaming(method: descriptor.Method, problem: ?[]const u8) !void {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const bindings: []const descriptor.Binding = &.{.{ .verb = "GET", .path = "/v1/x" }};
+    var tested = method;
+    tested.name = "Watch";
+    tested.input = ".a.M";
+    const files = [_]descriptor.File{.{
+        .name = "a.proto",
+        .package = "a",
+        .syntax = "proto3",
+        .messages = &.{.{ .name = "M" }},
+        .services = &.{.{
+            .name = "S",
+            .default_host = "example.com",
+            .methods = &.{ .{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = bindings }, tested },
+        }},
+    }};
+    var m: model.Model = try .init(arena.allocator(), &files);
+    const service = try m.findService("a.S");
+    if (problem) |text| {
+        try testing.expectError(error.Rejected, m.addService(service));
+        try testing.expectEqualStrings(text, m.problem);
+    } else try m.addService(service);
+}
+
+test "only methods that stream may be left out" {
+    const bindings: []const descriptor.Binding = &.{.{ .verb = "GET", .path = "/v1/x" }};
+    // These would be rejected if the client had them.
+    try expectStreaming(.{ .output = ".a.M", .server_streaming = true }, null);
+    try expectStreaming(.{ .output = ".a.M", .client_streaming = true }, null);
+    try expectStreaming(.{ .output = ".google.api.HttpBody", .server_streaming = true, .bindings = bindings }, null);
+    try expectStreaming(.{ .output = ".a.M" }, "a.S.Watch: the method has no google.api.http rule");
+}
+
+test "streamed responses must be JSON objects" {
+    const bindings: []const descriptor.Binding = &.{.{ .verb = "GET", .path = "/v1/x" }};
+    for ([_][]const u8{ ".a.M", ".google.protobuf.Empty", ".google.protobuf.Struct" }) |output| {
+        try expectStreaming(.{ .output = output, .server_streaming = true, .bindings = bindings }, null);
+    }
+    for ([_][]const u8{ "Value", "ListValue", "Timestamp", "FieldMask" }) |name| {
+        var output: [64]u8 = undefined;
+        var problem: [128]u8 = undefined;
+        try expectStreaming(
+            .{ .output = try std.fmt.bufPrint(&output, ".google.protobuf.{s}", .{name}), .server_streaming = true, .bindings = bindings },
+            try std.fmt.bufPrint(&problem, "a.S.Watch: google.protobuf.{s} as a streamed response is not supported", .{name}),
+        );
+    }
+}

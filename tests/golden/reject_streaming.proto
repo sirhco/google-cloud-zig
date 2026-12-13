@@ -5,9 +5,10 @@ package golden.reject.v1;
 import "google/api/annotations.proto";
 
 service Service {
-  rpc Watch(Request) returns (stream Reply) {
+  rpc Discuss(stream Request) returns (stream Reply) {
     option (google.api.http) = {
-      get: "/v1/{name=things/*}"
+      post: "/v1/things"
+      body: "*"
     };
   }
 }

@@ -194,7 +194,9 @@ by default; set `.retry` if you want them to.
 - The workarounds for standard library bugs apply only to the standard
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
-- Streaming is not supported, so services that need it cannot be generated yet.
+- Methods that need gRPC, such as those that stream requests, are left out. So
+  are methods that stream data other than JSON. A client's documentation lists
+  any that are missing. None of the services above has such methods.
 - Uploads and downloads of content, such as the files in Artifact Registry, are
   not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.

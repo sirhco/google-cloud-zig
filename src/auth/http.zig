@@ -151,49 +151,99 @@ fn realNow(io: Io) Io.Timestamp {
 /// Sends "request" and reads the whole response into "arena". Redirects are
 /// returned to the caller, not followed.
 pub fn send(client: *Client, arena: Allocator, request: Request) Error!Response {
-    const uri = std.Uri.parse(request.url) catch return error.RequestFailed;
-    const protocol = http.Client.Protocol.fromUri(uri) orelse return error.RequestFailed;
-    const generation = try client.acquire(protocol);
-    defer client.release(generation);
-    var req = generation.client.request(request.method, uri, .{
-        .redirect_behavior = .unhandled,
-        .keep_alive = request.keep_alive,
-        .headers = .{
-            .user_agent = .{ .override = user_agent },
-            .accept_encoding = .{ .override = "identity" },
-            .content_type = if (request.body != null) .{ .override = request.content_type } else .omit,
-        },
-        .extra_headers = request.headers,
-    }) catch |err| return mapError(err);
-    defer req.deinit();
-    // std.http.Client would reuse the connection after a failed or cancelled send.
-    errdefer if (req.connection) |connection| {
-        connection.closing = true;
+    var exchange: Exchange = undefined;
+    try exchange.open(client, request);
+    defer exchange.close();
+    errdefer exchange.abandon();
+    return .{
+        .status = exchange.status,
+        .body = try exchange.readBody(arena, request.max_response_bytes),
+        .from_metadata_server = exchange.from_metadata_server,
     };
-
-    if (request.body) |body| {
-        req.sendBodyComplete(body) catch |err| return mapRequestError(&req, err);
-    } else {
-        req.sendBodiless() catch |err| return mapRequestError(&req, err);
-    }
-    var response = req.receiveHead(&.{}) catch |err| return mapRequestError(&req, err);
-
-    const status = response.head.status;
-    var from_metadata_server = false;
-    var headers = response.head.iterateHeaders();
-    while (headers.next()) |header| {
-        if (std.ascii.eqlIgnoreCase(header.name, "metadata-flavor") and std.mem.eql(u8, header.value, "Google")) {
-            from_metadata_server = true;
-        }
-    }
-    // Reading the body invalidates response.head.
-    var transfer_buffer: [4096]u8 = undefined;
-    const body: ?[]const u8 = response.reader(&transfer_buffer).allocRemaining(arena, .limited(request.max_response_bytes)) catch |err| switch (err) {
-        error.StreamTooLong => null,
-        else => |e| return mapRequestError(&req, e),
-    };
-    return .{ .status = status, .body = body, .from_metadata_server = from_metadata_server };
 }
+
+/// A request whose response has begun to arrive. Must not move.
+pub const Exchange = struct {
+    client: *Client,
+    generation: *Client.Generation,
+    request: http.Client.Request,
+    status: http.Status,
+    from_metadata_server: bool,
+    body: *Io.Reader,
+    transfer_buffer: [4096]u8,
+
+    /// Sends "request" and waits for the head of the response. The URL and the
+    /// headers must outlive the exchange. On error there is nothing to close.
+    pub fn open(exchange: *Exchange, client: *Client, request: Request) Error!void {
+        const uri = std.Uri.parse(request.url) catch return error.RequestFailed;
+        const protocol = http.Client.Protocol.fromUri(uri) orelse return error.RequestFailed;
+        const generation = try client.acquire(protocol);
+        errdefer client.release(generation);
+        exchange.client = client;
+        exchange.generation = generation;
+        const req = &exchange.request;
+        req.* = generation.client.request(request.method, uri, .{
+            .redirect_behavior = .unhandled,
+            .keep_alive = request.keep_alive,
+            .headers = .{
+                .user_agent = .{ .override = user_agent },
+                .accept_encoding = .{ .override = "identity" },
+                .content_type = if (request.body != null) .{ .override = request.content_type } else .omit,
+            },
+            .extra_headers = request.headers,
+        }) catch |err| return mapError(err);
+        errdefer req.deinit();
+        // std.http.Client would reuse the connection after a failed or cancelled send.
+        errdefer exchange.abandon();
+
+        if (request.body) |body| {
+            req.sendBodyComplete(body) catch |err| return mapRequestError(req, err);
+        } else {
+            req.sendBodiless() catch |err| return mapRequestError(req, err);
+        }
+        var response = req.receiveHead(&.{}) catch |err| return mapRequestError(req, err);
+
+        exchange.status = response.head.status;
+        exchange.from_metadata_server = false;
+        var headers = response.head.iterateHeaders();
+        while (headers.next()) |header| {
+            if (std.ascii.eqlIgnoreCase(header.name, "metadata-flavor") and std.mem.eql(u8, header.value, "Google")) {
+                exchange.from_metadata_server = true;
+            }
+        }
+        // Reading the body invalidates response.head.
+        exchange.body = response.reader(&exchange.transfer_buffer);
+    }
+
+    /// Reads the rest of the body, or returns null if it is larger than "limit".
+    pub fn readBody(exchange: *Exchange, arena: Allocator, limit: usize) Error!?[]const u8 {
+        return exchange.body.allocRemaining(arena, .limited(limit)) catch |err| switch (err) {
+            error.StreamTooLong => null,
+            else => |e| return mapRequestError(&exchange.request, e),
+        };
+    }
+
+    /// Waits until "body" has more bytes buffered. Returns false at its end.
+    pub fn waitForBody(exchange: *Exchange) Error!bool {
+        exchange.body.fillMore() catch |err| switch (err) {
+            error.EndOfStream => return false,
+            else => |e| return mapRequestError(&exchange.request, e),
+        };
+        return true;
+    }
+
+    /// Keeps the connection from being used again. Call before close.
+    pub fn abandon(exchange: *Exchange) void {
+        if (exchange.request.connection) |connection| connection.closing = true;
+    }
+
+    /// Ends the exchange without waiting for the rest of the body.
+    pub fn close(exchange: *Exchange) void {
+        exchange.request.deinit();
+        exchange.client.release(exchange.generation);
+        exchange.* = undefined;
+    }
+};
 
 /// std.http reports a cancelled read or write as ReadFailed or WriteFailed and
 /// keeps the cause in the connection. Missing it would let work continue after

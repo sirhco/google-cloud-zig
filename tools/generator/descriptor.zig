@@ -88,7 +88,8 @@ pub const Method = struct {
     comment: []const u8 = "",
     input: []const u8 = "",
     output: []const u8 = "",
-    streaming: bool = false,
+    client_streaming: bool = false,
+    server_streaming: bool = false,
     /// The google.api.http rule followed by its additional bindings.
     bindings: []const Binding = &.{},
     operation_info: OperationInfo = .{},
@@ -317,7 +318,8 @@ fn decodeMethod(c: Context, bytes: []const u8, path: []const u8) DecodeError!Met
                 else => {},
             };
         },
-        5, 6 => method.streaming = method.streaming or f.boolean(),
+        5 => method.client_streaming = f.boolean(),
+        6 => method.server_streaming = f.boolean(),
         else => {},
     };
     method.bindings = bindings.items;
