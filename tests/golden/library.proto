@@ -105,6 +105,21 @@ message Book {
   // Keyed by page.
   map<int32, Chapter> appendices = 17;
   map<fixed64, bytes> plates = 18;
+  Index index = 19;
+}
+
+// Has a map for every type of integer key.
+message Index {
+  map<int32, string> by_int32 = 1;
+  map<int64, string> by_int64 = 2;
+  map<uint32, string> by_uint32 = 3;
+  map<uint64, string> by_uint64 = 4;
+  map<sint32, string> by_sint32 = 5;
+  map<sint64, string> by_sint64 = 6;
+  map<fixed32, string> by_fixed32 = 7;
+  map<fixed64, string> by_fixed64 = 8;
+  map<sfixed32, string> by_sfixed32 = 9;
+  map<sfixed64, string> by_sfixed64 = 10;
 }
 
 message ListBooksRequest {
