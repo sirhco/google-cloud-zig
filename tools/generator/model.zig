@@ -106,6 +106,9 @@ pub const Model = struct {
                     return m.reject(name, "bindings with different HTTP verbs are not supported");
                 }
             }
+            if (wellKnown(method.input)) |input| if (!std.mem.eql(u8, input, "Empty")) {
+                return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a request is not supported", .{method.input[1..]}));
+            };
             try m.markReachable(name, method.input);
             if (isLongRunning(method)) {
                 try m.addOperation(name, service.file.package, method.operation_info);
