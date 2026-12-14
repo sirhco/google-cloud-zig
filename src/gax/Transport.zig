@@ -192,17 +192,28 @@ pub fn execute(
     }
 }
 
+pub const Authorization = union(enum) { headers: []const std.http.Header, failed: Outcome };
+
+/// Returns the headers that identify the caller, allocated from "arena".
+pub fn authorize(t: *Transport, arena: Allocator) Authorization {
+    var diagnostics: auth.Diagnostics = .{};
+    const headers = t.credentials.getHeaders(arena, &diagnostics) catch |err| switch (err) {
+        error.OutOfMemory, error.Canceled, error.ConcurrencyUnavailable => |e| return .{ .failed = .{ .fatal = e } },
+        else => |e| return .{ .failed = .{ .failure = .{
+            .code = if (e == error.TokenRefreshFailed) .unavailable else .unauthenticated,
+            .message = arena.dupe(u8, diagnostics.message()) catch "",
+        } } },
+    };
+    return .{ .headers = headers };
+}
+
 fn Attempt(comptime Receiver: type) type {
     return struct {
         /// Results are allocated from "arena".
         fn send(t: *Transport, arena: Allocator, receiver: Receiver, http_method: std.http.Method, url: []const u8, body: ?[]const u8) Outcome {
-            var diagnostics: auth.Diagnostics = .{};
-            const headers = t.credentials.getHeaders(arena, &diagnostics) catch |err| switch (err) {
-                error.OutOfMemory, error.Canceled, error.ConcurrencyUnavailable => |e| return .{ .fatal = e },
-                else => |e| return .{ .failure = .{
-                    .code = if (e == error.TokenRefreshFailed) .unavailable else .unauthenticated,
-                    .message = arena.dupe(u8, diagnostics.message()) catch "",
-                } },
+            const headers = switch (t.authorize(arena)) {
+                .headers => |headers| headers,
+                .failed => |outcome| return outcome,
             };
             return receiver.receive(t, arena, .{
                 .method = http_method,
@@ -228,7 +239,7 @@ const WholeBody = struct {
 };
 
 /// Returns a random number in [0, 1).
-fn randomFraction(io: Io) f64 {
+pub fn randomFraction(io: Io) f64 {
     var bytes: [4]u8 = undefined;
     io.random(&bytes);
     return @as(f64, @floatFromInt(std.mem.readInt(u32, &bytes, .little))) / (1 << 32);

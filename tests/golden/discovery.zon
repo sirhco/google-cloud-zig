@@ -1,0 +1,5 @@
+.{
+    .discoveries = .{
+        .{ .file = "zoo.v1.json", .package = "golden.zoo.v1" },
+    },
+}

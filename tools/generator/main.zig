@@ -21,7 +21,15 @@ const Config = struct {
         /// Where to check long-running operations, such as
         /// "/v1/{name=operations/**}", if the API's own files do not say.
         get_operation: ?[]const u8 = null,
-    },
+    } = &.{},
+    /// APIs that are described by a discovery document instead of protos. The
+    /// documents are in the folder "discoveries" next to services.zon.
+    discoveries: []const struct {
+        /// Such as "storage.v1.json".
+        file: []const u8,
+        /// Where its types go, such as "google.storage.v1".
+        package: []const u8,
+    } = &.{},
 };
 
 const Command = enum { protos, code };
@@ -79,7 +87,16 @@ fn run(init: std.process.Init, args: []const [:0]const u8, command: Command, pro
                 .service_yaml = f.service_yaml,
                 .get_operation = entry.get_operation,
             };
-            const files = try generate.generate(arena, descriptor_set, apis, problem);
+            const discoveries = try arena.alloc(generate.Discovery, config.discoveries.len);
+            for (discoveries, config.discoveries) |*discovery, entry| {
+                const path = try std.fs.path.join(arena, &.{ std.fs.path.dirname(args[2]) orelse ".", "discoveries", entry.file });
+                discovery.* = .{
+                    .name = try std.fmt.allocPrint(arena, "discoveries/{s}", .{entry.file}),
+                    .package = entry.package,
+                    .text = cwd.readFileAlloc(io, path, arena, .unlimited) catch |err| return cannotRead(arena, path, err, problem),
+                };
+            }
+            const files = try generate.generate(arena, descriptor_set, apis, discoveries, problem);
 
             try cwd.deleteTree(io, args[5]);
             for (files) |file| try writeFile(arena, io, args[5], file.path, file.source);

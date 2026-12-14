@@ -14,6 +14,8 @@ pub const File = struct {
     messages: []const Message = &.{},
     enums: []const Enum = &.{},
     services: []const Service = &.{},
+    /// Whether it stands for a discovery document.
+    is_discovery: bool = false,
 };
 
 pub const Message = struct {
@@ -93,6 +95,8 @@ pub const Method = struct {
     /// The google.api.http rule followed by its additional bindings.
     bindings: []const Binding = &.{},
     operation_info: OperationInfo = .{},
+    /// Whether it comes from a discovery document.
+    is_discovery: bool = false,
 };
 
 /// From google.longrunning.operation_info. Names are as written in the proto:

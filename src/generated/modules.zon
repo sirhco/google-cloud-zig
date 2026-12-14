@@ -1313,6 +1313,11 @@
         .imports = .{"google_rpc"},
     },
     .{
+        .module = "google_storage_v1",
+        .path = "google/storage/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_storagetransfer_v1",
         .path = "google/storagetransfer/v1.zig",
         .imports = .{ "google_rpc", "google_type" },
