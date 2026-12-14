@@ -132,10 +132,20 @@ fn crcHeader(comptime content: []const u8) std.http.Header {
     return .{ .name = "x-goog-hash", .value = comptime "crc32c=" ++ crc(content) ++ ",md5=XrY7u+Ae7tCTyyK7j1rNww==" };
 }
 
+/// Written apart from the library, which uses std and special instructions.
+fn crc32c(content: []const u8) u32 {
+    var state: u32 = 0xffff_ffff;
+    for (content) |byte| {
+        state ^= byte;
+        for (0..8) |_| state = (state >> 1) ^ (0x82f6_3b78 & (0 -% (state & 1)));
+    }
+    return ~state;
+}
+
 fn crc(comptime content: []const u8) []const u8 {
     @setEvalBranchQuota(100_000);
     var bytes: [4]u8 = undefined;
-    std.mem.writeInt(u32, &bytes, std.hash.crc.@"CRC-32/ISCSI".hash(content), .big);
+    std.mem.writeInt(u32, &bytes, crc32c(content), .big);
     var out: [8]u8 = undefined;
     _ = std.base64.standard.Encoder.encode(&out, &bytes);
     const final = out;
@@ -177,7 +187,7 @@ test "a download larger than its buffer is complete" {
     defer gpa.free(content);
     var random: std.Random.DefaultPrng = .init(1);
     random.random().bytes(content);
-    const checksum = std.hash.crc.@"CRC-32/ISCSI".hash(content);
+    const checksum = crc32c(content);
     var bytes: [4]u8 = undefined;
     std.mem.writeInt(u32, &bytes, checksum, .big);
     var value: [15]u8 = undefined;
@@ -475,7 +485,7 @@ test "large content is sent in pieces, without credentials" {
     try f.expectPiece(3, span(2 * piece, size, total_text), large[2 * piece ..]);
     try testing.expectEqual(null, f.server.request(2).header("x-goog-hash"));
     var bytes: [4]u8 = undefined;
-    std.mem.writeInt(u32, &bytes, std.hash.crc.@"CRC-32/ISCSI".hash(&large), .big);
+    std.mem.writeInt(u32, &bytes, crc32c(&large), .big);
     var encoded: [8]u8 = undefined;
     try testing.expectEqualStrings(std.base64.standard.Encoder.encode(&encoded, &bytes), f.server.request(3).header("x-goog-hash").?[7..]);
 }

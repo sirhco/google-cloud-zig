@@ -38,6 +38,8 @@ pub const Watch = struct {
     /// The socket that data is being sent on, or -1. The system accepts data
     /// long before it has left, so that it leaves counts as progress too.
     socket: std.atomic.Value(i32) = .init(-1),
+    /// Replaced in tests.
+    unsent: *const fn (socket: i32) ?c_int = systemUnsent,
 
     /// Sets the socket, or forgets it if null. Has no effect where the system
     /// cannot say how much data is waiting.
@@ -60,7 +62,7 @@ pub const Watch = struct {
         var queued: ?c_int = null;
         while (true) {
             const before = queued;
-            queued = unsent(watch.socket.load(.monotonic));
+            queued = watch.unsent(watch.socket.load(.monotonic));
             if (before != null and queued != null and before.? != queued.?) watch.touch();
             const idle = now(watch.io) -| watch.last.load(.monotonic);
             if (idle >= watch.limit.nanoseconds) return;
@@ -72,7 +74,7 @@ pub const Watch = struct {
 
     /// How many bytes the other side has not confirmed yet. The socket may have
     /// been closed meanwhile, which does no harm.
-    fn unsent(socket: i32) ?c_int {
+    pub fn systemUnsent(socket: i32) ?c_int {
         if (socket < 0) return null;
         var count: c_int = 0;
         if (builtin.os.tag == .linux) {
