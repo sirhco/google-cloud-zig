@@ -1,5 +1,4 @@
 const std = @import("std");
-const builtin = @import("builtin");
 const fake = @import("fake_server");
 const auth = @import("google_cloud_auth");
 const testing = std.testing;
@@ -169,55 +168,65 @@ test "replacing a client keeps the root certificates, and survives running out o
     }
 }
 
-/// Reads slowly, but without stopping, and then replies with one byte.
-const SlowReader = struct {
-    const total = 3 * 1024 * 1024;
-    /// How long it is slow. Much of the data is then still waiting to be sent.
-    const slow_for: Io.Duration = .fromMilliseconds(1500);
+const Waiting = struct {
+    var queue: std.atomic.Value(c_int) = .init(0);
 
-    fn run(listener: *Io.net.Server) !void {
-        const stream = try listener.accept(io);
-        defer stream.close(io);
-        var buffer: [16 * 1024]u8 = undefined;
-        var reader = stream.reader(io, &buffer);
-        const start = Io.Clock.awake.now(io);
-        var left: usize = total;
-        while (left > 0) {
-            if (start.durationTo(Io.Clock.awake.now(io)).nanoseconds < slow_for.nanoseconds) try io.sleep(.fromMilliseconds(15), .awake);
-            left -= try reader.interface.discard(.limited(@min(left, buffer.len)));
-        }
-        var writer = stream.writer(io, &.{});
-        try writer.interface.writeByte('x');
+    fn shrinking(_: i32) ?c_int {
+        return queue.fetchSub(1, .monotonic);
     }
 
-    fn exchange(watch: *auth.internal.Watch, stream: Io.net.Stream, data: []const u8) !void {
-        watch.follow(stream.socket.handle);
-        var writer = stream.writer(io, &.{});
-        try writer.interface.writeAll(data);
-        watch.touch();
-        var buffer: [1]u8 = undefined;
-        var reader = stream.reader(io, &buffer);
-        _ = try reader.interface.takeByte();
+    fn constant(_: i32) ?c_int {
+        return 5;
+    }
+
+    fn unknown(_: i32) ?c_int {
+        return null;
+    }
+
+    fn sleep(duration: Io.Duration) Io.Cancelable!void {
+        return io.sleep(duration, .awake);
     }
 };
 
-test "data that leaves slowly counts as progress" {
+test "data that leaves counts as progress, and data that waits does not" {
+    const limit: Io.Duration = .fromMilliseconds(100);
+    var watch: auth.internal.Watch = .{ .io = io, .limit = limit, .unsent = Waiting.shrinking };
+    try try auth.internal.callWatched(&watch, Waiting.sleep, .{.fromMilliseconds(500)});
+    for ([_]*const fn (i32) ?c_int{ Waiting.constant, Waiting.unknown }) |unsent| {
+        watch = .{ .io = io, .limit = limit, .unsent = unsent };
+        try testing.expectError(error.Timeout, auth.internal.callWatched(&watch, Waiting.sleep, .{.fromSeconds(60)}));
+    }
+}
+
+test "the system says how much data waits to be sent" {
     const loopback: Io.net.IpAddress = try .parse("127.0.0.1", 0);
     var listener = try loopback.listen(io, .{});
     defer listener.deinit(io);
-    var serving = try io.concurrent(SlowReader.run, .{&listener});
-    defer serving.cancel(io) catch {};
-    const stream = try listener.socket.address.connect(auth.internal.cancelSafeIo(io), .{ .mode = .stream });
-    defer stream.close(io);
-    // Makes the system accept everything at once. Linux does so by itself.
-    if (builtin.os.tag.isDarwin()) {
-        try std.posix.setsockopt(stream.socket.handle, std.posix.SOL.SOCKET, std.posix.SO.SNDBUF, &std.mem.toBytes(@as(c_int, SlowReader.total)));
-    }
-    const data = try gpa.alloc(u8, SlowReader.total);
+    const client = try listener.socket.address.connect(auth.internal.cancelSafeIo(io), .{ .mode = .stream });
+    defer client.close(io);
+    const server = try listener.accept(io);
+    defer server.close(io);
+    const unsent = auth.internal.Watch.systemUnsent;
+    try testing.expectEqual(0, unsent(client.socket.handle));
+    try testing.expectEqual(null, unsent(-1));
+
+    // More than the other side receives while nobody reads.
+    const data = try gpa.alloc(u8, 16 * 1024 * 1024);
     defer gpa.free(data);
     @memset(data, 'a');
-    var watch: auth.internal.Watch = .{ .io = io, .limit = .fromMilliseconds(750) };
-    try try auth.internal.callWatched(&watch, SlowReader.exchange, .{ &watch, stream, data });
+    var sending = try io.concurrent(send, .{ client, data });
+    defer sending.cancel(io) catch {};
+    while (unsent(client.socket.handle).? == 0) try io.sleep(.fromMilliseconds(1), .awake);
+    var buffer: [16 * 1024]u8 = undefined;
+    var reader = server.reader(io, &buffer);
+    try reader.interface.discardAll(data.len);
+    try sending.await(io);
+    while (unsent(client.socket.handle).? > 0) try io.sleep(.fromMilliseconds(1), .awake);
+}
+
+fn send(stream: Io.net.Stream, data: []const u8) Io.Writer.Error!void {
+    var writer = stream.writer(io, &.{});
+    try writer.interface.writeAll(data);
 }
 
 test "a request is watched until the response begins" {
