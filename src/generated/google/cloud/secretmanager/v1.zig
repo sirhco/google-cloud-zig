@@ -2,9 +2,11 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
+//   google/cloud/secretmanager/v1/operations_service.proto
 //   google/cloud/secretmanager/v1/resources.proto
 //   google/cloud/secretmanager/v1/service.proto
 
+const std = @import("std");
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
 const gax = @import("google_cloud_gax");
@@ -338,6 +340,371 @@ pub const SecretManagerService = struct {
             },
             .timeout = .fromMilliseconds(60000),
         };
+    };
+};
+
+/// Secret Operations Service
+///
+/// Manages backups of secrets. Implements a REST model with the following
+/// objects:
+///
+/// * [Backup][google.cloud.secretmanager.v1.Backup]
+///
+/// Note: `SecretOperationsService` is a regional service and must be called
+/// using regional endpoints (`secretmanager.{location}.rep.googleapis.com`).
+pub const SecretOperationsService = struct {
+    transport: gax.Transport,
+
+    pub const default_endpoint = "https://secretmanager.googleapis.com";
+
+    /// The client must not move after its first call.
+    pub fn init(options: gax.ClientOptions) gax.InitError!SecretOperationsService {
+        return .{ .transport = try .init(options, default_endpoint) };
+    }
+
+    pub fn deinit(client: *SecretOperationsService) void {
+        client.transport.deinit();
+    }
+
+    /// Lists Backups in a given project and location.
+    pub fn listBackups(client: *SecretOperationsService, request: _root.ListBackupsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListBackupsResponse) {
+        return client.transport.call(_root.ListBackupsResponse, methods.list_backups, request, options);
+    }
+
+    pub const ListBackupsPager = gax.Pager(_root.ListBackupsRequest, _root.ListBackupsResponse, methods.list_backups, "backups");
+
+    /// Like listBackups, but fetches every page as it is needed.
+    pub fn listBackupsPager(client: *SecretOperationsService, request: _root.ListBackupsRequest, options: gax.CallOptions) ListBackupsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Backup.
+    pub fn getBackup(client: *SecretOperationsService, request: _root.GetBackupRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Backup) {
+        return client.transport.call(_root.Backup, methods.get_backup, request, options);
+    }
+
+    /// Creates a new Backup in a given project and location.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn createBackup(client: *SecretOperationsService, request: _root.CreateBackupRequest, options: gax.CallOptions) gax.Error!CreateBackupOperation {
+        return .start(&client.transport, methods.create_backup, request, options);
+    }
+
+    pub const CreateBackupOperation = gax.Operation(_root.Backup, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that createBackup started, from its name.
+    pub fn createBackupOperation(client: *SecretOperationsService, name: []const u8) std.mem.Allocator.Error!CreateBackupOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Updates the parameters of a single Backup.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn updateBackup(client: *SecretOperationsService, request: _root.UpdateBackupRequest, options: gax.CallOptions) gax.Error!UpdateBackupOperation {
+        return .start(&client.transport, methods.update_backup, request, options);
+    }
+
+    pub const UpdateBackupOperation = gax.Operation(_root.Backup, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that updateBackup started, from its name.
+    pub fn updateBackupOperation(client: *SecretOperationsService, name: []const u8) std.mem.Allocator.Error!UpdateBackupOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Deletes a single Backup.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn deleteBackup(client: *SecretOperationsService, request: _root.DeleteBackupRequest, options: gax.CallOptions) gax.Error!DeleteBackupOperation {
+        return .start(&client.transport, methods.delete_backup, request, options);
+    }
+
+    pub const DeleteBackupOperation = gax.Operation(wkt.Empty, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that deleteBackup started, from its name.
+    pub fn deleteBackupOperation(client: *SecretOperationsService, name: []const u8) std.mem.Allocator.Error!DeleteBackupOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Restores a [Secret][google.cloud.secretmanager.v1.Secret] from the given
+    /// [Backup][google.cloud.secretmanager.v1.Backup]. This creates a *new*
+    /// [Secret][google.cloud.secretmanager.v1.Secret] resource. The LRO tracks the
+    /// restoration process, and the result of the LRO is the newly created Secret.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn restoreBackup(client: *SecretOperationsService, request: _root.RestoreBackupRequest, options: gax.CallOptions) gax.Error!RestoreBackupOperation {
+        return .start(&client.transport, methods.restore_backup, request, options);
+    }
+
+    pub const RestoreBackupOperation = gax.Operation(_root.Secret, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that restoreBackup started, from its name.
+    pub fn restoreBackupOperation(client: *SecretOperationsService, name: []const u8) std.mem.Allocator.Error!RestoreBackupOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// The HTTP mapping and default settings of each method.
+    pub const methods = struct {
+        pub const list_backups: gax.Method = .{
+            .name = "ListBackups",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/backups" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const get_backup: gax.Method = .{
+            .name = "GetBackup",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/backups/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const create_backup: gax.Method = .{
+            .name = "CreateBackup",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/backups", .body = .{ .field = "backup" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const update_backup: gax.Method = .{
+            .name = "UpdateBackup",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{backup.name=projects/*/locations/*/backups/*}", .body = .{ .field = "backup" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const delete_backup: gax.Method = .{
+            .name = "DeleteBackup",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/backups/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const restore_backup: gax.Method = .{
+            .name = "RestoreBackup",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/backups/*}:restore", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const get_operation: gax.Method = .{
+            .name = "GetOperation",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/operations/*}" },
+            },
+            .timeout = .fromMilliseconds(10000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(500),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 2,
+                .retryable = &.{.unavailable},
+            },
+        };
+    };
+};
+
+/// Request message for
+/// [SecretOperationsService.ListBackups][google.cloud.secretmanager.v1.SecretOperationsService.ListBackups].
+pub const ListBackupsRequest = struct {
+    /// Required. The resource name of the location associated with the
+    /// [Backups][google.cloud.secretmanager.v1.Backup], in the format
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Maximum number of backups to return. The service may return fewer
+    /// than this value. If unspecified, at most 50 backups will be returned. The
+    /// maximum value is 1000; values above 1000 will be coerced to 1000.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. Filter expression to restrict the returned
+    /// [Backups][google.cloud.secretmanager.v1.Backup].
+    filter: []const u8 = "",
+    /// Optional. Field specification for sorting the results in the response.
+    order_by: []const u8 = "",
+};
+
+/// Response message for
+/// [SecretOperationsService.ListBackups][google.cloud.secretmanager.v1.SecretOperationsService.ListBackups].
+pub const ListBackupsResponse = struct {
+    /// The list of [Backups][google.cloud.secretmanager.v1.Backup] in the
+    /// location.
+    backups: []const _root.Backup = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+    /// Unordered list. Resource names of the unreachable locations.
+    /// Format: `projects/{project}/locations/{location}`
+    @"unreachable": []const []const u8 = &.{},
+};
+
+/// Request message for
+/// [SecretOperationsService.GetBackup][google.cloud.secretmanager.v1.SecretOperationsService.GetBackup].
+pub const GetBackupRequest = struct {
+    /// Required. The resource name of the
+    /// [Backup][google.cloud.secretmanager.v1.Backup], in the format
+    /// `projects/{project}/locations/{location}/backups/{backup}`.
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [SecretOperationsService.CreateBackup][google.cloud.secretmanager.v1.SecretOperationsService.CreateBackup].
+pub const CreateBackupRequest = struct {
+    /// Required. The resource name of the location where the
+    /// [Backup][google.cloud.secretmanager.v1.Backup] will be created, in the
+    /// format `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Required. The ID to use for the backup, which will become the final
+    /// component of the backup's resource name.
+    backup_id: []const u8 = "",
+    /// Required. The [Backup][google.cloud.secretmanager.v1.Backup] resource to
+    /// create.
+    backup: ?_root.Backup = null,
+};
+
+/// Request message for
+/// [SecretOperationsService.UpdateBackup][google.cloud.secretmanager.v1.SecretOperationsService.UpdateBackup].
+pub const UpdateBackupRequest = struct {
+    /// Optional. Field mask is used to specify the fields to be overwritten in the
+    /// [Backup][google.cloud.secretmanager.v1.Backup] resource by the update.
+    /// The fields specified in the `update_mask` are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask. If the
+    /// user does not provide a mask then all fields present in the request will be
+    /// overwritten.
+    update_mask: ?wkt.FieldMask = null,
+    /// Required. The [Backup][google.cloud.secretmanager.v1.Backup] resource with
+    /// updated fields.
+    backup: ?_root.Backup = null,
+};
+
+/// Request message for
+/// [SecretOperationsService.DeleteBackup][google.cloud.secretmanager.v1.SecretOperationsService.DeleteBackup].
+pub const DeleteBackupRequest = struct {
+    /// Required. The resource name of the
+    /// [Backup][google.cloud.secretmanager.v1.Backup] to delete, in the format
+    /// `projects/{project}/locations/{location}/backups/{backup}`.
+    name: []const u8 = "",
+    /// Optional. If set, the request will only succeed if it matches the etag of
+    /// the currently stored [Backup][google.cloud.secretmanager.v1.Backup].
+    etag: []const u8 = "",
+};
+
+/// Request message for
+/// [SecretOperationsService.RestoreBackup][google.cloud.secretmanager.v1.SecretOperationsService.RestoreBackup].
+pub const RestoreBackupRequest = struct {
+    /// Required. The resource name of the
+    /// [Backup][google.cloud.secretmanager.v1.Backup] to restore from. Format:
+    /// `projects/{project}/locations/{location}/backups/{backup}`
+    name: []const u8 = "",
+    /// Required. Parent of the new [Secret][google.cloud.secretmanager.v1.Secret]
+    /// to be created from this backup. Formats:
+    /// - `projects/{project}/locations/{location}` (for regional secrets)
+    /// - `projects/{project}` (for global secrets)
+    destination_secret_parent: []const u8 = "",
+    /// Required. ID of the new [Secret][google.cloud.secretmanager.v1.Secret] to
+    /// be created from this backup. This must be unique within the project.
+    ///
+    /// A secret ID is a string with a maximum length of 255 characters and can
+    /// contain uppercase and lowercase letters, numerals, and the hyphen (`-`)
+    /// and underscore (`_`) characters.
+    destination_secret_id: []const u8 = "",
+    /// Optional. The resource name of the Cloud KMS CryptoKey to be used to
+    /// encrypt the [Secret][google.cloud.secretmanager.v1.Secret].
+    /// Format:
+    /// `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}`
+    kms_key_name: []const u8 = "",
+};
+
+/// Represents the metadata of the long-running operation.
+pub const OperationMetadata = struct {
+    /// Output only. Time the operation was created.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Time the operation finished running.
+    end_time: ?wkt.Timestamp = null,
+    /// Output only. Server-defined resource path for the target of the operation.
+    target: []const u8 = "",
+    /// Output only. Name of the verb executed by the operation.
+    verb: []const u8 = "",
+    /// Output only. Human-readable status of the operation, if any.
+    status_message: []const u8 = "",
+    /// Output only. Identifies whether the user has requested cancellation
+    /// of the operation. Operations that have been cancelled successfully
+    /// have
+    /// [google.longrunning.Operation.error][google.longrunning.Operation.error]
+    /// value with a [google.rpc.Status.code][google.rpc.Status.code] of `1`,
+    /// corresponding to `Code.CANCELLED`.
+    requested_cancellation: bool = false,
+    /// Output only. API version used to start the operation.
+    api_version: []const u8 = "",
+    /// Output only. Represents the progress of the operation. This field is
+    /// populated for operations that involve processing multiple secret versions.
+    progress: ?_root.OperationMetadata.Progress = null,
+    /// Represents progress information for operations involving multiple secret
+    /// versions.
+    pub const Progress = struct {
+        /// Output only. Provides the total number of secret versions to be processed
+        /// by the operation.
+        total_version_count: i32 = 0,
+        /// Output only. Number of secret versions that have been successfully
+        /// processed so far.
+        completed_version_count: i32 = 0,
+        /// Output only. Number of secret versions that failed to process.
+        failed_version_count: i32 = 0,
+    };
+};
+
+/// A Backup of a Secret.
+/// Backups are regional resources.
+pub const Backup = struct {
+    /// Identifier. Resource name of the backup.
+    /// Format: `projects/{project}/locations/{location}/backups/{backup}`
+    name: []const u8 = "",
+    /// Required. Immutable. Resource name of the
+    /// [Secret][google.cloud.secretmanager.v1.Secret] that this backup is for. The
+    /// source [Secret][google.cloud.secretmanager.v1.Secret] can be in a different
+    /// region than the [Backup][google.cloud.secretmanager.v1.Backup]. This field
+    /// is immutable after creation. Formats:
+    /// - `projects/{project}/locations/{location}/secrets/{secret}` (for regional
+    /// secrets)
+    /// - `projects/{project}/secrets/{secret}` (for global secrets)
+    source_secret: []const u8 = "",
+    /// Output only. Time at which the backup resource was created.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Time at which the backup resource was last updated.
+    update_time: ?wkt.Timestamp = null,
+    /// Output only. Creation time of the source
+    /// [Secret][google.cloud.secretmanager.v1.Secret] at the moment the backup was
+    /// initiated.
+    source_secret_create_time: ?wkt.Timestamp = null,
+    /// Output only. Number of non-destroyed secret versions contained in this
+    /// backup.
+    version_count: i32 = 0,
+    /// Optional. Labels with user-defined metadata.
+    labels: wkt.Map([]const u8) = .{},
+    /// Output only. Current state of the Backup.
+    state: _root.Backup.State = .state_unspecified,
+    /// Optional. Used for optimistic concurrency control as a way to help prevent
+    /// simultaneous updates of a backup from overwriting each other.
+    etag: []const u8 = "",
+    /// Enum representing the state of the
+    /// [Backup][google.cloud.secretmanager.v1.Backup].
+    pub const State = enum(i32) {
+        /// Backup state is unspecified.
+        state_unspecified = 0,
+        /// The backup is being created.
+        creating = 1,
+        /// The backup is active and can be used.
+        active = 2,
+        /// The backup is being updated.
+        updating = 3,
+        /// The backup creation or update failed.
+        failed = 4,
+        _,
     };
 };
 
