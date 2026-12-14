@@ -318,14 +318,15 @@ fn expectStreaming(method: descriptor.Method, problem: ?[]const u8) !void {
     } else try m.addService(service);
 }
 
-test "methods that stream, have no HTTP rule or do not return JSON are left out" {
+test "methods that only gRPC can call are left out" {
     const bindings: []const descriptor.Binding = &.{.{ .verb = "GET", .path = "/v1/x" }};
     // These would be rejected if the client had them.
     try expectStreaming(.{ .output = ".a.M", .server_streaming = true }, null);
     try expectStreaming(.{ .output = ".a.M", .client_streaming = true }, null);
+    try expectStreaming(.{ .output = ".a.M" }, null);
+    // Not left out.
     try expectStreaming(.{ .output = ".google.api.HttpBody", .server_streaming = true, .bindings = bindings }, null);
     try expectStreaming(.{ .output = ".google.api.HttpBody", .bindings = bindings }, null);
-    try expectStreaming(.{ .output = ".a.M" }, null);
 }
 
 test "streamed responses must be JSON objects" {
@@ -343,45 +344,48 @@ test "streamed responses must be JSON objects" {
     }
 }
 
-test "methods that send raw data are left out" {
-    // With fields that gax cannot bind, so any other treatment is an error.
-    const fields: []const descriptor.Field = &.{
-        .{ .name = "name", .number = 1, .type = .bool },
-        .{ .name = "data", .number = 2, .type = .message, .type_name = ".google.api.HttpBody" },
-    };
-    const path = "/v1/{name=things/*}";
-    for ([_]struct { []const u8, []const u8 }{
-        .{ ".a.Raw", "data" },
-        .{ ".a.Raw", "*" },
-        .{ ".a.Raw", "" },
-        .{ ".google.api.HttpBody", "*" },
-    }) |case| {
-        const input, const body = case;
-        var arena: std.heap.ArenaAllocator = .init(testing.allocator);
-        defer arena.deinit();
-        const files = [_]descriptor.File{ .{
-            .name = "httpbody.proto",
-            .package = "google.api",
-            .syntax = "proto3",
-            .messages = &.{.{ .name = "HttpBody" }},
-        }, .{
-            .name = "a.proto",
-            .package = "a",
-            .syntax = "proto3",
-            .messages = &.{ .{ .name = "M" }, .{ .name = "Raw", .fields = fields } },
-            .services = &.{.{
-                .name = "S",
-                .default_host = "example.com",
-                .methods = &.{
-                    .{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = &.{.{ .verb = "GET", .path = "/v1/x" }} },
-                    .{ .name = "Send", .input = input, .output = ".a.M", .bindings = &.{.{ .verb = "POST", .path = path, .body = body }} },
-                },
-            }},
-        } };
-        var m: model.Model = try .init(arena.allocator(), &files);
-        const service = try m.findService("a.S");
-        try m.addService(service);
-        try testing.expectEqual(null, m.omission(service.descriptor.methods[0]));
-        try testing.expectEqual(.raw_data, m.omission(service.descriptor.methods[1]));
-    }
+/// Returns whether the client has a method with this request and HTTP body.
+fn rawOmission(fields: []const descriptor.Field, input: []const u8, body: []const u8) !?model.Omission {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const files = [_]descriptor.File{ .{
+        .name = "httpbody.proto",
+        .package = "google.api",
+        .syntax = "proto3",
+        .messages = &.{.{ .name = "HttpBody" }},
+    }, .{
+        .name = "a.proto",
+        .package = "a",
+        .syntax = "proto3",
+        .messages = &.{ .{ .name = "M" }, .{ .name = "Raw", .fields = fields, .oneofs = &.{.{ .name = "o" }} } },
+        .services = &.{.{
+            .name = "S",
+            .default_host = "example.com",
+            .methods = &.{
+                .{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = &.{.{ .verb = "GET", .path = "/v1/x" }} },
+                .{ .name = "Send", .input = input, .output = ".a.M", .bindings = &.{.{ .verb = "POST", .path = "/v1/x", .body = body }} },
+            },
+        }},
+    } };
+    var m: model.Model = try .init(arena.allocator(), &files);
+    const service = try m.findService("a.S");
+    try m.addService(service);
+    try testing.expectEqual(null, m.omission(service.descriptor.methods[0]));
+    return m.omission(service.descriptor.methods[1]);
+}
+
+test "methods that send raw data need one field for it, which is the body" {
+    const raw: descriptor.Field = .{ .name = "data", .number = 1, .type = .message, .type_name = ".google.api.HttpBody" };
+    var second = raw;
+    second.name = "more";
+    var repeated = raw;
+    repeated.repeated = true;
+    var in_oneof = raw;
+    in_oneof.oneof_index = 0;
+    for ([_][]const u8{ "data", "*" }) |body| try testing.expectEqual(null, try rawOmission(&.{raw}, ".a.Raw", body));
+    try testing.expectEqual(.raw_data, try rawOmission(&.{raw}, ".a.Raw", ""));
+    try testing.expectEqual(.raw_data, try rawOmission(&.{ raw, second }, ".a.Raw", "*"));
+    try testing.expectEqual(.raw_data, try rawOmission(&.{repeated}, ".a.Raw", "*"));
+    try testing.expectEqual(.raw_data, try rawOmission(&.{in_oneof}, ".a.Raw", "*"));
+    try testing.expectEqual(.raw_data, try rawOmission(&.{raw}, ".google.api.HttpBody", "*"));
 }

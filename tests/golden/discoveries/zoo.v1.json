@@ -389,7 +389,7 @@
         "paint": {
           "id": "zoo.animals.paint",
           "path": "{+name}:paint",
-          "httpMethod": "POST",
+          "httpMethod": "PATCH",
           "parameters": {
             "name": {
               "type": "string",

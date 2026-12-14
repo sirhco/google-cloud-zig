@@ -26,6 +26,8 @@ pub const Request = struct {
     /// Response headers to keep. With "any_content_encoding", Content-Encoding
     /// arrives as "xontent-encoding".
     captures: []Capture = &.{},
+    /// Receives a copy of every response header.
+    keep_headers: ?*KeptHeaders = null,
     /// Told about progress in sending "parts".
     watch: ?*Watch = null,
     max_response_bytes: usize,
@@ -67,6 +69,27 @@ pub const Capture = struct {
             return;
         };
         capture.state = .{ .found = w.end };
+    }
+};
+
+/// The headers of a response, with the names that the server gave them.
+pub const KeptHeaders = struct {
+    /// Must outlive the list.
+    arena: Allocator,
+    list: []const http.Header = &.{},
+
+    fn copy(kept: *KeptHeaders, head: http.Client.Response.Head) Allocator.Error!void {
+        var list: std.ArrayList(http.Header) = .empty;
+        var headers = head.iterateHeaders();
+        while (headers.next()) |header| {
+            // See receiveHead.
+            const name = if (std.ascii.eqlIgnoreCase(header.name, "xontent-encoding")) "content-encoding" else header.name;
+            try list.append(kept.arena, .{
+                .name = try kept.arena.dupe(u8, name),
+                .value = try kept.arena.dupe(u8, header.value),
+            });
+        }
+        kept.list = list.items;
     }
 };
 
@@ -279,6 +302,7 @@ pub const Exchange = struct {
                 if (std.ascii.eqlIgnoreCase(header.name, capture.name)) capture.add(header.value);
             }
         }
+        if (request.keep_headers) |kept| try kept.copy(response.head);
         if (exchange.status == .no_content or exchange.status == .not_modified) {
             // These never have a body, but std would wait for one.
             req.reader.state = .ready;

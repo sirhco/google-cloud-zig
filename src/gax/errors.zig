@@ -138,6 +138,14 @@ pub const Failure = struct {
         };
     }
 
+    /// For methods that do not use JSON. Their services may describe an error in a
+    /// form of their own, which then becomes the message.
+    pub fn fromRawResponse(arena: Allocator, status: u16, body: []const u8) Failure {
+        var failure = fromResponse(arena, status, body);
+        if (failure.message.len == 0 and body.len <= 64 * 1024 and std.unicode.utf8ValidateSlice(body)) failure.message = body;
+        return failure;
+    }
+
     /// Returns the failure if "text", an object in a stream, is an error
     /// envelope and not a response. With "ambiguous", responses can have a field
     /// of the same name, and only the name of a known status marks a failure.

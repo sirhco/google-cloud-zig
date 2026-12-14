@@ -939,9 +939,6 @@ pub const FeaturedContentRuleService = struct {
 };
 
 /// FeedsService contains procedures for managing Chronicle third-party feeds.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - ImportPushLogs
 pub const FeedsService = struct {
     transport: gax.Transport,
 
@@ -1044,6 +1041,15 @@ pub const FeedsService = struct {
     /// Like listLogTypeSchemas, but fetches every page as it is needed.
     pub fn listLogTypeSchemasPager(client: *FeedsService, request: _root.ListLogTypeSchemasRequest, options: gax.CallOptions) ListLogTypeSchemasPager {
         return .init(&client.transport, request, options);
+    }
+
+    /// Import logs coming from https push feeds.
+    /// All log entries must be valid UTF-8. A single invalid event will cause the
+    /// entire request to be rejected.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn importPushLogs(client: *FeedsService, request: _root.ImportPushLogsRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.import_push_logs, request, options);
     }
 
     /// Generates a new secret for https push feeds which do not support jwt
@@ -1201,6 +1207,15 @@ pub const FeedsService = struct {
                 .multiplier = 1.3,
                 .retryable = &.{.unavailable},
             },
+        };
+        pub const import_push_logs: gax.Method = .{
+            .name = "ImportPushLogs",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/instances/*/feeds/*}:importPushLogs", .body = .all },
+            },
+            .timeout = .fromMilliseconds(120000),
+            .raw_response = true,
         };
         pub const generate_secret: gax.Method = .{
             .name = "GenerateSecret",
@@ -6239,6 +6254,20 @@ pub const ListLogTypeSchemasResponse = struct {
     /// A token, which can be sent as `page_token` to retrieve the next page.
     /// If this field is omitted, there are no subsequent pages.
     next_page_token: []const u8 = "",
+};
+
+/// ImportPushLogsRequest request message.
+pub const ImportPushLogsRequest = struct {
+    /// Required. The parent, which owns this collection of logs.
+    /// Format:
+    /// projects/{project}/locations/{location}/instances/{instance}/feeds/{feed}
+    parent: []const u8 = "",
+    /// Required. The raw HTTP body is bound to this field.
+    /// All log entries must be valid UTF-8. A single invalid event will cause the
+    /// entire request to be rejected.
+    http_body: ?wkt.HttpBody = null,
+    /// Immutable. The secret for the feed.
+    secret: []const u8 = "",
 };
 
 /// Request message for UpdateFeed.

@@ -1746,9 +1746,6 @@ pub const ServingConfigService = struct {
 };
 
 /// Service for ingesting end user actions on the customer website.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - CollectUserEvent
 pub const UserEventService = struct {
     transport: gax.Transport,
 
@@ -1766,6 +1763,19 @@ pub const UserEventService = struct {
     /// Writes a single user event.
     pub fn writeUserEvent(client: *UserEventService, request: _root.WriteUserEventRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.UserEvent) {
         return client.transport.call(_root.UserEvent, methods.write_user_event, request, options);
+    }
+
+    /// Writes a single user event from the browser.
+    ///
+    /// For larger user event payload over 16 KB, the POST method should be used
+    /// instead, otherwise a 400 Bad Request error is returned.
+    ///
+    /// This method is used only by the Retail API JavaScript pixel and Google Tag
+    /// Manager. Users should not call this method directly.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn collectUserEvent(client: *UserEventService, request: _root.CollectUserEventRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.collect_user_event, request, options);
     }
 
     /// Deletes permanently all user events specified by the filter provided.
@@ -1842,6 +1852,23 @@ pub const UserEventService = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .unavailable, .deadline_exceeded },
             },
+        };
+        pub const collect_user_event: gax.Method = .{
+            .name = "CollectUserEvent",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v2/{parent=projects/*/locations/*/catalogs/*}/userEvents:collect" },
+                .{ .http_method = .POST, .path = "/v2/{parent=projects/*/locations/*/catalogs/*}/userEvents:collect", .body = .all },
+            },
+            .timeout = .fromMilliseconds(10000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(100),
+                .max_backoff = .fromMilliseconds(5000),
+                .multiplier = 1.3,
+                .retryable = &.{ .unavailable, .deadline_exceeded },
+            },
+            .raw_response = true,
         };
         pub const purge_user_events: gax.Method = .{
             .name = "PurgeUserEvents",
@@ -7838,6 +7865,39 @@ pub const WriteUserEventRequest = struct {
     /// Therefore, silent failures can occur even if the API returns success. In
     /// case of silent failures, error messages can be found in Stackdriver logs.
     write_async: bool = false,
+};
+
+/// Request message for CollectUserEvent method.
+pub const CollectUserEventRequest = struct {
+    /// The rule that can convert the raw_json to a user event. It is needed
+    /// only when the raw_json is set.
+    conversion_rule: ?_root.CollectUserEventRequest.ConversionRuleOneof = null,
+    /// Required. The parent catalog name, such as
+    /// `projects/1234/locations/global/catalogs/default_catalog`.
+    parent: []const u8 = "",
+    /// Required. URL encoded UserEvent proto with a length limit of 2,000,000
+    /// characters.
+    user_event: []const u8 = "",
+    /// The URL including cgi-parameters but excluding the hash fragment with a
+    /// length limit of 5,000 characters. This is often more useful than the
+    /// referer URL, because many browsers only send the domain for 3rd party
+    /// requests.
+    uri: []const u8 = "",
+    /// The event timestamp in milliseconds. This prevents browser caching of
+    /// otherwise identical get requests. The name is abbreviated to reduce the
+    /// payload bytes.
+    ets: i64 = 0,
+    /// An arbitrary serialized JSON string that contains necessary information
+    /// that can comprise a user event. When this field is specified, the
+    /// user_event field will be ignored. Note: line-delimited JSON is not
+    /// supported, a single JSON only.
+    raw_json: []const u8 = "",
+
+    pub const ConversionRuleOneof = union(enum) {
+        /// The prebuilt rule name that can convert a specific type of raw_json.
+        /// For example: "ga4_bq" rule for the GA4 user event schema.
+        prebuilt_rule: []const u8,
+    };
 };
 
 /// Request message for RejoinUserEvents method.

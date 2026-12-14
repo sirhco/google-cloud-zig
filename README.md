@@ -290,6 +290,52 @@ var patched = try client.objectsPatch(.{
 defer patched.deinit();
 ```
 
+## Send and receive raw content
+
+Some methods carry data in a format of their own, such as the FHIR resources and
+DICOM images of Cloud Healthcare. A request holds it in a `wkt.HttpBody`, with its
+type. This stores a patient:
+
+```zig
+const healthcare = @import("google_cloud_healthcare_v1");
+
+var client = try healthcare.CloudHealthcare.init(.{ .gpa = gpa, .io = io, .credentials = adc.credentials() });
+defer client.deinit();
+
+const store = "projects/my-project/locations/us-central1/datasets/my-dataset/fhirStores/my-store";
+var created = try client.projectsLocationsDatasetsFhirStoresFhirCreate(.{
+    .parent = store,
+    .type = "Patient",
+    .body = .{
+        .content_type = "application/fhir+json",
+        .data = "{\"resourceType\":\"Patient\",\"active\":true}",
+    },
+}, .{});
+defer created.deinit();
+std.debug.print("version {s}: {s}\n", .{ created.header("ETag") orelse "unknown", created.data });
+```
+
+- The response is a `gax.RawResponse`, with `data`, `content_type`, `http_status`
+  and `headers`.
+- A streaming method, such as `streamRawPredict` of Vertex AI, returns a
+  `gax.RawStream`. Its `next` gives the data as it arrives, in pieces that can
+  begin and end anywhere.
+- If the service describes an error in a format of its own, that text is the
+  `message` of the diagnostics.
+- Some methods need an `Accept` header, or take parameters that Google's
+  definitions do not list. Any call can have both:
+
+```zig
+var found = try client.projectsLocationsDatasetsDicomStoresSearchForStudies(.{
+    .parent = "projects/my-project/locations/us-central1/datasets/my-dataset/dicomStores/images",
+    .dicom_web_path = "studies",
+}, .{
+    .headers = &.{.{ .name = "Accept", .value = "application/dicom+json" }},
+    .query = &.{.{ .name = "limit", .value = "10" }},
+});
+defer found.deinit();
+```
+
 ## Free-form JSON
 
 Some fields hold any JSON object, such as the `metadata` of an Artifact Registry
@@ -334,8 +380,7 @@ by default; set `.retry` if you want them to.
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
 - Methods that are defined only for gRPC, such as those that stream requests, are
-  left out. So are methods that send or return data other than JSON. A client's documentation
-  lists any that are missing.
+  left out. A client's documentation lists any that are missing.
 - Except for Cloud Storage, uploads and downloads of content, such as the files in
   Artifact Registry, are not part of the published definitions, so the clients have
   no methods for them.
@@ -347,9 +392,8 @@ by default; set `.retry` if you want them to.
 - Nor do the operations of the APIs that come from discovery documents, such as
   Cloud Storage and Cloud Healthcare. Use the client's method for getting an
   operation, such as `operationsGet` or `projectsLocationsOperationsGet`.
-- The Cloud Healthcare client manages datasets and stores, but cannot read or write
-  FHIR resources or DICOM images: those methods use data other than plain JSON
-  messages.
+- Raw content is held in memory, and a response of more than 64 MiB is an error,
+  except in a stream.
 - Sign-in always asks for the `cloud-platform` scope. Some methods of Cloud
   Identity, such as those for devices, need another one and will be refused.
 - [`services.zon`](tools/generator/services.zon) names the few APIs that are

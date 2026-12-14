@@ -7,6 +7,7 @@ pub const Any = types.Any;
 pub const Duration = types.Duration;
 pub const Empty = types.Empty;
 pub const FieldMask = types.FieldMask;
+pub const HttpBody = types.HttpBody;
 pub const ListValue = types.ListValue;
 pub const Map = types.Map;
 pub const MapOf = types.MapOf;

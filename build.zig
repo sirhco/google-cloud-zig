@@ -138,7 +138,7 @@ pub fn build(b: *std.Build) !void {
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
     addTest(b, test_step, "storage_module", storage);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "external_account", "service_account", "transport", "operation", "stream", "aiplatform", "artifact_registry", "discovery", "pubsub", "scheduler", "secret_manager", "storage", "tasks", "workflows" }) |name| {
+    for ([_][]const u8{ "connect", "http", "token", "adc", "external_account", "service_account", "transport", "operation", "stream", "aiplatform", "artifact_registry", "discovery", "pubsub", "raw", "scheduler", "secret_manager", "storage", "tasks", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,

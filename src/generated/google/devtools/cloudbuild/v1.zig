@@ -18,12 +18,6 @@ const google_rpc = @import("google_rpc");
 ///
 /// A user can list previously-requested builds or get builds by their ID to
 /// determine the status of the build.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - ReceiveGitHubDotComWebhook
-/// - ReceiveRegionalWebhook
-/// - ReceiveWebhook
-/// - ReceiveTriggerWebhook
 pub const CloudBuild = struct {
     transport: gax.Transport,
 
@@ -250,6 +244,29 @@ pub const CloudBuild = struct {
     /// Continues an operation that runBuildTrigger started, from its name.
     pub fn runBuildTriggerOperation(client: *CloudBuild, name: []const u8) std.mem.Allocator.Error!RunBuildTriggerOperation {
         return .fromName(&client.transport, name);
+    }
+
+    /// ReceiveGitHubDotComWebhook is called when the API receives a github.com
+    /// webhook.
+    pub fn receiveGitHubDotComWebhook(client: *CloudBuild, request: _root.WebhookRequest, options: gax.CallOptions) gax.Error!void {
+        return client.transport.callEmpty(methods.receive_git_hub_dot_com_webhook, request, options);
+    }
+
+    /// ReceiveRegionalWebhook is called when the API receives a regional GitHub
+    /// webhook.
+    pub fn receiveRegionalWebhook(client: *CloudBuild, request: _root.RegionalWebhookRequest, options: gax.CallOptions) gax.Error!void {
+        return client.transport.callEmpty(methods.receive_regional_webhook, request, options);
+    }
+
+    /// ReceiveWebhook is called when the API receives a GitHub webhook.
+    pub fn receiveWebhook(client: *CloudBuild, request: _root.WebhookRequest, options: gax.CallOptions) gax.Error!void {
+        return client.transport.callEmpty(methods.receive_webhook, request, options);
+    }
+
+    /// ReceiveTriggerWebhook [Experimental] is called when the API receives a
+    /// webhook request targeted at a specific trigger.
+    pub fn receiveTriggerWebhook(client: *CloudBuild, request: _root.ReceiveTriggerWebhookRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ReceiveTriggerWebhookResponse) {
+        return client.transport.call(_root.ReceiveTriggerWebhookResponse, methods.receive_trigger_webhook, request, options);
     }
 
     /// Creates a new `BitbucketServerConfig`.
@@ -617,6 +634,39 @@ pub const CloudBuild = struct {
                 .{ .path = "/v1/{name=projects/*/locations/*/triggers/*}:run", .body = .all },
             },
             .timeout = .fromMilliseconds(600000),
+        };
+        pub const receive_git_hub_dot_com_webhook: gax.Method = .{
+            .name = "ReceiveGitHubDotComWebhook",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/githubDotComWebhook:receive", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const receive_regional_webhook: gax.Method = .{
+            .name = "ReceiveRegionalWebhook",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{location=locations/*}/regionalWebhook", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const receive_webhook: gax.Method = .{
+            .name = "ReceiveWebhook",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/webhook", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const receive_trigger_webhook: gax.Method = .{
+            .name = "ReceiveTriggerWebhook",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/projects/{project_id}/triggers/{trigger}:webhook", .body = .{ .field = "body" } },
+                .{ .path = "/v1/{name=projects/*/locations/*/triggers/*}:webhook", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
         };
         pub const create_bitbucket_server_config: gax.Method = .{
             .name = "CreateBitbucketServerConfig",
@@ -2858,6 +2908,46 @@ pub const BuildOptions = struct {
         _,
     };
 };
+
+/// RPC request object accepted by the ReceiveWebhook RPC method.
+pub const WebhookRequest = struct {
+    /// HTTP request body.
+    body: ?wkt.HttpBody = null,
+    /// For GitHub Enterprise webhooks, this key is used to associate the webhook
+    /// request with the GitHubEnterpriseConfig to use for validation.
+    webhook_key: []const u8 = "",
+};
+
+/// RPC request object accepted by the ReceiveRegionalWebhook RPC method.
+pub const RegionalWebhookRequest = struct {
+    /// Required. The location where the webhook should be sent.
+    location: []const u8 = "",
+    /// HTTP request body.
+    body: ?wkt.HttpBody = null,
+    /// For GitHub Enterprise webhooks, this key is used to associate the webhook
+    /// request with the GitHubEnterpriseConfig to use for validation.
+    webhook_key: []const u8 = "",
+};
+
+/// ReceiveTriggerWebhookRequest [Experimental] is the request object accepted by
+/// the ReceiveTriggerWebhook method.
+pub const ReceiveTriggerWebhookRequest = struct {
+    /// The name of the `ReceiveTriggerWebhook` to retrieve.
+    /// Format: `projects/{project}/locations/{location}/triggers/{trigger}`
+    name: []const u8 = "",
+    /// HTTP request body.
+    body: ?wkt.HttpBody = null,
+    /// Project in which the specified trigger lives
+    project_id: []const u8 = "",
+    /// Name of the trigger to run the payload against
+    trigger: []const u8 = "",
+    /// Secret token used for authorization if an OAuth token isn't provided.
+    secret: []const u8 = "",
+};
+
+/// ReceiveTriggerWebhookResponse [Experimental] is the response object for the
+/// ReceiveTriggerWebhook method.
+pub const ReceiveTriggerWebhookResponse = struct {};
 
 /// BitbucketServerConfig represents the configuration for a Bitbucket Server.
 pub const BitbucketServerConfig = struct {

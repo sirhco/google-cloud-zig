@@ -322,7 +322,9 @@ const Printer = struct {
         , .{ name, service.default_host, name, name });
         for (service.methods) |method| {
             if (p.m.omission(method) != null) continue;
-            if (method.server_streaming) {
+            if (model.isRaw(method.output)) {
+                try p.writeRaw(name, method);
+            } else if (method.server_streaming) {
                 try p.writeStream(name, method);
             } else if (model.isLongRunning(method)) {
                 try p.writeOperation(name, method);
@@ -345,7 +347,7 @@ const Printer = struct {
         var follows_text = service.comment.len > 0;
         for ([_]struct { model.Omission, []const u8 }{
             .{ .needs_grpc, "Left out, because they are defined only for gRPC:" },
-            .{ .raw_data, "Left out, because they send or return data that is not JSON:" },
+            .{ .raw_data, "Left out, because they send data that is not JSON in an unsupported way:" },
         }) |entry| {
             const reason, const heading = entry;
             var found = false;
@@ -373,6 +375,26 @@ const Printer = struct {
         try p.w.print(") {{\nreturn .start(&client.transport, methods.{f}, request, options);\n}}\n", .{
             std.zig.fmtId(try snake(p.m.arena, method.name)),
         });
+    }
+
+    /// Writes a method whose response is not JSON.
+    fn writeRaw(p: *Printer, service: []const u8, method: descriptor.Method) Error!void {
+        const constant = try snake(p.m.arena, method.name);
+        try p.w.writeByte('\n');
+        try p.writeComment(method.comment);
+        if (method.comment.len > 0) try p.w.writeAll("///\n");
+        try p.w.writeAll(if (method.server_streaming)
+            "/// Returns once the first data has arrived, or the stream has ended without\n/// any. next() gives the data as it arrives. The caller must deinit the stream.\n"
+        else
+            "/// Returns the response as it is, whatever its format.\n");
+        try p.w.print("pub fn {f}(client: *{s}, request: ", .{ std.zig.fmtId(try lowerFirst(p.m.arena, method.name)), service });
+        try p.writeTypeReference(method.input);
+        try p.w.writeAll(", options: gax.CallOptions) gax.Error!");
+        if (method.server_streaming) {
+            try p.w.print("gax.RawStream {{\nreturn .start(&client.transport, methods.{f}, request, options);\n}}\n", .{std.zig.fmtId(constant)});
+        } else {
+            try p.w.print("gax.RawResponse {{\nreturn client.transport.callRaw(methods.{f}, request, options);\n}}\n", .{std.zig.fmtId(constant)});
+        }
     }
 
     /// Writes a method that starts a long-running operation.
@@ -468,6 +490,7 @@ const Printer = struct {
             try p.w.writeAll(" },\n},\n");
         }
         if (method.is_discovery) try p.w.writeAll(".style = .discovery,\n");
+        if (model.isRaw(method.output)) try p.w.writeAll(".raw_response = true,\n");
         try p.w.writeAll("};\n");
     }
 
