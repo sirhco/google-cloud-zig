@@ -12,6 +12,7 @@ const gax = @import("google_cloud_gax");
 ///
 /// Left out, because they send or return data that is not JSON:
 /// - AnimalsDraw
+/// - AnimalsPaint
 pub const Zoo = struct {
     transport: gax.Transport,
 

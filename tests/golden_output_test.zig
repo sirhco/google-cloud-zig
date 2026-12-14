@@ -102,6 +102,7 @@ test "a discovery document's patterns, masks, empty types and free-form bodies" 
     try std.testing.expectEqual(gax.Error!void, @typeInfo(@TypeOf(zoo.Zoo.animalsRelease)).@"fn".return_type.?);
     try std.testing.expect(!@hasDecl(zoo, "Empty"));
 
-    // It returns data that is not JSON.
+    // They return or send data that is not JSON. Documents name the type in two ways.
     try std.testing.expect(!@hasDecl(zoo.Zoo, "animalsDraw"));
+    try std.testing.expect(!@hasDecl(zoo.Zoo, "animalsPaint"));
 }

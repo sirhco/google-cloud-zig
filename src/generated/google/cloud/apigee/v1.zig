@@ -13,6 +13,25 @@ const gax = @import("google_cloud_gax");
 /// proxy revisions, monitor APIs, configure environments, manage users, and
 /// more. Note: This product is available as a free trial for a time period of
 /// 60 days.
+///
+/// Left out, because they send or return data that is not JSON:
+/// - OrganizationsApisCreate
+/// - OrganizationsApisRevisionsGet
+/// - OrganizationsApisRevisionsUpdateApiProxyRevision
+/// - OrganizationsEnvironmentsKeystoresAliasesCreate
+/// - OrganizationsEnvironmentsKeystoresAliasesCsr
+/// - OrganizationsEnvironmentsKeystoresAliasesGetCertificate
+/// - OrganizationsEnvironmentsKeystoresAliasesUpdate
+/// - OrganizationsEnvironmentsQueriesGetResult
+/// - OrganizationsEnvironmentsResourcefilesCreate
+/// - OrganizationsEnvironmentsResourcefilesGet
+/// - OrganizationsEnvironmentsResourcefilesUpdate
+/// - OrganizationsEnvironmentsSecurityReportsGetResult
+/// - OrganizationsHostQueriesGetResult
+/// - OrganizationsHostSecurityReportsGetResult
+/// - OrganizationsSharedflowsCreate
+/// - OrganizationsSharedflowsRevisionsGet
+/// - OrganizationsSharedflowsRevisionsUpdateSharedFlowRevision
 pub const Apigee = struct {
     transport: gax.Transport,
 
@@ -362,25 +381,6 @@ pub const Apigee = struct {
         return client.transport.call(_root.GoogleCloudApigeeV1RatePlan, methods.organizations_apiproducts_rateplans_update, request, options);
     }
 
-    /// Creates an API proxy. The API proxy created will not be accessible at
-    /// runtime until it is deployed to an environment. Create a new API proxy by
-    /// setting the `name` query parameter to the name of the API proxy. Import an
-    /// API proxy configuration bundle stored in zip format on your local machine to
-    /// your organization by doing the following: * Set the `name` query parameter
-    /// to the name of the API proxy. * Set the `action` query parameter to
-    /// `import`. * Set the `Content-Type` header to `multipart/form-data`. * Pass
-    /// as a file the name of API proxy configuration bundle stored in zip format on
-    /// your local machine using the `file` form field. **Note**: To validate the
-    /// API proxy configuration bundle only without importing it, set the `action`
-    /// query parameter to `validate`. When importing an API proxy configuration
-    /// bundle, if the API proxy does not exist, it will be created. If the API
-    /// proxy exists, then a new revision is created. Invalid API proxy
-    /// configurations are rejected, and a list of validation errors is returned to
-    /// the client.
-    pub fn organizationsApisCreate(client: *Apigee, request: _root.OrganizationsApisCreateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ApiProxyRevision) {
-        return client.transport.call(_root.GoogleCloudApigeeV1ApiProxyRevision, methods.organizations_apis_create, request, options);
-    }
-
     /// Deletes an API proxy and all associated endpoints, policies, resources, and
     /// revisions. The API proxy must be undeployed before you can delete it.
     pub fn organizationsApisDelete(client: *Apigee, request: _root.OrganizationsApisDeleteRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ApiProxy) {
@@ -497,26 +497,6 @@ pub const Apigee = struct {
     /// before you can delete it.
     pub fn organizationsApisRevisionsDelete(client: *Apigee, request: _root.OrganizationsApisRevisionsDeleteRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ApiProxyRevision) {
         return client.transport.call(_root.GoogleCloudApigeeV1ApiProxyRevision, methods.organizations_apis_revisions_delete, request, options);
-    }
-
-    /// Gets an API proxy revision. To download the API proxy configuration bundle
-    /// for the specified revision as a zip file, set the `format` query parameter
-    /// to `bundle`. If you are using curl, specify `-o filename.zip` to save the
-    /// output to a file; otherwise, it displays to `stdout`. Then, develop the API
-    /// proxy configuration locally and upload the updated API proxy configuration
-    /// revision, as described in [updateApiProxyRevision](updateApiProxyRevision).
-    pub fn organizationsApisRevisionsGet(client: *Apigee, request: _root.OrganizationsApisRevisionsGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_apis_revisions_get, request, options);
-    }
-
-    /// Updates an existing API proxy revision by uploading the API proxy
-    /// configuration bundle as a zip file from your local machine. You can update
-    /// only API proxy revisions that have never been deployed. After deployment, an
-    /// API proxy revision becomes immutable, even if it is undeployed. Set the
-    /// `Content-Type` header to either `multipart/form-data` or
-    /// `application/octet-stream`.
-    pub fn organizationsApisRevisionsUpdateApiProxyRevision(client: *Apigee, request: _root.OrganizationsApisRevisionsUpdateApiProxyRevisionRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ApiProxyRevision) {
-        return client.transport.call(_root.GoogleCloudApigeeV1ApiProxyRevision, methods.organizations_apis_revisions_update_api_proxy_revision, request, options);
     }
 
     /// Lists all deployments of an API proxy revision.
@@ -1667,27 +1647,6 @@ pub const Apigee = struct {
         return client.transport.call(_root.GoogleCloudApigeeV1Keystore, methods.organizations_environments_keystores_get, request, options);
     }
 
-    /// Creates an alias from a key/certificate pair. The structure of the request
-    /// is controlled by the `format` query parameter: - `keycertfile` - Separate
-    /// PEM-encoded key and certificate files are uploaded. Set `Content-Type:
-    /// multipart/form-data` and include the `keyFile`, `certFile`, and `password`
-    /// (if keys are encrypted) fields in the request body. If uploading to a
-    /// truststore, omit `keyFile`. - `pkcs12` - A PKCS12 file is uploaded. Set
-    /// `Content-Type: multipart/form-data`, provide the file in the `file` field,
-    /// and include the `password` field if the file is encrypted in the request
-    /// body. - `selfsignedcert` - A new private key and certificate are generated.
-    /// Set `Content-Type: application/json` and include CertificateGenerationSpec
-    /// in the request body.
-    pub fn organizationsEnvironmentsKeystoresAliasesCreate(client: *Apigee, request: _root.OrganizationsEnvironmentsKeystoresAliasesCreateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1Alias) {
-        return client.transport.call(_root.GoogleCloudApigeeV1Alias, methods.organizations_environments_keystores_aliases_create, request, options);
-    }
-
-    /// Generates a PKCS #10 Certificate Signing Request for the private key in an
-    /// alias.
-    pub fn organizationsEnvironmentsKeystoresAliasesCsr(client: *Apigee, request: _root.OrganizationsEnvironmentsKeystoresAliasesCsrRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_environments_keystores_aliases_csr, request, options);
-    }
-
     /// Deletes an alias.
     pub fn organizationsEnvironmentsKeystoresAliasesDelete(client: *Apigee, request: _root.OrganizationsEnvironmentsKeystoresAliasesDeleteRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1Alias) {
         return client.transport.call(_root.GoogleCloudApigeeV1Alias, methods.organizations_environments_keystores_aliases_delete, request, options);
@@ -1696,17 +1655,6 @@ pub const Apigee = struct {
     /// Gets an alias.
     pub fn organizationsEnvironmentsKeystoresAliasesGet(client: *Apigee, request: _root.OrganizationsEnvironmentsKeystoresAliasesGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1Alias) {
         return client.transport.call(_root.GoogleCloudApigeeV1Alias, methods.organizations_environments_keystores_aliases_get, request, options);
-    }
-
-    /// Gets the certificate from an alias in PEM-encoded form.
-    pub fn organizationsEnvironmentsKeystoresAliasesGetCertificate(client: *Apigee, request: _root.OrganizationsEnvironmentsKeystoresAliasesGetCertificateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_environments_keystores_aliases_get_certificate, request, options);
-    }
-
-    /// Updates the certificate in an alias. The updated certificate must be in PEM-
-    /// or DER-encoded X.509 format.
-    pub fn organizationsEnvironmentsKeystoresAliasesUpdate(client: *Apigee, request: _root.OrganizationsEnvironmentsKeystoresAliasesUpdateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1Alias) {
-        return client.transport.call(_root.GoogleCloudApigeeV1Alias, methods.organizations_environments_keystores_aliases_update, request, options);
     }
 
     /// Creates a key value map in an environment.
@@ -1794,15 +1742,6 @@ pub const Apigee = struct {
     }
 
     /// After the query is completed, use this API to retrieve the results. If the
-    /// request succeeds, and there is a non-zero result set, the result is
-    /// downloaded to the client as a zipped JSON file. The name of the downloaded
-    /// file will be: OfflineQueryResult-.zip Example:
-    /// `OfflineQueryResult-9cfc0d85-0f30-46d6-ae6f-318d0cb961bd.zip`
-    pub fn organizationsEnvironmentsQueriesGetResult(client: *Apigee, request: _root.OrganizationsEnvironmentsQueriesGetResultRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_environments_queries_get_result, request, options);
-    }
-
-    /// After the query is completed, use this API to retrieve the results. If the
     /// request succeeds, and there is a non-zero result set, the result is sent to
     /// the client as a list of urls to JSON files.
     pub fn organizationsEnvironmentsQueriesGetResulturl(client: *Apigee, request: _root.OrganizationsEnvironmentsQueriesGetResulturlRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1GetAsyncQueryResultUrlResponse) {
@@ -1837,26 +1776,11 @@ pub const Apigee = struct {
         return client.transport.call(_root.GoogleCloudApigeeV1Reference, methods.organizations_environments_references_update, request, options);
     }
 
-    /// Creates a resource file. Specify the `Content-Type` as
-    /// `application/octet-stream` or `multipart/form-data`. For more information
-    /// about resource files, see [Resource
-    /// files](https://cloud.google.com/apigee/docs/api-platform/develop/resource-files).
-    pub fn organizationsEnvironmentsResourcefilesCreate(client: *Apigee, request: _root.OrganizationsEnvironmentsResourcefilesCreateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ResourceFile) {
-        return client.transport.call(_root.GoogleCloudApigeeV1ResourceFile, methods.organizations_environments_resourcefiles_create, request, options);
-    }
-
     /// Deletes a resource file. For more information about resource files, see
     /// [Resource
     /// files](https://cloud.google.com/apigee/docs/api-platform/develop/resource-files).
     pub fn organizationsEnvironmentsResourcefilesDelete(client: *Apigee, request: _root.OrganizationsEnvironmentsResourcefilesDeleteRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ResourceFile) {
         return client.transport.call(_root.GoogleCloudApigeeV1ResourceFile, methods.organizations_environments_resourcefiles_delete, request, options);
-    }
-
-    /// Gets the contents of a resource file. For more information about resource
-    /// files, see [Resource
-    /// files](https://cloud.google.com/apigee/docs/api-platform/develop/resource-files).
-    pub fn organizationsEnvironmentsResourcefilesGet(client: *Apigee, request: _root.OrganizationsEnvironmentsResourcefilesGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_environments_resourcefiles_get, request, options);
     }
 
     /// Lists all resource files, optionally filtering by type. For more information
@@ -1871,14 +1795,6 @@ pub const Apigee = struct {
     /// files](https://cloud.google.com/apigee/docs/api-platform/develop/resource-files).
     pub fn organizationsEnvironmentsResourcefilesListEnvironmentResources(client: *Apigee, request: _root.OrganizationsEnvironmentsResourcefilesListEnvironmentResourcesRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ListEnvironmentResourcesResponse) {
         return client.transport.call(_root.GoogleCloudApigeeV1ListEnvironmentResourcesResponse, methods.organizations_environments_resourcefiles_list_environment_resources, request, options);
-    }
-
-    /// Updates a resource file. Specify the `Content-Type` as
-    /// `application/octet-stream` or `multipart/form-data`. For more information
-    /// about resource files, see [Resource
-    /// files](https://cloud.google.com/apigee/docs/api-platform/develop/resource-files).
-    pub fn organizationsEnvironmentsResourcefilesUpdate(client: *Apigee, request: _root.OrganizationsEnvironmentsResourcefilesUpdateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1ResourceFile) {
-        return client.transport.call(_root.GoogleCloudApigeeV1ResourceFile, methods.organizations_environments_resourcefiles_update, request, options);
     }
 
     /// CreateSecurityAction creates a SecurityAction.
@@ -1973,15 +1889,6 @@ pub const Apigee = struct {
     /// to "completed"
     pub fn organizationsEnvironmentsSecurityReportsGet(client: *Apigee, request: _root.OrganizationsEnvironmentsSecurityReportsGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1SecurityReport) {
         return client.transport.call(_root.GoogleCloudApigeeV1SecurityReport, methods.organizations_environments_security_reports_get, request, options);
-    }
-
-    /// After the query is completed, use this API to retrieve the results as file.
-    /// If the request succeeds, and there is a non-zero result set, the result is
-    /// downloaded to the client as a zipped JSON file. The name of the downloaded
-    /// file will be: OfflineQueryResult-.zip Example:
-    /// `OfflineQueryResult-9cfc0d85-0f30-46d6-ae6f-318d0cb961bd.zip`
-    pub fn organizationsEnvironmentsSecurityReportsGetResult(client: *Apigee, request: _root.OrganizationsEnvironmentsSecurityReportsGetResultRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_environments_security_reports_get_result, request, options);
     }
 
     /// After the query is completed, use this API to view the query result when
@@ -2132,15 +2039,6 @@ pub const Apigee = struct {
         return client.transport.call(_root.GoogleCloudApigeeV1AsyncQuery, methods.organizations_host_queries_get, request, options);
     }
 
-    /// After the query is completed, use this API to retrieve the results. If the
-    /// request succeeds, and there is a non-zero result set, the result is
-    /// downloaded to the client as a zipped JSON file. The name of the downloaded
-    /// file will be: OfflineQueryResult-.zip Example:
-    /// `OfflineQueryResult-9cfc0d85-0f30-46d6-ae6f-318d0cb961bd.zip`
-    pub fn organizationsHostQueriesGetResult(client: *Apigee, request: _root.OrganizationsHostQueriesGetResultRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_host_queries_get_result, request, options);
-    }
-
     pub fn organizationsHostQueriesGetResultView(client: *Apigee, request: _root.OrganizationsHostQueriesGetResultViewRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1AsyncQueryResultView) {
         return client.transport.call(_root.GoogleCloudApigeeV1AsyncQueryResultView, methods.organizations_host_queries_get_result_view, request, options);
     }
@@ -2163,15 +2061,6 @@ pub const Apigee = struct {
     /// successfully, `state` is set to "completed"
     pub fn organizationsHostSecurityReportsGet(client: *Apigee, request: _root.OrganizationsHostSecurityReportsGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1SecurityReport) {
         return client.transport.call(_root.GoogleCloudApigeeV1SecurityReport, methods.organizations_host_security_reports_get, request, options);
-    }
-
-    /// After the query is completed, use this API to retrieve the results. If the
-    /// request succeeds, and there is a non-zero result set, the result is
-    /// downloaded to the client as a zipped JSON file. The name of the downloaded
-    /// file will be: OfflineQueryResult-.zip Example:
-    /// `OfflineQueryResult-9cfc0d85-0f30-46d6-ae6f-318d0cb961bd.zip`
-    pub fn organizationsHostSecurityReportsGetResult(client: *Apigee, request: _root.OrganizationsHostSecurityReportsGetResultRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_host_security_reports_get_result, request, options);
     }
 
     /// After the query is completed, use this API to view the query result when
@@ -2612,15 +2501,6 @@ pub const Apigee = struct {
         return client.transport.call(_root.GoogleCloudApigeeV1SecurityProfileV2, methods.organizations_security_profiles_v2_patch, request, options);
     }
 
-    /// Uploads a ZIP-formatted shared flow configuration bundle to an organization.
-    /// If the shared flow already exists, this creates a new revision of it. If the
-    /// shared flow does not exist, this creates it. Once imported, the shared flow
-    /// revision must be deployed before it can be accessed at runtime. The size
-    /// limit of a shared flow bundle is 15 MB.
-    pub fn organizationsSharedflowsCreate(client: *Apigee, request: _root.OrganizationsSharedflowsCreateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1SharedFlowRevision) {
-        return client.transport.call(_root.GoogleCloudApigeeV1SharedFlowRevision, methods.organizations_sharedflows_create, request, options);
-    }
-
     /// Deletes a shared flow and all it's revisions. The shared flow must be
     /// undeployed before you can delete it.
     pub fn organizationsSharedflowsDelete(client: *Apigee, request: _root.OrganizationsSharedflowsDeleteRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1SharedFlow) {
@@ -2654,26 +2534,6 @@ pub const Apigee = struct {
     /// You must undeploy the shared flow before deleting it.
     pub fn organizationsSharedflowsRevisionsDelete(client: *Apigee, request: _root.OrganizationsSharedflowsRevisionsDeleteRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1SharedFlowRevision) {
         return client.transport.call(_root.GoogleCloudApigeeV1SharedFlowRevision, methods.organizations_sharedflows_revisions_delete, request, options);
-    }
-
-    /// Gets a revision of a shared flow. To download the shared flow configuration
-    /// bundle for the specified revision as a zip file, set the `format` query
-    /// parameter to `bundle`. If you are using curl, specify `-o filename.zip` to
-    /// save the output to a file; otherwise, it displays to `stdout`. Then, develop
-    /// the shared flow configuration locally and upload the updated sharedFlow
-    /// configuration revision, as described in
-    /// [updateSharedFlowRevision](updateSharedFlowRevision).
-    pub fn organizationsSharedflowsRevisionsGet(client: *Apigee, request: _root.OrganizationsSharedflowsRevisionsGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleApiHttpBody) {
-        return client.transport.call(_root.GoogleApiHttpBody, methods.organizations_sharedflows_revisions_get, request, options);
-    }
-
-    /// Updates a shared flow revision. This operation is only allowed on revisions
-    /// which have never been deployed. After deployment a revision becomes
-    /// immutable, even if it becomes undeployed. The payload is a ZIP-formatted
-    /// shared flow. Content type must be either multipart/form-data or
-    /// application/octet-stream.
-    pub fn organizationsSharedflowsRevisionsUpdateSharedFlowRevision(client: *Apigee, request: _root.OrganizationsSharedflowsRevisionsUpdateSharedFlowRevisionRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudApigeeV1SharedFlowRevision) {
-        return client.transport.call(_root.GoogleCloudApigeeV1SharedFlowRevision, methods.organizations_sharedflows_revisions_update_shared_flow_revision, request, options);
     }
 
     /// Lists all deployments of a shared flow revision.
@@ -3333,15 +3193,6 @@ pub const Apigee = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
-        pub const organizations_apis_create: gax.Method = .{
-            .name = "OrganizationsApisCreate",
-            .http_method = .POST,
-            .bindings = &.{
-                .{ .path = "/v1/{parent=organizations/*}/apis", .body = .{ .field = "body" } },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
         pub const organizations_apis_delete: gax.Method = .{
             .name = "OrganizationsApisDelete",
             .http_method = .DELETE,
@@ -3540,31 +3391,6 @@ pub const Apigee = struct {
             .http_method = .DELETE,
             .bindings = &.{
                 .{ .path = "/v1/{name=organizations/*/apis/*/revisions/*}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
-        pub const organizations_apis_revisions_get: gax.Method = .{
-            .name = "OrganizationsApisRevisionsGet",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/apis/*/revisions/*}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
-        pub const organizations_apis_revisions_update_api_proxy_revision: gax.Method = .{
-            .name = "OrganizationsApisRevisionsUpdateApiProxyRevision",
-            .http_method = .POST,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/apis/*/revisions/*}", .body = .{ .field = "body" } },
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
@@ -5303,31 +5129,6 @@ pub const Apigee = struct {
             },
             .style = .discovery,
         };
-        pub const organizations_environments_keystores_aliases_create: gax.Method = .{
-            .name = "OrganizationsEnvironmentsKeystoresAliasesCreate",
-            .http_method = .POST,
-            .bindings = &.{
-                .{ .path = "/v1/{parent=organizations/*/environments/*/keystores/*}/aliases", .body = .{ .field = "body" } },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
-        pub const organizations_environments_keystores_aliases_csr: gax.Method = .{
-            .name = "OrganizationsEnvironmentsKeystoresAliasesCsr",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/environments/*/keystores/*/aliases/*}/csr" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
         pub const organizations_environments_keystores_aliases_delete: gax.Method = .{
             .name = "OrganizationsEnvironmentsKeystoresAliasesDelete",
             .http_method = .DELETE,
@@ -5351,31 +5152,6 @@ pub const Apigee = struct {
                 .multiplier = 2,
                 .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
             },
-            .style = .discovery,
-        };
-        pub const organizations_environments_keystores_aliases_get_certificate: gax.Method = .{
-            .name = "OrganizationsEnvironmentsKeystoresAliasesGetCertificate",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/environments/*/keystores/*/aliases/*}/certificate" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
-        pub const organizations_environments_keystores_aliases_update: gax.Method = .{
-            .name = "OrganizationsEnvironmentsKeystoresAliasesUpdate",
-            .http_method = .PUT,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/environments/*/keystores/*/aliases/*}", .body = .{ .field = "body" } },
-            },
-            .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
         pub const organizations_environments_keyvaluemaps_create: gax.Method = .{
@@ -5521,22 +5297,6 @@ pub const Apigee = struct {
             },
             .style = .discovery,
         };
-        pub const organizations_environments_queries_get_result: gax.Method = .{
-            .name = "OrganizationsEnvironmentsQueriesGetResult",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/environments/*/queries/*/result}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
         pub const organizations_environments_queries_get_resulturl: gax.Method = .{
             .name = "OrganizationsEnvironmentsQueriesGetResulturl",
             .http_method = .GET,
@@ -5612,15 +5372,6 @@ pub const Apigee = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
-        pub const organizations_environments_resourcefiles_create: gax.Method = .{
-            .name = "OrganizationsEnvironmentsResourcefilesCreate",
-            .http_method = .POST,
-            .bindings = &.{
-                .{ .path = "/v1/{parent=organizations/*/environments/*}/resourcefiles", .body = .{ .field = "body" } },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
         pub const organizations_environments_resourcefiles_delete: gax.Method = .{
             .name = "OrganizationsEnvironmentsResourcefilesDelete",
             .http_method = .DELETE,
@@ -5628,22 +5379,6 @@ pub const Apigee = struct {
                 .{ .path = "/v1/{parent=organizations/*/environments/*}/resourcefiles/{type}/{name}" },
             },
             .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
-        pub const organizations_environments_resourcefiles_get: gax.Method = .{
-            .name = "OrganizationsEnvironmentsResourcefilesGet",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{parent=organizations/*/environments/*}/resourcefiles/{type}/{name}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
             .style = .discovery,
         };
         pub const organizations_environments_resourcefiles_list: gax.Method = .{
@@ -5676,15 +5411,6 @@ pub const Apigee = struct {
                 .multiplier = 2,
                 .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
             },
-            .style = .discovery,
-        };
-        pub const organizations_environments_resourcefiles_update: gax.Method = .{
-            .name = "OrganizationsEnvironmentsResourcefilesUpdate",
-            .http_method = .PUT,
-            .bindings = &.{
-                .{ .path = "/v1/{parent=organizations/*/environments/*}/resourcefiles/{type}/{name}", .body = .{ .field = "body" } },
-            },
-            .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
         pub const organizations_environments_security_actions_create: gax.Method = .{
@@ -5828,22 +5554,6 @@ pub const Apigee = struct {
             .http_method = .GET,
             .bindings = &.{
                 .{ .path = "/v1/{name=organizations/*/environments/*/securityReports/*}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
-        pub const organizations_environments_security_reports_get_result: gax.Method = .{
-            .name = "OrganizationsEnvironmentsSecurityReportsGetResult",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/environments/*/securityReports/*/result}" },
             },
             .timeout = .fromMilliseconds(60000),
             .retry = .{
@@ -6098,22 +5808,6 @@ pub const Apigee = struct {
             },
             .style = .discovery,
         };
-        pub const organizations_host_queries_get_result: gax.Method = .{
-            .name = "OrganizationsHostQueriesGetResult",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/hostQueries/*/result}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
         pub const organizations_host_queries_get_result_view: gax.Method = .{
             .name = "OrganizationsHostQueriesGetResultView",
             .http_method = .GET,
@@ -6160,22 +5854,6 @@ pub const Apigee = struct {
             .http_method = .GET,
             .bindings = &.{
                 .{ .path = "/v1/{name=organizations/*/hostSecurityReports/*}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
-        pub const organizations_host_security_reports_get_result: gax.Method = .{
-            .name = "OrganizationsHostSecurityReportsGetResult",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/hostSecurityReports/*/result}" },
             },
             .timeout = .fromMilliseconds(60000),
             .retry = .{
@@ -6934,15 +6612,6 @@ pub const Apigee = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
-        pub const organizations_sharedflows_create: gax.Method = .{
-            .name = "OrganizationsSharedflowsCreate",
-            .http_method = .POST,
-            .bindings = &.{
-                .{ .path = "/v1/{parent=organizations/*}/sharedflows", .body = .{ .field = "body" } },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
         pub const organizations_sharedflows_delete: gax.Method = .{
             .name = "OrganizationsSharedflowsDelete",
             .http_method = .DELETE,
@@ -7014,31 +6683,6 @@ pub const Apigee = struct {
             .http_method = .DELETE,
             .bindings = &.{
                 .{ .path = "/v1/{name=organizations/*/sharedflows/*/revisions/*}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .style = .discovery,
-        };
-        pub const organizations_sharedflows_revisions_get: gax.Method = .{
-            .name = "OrganizationsSharedflowsRevisionsGet",
-            .http_method = .GET,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/sharedflows/*/revisions/*}" },
-            },
-            .timeout = .fromMilliseconds(60000),
-            .retry = .{
-                .max_attempts = 5,
-                .initial_backoff = .fromMilliseconds(1000),
-                .max_backoff = .fromMilliseconds(32000),
-                .multiplier = 2,
-                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
-            },
-            .style = .discovery,
-        };
-        pub const organizations_sharedflows_revisions_update_shared_flow_revision: gax.Method = .{
-            .name = "OrganizationsSharedflowsRevisionsUpdateSharedFlowRevision",
-            .http_method = .POST,
-            .bindings = &.{
-                .{ .path = "/v1/{name=organizations/*/sharedflows/*/revisions/*}", .body = .{ .field = "body" } },
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
@@ -7304,39 +6948,6 @@ pub const Apigee = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
-    };
-};
-
-/// Message that represents an arbitrary HTTP body. It should only be used for
-/// payload formats that can't be represented as JSON, such as raw binary or an
-/// HTML page. This message can be used both in streaming and non-streaming API
-/// methods in the request as well as the response. It can be used as a
-/// top-level request field, which is convenient if one wants to extract
-/// parameters from either the URL or HTTP template into the request fields and
-/// also want access to the raw HTTP body. Example: message GetResourceRequest {
-/// // A unique request id. string request_id = 1; // The raw HTTP body is bound
-/// to this field. google.api.HttpBody http_body = 2; } service ResourceService
-/// { rpc GetResource(GetResourceRequest) returns (google.api.HttpBody); rpc
-/// UpdateResource(google.api.HttpBody) returns (google.protobuf.Empty); }
-/// Example with streaming methods: service CaldavService { rpc
-/// GetCalendar(stream google.api.HttpBody) returns (stream
-/// google.api.HttpBody); rpc UpdateCalendar(stream google.api.HttpBody) returns
-/// (stream google.api.HttpBody); } Use of this type only changes how the
-/// request and response bodies are handled, all other features will continue to
-/// work unchanged.
-pub const GoogleApiHttpBody = struct {
-    /// The HTTP Content-Type header value specifying the content type of the body.
-    content_type: []const u8 = "",
-    /// The HTTP request/response body as raw binary.
-    data: []const u8 = "",
-    /// Application specific response metadata. Must be set in the first response
-    /// for streaming APIs.
-    extensions: []const wkt.Struct = &.{},
-
-    pub const proto_meta: wkt.Meta = .{
-        .bytes = &.{
-            "data",
-        },
     };
 };
 
@@ -14065,31 +13676,6 @@ pub const OrganizationsApiproductsRateplansUpdateRequest = struct {
     body: ?_root.GoogleCloudApigeeV1RatePlan = null,
 };
 
-pub const OrganizationsApisCreateRequest = struct {
-    /// Action to perform when importing an API proxy configuration bundle. Set this
-    /// parameter to one of the following values: * `import` to import the API proxy
-    /// configuration bundle. * `validate` to validate the API proxy configuration
-    /// bundle without importing it.
-    action: []const u8 = "",
-    /// Name of the API proxy. Restrict the characters used to: A-Za-z0-9._-
-    name: []const u8 = "",
-    /// Required. Required. Name of the organization in the following format:
-    /// `organizations/{org}` If the API Proxy resource has the `space` attribute
-    /// set, IAM permissions are checked against the Space resource path. To learn
-    /// more, read the [Apigee Spaces
-    /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
-    parent: []const u8 = "",
-    /// Optional. The ID of the space associated with this proxy. Any IAM policies
-    /// applied to the space will affect access to this proxy. Note that this field
-    /// is only respected when creating a new proxy. It has no effect when creating
-    /// a new revision for an existing proxy.
-    space: []const u8 = "",
-    /// Ignored. All uploads are validated regardless of the value of this field.
-    /// Maintained for compatibility with Apigee Edge API.
-    validate: ?bool = null,
-    body: ?_root.GoogleApiHttpBody = null,
-};
-
 pub const OrganizationsApisDeleteRequest = struct {
     /// Required. Required. Name of the API proxy in the following format:
     /// `organizations/{org}/apis/{api}` If the API Proxy resource has the `space`
@@ -14295,31 +13881,6 @@ pub const OrganizationsApisRevisionsDeleteRequest = struct {
     /// resource path. To learn more, read the [Apigee Spaces
     /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
     name: []const u8 = "",
-};
-
-pub const OrganizationsApisRevisionsGetRequest = struct {
-    /// Format used when downloading the API proxy configuration revision. Set to
-    /// `bundle` to download the API proxy configuration revision as a zip file.
-    format: []const u8 = "",
-    /// Required. Required. API proxy revision in the following format:
-    /// `organizations/{org}/apis/{api}/revisions/{rev}` If the API Proxy resource
-    /// has the `space` attribute set, IAM permissions are checked against the Space
-    /// resource path. To learn more, read the [Apigee Spaces
-    /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
-    name: []const u8 = "",
-};
-
-pub const OrganizationsApisRevisionsUpdateApiProxyRevisionRequest = struct {
-    /// Required. Required. API proxy revision to update in the following format:
-    /// `organizations/{org}/apis/{api}/revisions/{rev}` If the API Proxy resource
-    /// has the `space` attribute set, IAM permissions are checked against the Space
-    /// resource path. To learn more, read the [Apigee Spaces
-    /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
-    name: []const u8 = "",
-    /// Ignored. All uploads are validated regardless of the value of this field.
-    /// Maintained for compatibility with Apigee Edge API.
-    validate: ?bool = null,
-    body: ?_root.GoogleApiHttpBody = null,
 };
 
 pub const OrganizationsApisRevisionsDeploymentsListRequest = struct {
@@ -15698,46 +15259,6 @@ pub const OrganizationsEnvironmentsKeystoresGetRequest = struct {
     name: []const u8 = "",
 };
 
-pub const OrganizationsEnvironmentsKeystoresAliasesCreateRequest = struct {
-    /// DEPRECATED: For improved security, specify the password in the request body
-    /// instead of using the query parameter. To specify the password in the request
-    /// body, set `Content-type: multipart/form-data` part with name `password`.
-    /// Password for the private key file, if required.
-    password: []const u8 = "",
-    /// Alias for the key/certificate pair. Values must match the regular expression
-    /// `[\w\s-.]{1,255}`. This must be provided for all formats except
-    /// `selfsignedcert`; self-signed certs may specify the alias in either this
-    /// parameter or the JSON body.
-    alias: []const u8 = "",
-    /// Required. Format of the data. Valid values include: `selfsignedcert`,
-    /// `keycertfile`, or `pkcs12`
-    format: []const u8 = "",
-    /// Flag that specifies whether to ignore expiry validation. If set to `true`,
-    /// no expiry validation will be performed.
-    ignore_expiry_validation: ?bool = null,
-    /// Flag that specifies whether to ignore newline validation. If set to `true`,
-    /// no error is thrown when the file contains a certificate chain with no
-    /// newline between each certificate. Defaults to `false`.
-    ignore_newline_validation: ?bool = null,
-    /// Required. Required. Name of the keystore. Use the following format in your
-    /// request: `organizations/{org}/environments/{env}/keystores/{keystore}`.
-    parent: []const u8 = "",
-    body: ?_root.GoogleApiHttpBody = null,
-
-    pub const proto_meta: wkt.Meta = .{
-        .json_names = &.{
-            .{ .field = "password", .json = "_password" },
-        },
-    };
-};
-
-pub const OrganizationsEnvironmentsKeystoresAliasesCsrRequest = struct {
-    /// Required. Required. Name of the alias. Use the following format in your
-    /// request:
-    /// `organizations/{org}/environments/{env}/keystores/{keystore}/aliases/{alias}`.
-    name: []const u8 = "",
-};
-
 pub const OrganizationsEnvironmentsKeystoresAliasesDeleteRequest = struct {
     /// Required. Required. Name of the alias. Use the following format in your
     /// request:
@@ -15750,28 +15271,6 @@ pub const OrganizationsEnvironmentsKeystoresAliasesGetRequest = struct {
     /// request:
     /// `organizations/{org}/environments/{env}/keystores/{keystore}/aliases/{alias}`.
     name: []const u8 = "",
-};
-
-pub const OrganizationsEnvironmentsKeystoresAliasesGetCertificateRequest = struct {
-    /// Required. Required. Name of the alias. Use the following format in your
-    /// request:
-    /// `organizations/{org}/environments/{env}/keystores/{keystore}/aliases/{alias}`.
-    name: []const u8 = "",
-};
-
-pub const OrganizationsEnvironmentsKeystoresAliasesUpdateRequest = struct {
-    /// Required. Flag that specifies whether to ignore expiry validation. If set to
-    /// `true`, no expiry validation will be performed.
-    ignore_expiry_validation: ?bool = null,
-    /// Flag that specifies whether to ignore newline validation. If set to `true`,
-    /// no error is thrown when the file contains a certificate chain with no
-    /// newline between each certificate. Defaults to `false`.
-    ignore_newline_validation: ?bool = null,
-    /// Required. Required. Name of the alias. Use the following format in your
-    /// request:
-    /// `organizations/{org}/environments/{env}/keystores/{keystore}/aliases/{alias}`
-    name: []const u8 = "",
-    body: ?_root.GoogleApiHttpBody = null,
 };
 
 pub const OrganizationsEnvironmentsKeyvaluemapsCreateRequest = struct {
@@ -15956,12 +15455,6 @@ pub const OrganizationsEnvironmentsQueriesGetRequest = struct {
     name: []const u8 = "",
 };
 
-pub const OrganizationsEnvironmentsQueriesGetResultRequest = struct {
-    /// Required. Required. Name of the asynchronous query result to get. Must be of
-    /// the form `organizations/{org}/environments/{env}/queries/{queryId}/result`.
-    name: []const u8 = "",
-};
-
 pub const OrganizationsEnvironmentsQueriesGetResulturlRequest = struct {
     /// Required. Required. Name of the asynchronous query result to get. Must be of
     /// the form
@@ -16018,32 +15511,9 @@ pub const OrganizationsEnvironmentsReferencesUpdateRequest = struct {
     body: ?_root.GoogleCloudApigeeV1Reference = null,
 };
 
-pub const OrganizationsEnvironmentsResourcefilesCreateRequest = struct {
-    /// Required. Name of the resource file. Must match the regular expression:
-    /// [a-zA-Z0-9:/\\!@#$%^&{}\[\]()+\-=,.~'` ]{1,255}
-    name: []const u8 = "",
-    /// Required. Required. Name of the environment in which to create the resource
-    /// file in the following format: `organizations/{org}/environments/{env}`.
-    parent: []const u8 = "",
-    /// Required. Resource file type. {{ resource_file_type }}
-    type: []const u8 = "",
-    body: ?_root.GoogleApiHttpBody = null,
-};
-
 pub const OrganizationsEnvironmentsResourcefilesDeleteRequest = struct {
     /// Required. Required. ID of the resource file to delete. Must match the
     /// regular expression: [a-zA-Z0-9:/\\!@#$%^&{}\[\]()+\-=,.~'` ]{1,255}
-    name: []const u8 = "",
-    /// Required. Required. Name of the environment in the following format:
-    /// `organizations/{org}/environments/{env}`.
-    parent: []const u8 = "",
-    /// Required. Required. Resource file type. {{ resource_file_type }}
-    type: []const u8 = "",
-};
-
-pub const OrganizationsEnvironmentsResourcefilesGetRequest = struct {
-    /// Required. Required. ID of the resource file. Must match the regular
-    /// expression: [a-zA-Z0-9:/\\!@#$%^&{}\[\]()+\-=,.~'` ]{1,255}
     name: []const u8 = "",
     /// Required. Required. Name of the environment in the following format:
     /// `organizations/{org}/environments/{env}`.
@@ -16066,18 +15536,6 @@ pub const OrganizationsEnvironmentsResourcefilesListEnvironmentResourcesRequest 
     parent: []const u8 = "",
     /// Required. Optional. Type of resource files to list. {{ resource_file_type }}
     type: []const u8 = "",
-};
-
-pub const OrganizationsEnvironmentsResourcefilesUpdateRequest = struct {
-    /// Required. Required. ID of the resource file to update. Must match the
-    /// regular expression: [a-zA-Z0-9:/\\!@#$%^&{}\[\]()+\-=,.~'` ]{1,255}
-    name: []const u8 = "",
-    /// Required. Required. Name of the environment in the following format:
-    /// `organizations/{org}/environments/{env}`.
-    parent: []const u8 = "",
-    /// Required. Required. Resource file type. {{ resource_file_type }}
-    type: []const u8 = "",
-    body: ?_root.GoogleApiHttpBody = null,
 };
 
 pub const OrganizationsEnvironmentsSecurityActionsCreateRequest = struct {
@@ -16208,13 +15666,6 @@ pub const OrganizationsEnvironmentsSecurityReportsCreateRequest = struct {
 pub const OrganizationsEnvironmentsSecurityReportsGetRequest = struct {
     /// Required. Required. Name of the security report to get. Must be of the form
     /// `organizations/{org}/environments/{env}/securityReports/{reportId}`.
-    name: []const u8 = "",
-};
-
-pub const OrganizationsEnvironmentsSecurityReportsGetResultRequest = struct {
-    /// Required. Required. Name of the security report result to get. Must be of
-    /// the form
-    /// `organizations/{org}/environments/{env}/securityReports/{reportId}/result`.
     name: []const u8 = "",
 };
 
@@ -16453,12 +15904,6 @@ pub const OrganizationsHostQueriesGetRequest = struct {
     name: []const u8 = "",
 };
 
-pub const OrganizationsHostQueriesGetResultRequest = struct {
-    /// Required. Required. Name of the asynchronous query result to get. Must be of
-    /// the form `organizations/{org}/queries/{queryId}/result`.
-    name: []const u8 = "",
-};
-
 pub const OrganizationsHostQueriesGetResultViewRequest = struct {
     /// Required. Required. Name of the asynchronous query result view to get. Must
     /// be of the form `organizations/{org}/queries/{queryId}/resultView`.
@@ -16499,12 +15944,6 @@ pub const OrganizationsHostSecurityReportsCreateRequest = struct {
 pub const OrganizationsHostSecurityReportsGetRequest = struct {
     /// Required. Required. Name of the security report to get. Must be of the form
     /// `organizations/{org}/securityReports/{reportId}`.
-    name: []const u8 = "",
-};
-
-pub const OrganizationsHostSecurityReportsGetResultRequest = struct {
-    /// Required. Required. Name of the security report result to get. Must be of
-    /// the form `organizations/{org}/securityReports/{reportId}/result`.
     name: []const u8 = "",
 };
 
@@ -17221,26 +16660,6 @@ pub const OrganizationsSecurityProfilesV2PatchRequest = struct {
     body: ?_root.GoogleCloudApigeeV1SecurityProfileV2 = null,
 };
 
-pub const OrganizationsSharedflowsCreateRequest = struct {
-    /// Required. Must be set to either `import` or `validate`.
-    action: []const u8 = "",
-    /// Required. The name to give the shared flow
-    name: []const u8 = "",
-    /// Required. Required. The name of the parent organization under which to
-    /// create the shared flow. Must be of the form:
-    /// `organizations/{organization_id}` If the resource has the `space` attribute
-    /// set, IAM permissions are checked against the Space resource path. To learn
-    /// more, read the [Apigee Spaces
-    /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
-    parent: []const u8 = "",
-    /// Optional. The ID of the space to associated with this shared flow. Any IAM
-    /// policies applied to the space will affect access to this shared flow. Note
-    /// that this field is only respected when creating a new shared flow. It has no
-    /// effect when creating a new revision for an existing shared flow.
-    space: []const u8 = "",
-    body: ?_root.GoogleApiHttpBody = null,
-};
-
 pub const OrganizationsSharedflowsDeleteRequest = struct {
     /// Required. Required. shared flow name of the form:
     /// `organizations/{organization_id}/sharedflows/{shared_flow_id}` If the
@@ -17303,35 +16722,6 @@ pub const OrganizationsSharedflowsRevisionsDeleteRequest = struct {
     /// Spaces
     /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
     name: []const u8 = "",
-};
-
-pub const OrganizationsSharedflowsRevisionsGetRequest = struct {
-    /// Specify `bundle` to export the contents of the shared flow bundle.
-    /// Otherwise, the bundle metadata is returned.
-    format: []const u8 = "",
-    /// Required. Required. The name of the shared flow revision to get. Must be of
-    /// the form:
-    /// `organizations/{organization_id}/sharedflows/{shared_flow_id}/revisions/{revision_id}`
-    /// If the Shared Flow resource has the `space` attribute set, IAM permissions
-    /// are checked against the Space resource path. To learn more, read the [Apigee
-    /// Spaces
-    /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
-    name: []const u8 = "",
-};
-
-pub const OrganizationsSharedflowsRevisionsUpdateSharedFlowRevisionRequest = struct {
-    /// Required. Required. The name of the shared flow revision to update. Must be
-    /// of the form:
-    /// `organizations/{organization_id}/sharedflows/{shared_flow_id}/revisions/{revision_id}`
-    /// If the resource has the `space` attribute set, IAM permissions are checked
-    /// against the Space resource path. To learn more, read the [Apigee Spaces
-    /// Overview](https://cloud.google.com/apigee/docs/api-platform/system-administration/spaces/apigee-spaces-overview).
-    name: []const u8 = "",
-    /// Ignored. All uploads are validated regardless of the value of this field. It
-    /// is kept for compatibility with existing APIs. Must be `true` or `false` if
-    /// provided.
-    validate: ?bool = null,
-    body: ?_root.GoogleApiHttpBody = null,
 };
 
 pub const OrganizationsSharedflowsRevisionsDeploymentsListRequest = struct {
