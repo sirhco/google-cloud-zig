@@ -131,6 +131,12 @@ pub const Outcome = union(enum) {
     /// A local problem that no retry can fix.
     fatal: Error,
 
+    /// For raw data.
+    pub const unknown_end: Outcome = .{ .failure = .{
+        .code = .unavailable,
+        .message = "the connection closed, and the service had not said where the data ends",
+    } };
+
     pub fn fromError(err: auth.internal.http.Error) Outcome {
         return switch (err) {
             error.RequestFailed => .{ .failure = .{ .code = .unavailable, .message = "the connection failed" } },
@@ -247,7 +253,7 @@ fn Attempt(comptime Receiver: type) type {
             var request: auth.internal.http.Request = .{
                 .method = outgoing.bound.http_method,
                 .url = outgoing.url,
-                .headers = std.mem.concat(arena, std.http.Header, &.{ headers, outgoing.headers }) catch |err| return .{ .fatal = err },
+                .headers = headers_.merge(arena, headers, outgoing.headers) catch |err| return .{ .fatal = err },
                 .max_response_bytes = max_response_bytes,
             };
             if (outgoing.bound.raw) |raw| {
@@ -284,7 +290,11 @@ const RawBody = struct {
         const response = auth.internal.http.send(&t.http_client, arena, any) catch |err| return .fromError(err);
         const http_status: u16 = @backingInt(response.status);
         const body = response.body orelse return .{ .too_large = http_status };
-        if (response.status.class() == .success) return .{ .success = .{ .http_status = http_status, .body = body } };
+        if (response.status.class() == .success) {
+            // Nothing in the data would show that some is missing.
+            if (!response.is_complete) return .unknown_end;
+            return .{ .success = .{ .http_status = http_status, .body = body } };
+        }
         return .{ .failure = .fromRawResponse(arena, http_status, body) };
     }
 };

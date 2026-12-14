@@ -323,7 +323,7 @@ std.debug.print("version {s}: {s}\n", .{ created.header("ETag") orelse "unknown"
 - If the service describes an error in a format of its own, that text is the
   `message` of the diagnostics.
 - Some methods need an `Accept` header, or take parameters that Google's
-  definitions do not list. Any call can have both:
+  definitions do not list. Every method of a client accepts both:
 
 ```zig
 var found = try client.projectsLocationsDatasetsDicomStoresSearchForStudies(.{

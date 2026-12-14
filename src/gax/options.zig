@@ -49,8 +49,10 @@ pub const CallOptions = struct {
     retry: ?RetryPolicy = null,
     diagnostics: ?*errors.Diagnostics = null,
     /// More HTTP headers to send, such as "Accept" or "X-Goog-User-Project". Those
-    /// that the library sets itself, such as "Content-Type", are refused. wait()
-    /// of a long-running operation does not send them again.
+    /// that the library sets itself, such as "Content-Type", are refused. They
+    /// replace those that come with the credentials. wait() of a long-running
+    /// operation does not send them again. A pager or stream needs the memory
+    /// behind them for as long as it is used.
     headers: []const std.http.Header = &.{},
     /// More parameters for the URL, for services that accept some without
     /// documenting them in their definitions, such as searches in Cloud

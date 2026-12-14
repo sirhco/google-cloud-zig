@@ -233,6 +233,55 @@ test "a raw stream gives the data as it arrives" {
     try testing.expectEqualStrings("{\"type\":\"error\"}", diagnostics.message);
 }
 
+test "data of unknown length does not look complete when the connection closes" {
+    var script: Script = .{ .replies = &.{.{ .pieces = &.{"half"}, .framing = .close, .disconnect = true }} };
+    const server = try script.serve();
+    defer server.destroy();
+    var client = try clientOf(aiplatform.PredictionService, server);
+    defer client.deinit();
+    const body: wkt.HttpBody = .{ .content_type = "a/b" };
+    var diagnostics: gax.Diagnostics = .init(gpa);
+    defer diagnostics.deinit();
+    try testing.expectError(error.Unavailable, client.rawPredict(.{ .endpoint = model, .http_body = body }, .{ .diagnostics = &diagnostics }));
+    try testing.expectEqualStrings("the connection closed, and the service had not said where the data ends", diagnostics.message);
+    var stream = try client.streamRawPredict(.{ .endpoint = model, .http_body = body }, .{});
+    defer stream.deinit();
+    try testing.expectEqualStrings("half", (try stream.next()).?);
+    try testing.expectError(error.Unavailable, stream.next());
+}
+
+fn quotaHeaders(_: *anyopaque, arena: std.mem.Allocator, _: ?*auth.Diagnostics) auth.Error![]const std.http.Header {
+    return arena.dupe(std.http.Header, &.{
+        .{ .name = "authorization", .value = "Bearer t" },
+        .{ .name = "x-goog-user-project", .value = "from-credentials" },
+    });
+}
+
+test "a header of the call replaces the one from the credentials" {
+    var script: Script = .{ .replies = &.{.{}} };
+    const server = try script.serve();
+    defer server.destroy();
+    var client = try clientOf(healthcare.CloudHealthcare, server);
+    defer client.deinit();
+    var context: u8 = 0;
+    client.transport.credentials = .{ .context = &context, .vtable = &.{ .getHeaders = quotaHeaders } };
+    for ([_][]const std.http.Header{ &.{}, &.{.{ .name = "X-Goog-User-Project", .value = "mine" }} }) |headers| {
+        var dataset = try client.projectsLocationsDatasetsGet(.{ .name = "projects/p/locations/l/datasets/d" }, .{ .headers = headers });
+        dataset.deinit();
+    }
+    for ([_][]const u8{ "from-credentials", "mine" }, 0..) |expected, i| {
+        const sent = server.request(i);
+        try testing.expectEqualStrings("Bearer t", sent.header("authorization").?);
+        var count: usize = 0;
+        for (sent.headers) |header| {
+            if (!std.ascii.eqlIgnoreCase(header.name, "x-goog-user-project")) continue;
+            count += 1;
+            try testing.expectEqualStrings(expected, header.value);
+        }
+        try testing.expectEqual(1, count);
+    }
+}
+
 test "other fields beside raw data go into the address, and the reply may be JSON" {
     const cloudbuild = @import("google_devtools_cloudbuild_v1");
     var script: Script = .{ .replies = &.{.{}} };
