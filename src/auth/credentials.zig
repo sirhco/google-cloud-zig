@@ -18,6 +18,9 @@ pub const Error = error{
     Canceled,
 };
 
+/// Lets tokens be used with every Google Cloud API that their owner may use.
+pub const cloud_platform_scope = "https://www.googleapis.com/auth/cloud-platform";
+
 /// Receives a human-readable explanation when an auth operation fails.
 pub const Diagnostics = struct {
     buffer: [1024]u8 = undefined,

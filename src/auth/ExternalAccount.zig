@@ -15,7 +15,7 @@ const ExternalAccount = @This();
 
 pub const default_sts_url = "https://sts.googleapis.com/v1/token";
 pub const default_iam_url = "https://iamcredentials.googleapis.com";
-const scope = "https://www.googleapis.com/auth/cloud-platform";
+const scope = auth.cloud_platform_scope;
 const max_response_bytes = 1024 * 1024;
 
 arena: std.heap.ArenaAllocator,
