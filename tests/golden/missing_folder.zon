@@ -1,0 +1,5 @@
+.{
+    .apis = .{
+        .{ .dir = "no_such_folder" },
+    },
+}

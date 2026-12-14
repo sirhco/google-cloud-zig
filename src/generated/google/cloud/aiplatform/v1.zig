@@ -2,15 +2,15 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
-//   google/cloud/aiplatform/v1/openapi.proto
-//   google/cloud/aiplatform/v1/tool.proto
-//   google/cloud/aiplatform/v1/io.proto
-//   google/cloud/aiplatform/v1/vertex_rag_data.proto
 //   google/cloud/aiplatform/v1/content.proto
 //   google/cloud/aiplatform/v1/explanation.proto
+//   google/cloud/aiplatform/v1/io.proto
+//   google/cloud/aiplatform/v1/openapi.proto
+//   google/cloud/aiplatform/v1/prediction_service.proto
+//   google/cloud/aiplatform/v1/tool.proto
 //   google/cloud/aiplatform/v1/types.proto
 //   google/cloud/aiplatform/v1/usage_metadata.proto
-//   google/cloud/aiplatform/v1/prediction_service.proto
+//   google/cloud/aiplatform/v1/vertex_rag_data.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
@@ -175,764 +175,6 @@ pub const PredictionService = struct {
             },
             .timeout = .fromMilliseconds(60000),
         };
-    };
-};
-
-/// Schema is used to define the format of input/output data. Represents a select
-/// subset of an [OpenAPI 3.0 schema
-/// object](https://spec.openapis.org/oas/v3.0.3#schema-object). More fields may
-/// be added in the future as needed.
-pub const Schema = struct {
-    /// Optional. The type of the data.
-    type: _root.Type = .type_unspecified,
-    /// Optional. The format of the data.
-    /// Supported formats:
-    ///  for NUMBER type: "float", "double"
-    ///  for INTEGER type: "int32", "int64"
-    ///  for STRING type: "email", "byte", etc
-    format: []const u8 = "",
-    /// Optional. The title of the Schema.
-    title: []const u8 = "",
-    /// Optional. The description of the data.
-    description: []const u8 = "",
-    /// Optional. Indicates if the value may be null.
-    nullable: bool = false,
-    /// Optional. Default value of the data.
-    default: ?wkt.Value = null,
-    /// Optional. SCHEMA FIELDS FOR TYPE ARRAY
-    /// Schema of the elements of Type.ARRAY.
-    items: ?*const _root.Schema = null,
-    /// Optional. Minimum number of the elements for Type.ARRAY.
-    min_items: i64 = 0,
-    /// Optional. Maximum number of the elements for Type.ARRAY.
-    max_items: i64 = 0,
-    /// Optional. Possible values of the element of primitive type with enum
-    /// format. Examples:
-    /// 1. We can define direction as :
-    /// {type:STRING, format:enum, enum:["EAST", NORTH", "SOUTH", "WEST"]}
-    /// 2. We can define apartment number as :
-    /// {type:INTEGER, format:enum, enum:["101", "201", "301"]}
-    @"enum": []const []const u8 = &.{},
-    /// Optional. SCHEMA FIELDS FOR TYPE OBJECT
-    /// Properties of Type.OBJECT.
-    properties: wkt.Map(_root.Schema) = .{},
-    /// Optional. The order of the properties.
-    /// Not a standard field in open api spec. Only used to support the order of
-    /// the properties.
-    property_ordering: []const []const u8 = &.{},
-    /// Optional. Required properties of Type.OBJECT.
-    required: []const []const u8 = &.{},
-    /// Optional. Minimum number of the properties for Type.OBJECT.
-    min_properties: i64 = 0,
-    /// Optional. Maximum number of the properties for Type.OBJECT.
-    max_properties: i64 = 0,
-    /// Optional. SCHEMA FIELDS FOR TYPE INTEGER and NUMBER
-    /// Minimum value of the Type.INTEGER and Type.NUMBER
-    minimum: f64 = 0,
-    /// Optional. Maximum value of the Type.INTEGER and Type.NUMBER
-    maximum: f64 = 0,
-    /// Optional. SCHEMA FIELDS FOR TYPE STRING
-    /// Minimum length of the Type.STRING
-    min_length: i64 = 0,
-    /// Optional. Maximum length of the Type.STRING
-    max_length: i64 = 0,
-    /// Optional. Pattern of the Type.STRING to restrict a string to a regular
-    /// expression.
-    pattern: []const u8 = "",
-    /// Optional. Example of the object. Will only populated when the object is the
-    /// root.
-    example: ?wkt.Value = null,
-    /// Optional. The value should be validated against any (one or more) of the
-    /// subschemas in the list.
-    any_of: []const _root.Schema = &.{},
-    /// Optional. Can either be a boolean or an object; controls the presence of
-    /// additional properties.
-    additional_properties: ?wkt.Value = null,
-    /// Optional. Allows indirect references between schema nodes. The value should
-    /// be a valid reference to a child of the root `defs`.
-    ///
-    /// For example, the following schema defines a reference to a schema node
-    /// named "Pet":
-    ///
-    /// type: object
-    /// properties:
-    ///   pet:
-    ///     ref: #/defs/Pet
-    /// defs:
-    ///   Pet:
-    ///     type: object
-    ///     properties:
-    ///       name:
-    ///         type: string
-    ///
-    /// The value of the "pet" property is a reference to the schema node
-    /// named "Pet".
-    /// See details in
-    /// https://json-schema.org/understanding-json-schema/structuring
-    ref: []const u8 = "",
-    /// Optional. A map of definitions for use by `ref`
-    /// Only allowed at the root of the schema.
-    defs: wkt.Map(_root.Schema) = .{},
-};
-
-/// Type contains the list of OpenAPI data types as defined by
-/// https://swagger.io/docs/specification/data-models/data-types/
-pub const Type = enum(i32) {
-    /// Not specified, should not be used.
-    type_unspecified = 0,
-    /// OpenAPI string type
-    string = 1,
-    /// OpenAPI number type
-    number = 2,
-    /// OpenAPI integer type
-    integer = 3,
-    /// OpenAPI boolean type
-    boolean = 4,
-    /// OpenAPI array type
-    array = 5,
-    /// OpenAPI object type
-    object = 6,
-    _,
-};
-
-/// Tool details that the model may use to generate response.
-///
-/// A `Tool` is a piece of code that enables the system to interact with
-/// external systems to perform an action, or set of actions, outside of
-/// knowledge and scope of the model. A Tool object should contain exactly
-/// one type of Tool (e.g FunctionDeclaration, Retrieval or
-/// GoogleSearchRetrieval).
-pub const Tool = struct {
-    /// Optional. Function tool type.
-    /// One or more function declarations to be passed to the model along with the
-    /// current user query. Model may decide to call a subset of these functions
-    /// by populating [FunctionCall][google.cloud.aiplatform.v1.Part.function_call]
-    /// in the response. User should provide a
-    /// [FunctionResponse][google.cloud.aiplatform.v1.Part.function_response] for
-    /// each function call in the next turn. Based on the function responses, Model
-    /// will generate the final response back to the user. Maximum 128 function
-    /// declarations can be provided.
-    function_declarations: []const _root.FunctionDeclaration = &.{},
-    /// Optional. Retrieval tool type.
-    /// System will always execute the provided retrieval tool(s) to get external
-    /// knowledge to answer the prompt. Retrieval results are presented to the
-    /// model for generation.
-    retrieval: ?_root.Retrieval = null,
-    /// Optional. GoogleSearch tool type.
-    /// Tool to support Google Search in Model. Powered by Google.
-    google_search: ?_root.Tool.GoogleSearch = null,
-    /// Optional. GoogleSearchRetrieval tool type.
-    /// Specialized retrieval tool that is powered by Google search.
-    google_search_retrieval: ?_root.GoogleSearchRetrieval = null,
-    /// Optional. GoogleMaps tool type.
-    /// Tool to support Google Maps in Model.
-    google_maps: ?_root.GoogleMaps = null,
-    /// Optional. Tool to support searching public web data, powered by Vertex AI
-    /// Search and Sec4 compliance.
-    enterprise_web_search: ?_root.EnterpriseWebSearch = null,
-    /// Optional. If specified, Vertex AI will use Parallel.ai to search for
-    /// information to answer user queries. The search results will be grounded on
-    /// Parallel.ai and presented to the model for response generation
-    parallel_ai_search: ?_root.Tool.ParallelAiSearch = null,
-    /// Optional. Uses Exa.ai to search for information to
-    /// answer user queries. The search results will be grounded on Exa.ai
-    /// and presented to the model for response generation
-    exa_ai_search: ?_root.Tool.ExaAiSearch = null,
-    /// Optional. CodeExecution tool type.
-    /// Enables the model to execute code as part of generation.
-    code_execution: ?_root.Tool.CodeExecution = null,
-    /// Optional. Tool to support URL context retrieval.
-    url_context: ?_root.UrlContext = null,
-    /// Optional. Tool to support the model interacting directly with the computer.
-    /// If enabled, it automatically populates computer-use specific Function
-    /// Declarations.
-    computer_use: ?_root.Tool.ComputerUse = null,
-    /// GoogleSearch tool type.
-    /// Tool to support Google Search in Model. Powered by Google.
-    pub const GoogleSearch = struct {
-        /// Optional. List of domains to be excluded from the search results.
-        /// The default limit is 2000 domains.
-        /// Example: ["amazon.com", "facebook.com"].
-        exclude_domains: []const []const u8 = &.{},
-        /// Optional. Sites with confidence level chosen & above this value will be
-        /// blocked from the search results.
-        blocking_confidence: ?_root.Tool.PhishBlockThreshold = null,
-    };
-
-    /// ParallelAiSearch tool type.
-    /// A tool that uses the Parallel.ai search engine for grounding.
-    pub const ParallelAiSearch = struct {
-        /// Optional. The API key for ParallelAiSearch.
-        /// If an API key is not provided, the system will attempt to verify access
-        /// by checking for an active Parallel.ai subscription through the Google
-        /// Cloud Marketplace.
-        /// See https://docs.parallel.ai/search/search-quickstart for more details.
-        api_key: []const u8 = "",
-        /// Optional. Instructs Vertex Grounding to use Parallel's Zero Data
-        /// Retention Marketplace product. If this value is "false" or omitted, the
-        /// Parallel Web Search for Grounding standard subscription will be used. If
-        /// this value is "true", the Parallel Web Search for Grounding - ZDR
-        /// subscription will be used.
-        enable_zero_data_retention: bool = false,
-        /// Optional. Custom configs for ParallelAiSearch.
-        /// This field can be used to pass any parameter from the Parallel.ai
-        /// Search API.
-        /// See the Parallel.ai documentation for the full list of available
-        /// parameters and their usage:
-        /// https://docs.parallel.ai/api-reference/search-beta/search
-        /// Currently only `source_policy`, `excerpts`, `max_results`, `mode`,
-        /// `fetch_policy` can be set via this field. For example:
-        /// {
-        ///   "source_policy": {
-        ///     "include_domains": ["google.com", "wikipedia.org"],
-        ///     "exclude_domains": ["example.com"]
-        ///   },
-        ///   "fetch_policy": {
-        ///     "max_age_seconds": 3600
-        ///   }
-        /// }
-        custom_configs: ?wkt.Struct = null,
-    };
-
-    /// ExaAiSearch tool type.
-    /// A tool that uses the Exa.ai search engine for grounding.
-    pub const ExaAiSearch = struct {
-        /// Required. The API key for ExaAiSearch.
-        api_key: []const u8 = "",
-        /// Optional. This field can be used to pass any parameter from the Exa.ai
-        /// Search API.
-        custom_configs: ?wkt.Struct = null,
-    };
-
-    /// Tool that executes code generated by the model, and automatically returns
-    /// the result to the model.
-    ///
-    /// See also [ExecutableCode]and [CodeExecutionResult] which are input and
-    /// output to this tool.
-    pub const CodeExecution = struct {};
-
-    /// Tool to support computer use.
-    pub const ComputerUse = struct {
-        /// Required. The environment being operated.
-        environment: _root.Tool.ComputerUse.Environment = .environment_unspecified,
-        /// Optional. By default, [predefined
-        /// functions](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use#supported-actions)
-        /// are included in the final model call. Some of them can be explicitly
-        /// excluded from being automatically included. This can serve two purposes:
-        /// 1. Using a more restricted / different action space.
-        /// 2. Improving the definitions / instructions of predefined functions.
-        excluded_predefined_functions: []const []const u8 = &.{},
-        /// Represents the environment being operated, such as a web browser.
-        pub const Environment = enum(i32) {
-            /// Defaults to browser.
-            environment_unspecified = 0,
-            /// Operates in a web browser.
-            environment_browser = 1,
-            _,
-        };
-    };
-
-    /// These are available confidence level user can set to block malicious urls
-    /// with chosen confidence and above. For understanding different confidence of
-    /// webrisk, please refer to
-    /// https://cloud.google.com/web-risk/docs/reference/rpc/google.cloud.webrisk.v1eap1#confidencelevel
-    pub const PhishBlockThreshold = enum(i32) {
-        /// Defaults to unspecified.
-        phish_block_threshold_unspecified = 0,
-        /// Blocks Low and above confidence URL that is risky.
-        block_low_and_above = 30,
-        /// Blocks Medium and above confidence URL that is risky.
-        block_medium_and_above = 40,
-        /// Blocks High and above confidence URL that is risky.
-        block_high_and_above = 50,
-        /// Blocks Higher and above confidence URL that is risky.
-        block_higher_and_above = 55,
-        /// Blocks Very high and above confidence URL that is risky.
-        block_very_high_and_above = 60,
-        /// Blocks Extremely high confidence URL that is risky.
-        block_only_extremely_high = 100,
-        _,
-    };
-};
-
-/// Tool to support URL context.
-pub const UrlContext = struct {};
-
-/// Structured representation of a function declaration as defined by the
-/// [OpenAPI 3.0 specification](https://spec.openapis.org/oas/v3.0.3). Included
-/// in this declaration are the function name, description, parameters and
-/// response type. This FunctionDeclaration is a representation of a block of
-/// code that can be used as a `Tool` by the model and executed by the client.
-pub const FunctionDeclaration = struct {
-    /// Required. The name of the function to call.
-    /// Must start with a letter or an underscore.
-    /// Must be a-z, A-Z, 0-9, or contain underscores, dots and dashes, with a
-    /// maximum length of 64.
-    name: []const u8 = "",
-    /// Optional. Description and purpose of the function.
-    /// Model uses it to decide how and whether to call the function.
-    description: []const u8 = "",
-    /// Optional. Describes the parameters to this function in JSON Schema Object
-    /// format. Reflects the Open API 3.03 Parameter Object. string Key: the name
-    /// of the parameter. Parameter names are case sensitive. Schema Value: the
-    /// Schema defining the type used for the parameter. For function with no
-    /// parameters, this can be left unset. Parameter names must start with a
-    /// letter or an underscore and must only contain chars a-z, A-Z, 0-9, or
-    /// underscores with a maximum length of 64. Example with 1 required and 1
-    /// optional parameter: type: OBJECT properties:
-    ///  param1:
-    ///    type: STRING
-    ///  param2:
-    ///    type: INTEGER
-    /// required:
-    ///  - param1
-    parameters: ?_root.Schema = null,
-    /// Optional. Describes the parameters to the function in JSON Schema format.
-    /// The schema must describe an object where the properties are the parameters
-    /// to the function. For example:
-    ///
-    /// ```
-    /// {
-    ///   "type": "object",
-    ///   "properties": {
-    ///     "name": { "type": "string" },
-    ///     "age": { "type": "integer" }
-    ///   },
-    ///   "additionalProperties": false,
-    ///   "required": ["name", "age"],
-    ///   "propertyOrdering": ["name", "age"]
-    /// }
-    /// ```
-    ///
-    /// This field is mutually exclusive with `parameters`.
-    parameters_json_schema: ?wkt.Value = null,
-    /// Optional. Describes the output from this function in JSON Schema format.
-    /// Reflects the Open API 3.03 Response Object. The Schema defines the type
-    /// used for the response value of the function.
-    response: ?_root.Schema = null,
-    /// Optional. Describes the output from this function in JSON Schema format.
-    /// The value specified by the schema is the response value of the function.
-    ///
-    /// This field is mutually exclusive with `response`.
-    response_json_schema: ?wkt.Value = null,
-};
-
-/// A predicted [FunctionCall] returned from the model that contains a string
-/// representing the [FunctionDeclaration.name] and a structured JSON object
-/// containing the parameters and their values.
-pub const FunctionCall = struct {
-    /// Optional. The name of the function to call.
-    /// Matches [FunctionDeclaration.name].
-    name: []const u8 = "",
-    /// Optional. The function parameters and values in JSON object format.
-    /// See [FunctionDeclaration.parameters] for parameter details.
-    args: ?wkt.Struct = null,
-    /// Optional. The partial argument value of the function call.
-    /// If provided, represents the arguments/fields that are streamed
-    /// incrementally.
-    partial_args: []const _root.PartialArg = &.{},
-    /// Optional. Whether this is the last part of the FunctionCall.
-    /// If true, another partial message for the current FunctionCall is expected
-    /// to follow.
-    will_continue: bool = false,
-};
-
-/// Partial argument value of the function call.
-pub const PartialArg = struct {
-    /// The delta of field value being streamed.
-    delta: ?DeltaOneof = null,
-    /// Required. A JSON Path (RFC 9535) to the argument being streamed.
-    /// https://datatracker.ietf.org/doc/html/rfc9535. e.g. "$.foo.bar[0].data".
-    json_path: []const u8 = "",
-    /// Optional. Whether this is not the last part of the same json_path.
-    /// If true, another PartialArg message for the current json_path is expected
-    /// to follow.
-    will_continue: bool = false,
-
-    pub const DeltaOneof = union(enum) {
-        /// Optional. Represents a null value.
-        null_value: wkt.NullValue,
-        /// Optional. Represents a double value.
-        number_value: f64,
-        /// Optional. Represents a string value.
-        string_value: []const u8,
-        /// Optional. Represents a boolean value.
-        bool_value: bool,
-    };
-};
-
-/// A datatype containing media that is part of a `FunctionResponse` message.
-///
-/// A `FunctionResponsePart` consists of data which has an associated datatype. A
-/// `FunctionResponsePart` can only contain one of the accepted types in
-/// `FunctionResponsePart.data`.
-///
-/// A `FunctionResponsePart` must have a fixed IANA MIME type identifying the
-/// type and subtype of the media if the `inline_data` field is filled with raw
-/// bytes.
-pub const FunctionResponsePart = struct {
-    /// The data of the function response part.
-    data: ?DataOneof = null,
-
-    pub const DataOneof = union(enum) {
-        /// Inline media bytes.
-        inline_data: _root.FunctionResponseBlob,
-        /// URI based data.
-        file_data: _root.FunctionResponseFileData,
-    };
-};
-
-/// Raw media bytes for function response.
-///
-/// Text should not be sent as raw bytes, use the 'text' field.
-pub const FunctionResponseBlob = struct {
-    /// Required. The IANA standard MIME type of the source data.
-    mime_type: []const u8 = "",
-    /// Required. Raw bytes.
-    data: []const u8 = "",
-    /// Optional. Display name of the blob.
-    ///
-    /// Used to provide a label or filename to distinguish blobs.
-    ///
-    /// This field is only returned in PromptMessage for prompt management.
-    /// It is currently used in the Gemini GenerateContent calls only when server
-    /// side tools (code_execution, google_search, and url_context) are enabled.
-    display_name: []const u8 = "",
-
-    pub const proto_meta: wkt.Meta = .{
-        .bytes = &.{
-            "data",
-        },
-    };
-};
-
-/// URI based data for function response.
-pub const FunctionResponseFileData = struct {
-    /// Required. The IANA standard MIME type of the source data.
-    mime_type: []const u8 = "",
-    /// Required. URI.
-    file_uri: []const u8 = "",
-    /// Optional. Display name of the file data.
-    ///
-    /// Used to provide a label or filename to distinguish file datas.
-    ///
-    /// This field is only returned in PromptMessage for prompt management.
-    /// It is currently used in the Gemini GenerateContent calls only when server
-    /// side tools (code_execution, google_search, and url_context) are enabled.
-    display_name: []const u8 = "",
-};
-
-/// The result output from a [FunctionCall] that contains a string representing
-/// the [FunctionDeclaration.name] and a structured JSON object containing any
-/// output from the function is used as context to the model. This should contain
-/// the result of a [FunctionCall] made based on model prediction.
-pub const FunctionResponse = struct {
-    /// Required. The name of the function to call.
-    /// Matches [FunctionDeclaration.name] and [FunctionCall.name].
-    name: []const u8 = "",
-    /// Required. The function response in JSON object format.
-    /// Use "output" key to specify function output and "error" key to specify
-    /// error details (if any). If "output" and "error" keys are not specified,
-    /// then whole "response" is treated as function output.
-    response: ?wkt.Struct = null,
-    /// Optional. Ordered `Parts` that constitute a function response. Parts may
-    /// have different IANA MIME types.
-    parts: []const _root.FunctionResponsePart = &.{},
-};
-
-/// Code generated by the model that is meant to be executed, and the result
-/// returned to the model.
-///
-/// Generated when using the [FunctionDeclaration] tool and
-/// [FunctionCallingConfig] mode is set to [Mode.CODE].
-pub const ExecutableCode = struct {
-    /// Required. Programming language of the `code`.
-    language: _root.ExecutableCode.Language = .language_unspecified,
-    /// Required. The code to be executed.
-    code: []const u8 = "",
-    /// Supported programming languages for the generated code.
-    pub const Language = enum(i32) {
-        /// Unspecified language. This value should not be used.
-        language_unspecified = 0,
-        /// Python >= 3.10, with numpy and simpy available.
-        python = 1,
-        _,
-    };
-};
-
-/// Result of executing the [ExecutableCode].
-///
-/// Always follows a `part` containing the [ExecutableCode].
-pub const CodeExecutionResult = struct {
-    /// Required. Outcome of the code execution.
-    outcome: _root.CodeExecutionResult.Outcome = .outcome_unspecified,
-    /// Optional. Contains stdout when code execution is successful, stderr or
-    /// other description otherwise.
-    output: []const u8 = "",
-    /// Enumeration of possible outcomes of the code execution.
-    pub const Outcome = enum(i32) {
-        /// Unspecified status. This value should not be used.
-        outcome_unspecified = 0,
-        /// Code execution completed successfully.
-        outcome_ok = 1,
-        /// Code execution finished but with a failure. `stderr` should contain the
-        /// reason.
-        outcome_failed = 2,
-        /// Code execution ran for too long, and was cancelled. There may or may not
-        /// be a partial output present.
-        outcome_deadline_exceeded = 3,
-        _,
-    };
-};
-
-/// Defines a retrieval tool that model can call to access external knowledge.
-pub const Retrieval = struct {
-    /// The source of the retrieval.
-    source: ?SourceOneof = null,
-    /// Optional. Deprecated. This option is no longer supported.
-    disable_attribution: bool = false,
-
-    pub const SourceOneof = union(enum) {
-        /// Set to use data source powered by Vertex AI Search.
-        vertex_ai_search: _root.VertexAISearch,
-        /// Set to use data source powered by Vertex RAG store.
-        /// User data is uploaded via the VertexRagDataService.
-        vertex_rag_store: _root.VertexRagStore,
-    };
-};
-
-/// Retrieve from Vertex RAG Store for grounding.
-pub const VertexRagStore = struct {
-    /// Optional. The representation of the rag source. It can be used to specify
-    /// corpus only or ragfiles. Currently only support one corpus or multiple
-    /// files from one corpus. In the future we may open up multiple corpora
-    /// support.
-    rag_resources: []const _root.VertexRagStore.RagResource = &.{},
-    /// Optional. Number of top k results to return from the selected corpora.
-    similarity_top_k: ?i32 = null,
-    /// Optional. Only return results with vector distance smaller than the
-    /// threshold.
-    vector_distance_threshold: ?f64 = null,
-    /// Optional. The retrieval config for the Rag query.
-    rag_retrieval_config: ?_root.RagRetrievalConfig = null,
-    /// The definition of the Rag resource.
-    pub const RagResource = struct {
-        /// Optional. RagCorpora resource name.
-        /// Format:
-        /// `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}`
-        rag_corpus: []const u8 = "",
-        /// Optional. rag_file_id. The files should be in the same rag_corpus set in
-        /// rag_corpus field.
-        rag_file_ids: []const []const u8 = &.{},
-    };
-};
-
-/// Retrieve from Vertex AI Search datastore or engine for grounding.
-/// datastore and engine are mutually exclusive.
-/// See https://cloud.google.com/products/agent-builder
-pub const VertexAISearch = struct {
-    /// Optional. Fully-qualified Vertex AI Search data store resource ID.
-    /// Format:
-    /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}`
-    datastore: []const u8 = "",
-    /// Optional. Fully-qualified Vertex AI Search engine resource ID.
-    /// Format:
-    /// `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`
-    engine: []const u8 = "",
-    /// Optional. Number of search results to return per query.
-    /// The default value is 10.
-    /// The maximumm allowed value is 10.
-    max_results: i32 = 0,
-    /// Optional. Filter strings to be passed to the search API.
-    filter: []const u8 = "",
-    /// Specifications that define the specific DataStores to be searched, along
-    /// with configurations for those data stores. This is only considered for
-    /// Engines with multiple data stores.
-    /// It should only be set if engine is used.
-    data_store_specs: []const _root.VertexAISearch.DataStoreSpec = &.{},
-    /// Define data stores within engine to filter on in a search call and
-    /// configurations for those data stores. For more information, see
-    /// https://cloud.google.com/generative-ai-app-builder/docs/reference/rpc/google.cloud.discoveryengine.v1#datastorespec
-    pub const DataStoreSpec = struct {
-        /// Full resource name of DataStore, such as
-        /// Format:
-        /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}`
-        data_store: []const u8 = "",
-        /// Optional. Filter specification to filter documents in the data store
-        /// specified by data_store field. For more information on filtering, see
-        /// [Filtering](https://cloud.google.com/generative-ai-app-builder/docs/filter-search-metadata)
-        filter: []const u8 = "",
-    };
-};
-
-/// Tool to retrieve public web data for grounding, powered by Google.
-pub const GoogleSearchRetrieval = struct {
-    /// Specifies the dynamic retrieval configuration for the given source.
-    dynamic_retrieval_config: ?_root.DynamicRetrievalConfig = null,
-};
-
-/// Tool to retrieve public maps data for grounding, powered by Google.
-pub const GoogleMaps = struct {
-    /// If true, include the widget context token in the response.
-    enable_widget: bool = false,
-};
-
-/// Tool to search public web data, powered by Vertex AI Search and Sec4
-/// compliance.
-pub const EnterpriseWebSearch = struct {
-    /// Optional. List of domains to be excluded from the search results.
-    /// The default limit is 2000 domains.
-    exclude_domains: []const []const u8 = &.{},
-    /// Optional. Sites with confidence level chosen & above this value will be
-    /// blocked from the search results.
-    blocking_confidence: ?_root.Tool.PhishBlockThreshold = null,
-};
-
-/// Describes the options to customize dynamic retrieval.
-pub const DynamicRetrievalConfig = struct {
-    /// The mode of the predictor to be used in dynamic retrieval.
-    mode: _root.DynamicRetrievalConfig.Mode = .mode_unspecified,
-    /// Optional. The threshold to be used in dynamic retrieval.
-    /// If not set, a system default value is used.
-    dynamic_threshold: ?f32 = null,
-    /// The mode of the predictor to be used in dynamic retrieval.
-    pub const Mode = enum(i32) {
-        /// Always trigger retrieval.
-        mode_unspecified = 0,
-        /// Run retrieval only when system decides it is necessary.
-        mode_dynamic = 1,
-        _,
-    };
-};
-
-/// Tool config. This config is shared for all tools provided in the request.
-pub const ToolConfig = struct {
-    /// Optional. Function calling config.
-    function_calling_config: ?_root.FunctionCallingConfig = null,
-    /// Optional. Retrieval config.
-    retrieval_config: ?_root.RetrievalConfig = null,
-};
-
-/// Function calling config.
-pub const FunctionCallingConfig = struct {
-    /// Optional. Function calling mode.
-    mode: _root.FunctionCallingConfig.Mode = .mode_unspecified,
-    /// Optional. Function names to call. Only set when the Mode is ANY. Function
-    /// names should match [FunctionDeclaration.name]. With mode set to ANY, model
-    /// will predict a function call from the set of function names provided.
-    allowed_function_names: []const []const u8 = &.{},
-    /// Optional. When set to true, arguments of a single function call will be
-    /// streamed out in multiple parts/contents/responses. Partial parameter
-    /// results will be returned in the [FunctionCall.partial_args] field.
-    stream_function_call_arguments: bool = false,
-    /// Function calling mode.
-    pub const Mode = enum(i32) {
-        /// Unspecified function calling mode. This value should not be used.
-        mode_unspecified = 0,
-        /// Default model behavior, model decides to predict either function calls
-        /// or natural language response.
-        auto = 1,
-        /// Model is constrained to always predicting function calls only.
-        /// If "allowed_function_names" are set, the predicted function calls will be
-        /// limited to any one of "allowed_function_names", else the predicted
-        /// function calls will be any one of the provided "function_declarations".
-        any = 2,
-        /// Model will not predict any function calls. Model behavior is same as when
-        /// not passing any function declarations.
-        none = 3,
-        /// Model is constrained to predict either function calls or natural language
-        /// response.
-        /// If [allowed_function_names][FunctionCallingConfig.allowed_function_names]
-        /// are set, the predicted function calls will be limited to any one of
-        /// `allowed_function_names`, else the predicted function calls will be any
-        /// one of the provided [FunctionDeclaration].
-        validated = 5,
-        _,
-    };
-};
-
-/// Retrieval config.
-pub const RetrievalConfig = struct {
-    /// The location of the user.
-    lat_lng: ?google_type.LatLng = null,
-    /// The language code of the user.
-    language_code: ?[]const u8 = null,
-};
-
-/// Specifies the context retrieval config.
-pub const RagRetrievalConfig = struct {
-    /// Optional. The number of contexts to retrieve.
-    top_k: i32 = 0,
-    /// Optional. Config for filters.
-    filter: ?_root.RagRetrievalConfig.Filter = null,
-    /// Optional. Config for ranking and reranking.
-    ranking: ?_root.RagRetrievalConfig.Ranking = null,
-    /// Config for filters.
-    pub const Filter = struct {
-        /// Filter contexts retrieved from the vector DB based on either vector
-        /// distance or vector similarity.
-        vector_db_threshold: ?VectorDbThresholdOneof = null,
-        /// Optional. String for metadata filtering.
-        metadata_filter: []const u8 = "",
-
-        pub const VectorDbThresholdOneof = union(enum) {
-            /// Optional. Only returns contexts with vector distance smaller than the
-            /// threshold.
-            vector_distance_threshold: f64,
-            /// Optional. Only returns contexts with vector similarity larger than the
-            /// threshold.
-            vector_similarity_threshold: f64,
-        };
-    };
-
-    /// Config for ranking and reranking.
-    pub const Ranking = struct {
-        /// Config options for ranking. Currently only Rank Service is supported.
-        ranking_config: ?RankingConfigOneof = null,
-
-        pub const RankingConfigOneof = union(enum) {
-            /// Optional. Config for Rank Service.
-            rank_service: _root.RagRetrievalConfig.Ranking.RankService,
-            /// Optional. Config for LlmRanker.
-            llm_ranker: _root.RagRetrievalConfig.Ranking.LlmRanker,
-        };
-        /// Config for Rank Service.
-        pub const RankService = struct {
-            /// Optional. The model name of the rank service.
-            /// Format: `semantic-ranker-512@latest`
-            model_name: ?[]const u8 = null,
-        };
-
-        /// Config for LlmRanker.
-        pub const LlmRanker = struct {
-            /// Optional. The model name used for ranking.
-            /// Format: `gemini-1.5-pro`
-            model_name: ?[]const u8 = null,
-        };
-    };
-};
-
-/// The Google Cloud Storage location for the input content.
-pub const GcsSource = struct {
-    /// Required. Google Cloud Storage URI(-s) to the input file(s). May contain
-    /// wildcards. For more information on wildcards, see
-    /// https://cloud.google.com/storage/docs/wildcards.
-    uris: []const []const u8 = &.{},
-};
-
-/// A RagChunk includes the content of a chunk of a RagFile, and associated
-/// metadata.
-pub const RagChunk = struct {
-    /// The content of the chunk.
-    text: []const u8 = "",
-    /// If populated, represents where the chunk starts and ends in the document.
-    page_span: ?_root.RagChunk.PageSpan = null,
-    /// Represents where the chunk starts and ends in the document.
-    pub const PageSpan = struct {
-        /// Page where chunk starts in the document. Inclusive. 1-indexed.
-        first_page: i32 = 0,
-        /// Page where chunk ends in the document. Inclusive. 1-indexed.
-        last_page: i32 = 0,
     };
 };
 
@@ -2309,123 +1551,129 @@ pub const ExamplesRestrictionsNamespace = struct {
     deny: []const []const u8 = &.{},
 };
 
-/// A tensor value type.
-pub const Tensor = struct {
-    /// The data type of tensor.
-    dtype: _root.Tensor.DataType = .data_type_unspecified,
-    /// Shape of the tensor.
-    shape: []const i64 = &.{},
-    /// Type specific representations that make it easy to create tensor protos in
-    /// all languages.  Only the representation corresponding to "dtype" can
-    /// be set.  The values hold the flattened representation of the tensor in
-    /// row major order.
-    ///
-    /// [BOOL][google.cloud.aiplatform.v1.Tensor.DataType.BOOL]
-    bool_val: []const bool = &.{},
-    /// [STRING][google.cloud.aiplatform.v1.Tensor.DataType.STRING]
-    string_val: []const []const u8 = &.{},
-    /// [STRING][google.cloud.aiplatform.v1.Tensor.DataType.STRING]
-    bytes_val: []const []const u8 = &.{},
-    /// [FLOAT][google.cloud.aiplatform.v1.Tensor.DataType.FLOAT]
-    float_val: []const f32 = &.{},
-    /// [DOUBLE][google.cloud.aiplatform.v1.Tensor.DataType.DOUBLE]
-    double_val: []const f64 = &.{},
-    /// [INT_8][google.cloud.aiplatform.v1.Tensor.DataType.INT8]
-    /// [INT_16][google.cloud.aiplatform.v1.Tensor.DataType.INT16]
-    /// [INT_32][google.cloud.aiplatform.v1.Tensor.DataType.INT32]
-    int_val: []const i32 = &.{},
-    /// [INT64][google.cloud.aiplatform.v1.Tensor.DataType.INT64]
-    int64_val: []const i64 = &.{},
-    /// [UINT8][google.cloud.aiplatform.v1.Tensor.DataType.UINT8]
-    /// [UINT16][google.cloud.aiplatform.v1.Tensor.DataType.UINT16]
-    /// [UINT32][google.cloud.aiplatform.v1.Tensor.DataType.UINT32]
-    uint_val: []const u32 = &.{},
-    /// [UINT64][google.cloud.aiplatform.v1.Tensor.DataType.UINT64]
-    uint64_val: []const u64 = &.{},
-    /// A list of tensor values.
-    list_val: []const _root.Tensor = &.{},
-    /// A map of string to tensor.
-    struct_val: wkt.Map(_root.Tensor) = .{},
-    /// Serialized raw tensor content.
-    tensor_val: []const u8 = "",
-    /// Data type of the tensor.
-    pub const DataType = enum(i32) {
-        /// Not a legal value for DataType. Used to indicate a DataType field has not
-        /// been set.
-        data_type_unspecified = 0,
-        /// Data types that all computation devices are expected to be
-        /// capable to support.
-        bool = 1,
-        string = 2,
-        float = 3,
-        double = 4,
-        int8 = 5,
-        int16 = 6,
-        int32 = 7,
-        int64 = 8,
-        uint8 = 9,
-        uint16 = 10,
-        uint32 = 11,
-        uint64 = 12,
-        _,
-    };
-
-    pub const proto_meta: wkt.Meta = .{
-        .bytes = &.{
-            "bytes_val",
-            "tensor_val",
-        },
-    };
+/// The Google Cloud Storage location for the input content.
+pub const GcsSource = struct {
+    /// Required. Google Cloud Storage URI(-s) to the input file(s). May contain
+    /// wildcards. For more information on wildcards, see
+    /// https://cloud.google.com/storage/docs/wildcards.
+    uris: []const []const u8 = &.{},
 };
 
-/// Usage metadata about the content generation request and response.
-/// This message provides a detailed breakdown of token usage and other
-/// relevant metrics.
-pub const UsageMetadata = struct {
-    /// The total number of tokens in the prompt. This includes any text, images,
-    /// or other media provided in the request. When `cached_content` is set,
-    /// this also includes the number of tokens in the cached content.
-    prompt_token_count: i32 = 0,
-    /// The total number of tokens in the generated candidates.
-    candidates_token_count: i32 = 0,
-    /// The total number of tokens for the entire request. This is the sum of
-    /// `prompt_token_count`, `candidates_token_count`,
-    /// `tool_use_prompt_token_count`, and `thoughts_token_count`.
-    total_token_count: i32 = 0,
-    /// Output only. The number of tokens in the results from tool executions,
-    /// which are provided back to the model as input, if applicable.
-    tool_use_prompt_token_count: i32 = 0,
-    /// Output only. The number of tokens that were part of the model's generated
-    /// "thoughts" output, if applicable.
-    thoughts_token_count: i32 = 0,
-    /// Output only. The number of tokens in the cached content that was used for
-    /// this request.
-    cached_content_token_count: i32 = 0,
-    /// Output only. A detailed breakdown of the token count for each modality in
-    /// the prompt.
-    prompt_tokens_details: []const _root.ModalityTokenCount = &.{},
-    /// Output only. A detailed breakdown of the token count for each modality in
-    /// the cached content.
-    cache_tokens_details: []const _root.ModalityTokenCount = &.{},
-    /// Output only. A detailed breakdown of the token count for each modality in
-    /// the generated candidates.
-    candidates_tokens_details: []const _root.ModalityTokenCount = &.{},
-    /// Output only. A detailed breakdown by modality of the token counts from the
-    /// results of tool executions, which are provided back to the model as input.
-    tool_use_prompt_tokens_details: []const _root.ModalityTokenCount = &.{},
-    /// Output only. The traffic type for this request.
-    traffic_type: _root.UsageMetadata.TrafficType = .traffic_type_unspecified,
-    /// The type of traffic that this request was processed with, indicating which
-    /// quota gets consumed.
-    pub const TrafficType = enum(i32) {
-        /// Unspecified request traffic type.
-        traffic_type_unspecified = 0,
-        /// Type for Pay-As-You-Go traffic.
-        on_demand = 1,
-        /// Type for Provisioned Throughput traffic.
-        provisioned_throughput = 2,
-        _,
-    };
+/// Schema is used to define the format of input/output data. Represents a select
+/// subset of an [OpenAPI 3.0 schema
+/// object](https://spec.openapis.org/oas/v3.0.3#schema-object). More fields may
+/// be added in the future as needed.
+pub const Schema = struct {
+    /// Optional. The type of the data.
+    type: _root.Type = .type_unspecified,
+    /// Optional. The format of the data.
+    /// Supported formats:
+    ///  for NUMBER type: "float", "double"
+    ///  for INTEGER type: "int32", "int64"
+    ///  for STRING type: "email", "byte", etc
+    format: []const u8 = "",
+    /// Optional. The title of the Schema.
+    title: []const u8 = "",
+    /// Optional. The description of the data.
+    description: []const u8 = "",
+    /// Optional. Indicates if the value may be null.
+    nullable: bool = false,
+    /// Optional. Default value of the data.
+    default: ?wkt.Value = null,
+    /// Optional. SCHEMA FIELDS FOR TYPE ARRAY
+    /// Schema of the elements of Type.ARRAY.
+    items: ?*const _root.Schema = null,
+    /// Optional. Minimum number of the elements for Type.ARRAY.
+    min_items: i64 = 0,
+    /// Optional. Maximum number of the elements for Type.ARRAY.
+    max_items: i64 = 0,
+    /// Optional. Possible values of the element of primitive type with enum
+    /// format. Examples:
+    /// 1. We can define direction as :
+    /// {type:STRING, format:enum, enum:["EAST", NORTH", "SOUTH", "WEST"]}
+    /// 2. We can define apartment number as :
+    /// {type:INTEGER, format:enum, enum:["101", "201", "301"]}
+    @"enum": []const []const u8 = &.{},
+    /// Optional. SCHEMA FIELDS FOR TYPE OBJECT
+    /// Properties of Type.OBJECT.
+    properties: wkt.Map(_root.Schema) = .{},
+    /// Optional. The order of the properties.
+    /// Not a standard field in open api spec. Only used to support the order of
+    /// the properties.
+    property_ordering: []const []const u8 = &.{},
+    /// Optional. Required properties of Type.OBJECT.
+    required: []const []const u8 = &.{},
+    /// Optional. Minimum number of the properties for Type.OBJECT.
+    min_properties: i64 = 0,
+    /// Optional. Maximum number of the properties for Type.OBJECT.
+    max_properties: i64 = 0,
+    /// Optional. SCHEMA FIELDS FOR TYPE INTEGER and NUMBER
+    /// Minimum value of the Type.INTEGER and Type.NUMBER
+    minimum: f64 = 0,
+    /// Optional. Maximum value of the Type.INTEGER and Type.NUMBER
+    maximum: f64 = 0,
+    /// Optional. SCHEMA FIELDS FOR TYPE STRING
+    /// Minimum length of the Type.STRING
+    min_length: i64 = 0,
+    /// Optional. Maximum length of the Type.STRING
+    max_length: i64 = 0,
+    /// Optional. Pattern of the Type.STRING to restrict a string to a regular
+    /// expression.
+    pattern: []const u8 = "",
+    /// Optional. Example of the object. Will only populated when the object is the
+    /// root.
+    example: ?wkt.Value = null,
+    /// Optional. The value should be validated against any (one or more) of the
+    /// subschemas in the list.
+    any_of: []const _root.Schema = &.{},
+    /// Optional. Can either be a boolean or an object; controls the presence of
+    /// additional properties.
+    additional_properties: ?wkt.Value = null,
+    /// Optional. Allows indirect references between schema nodes. The value should
+    /// be a valid reference to a child of the root `defs`.
+    ///
+    /// For example, the following schema defines a reference to a schema node
+    /// named "Pet":
+    ///
+    /// type: object
+    /// properties:
+    ///   pet:
+    ///     ref: #/defs/Pet
+    /// defs:
+    ///   Pet:
+    ///     type: object
+    ///     properties:
+    ///       name:
+    ///         type: string
+    ///
+    /// The value of the "pet" property is a reference to the schema node
+    /// named "Pet".
+    /// See details in
+    /// https://json-schema.org/understanding-json-schema/structuring
+    ref: []const u8 = "",
+    /// Optional. A map of definitions for use by `ref`
+    /// Only allowed at the root of the schema.
+    defs: wkt.Map(_root.Schema) = .{},
+};
+
+/// Type contains the list of OpenAPI data types as defined by
+/// https://swagger.io/docs/specification/data-models/data-types/
+pub const Type = enum(i32) {
+    /// Not specified, should not be used.
+    type_unspecified = 0,
+    /// OpenAPI string type
+    string = 1,
+    /// OpenAPI number type
+    number = 2,
+    /// OpenAPI integer type
+    integer = 3,
+    /// OpenAPI boolean type
+    boolean = 4,
+    /// OpenAPI array type
+    array = 5,
+    /// OpenAPI object type
+    object = 6,
+    _,
 };
 
 /// Request message for
@@ -2857,5 +2105,757 @@ pub const EmbedContentResponse = struct {
     pub const Embedding = struct {
         /// Embedding vector values.
         values: []const f32 = &.{},
+    };
+};
+
+/// Tool details that the model may use to generate response.
+///
+/// A `Tool` is a piece of code that enables the system to interact with
+/// external systems to perform an action, or set of actions, outside of
+/// knowledge and scope of the model. A Tool object should contain exactly
+/// one type of Tool (e.g FunctionDeclaration, Retrieval or
+/// GoogleSearchRetrieval).
+pub const Tool = struct {
+    /// Optional. Function tool type.
+    /// One or more function declarations to be passed to the model along with the
+    /// current user query. Model may decide to call a subset of these functions
+    /// by populating [FunctionCall][google.cloud.aiplatform.v1.Part.function_call]
+    /// in the response. User should provide a
+    /// [FunctionResponse][google.cloud.aiplatform.v1.Part.function_response] for
+    /// each function call in the next turn. Based on the function responses, Model
+    /// will generate the final response back to the user. Maximum 128 function
+    /// declarations can be provided.
+    function_declarations: []const _root.FunctionDeclaration = &.{},
+    /// Optional. Retrieval tool type.
+    /// System will always execute the provided retrieval tool(s) to get external
+    /// knowledge to answer the prompt. Retrieval results are presented to the
+    /// model for generation.
+    retrieval: ?_root.Retrieval = null,
+    /// Optional. GoogleSearch tool type.
+    /// Tool to support Google Search in Model. Powered by Google.
+    google_search: ?_root.Tool.GoogleSearch = null,
+    /// Optional. GoogleSearchRetrieval tool type.
+    /// Specialized retrieval tool that is powered by Google search.
+    google_search_retrieval: ?_root.GoogleSearchRetrieval = null,
+    /// Optional. GoogleMaps tool type.
+    /// Tool to support Google Maps in Model.
+    google_maps: ?_root.GoogleMaps = null,
+    /// Optional. Tool to support searching public web data, powered by Vertex AI
+    /// Search and Sec4 compliance.
+    enterprise_web_search: ?_root.EnterpriseWebSearch = null,
+    /// Optional. If specified, Vertex AI will use Parallel.ai to search for
+    /// information to answer user queries. The search results will be grounded on
+    /// Parallel.ai and presented to the model for response generation
+    parallel_ai_search: ?_root.Tool.ParallelAiSearch = null,
+    /// Optional. Uses Exa.ai to search for information to
+    /// answer user queries. The search results will be grounded on Exa.ai
+    /// and presented to the model for response generation
+    exa_ai_search: ?_root.Tool.ExaAiSearch = null,
+    /// Optional. CodeExecution tool type.
+    /// Enables the model to execute code as part of generation.
+    code_execution: ?_root.Tool.CodeExecution = null,
+    /// Optional. Tool to support URL context retrieval.
+    url_context: ?_root.UrlContext = null,
+    /// Optional. Tool to support the model interacting directly with the computer.
+    /// If enabled, it automatically populates computer-use specific Function
+    /// Declarations.
+    computer_use: ?_root.Tool.ComputerUse = null,
+    /// GoogleSearch tool type.
+    /// Tool to support Google Search in Model. Powered by Google.
+    pub const GoogleSearch = struct {
+        /// Optional. List of domains to be excluded from the search results.
+        /// The default limit is 2000 domains.
+        /// Example: ["amazon.com", "facebook.com"].
+        exclude_domains: []const []const u8 = &.{},
+        /// Optional. Sites with confidence level chosen & above this value will be
+        /// blocked from the search results.
+        blocking_confidence: ?_root.Tool.PhishBlockThreshold = null,
+    };
+
+    /// ParallelAiSearch tool type.
+    /// A tool that uses the Parallel.ai search engine for grounding.
+    pub const ParallelAiSearch = struct {
+        /// Optional. The API key for ParallelAiSearch.
+        /// If an API key is not provided, the system will attempt to verify access
+        /// by checking for an active Parallel.ai subscription through the Google
+        /// Cloud Marketplace.
+        /// See https://docs.parallel.ai/search/search-quickstart for more details.
+        api_key: []const u8 = "",
+        /// Optional. Instructs Vertex Grounding to use Parallel's Zero Data
+        /// Retention Marketplace product. If this value is "false" or omitted, the
+        /// Parallel Web Search for Grounding standard subscription will be used. If
+        /// this value is "true", the Parallel Web Search for Grounding - ZDR
+        /// subscription will be used.
+        enable_zero_data_retention: bool = false,
+        /// Optional. Custom configs for ParallelAiSearch.
+        /// This field can be used to pass any parameter from the Parallel.ai
+        /// Search API.
+        /// See the Parallel.ai documentation for the full list of available
+        /// parameters and their usage:
+        /// https://docs.parallel.ai/api-reference/search-beta/search
+        /// Currently only `source_policy`, `excerpts`, `max_results`, `mode`,
+        /// `fetch_policy` can be set via this field. For example:
+        /// {
+        ///   "source_policy": {
+        ///     "include_domains": ["google.com", "wikipedia.org"],
+        ///     "exclude_domains": ["example.com"]
+        ///   },
+        ///   "fetch_policy": {
+        ///     "max_age_seconds": 3600
+        ///   }
+        /// }
+        custom_configs: ?wkt.Struct = null,
+    };
+
+    /// ExaAiSearch tool type.
+    /// A tool that uses the Exa.ai search engine for grounding.
+    pub const ExaAiSearch = struct {
+        /// Required. The API key for ExaAiSearch.
+        api_key: []const u8 = "",
+        /// Optional. This field can be used to pass any parameter from the Exa.ai
+        /// Search API.
+        custom_configs: ?wkt.Struct = null,
+    };
+
+    /// Tool that executes code generated by the model, and automatically returns
+    /// the result to the model.
+    ///
+    /// See also [ExecutableCode]and [CodeExecutionResult] which are input and
+    /// output to this tool.
+    pub const CodeExecution = struct {};
+
+    /// Tool to support computer use.
+    pub const ComputerUse = struct {
+        /// Required. The environment being operated.
+        environment: _root.Tool.ComputerUse.Environment = .environment_unspecified,
+        /// Optional. By default, [predefined
+        /// functions](https://cloud.google.com/vertex-ai/generative-ai/docs/computer-use#supported-actions)
+        /// are included in the final model call. Some of them can be explicitly
+        /// excluded from being automatically included. This can serve two purposes:
+        /// 1. Using a more restricted / different action space.
+        /// 2. Improving the definitions / instructions of predefined functions.
+        excluded_predefined_functions: []const []const u8 = &.{},
+        /// Represents the environment being operated, such as a web browser.
+        pub const Environment = enum(i32) {
+            /// Defaults to browser.
+            environment_unspecified = 0,
+            /// Operates in a web browser.
+            environment_browser = 1,
+            _,
+        };
+    };
+
+    /// These are available confidence level user can set to block malicious urls
+    /// with chosen confidence and above. For understanding different confidence of
+    /// webrisk, please refer to
+    /// https://cloud.google.com/web-risk/docs/reference/rpc/google.cloud.webrisk.v1eap1#confidencelevel
+    pub const PhishBlockThreshold = enum(i32) {
+        /// Defaults to unspecified.
+        phish_block_threshold_unspecified = 0,
+        /// Blocks Low and above confidence URL that is risky.
+        block_low_and_above = 30,
+        /// Blocks Medium and above confidence URL that is risky.
+        block_medium_and_above = 40,
+        /// Blocks High and above confidence URL that is risky.
+        block_high_and_above = 50,
+        /// Blocks Higher and above confidence URL that is risky.
+        block_higher_and_above = 55,
+        /// Blocks Very high and above confidence URL that is risky.
+        block_very_high_and_above = 60,
+        /// Blocks Extremely high confidence URL that is risky.
+        block_only_extremely_high = 100,
+        _,
+    };
+};
+
+/// Tool to support URL context.
+pub const UrlContext = struct {};
+
+/// Structured representation of a function declaration as defined by the
+/// [OpenAPI 3.0 specification](https://spec.openapis.org/oas/v3.0.3). Included
+/// in this declaration are the function name, description, parameters and
+/// response type. This FunctionDeclaration is a representation of a block of
+/// code that can be used as a `Tool` by the model and executed by the client.
+pub const FunctionDeclaration = struct {
+    /// Required. The name of the function to call.
+    /// Must start with a letter or an underscore.
+    /// Must be a-z, A-Z, 0-9, or contain underscores, dots and dashes, with a
+    /// maximum length of 64.
+    name: []const u8 = "",
+    /// Optional. Description and purpose of the function.
+    /// Model uses it to decide how and whether to call the function.
+    description: []const u8 = "",
+    /// Optional. Describes the parameters to this function in JSON Schema Object
+    /// format. Reflects the Open API 3.03 Parameter Object. string Key: the name
+    /// of the parameter. Parameter names are case sensitive. Schema Value: the
+    /// Schema defining the type used for the parameter. For function with no
+    /// parameters, this can be left unset. Parameter names must start with a
+    /// letter or an underscore and must only contain chars a-z, A-Z, 0-9, or
+    /// underscores with a maximum length of 64. Example with 1 required and 1
+    /// optional parameter: type: OBJECT properties:
+    ///  param1:
+    ///    type: STRING
+    ///  param2:
+    ///    type: INTEGER
+    /// required:
+    ///  - param1
+    parameters: ?_root.Schema = null,
+    /// Optional. Describes the parameters to the function in JSON Schema format.
+    /// The schema must describe an object where the properties are the parameters
+    /// to the function. For example:
+    ///
+    /// ```
+    /// {
+    ///   "type": "object",
+    ///   "properties": {
+    ///     "name": { "type": "string" },
+    ///     "age": { "type": "integer" }
+    ///   },
+    ///   "additionalProperties": false,
+    ///   "required": ["name", "age"],
+    ///   "propertyOrdering": ["name", "age"]
+    /// }
+    /// ```
+    ///
+    /// This field is mutually exclusive with `parameters`.
+    parameters_json_schema: ?wkt.Value = null,
+    /// Optional. Describes the output from this function in JSON Schema format.
+    /// Reflects the Open API 3.03 Response Object. The Schema defines the type
+    /// used for the response value of the function.
+    response: ?_root.Schema = null,
+    /// Optional. Describes the output from this function in JSON Schema format.
+    /// The value specified by the schema is the response value of the function.
+    ///
+    /// This field is mutually exclusive with `response`.
+    response_json_schema: ?wkt.Value = null,
+};
+
+/// A predicted [FunctionCall] returned from the model that contains a string
+/// representing the [FunctionDeclaration.name] and a structured JSON object
+/// containing the parameters and their values.
+pub const FunctionCall = struct {
+    /// Optional. The name of the function to call.
+    /// Matches [FunctionDeclaration.name].
+    name: []const u8 = "",
+    /// Optional. The function parameters and values in JSON object format.
+    /// See [FunctionDeclaration.parameters] for parameter details.
+    args: ?wkt.Struct = null,
+    /// Optional. The partial argument value of the function call.
+    /// If provided, represents the arguments/fields that are streamed
+    /// incrementally.
+    partial_args: []const _root.PartialArg = &.{},
+    /// Optional. Whether this is the last part of the FunctionCall.
+    /// If true, another partial message for the current FunctionCall is expected
+    /// to follow.
+    will_continue: bool = false,
+};
+
+/// Partial argument value of the function call.
+pub const PartialArg = struct {
+    /// The delta of field value being streamed.
+    delta: ?DeltaOneof = null,
+    /// Required. A JSON Path (RFC 9535) to the argument being streamed.
+    /// https://datatracker.ietf.org/doc/html/rfc9535. e.g. "$.foo.bar[0].data".
+    json_path: []const u8 = "",
+    /// Optional. Whether this is not the last part of the same json_path.
+    /// If true, another PartialArg message for the current json_path is expected
+    /// to follow.
+    will_continue: bool = false,
+
+    pub const DeltaOneof = union(enum) {
+        /// Optional. Represents a null value.
+        null_value: wkt.NullValue,
+        /// Optional. Represents a double value.
+        number_value: f64,
+        /// Optional. Represents a string value.
+        string_value: []const u8,
+        /// Optional. Represents a boolean value.
+        bool_value: bool,
+    };
+};
+
+/// A datatype containing media that is part of a `FunctionResponse` message.
+///
+/// A `FunctionResponsePart` consists of data which has an associated datatype. A
+/// `FunctionResponsePart` can only contain one of the accepted types in
+/// `FunctionResponsePart.data`.
+///
+/// A `FunctionResponsePart` must have a fixed IANA MIME type identifying the
+/// type and subtype of the media if the `inline_data` field is filled with raw
+/// bytes.
+pub const FunctionResponsePart = struct {
+    /// The data of the function response part.
+    data: ?DataOneof = null,
+
+    pub const DataOneof = union(enum) {
+        /// Inline media bytes.
+        inline_data: _root.FunctionResponseBlob,
+        /// URI based data.
+        file_data: _root.FunctionResponseFileData,
+    };
+};
+
+/// Raw media bytes for function response.
+///
+/// Text should not be sent as raw bytes, use the 'text' field.
+pub const FunctionResponseBlob = struct {
+    /// Required. The IANA standard MIME type of the source data.
+    mime_type: []const u8 = "",
+    /// Required. Raw bytes.
+    data: []const u8 = "",
+    /// Optional. Display name of the blob.
+    ///
+    /// Used to provide a label or filename to distinguish blobs.
+    ///
+    /// This field is only returned in PromptMessage for prompt management.
+    /// It is currently used in the Gemini GenerateContent calls only when server
+    /// side tools (code_execution, google_search, and url_context) are enabled.
+    display_name: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .bytes = &.{
+            "data",
+        },
+    };
+};
+
+/// URI based data for function response.
+pub const FunctionResponseFileData = struct {
+    /// Required. The IANA standard MIME type of the source data.
+    mime_type: []const u8 = "",
+    /// Required. URI.
+    file_uri: []const u8 = "",
+    /// Optional. Display name of the file data.
+    ///
+    /// Used to provide a label or filename to distinguish file datas.
+    ///
+    /// This field is only returned in PromptMessage for prompt management.
+    /// It is currently used in the Gemini GenerateContent calls only when server
+    /// side tools (code_execution, google_search, and url_context) are enabled.
+    display_name: []const u8 = "",
+};
+
+/// The result output from a [FunctionCall] that contains a string representing
+/// the [FunctionDeclaration.name] and a structured JSON object containing any
+/// output from the function is used as context to the model. This should contain
+/// the result of a [FunctionCall] made based on model prediction.
+pub const FunctionResponse = struct {
+    /// Required. The name of the function to call.
+    /// Matches [FunctionDeclaration.name] and [FunctionCall.name].
+    name: []const u8 = "",
+    /// Required. The function response in JSON object format.
+    /// Use "output" key to specify function output and "error" key to specify
+    /// error details (if any). If "output" and "error" keys are not specified,
+    /// then whole "response" is treated as function output.
+    response: ?wkt.Struct = null,
+    /// Optional. Ordered `Parts` that constitute a function response. Parts may
+    /// have different IANA MIME types.
+    parts: []const _root.FunctionResponsePart = &.{},
+};
+
+/// Code generated by the model that is meant to be executed, and the result
+/// returned to the model.
+///
+/// Generated when using the [FunctionDeclaration] tool and
+/// [FunctionCallingConfig] mode is set to [Mode.CODE].
+pub const ExecutableCode = struct {
+    /// Required. Programming language of the `code`.
+    language: _root.ExecutableCode.Language = .language_unspecified,
+    /// Required. The code to be executed.
+    code: []const u8 = "",
+    /// Supported programming languages for the generated code.
+    pub const Language = enum(i32) {
+        /// Unspecified language. This value should not be used.
+        language_unspecified = 0,
+        /// Python >= 3.10, with numpy and simpy available.
+        python = 1,
+        _,
+    };
+};
+
+/// Result of executing the [ExecutableCode].
+///
+/// Always follows a `part` containing the [ExecutableCode].
+pub const CodeExecutionResult = struct {
+    /// Required. Outcome of the code execution.
+    outcome: _root.CodeExecutionResult.Outcome = .outcome_unspecified,
+    /// Optional. Contains stdout when code execution is successful, stderr or
+    /// other description otherwise.
+    output: []const u8 = "",
+    /// Enumeration of possible outcomes of the code execution.
+    pub const Outcome = enum(i32) {
+        /// Unspecified status. This value should not be used.
+        outcome_unspecified = 0,
+        /// Code execution completed successfully.
+        outcome_ok = 1,
+        /// Code execution finished but with a failure. `stderr` should contain the
+        /// reason.
+        outcome_failed = 2,
+        /// Code execution ran for too long, and was cancelled. There may or may not
+        /// be a partial output present.
+        outcome_deadline_exceeded = 3,
+        _,
+    };
+};
+
+/// Defines a retrieval tool that model can call to access external knowledge.
+pub const Retrieval = struct {
+    /// The source of the retrieval.
+    source: ?SourceOneof = null,
+    /// Optional. Deprecated. This option is no longer supported.
+    disable_attribution: bool = false,
+
+    pub const SourceOneof = union(enum) {
+        /// Set to use data source powered by Vertex AI Search.
+        vertex_ai_search: _root.VertexAISearch,
+        /// Set to use data source powered by Vertex RAG store.
+        /// User data is uploaded via the VertexRagDataService.
+        vertex_rag_store: _root.VertexRagStore,
+    };
+};
+
+/// Retrieve from Vertex RAG Store for grounding.
+pub const VertexRagStore = struct {
+    /// Optional. The representation of the rag source. It can be used to specify
+    /// corpus only or ragfiles. Currently only support one corpus or multiple
+    /// files from one corpus. In the future we may open up multiple corpora
+    /// support.
+    rag_resources: []const _root.VertexRagStore.RagResource = &.{},
+    /// Optional. Number of top k results to return from the selected corpora.
+    similarity_top_k: ?i32 = null,
+    /// Optional. Only return results with vector distance smaller than the
+    /// threshold.
+    vector_distance_threshold: ?f64 = null,
+    /// Optional. The retrieval config for the Rag query.
+    rag_retrieval_config: ?_root.RagRetrievalConfig = null,
+    /// The definition of the Rag resource.
+    pub const RagResource = struct {
+        /// Optional. RagCorpora resource name.
+        /// Format:
+        /// `projects/{project}/locations/{location}/ragCorpora/{rag_corpus}`
+        rag_corpus: []const u8 = "",
+        /// Optional. rag_file_id. The files should be in the same rag_corpus set in
+        /// rag_corpus field.
+        rag_file_ids: []const []const u8 = &.{},
+    };
+};
+
+/// Retrieve from Vertex AI Search datastore or engine for grounding.
+/// datastore and engine are mutually exclusive.
+/// See https://cloud.google.com/products/agent-builder
+pub const VertexAISearch = struct {
+    /// Optional. Fully-qualified Vertex AI Search data store resource ID.
+    /// Format:
+    /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}`
+    datastore: []const u8 = "",
+    /// Optional. Fully-qualified Vertex AI Search engine resource ID.
+    /// Format:
+    /// `projects/{project}/locations/{location}/collections/{collection}/engines/{engine}`
+    engine: []const u8 = "",
+    /// Optional. Number of search results to return per query.
+    /// The default value is 10.
+    /// The maximumm allowed value is 10.
+    max_results: i32 = 0,
+    /// Optional. Filter strings to be passed to the search API.
+    filter: []const u8 = "",
+    /// Specifications that define the specific DataStores to be searched, along
+    /// with configurations for those data stores. This is only considered for
+    /// Engines with multiple data stores.
+    /// It should only be set if engine is used.
+    data_store_specs: []const _root.VertexAISearch.DataStoreSpec = &.{},
+    /// Define data stores within engine to filter on in a search call and
+    /// configurations for those data stores. For more information, see
+    /// https://cloud.google.com/generative-ai-app-builder/docs/reference/rpc/google.cloud.discoveryengine.v1#datastorespec
+    pub const DataStoreSpec = struct {
+        /// Full resource name of DataStore, such as
+        /// Format:
+        /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{dataStore}`
+        data_store: []const u8 = "",
+        /// Optional. Filter specification to filter documents in the data store
+        /// specified by data_store field. For more information on filtering, see
+        /// [Filtering](https://cloud.google.com/generative-ai-app-builder/docs/filter-search-metadata)
+        filter: []const u8 = "",
+    };
+};
+
+/// Tool to retrieve public web data for grounding, powered by Google.
+pub const GoogleSearchRetrieval = struct {
+    /// Specifies the dynamic retrieval configuration for the given source.
+    dynamic_retrieval_config: ?_root.DynamicRetrievalConfig = null,
+};
+
+/// Tool to retrieve public maps data for grounding, powered by Google.
+pub const GoogleMaps = struct {
+    /// If true, include the widget context token in the response.
+    enable_widget: bool = false,
+};
+
+/// Tool to search public web data, powered by Vertex AI Search and Sec4
+/// compliance.
+pub const EnterpriseWebSearch = struct {
+    /// Optional. List of domains to be excluded from the search results.
+    /// The default limit is 2000 domains.
+    exclude_domains: []const []const u8 = &.{},
+    /// Optional. Sites with confidence level chosen & above this value will be
+    /// blocked from the search results.
+    blocking_confidence: ?_root.Tool.PhishBlockThreshold = null,
+};
+
+/// Describes the options to customize dynamic retrieval.
+pub const DynamicRetrievalConfig = struct {
+    /// The mode of the predictor to be used in dynamic retrieval.
+    mode: _root.DynamicRetrievalConfig.Mode = .mode_unspecified,
+    /// Optional. The threshold to be used in dynamic retrieval.
+    /// If not set, a system default value is used.
+    dynamic_threshold: ?f32 = null,
+    /// The mode of the predictor to be used in dynamic retrieval.
+    pub const Mode = enum(i32) {
+        /// Always trigger retrieval.
+        mode_unspecified = 0,
+        /// Run retrieval only when system decides it is necessary.
+        mode_dynamic = 1,
+        _,
+    };
+};
+
+/// Tool config. This config is shared for all tools provided in the request.
+pub const ToolConfig = struct {
+    /// Optional. Function calling config.
+    function_calling_config: ?_root.FunctionCallingConfig = null,
+    /// Optional. Retrieval config.
+    retrieval_config: ?_root.RetrievalConfig = null,
+};
+
+/// Function calling config.
+pub const FunctionCallingConfig = struct {
+    /// Optional. Function calling mode.
+    mode: _root.FunctionCallingConfig.Mode = .mode_unspecified,
+    /// Optional. Function names to call. Only set when the Mode is ANY. Function
+    /// names should match [FunctionDeclaration.name]. With mode set to ANY, model
+    /// will predict a function call from the set of function names provided.
+    allowed_function_names: []const []const u8 = &.{},
+    /// Optional. When set to true, arguments of a single function call will be
+    /// streamed out in multiple parts/contents/responses. Partial parameter
+    /// results will be returned in the [FunctionCall.partial_args] field.
+    stream_function_call_arguments: bool = false,
+    /// Function calling mode.
+    pub const Mode = enum(i32) {
+        /// Unspecified function calling mode. This value should not be used.
+        mode_unspecified = 0,
+        /// Default model behavior, model decides to predict either function calls
+        /// or natural language response.
+        auto = 1,
+        /// Model is constrained to always predicting function calls only.
+        /// If "allowed_function_names" are set, the predicted function calls will be
+        /// limited to any one of "allowed_function_names", else the predicted
+        /// function calls will be any one of the provided "function_declarations".
+        any = 2,
+        /// Model will not predict any function calls. Model behavior is same as when
+        /// not passing any function declarations.
+        none = 3,
+        /// Model is constrained to predict either function calls or natural language
+        /// response.
+        /// If [allowed_function_names][FunctionCallingConfig.allowed_function_names]
+        /// are set, the predicted function calls will be limited to any one of
+        /// `allowed_function_names`, else the predicted function calls will be any
+        /// one of the provided [FunctionDeclaration].
+        validated = 5,
+        _,
+    };
+};
+
+/// Retrieval config.
+pub const RetrievalConfig = struct {
+    /// The location of the user.
+    lat_lng: ?google_type.LatLng = null,
+    /// The language code of the user.
+    language_code: ?[]const u8 = null,
+};
+
+/// Specifies the context retrieval config.
+pub const RagRetrievalConfig = struct {
+    /// Optional. The number of contexts to retrieve.
+    top_k: i32 = 0,
+    /// Optional. Config for filters.
+    filter: ?_root.RagRetrievalConfig.Filter = null,
+    /// Optional. Config for ranking and reranking.
+    ranking: ?_root.RagRetrievalConfig.Ranking = null,
+    /// Config for filters.
+    pub const Filter = struct {
+        /// Filter contexts retrieved from the vector DB based on either vector
+        /// distance or vector similarity.
+        vector_db_threshold: ?VectorDbThresholdOneof = null,
+        /// Optional. String for metadata filtering.
+        metadata_filter: []const u8 = "",
+
+        pub const VectorDbThresholdOneof = union(enum) {
+            /// Optional. Only returns contexts with vector distance smaller than the
+            /// threshold.
+            vector_distance_threshold: f64,
+            /// Optional. Only returns contexts with vector similarity larger than the
+            /// threshold.
+            vector_similarity_threshold: f64,
+        };
+    };
+
+    /// Config for ranking and reranking.
+    pub const Ranking = struct {
+        /// Config options for ranking. Currently only Rank Service is supported.
+        ranking_config: ?RankingConfigOneof = null,
+
+        pub const RankingConfigOneof = union(enum) {
+            /// Optional. Config for Rank Service.
+            rank_service: _root.RagRetrievalConfig.Ranking.RankService,
+            /// Optional. Config for LlmRanker.
+            llm_ranker: _root.RagRetrievalConfig.Ranking.LlmRanker,
+        };
+        /// Config for Rank Service.
+        pub const RankService = struct {
+            /// Optional. The model name of the rank service.
+            /// Format: `semantic-ranker-512@latest`
+            model_name: ?[]const u8 = null,
+        };
+
+        /// Config for LlmRanker.
+        pub const LlmRanker = struct {
+            /// Optional. The model name used for ranking.
+            /// Format: `gemini-1.5-pro`
+            model_name: ?[]const u8 = null,
+        };
+    };
+};
+
+/// A tensor value type.
+pub const Tensor = struct {
+    /// The data type of tensor.
+    dtype: _root.Tensor.DataType = .data_type_unspecified,
+    /// Shape of the tensor.
+    shape: []const i64 = &.{},
+    /// Type specific representations that make it easy to create tensor protos in
+    /// all languages.  Only the representation corresponding to "dtype" can
+    /// be set.  The values hold the flattened representation of the tensor in
+    /// row major order.
+    ///
+    /// [BOOL][google.cloud.aiplatform.v1.Tensor.DataType.BOOL]
+    bool_val: []const bool = &.{},
+    /// [STRING][google.cloud.aiplatform.v1.Tensor.DataType.STRING]
+    string_val: []const []const u8 = &.{},
+    /// [STRING][google.cloud.aiplatform.v1.Tensor.DataType.STRING]
+    bytes_val: []const []const u8 = &.{},
+    /// [FLOAT][google.cloud.aiplatform.v1.Tensor.DataType.FLOAT]
+    float_val: []const f32 = &.{},
+    /// [DOUBLE][google.cloud.aiplatform.v1.Tensor.DataType.DOUBLE]
+    double_val: []const f64 = &.{},
+    /// [INT_8][google.cloud.aiplatform.v1.Tensor.DataType.INT8]
+    /// [INT_16][google.cloud.aiplatform.v1.Tensor.DataType.INT16]
+    /// [INT_32][google.cloud.aiplatform.v1.Tensor.DataType.INT32]
+    int_val: []const i32 = &.{},
+    /// [INT64][google.cloud.aiplatform.v1.Tensor.DataType.INT64]
+    int64_val: []const i64 = &.{},
+    /// [UINT8][google.cloud.aiplatform.v1.Tensor.DataType.UINT8]
+    /// [UINT16][google.cloud.aiplatform.v1.Tensor.DataType.UINT16]
+    /// [UINT32][google.cloud.aiplatform.v1.Tensor.DataType.UINT32]
+    uint_val: []const u32 = &.{},
+    /// [UINT64][google.cloud.aiplatform.v1.Tensor.DataType.UINT64]
+    uint64_val: []const u64 = &.{},
+    /// A list of tensor values.
+    list_val: []const _root.Tensor = &.{},
+    /// A map of string to tensor.
+    struct_val: wkt.Map(_root.Tensor) = .{},
+    /// Serialized raw tensor content.
+    tensor_val: []const u8 = "",
+    /// Data type of the tensor.
+    pub const DataType = enum(i32) {
+        /// Not a legal value for DataType. Used to indicate a DataType field has not
+        /// been set.
+        data_type_unspecified = 0,
+        /// Data types that all computation devices are expected to be
+        /// capable to support.
+        bool = 1,
+        string = 2,
+        float = 3,
+        double = 4,
+        int8 = 5,
+        int16 = 6,
+        int32 = 7,
+        int64 = 8,
+        uint8 = 9,
+        uint16 = 10,
+        uint32 = 11,
+        uint64 = 12,
+        _,
+    };
+
+    pub const proto_meta: wkt.Meta = .{
+        .bytes = &.{
+            "bytes_val",
+            "tensor_val",
+        },
+    };
+};
+
+/// Usage metadata about the content generation request and response.
+/// This message provides a detailed breakdown of token usage and other
+/// relevant metrics.
+pub const UsageMetadata = struct {
+    /// The total number of tokens in the prompt. This includes any text, images,
+    /// or other media provided in the request. When `cached_content` is set,
+    /// this also includes the number of tokens in the cached content.
+    prompt_token_count: i32 = 0,
+    /// The total number of tokens in the generated candidates.
+    candidates_token_count: i32 = 0,
+    /// The total number of tokens for the entire request. This is the sum of
+    /// `prompt_token_count`, `candidates_token_count`,
+    /// `tool_use_prompt_token_count`, and `thoughts_token_count`.
+    total_token_count: i32 = 0,
+    /// Output only. The number of tokens in the results from tool executions,
+    /// which are provided back to the model as input, if applicable.
+    tool_use_prompt_token_count: i32 = 0,
+    /// Output only. The number of tokens that were part of the model's generated
+    /// "thoughts" output, if applicable.
+    thoughts_token_count: i32 = 0,
+    /// Output only. The number of tokens in the cached content that was used for
+    /// this request.
+    cached_content_token_count: i32 = 0,
+    /// Output only. A detailed breakdown of the token count for each modality in
+    /// the prompt.
+    prompt_tokens_details: []const _root.ModalityTokenCount = &.{},
+    /// Output only. A detailed breakdown of the token count for each modality in
+    /// the cached content.
+    cache_tokens_details: []const _root.ModalityTokenCount = &.{},
+    /// Output only. A detailed breakdown of the token count for each modality in
+    /// the generated candidates.
+    candidates_tokens_details: []const _root.ModalityTokenCount = &.{},
+    /// Output only. A detailed breakdown by modality of the token counts from the
+    /// results of tool executions, which are provided back to the model as input.
+    tool_use_prompt_tokens_details: []const _root.ModalityTokenCount = &.{},
+    /// Output only. The traffic type for this request.
+    traffic_type: _root.UsageMetadata.TrafficType = .traffic_type_unspecified,
+    /// The type of traffic that this request was processed with, indicating which
+    /// quota gets consumed.
+    pub const TrafficType = enum(i32) {
+        /// Unspecified request traffic type.
+        traffic_type_unspecified = 0,
+        /// Type for Pay-As-You-Go traffic.
+        on_demand = 1,
+        /// Type for Provisioned Throughput traffic.
+        provisioned_throughput = 2,
+        _,
+    };
+};
+
+/// A RagChunk includes the content of a chunk of a RagFile, and associated
+/// metadata.
+pub const RagChunk = struct {
+    /// The content of the chunk.
+    text: []const u8 = "",
+    /// If populated, represents where the chunk starts and ends in the document.
+    page_span: ?_root.RagChunk.PageSpan = null,
+    /// Represents where the chunk starts and ends in the document.
+    pub const PageSpan = struct {
+        /// Page where chunk starts in the document. Inclusive. 1-indexed.
+        first_page: i32 = 0,
+        /// Page where chunk ends in the document. Inclusive. 1-indexed.
+        last_page: i32 = 0,
     };
 };

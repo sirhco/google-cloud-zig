@@ -15,7 +15,7 @@ fn findField(message: descriptor.Message, name: []const u8) !descriptor.Field {
 test "decodes messages, fields, comments and options" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library.binpb"));
+    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library/library.binpb"));
     const file = try findFile(files, "library.proto");
     try testing.expectEqualStrings("golden.library.v1", file.package);
     try testing.expectEqualStrings("proto3", file.syntax);
@@ -45,7 +45,7 @@ test "decodes messages, fields, comments and options" {
 test "decodes services, hosts and HTTP rules" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library.binpb"));
+    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library/library.binpb"));
     const service = (try findFile(files, "library.proto")).services[0];
     try testing.expectEqualStrings("library.example.com", service.default_host);
     try testing.expectEqualStrings(" Manages books.\n\n A second paragraph.\n", service.comment);
@@ -64,7 +64,7 @@ test "decodes services, hosts and HTTP rules" {
 test "detects which side of a method streams" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library.binpb"));
+    const files = try descriptor.decode(arena.allocator(), @embedFile("golden/library/library.binpb"));
     const methods = (try findFile(files, "library.proto")).services[0].methods;
     for ([_]struct { []const u8, bool, bool }{
         .{ "StreamBooks", false, true },
@@ -84,6 +84,6 @@ test "detects which side of a method streams" {
 test "detects proto2 files" {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const proto2 = try descriptor.decode(arena.allocator(), @embedFile("golden/reject_proto2.binpb"));
+    const proto2 = try descriptor.decode(arena.allocator(), @embedFile("golden/reject/reject_proto2.binpb"));
     try testing.expectEqualStrings("proto2", (try findFile(proto2, "reject_proto2.proto")).syntax);
 }

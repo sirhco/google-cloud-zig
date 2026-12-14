@@ -2,7 +2,8 @@
 
 pub const descriptor = @import("descriptor.zig");
 pub const generate = @import("generate.zig").generate;
-pub const Service = @import("generate.zig").Service;
+pub const Api = @import("generate.zig").Api;
+pub const writeModules = @import("generate.zig").writeModules;
 
 test {
     _ = @import("wire_test.zig");

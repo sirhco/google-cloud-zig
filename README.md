@@ -291,10 +291,10 @@ Regenerating needs `protoc` and downloads about 170 MB. The live tests create
 resources in your project and delete them afterwards. The Gemini test creates
 nothing, but sends a few short prompts, which are billed.
 
-To add a service, list it in `tools/generator/services.zon`, and add its protos
-and modules to `build.zig`. If it has long-running operations, the list entry
-also needs its `service_yaml`. The generator stops with an explanation if the
-service needs something it does not support.
+To add an API, list its folder of googleapis in `tools/generator/services.zon` and
+regenerate. This adds every service in the folder, unless the entry names the ones
+to include under `.services`. The generator stops with an explanation if a service
+needs something it does not support.
 
 ## License
 

@@ -2,34 +2,60 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
-//   google/iam/v1/resource_policy_member.proto
+//   google/iam/v1/iam_policy.proto
 //   google/iam/v1/options.proto
 //   google/iam/v1/policy.proto
-//   google/iam/v1/iam_policy.proto
+//   google/iam/v1/resource_policy_member.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
 const google_type = @import("google_type");
 
-/// Output-only policy member strings of a Google Cloud resource's built-in
-/// identity.
-pub const ResourcePolicyMember = struct {
-    /// IAM policy binding member referring to a Google Cloud resource by
-    /// user-assigned name (https://google.aip.dev/122). If a resource is deleted
-    /// and recreated with the same name, the binding will be applicable to the new
-    /// resource.
+/// Request message for `SetIamPolicy` method.
+pub const SetIamPolicyRequest = struct {
+    /// REQUIRED: The resource for which the policy is being specified.
+    /// See the operation documentation for the appropriate value for this field.
+    resource: []const u8 = "",
+    /// REQUIRED: The complete policy to be applied to the `resource`. The size of
+    /// the policy is limited to a few 10s of KB. An empty policy is a
+    /// valid policy but certain Cloud Platform services (such as Projects)
+    /// might reject them.
+    policy: ?_root.Policy = null,
+    /// OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only
+    /// the fields in the mask will be modified. If no mask is provided, the
+    /// following default mask is used:
     ///
-    /// Example:
-    /// `principal://parametermanager.googleapis.com/projects/12345/name/locations/us-central1-a/parameters/my-parameter`
-    iam_policy_name_principal: []const u8 = "",
-    /// IAM policy binding member referring to a Google Cloud resource by
-    /// system-assigned unique identifier (https://google.aip.dev/148#uid). If a
-    /// resource is deleted and recreated with the same name, the binding will not
-    /// be applicable to the new resource
-    ///
-    /// Example:
-    /// `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-central1-a/parameters/a918fed5`
-    iam_policy_uid_principal: []const u8 = "",
+    /// `paths: "bindings, etag"`
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// Request message for `GetIamPolicy` method.
+pub const GetIamPolicyRequest = struct {
+    /// REQUIRED: The resource for which the policy is being requested.
+    /// See the operation documentation for the appropriate value for this field.
+    resource: []const u8 = "",
+    /// OPTIONAL: A `GetPolicyOptions` object for specifying options to
+    /// `GetIamPolicy`.
+    options: ?_root.GetPolicyOptions = null,
+};
+
+/// Request message for `TestIamPermissions` method.
+pub const TestIamPermissionsRequest = struct {
+    /// REQUIRED: The resource for which the policy detail is being requested.
+    /// See the operation documentation for the appropriate value for this field.
+    resource: []const u8 = "",
+    /// The set of permissions to check for the `resource`. Permissions with
+    /// wildcards (such as '*' or 'storage.*') are not allowed. For more
+    /// information see
+    /// [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions).
+    permissions: []const []const u8 = &.{},
+};
+
+/// Response message for `TestIamPermissions` method.
+pub const TestIamPermissionsResponse = struct {
+    /// A subset of `TestPermissionsRequest.permissions` that the caller is
+    /// allowed.
+    permissions: []const []const u8 = &.{},
 };
 
 /// Encapsulates settings provided to GetIamPolicy.
@@ -354,49 +380,23 @@ pub const AuditLogConfig = struct {
     };
 };
 
-/// Request message for `SetIamPolicy` method.
-pub const SetIamPolicyRequest = struct {
-    /// REQUIRED: The resource for which the policy is being specified.
-    /// See the operation documentation for the appropriate value for this field.
-    resource: []const u8 = "",
-    /// REQUIRED: The complete policy to be applied to the `resource`. The size of
-    /// the policy is limited to a few 10s of KB. An empty policy is a
-    /// valid policy but certain Cloud Platform services (such as Projects)
-    /// might reject them.
-    policy: ?_root.Policy = null,
-    /// OPTIONAL: A FieldMask specifying which fields of the policy to modify. Only
-    /// the fields in the mask will be modified. If no mask is provided, the
-    /// following default mask is used:
+/// Output-only policy member strings of a Google Cloud resource's built-in
+/// identity.
+pub const ResourcePolicyMember = struct {
+    /// IAM policy binding member referring to a Google Cloud resource by
+    /// user-assigned name (https://google.aip.dev/122). If a resource is deleted
+    /// and recreated with the same name, the binding will be applicable to the new
+    /// resource.
     ///
-    /// `paths: "bindings, etag"`
-    update_mask: ?wkt.FieldMask = null,
-};
-
-/// Request message for `GetIamPolicy` method.
-pub const GetIamPolicyRequest = struct {
-    /// REQUIRED: The resource for which the policy is being requested.
-    /// See the operation documentation for the appropriate value for this field.
-    resource: []const u8 = "",
-    /// OPTIONAL: A `GetPolicyOptions` object for specifying options to
-    /// `GetIamPolicy`.
-    options: ?_root.GetPolicyOptions = null,
-};
-
-/// Request message for `TestIamPermissions` method.
-pub const TestIamPermissionsRequest = struct {
-    /// REQUIRED: The resource for which the policy detail is being requested.
-    /// See the operation documentation for the appropriate value for this field.
-    resource: []const u8 = "",
-    /// The set of permissions to check for the `resource`. Permissions with
-    /// wildcards (such as '*' or 'storage.*') are not allowed. For more
-    /// information see
-    /// [IAM Overview](https://cloud.google.com/iam/docs/overview#permissions).
-    permissions: []const []const u8 = &.{},
-};
-
-/// Response message for `TestIamPermissions` method.
-pub const TestIamPermissionsResponse = struct {
-    /// A subset of `TestPermissionsRequest.permissions` that the caller is
-    /// allowed.
-    permissions: []const []const u8 = &.{},
+    /// Example:
+    /// `principal://parametermanager.googleapis.com/projects/12345/name/locations/us-central1-a/parameters/my-parameter`
+    iam_policy_name_principal: []const u8 = "",
+    /// IAM policy binding member referring to a Google Cloud resource by
+    /// system-assigned unique identifier (https://google.aip.dev/148#uid). If a
+    /// resource is deleted and recreated with the same name, the binding will not
+    /// be applicable to the new resource
+    ///
+    /// Example:
+    /// `principal://parametermanager.googleapis.com/projects/12345/uid/locations/us-central1-a/parameters/a918fed5`
+    iam_policy_uid_principal: []const u8 = "",
 };

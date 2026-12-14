@@ -2,11 +2,11 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
-//   google/cloud/tasks/v2/cmek_config.proto
-//   google/cloud/tasks/v2/target.proto
-//   google/cloud/tasks/v2/queue.proto
-//   google/cloud/tasks/v2/task.proto
 //   google/cloud/tasks/v2/cloudtasks.proto
+//   google/cloud/tasks/v2/cmek_config.proto
+//   google/cloud/tasks/v2/queue.proto
+//   google/cloud/tasks/v2/target.proto
+//   google/cloud/tasks/v2/task.proto
 
 const std = @import("std");
 const _root = @This();
@@ -551,6 +551,434 @@ pub const CloudTasks = struct {
     };
 };
 
+/// Request message for
+/// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues].
+pub const ListQueuesRequest = struct {
+    /// Required. The location name.
+    /// For example: `projects/PROJECT_ID/locations/LOCATION_ID`
+    parent: []const u8 = "",
+    /// `filter` can be used to specify a subset of queues. Any
+    /// [Queue][google.cloud.tasks.v2.Queue] field can be used as a filter and
+    /// several operators as supported. For example: `<=, <, >=, >, !=, =, :`. The
+    /// filter syntax is the same as described in [Stackdriver's Advanced Logs
+    /// Filters](https://cloud.google.com/logging/docs/view/advanced_filters).
+    ///
+    /// Sample filter "state: PAUSED".
+    ///
+    /// Note that using filters might cause fewer queues than the
+    /// requested page_size to be returned.
+    filter: []const u8 = "",
+    /// Requested page size.
+    ///
+    /// The maximum page size is 9800. If unspecified, the page size will
+    /// be the maximum. Fewer queues than requested might be returned,
+    /// even if more queues exist; use the
+    /// [next_page_token][google.cloud.tasks.v2.ListQueuesResponse.next_page_token]
+    /// in the response to determine if more queues exist.
+    page_size: i32 = 0,
+    /// A token identifying the page of results to return.
+    ///
+    /// To request the first page results, page_token must be empty. To
+    /// request the next page of results, page_token must be the value of
+    /// [next_page_token][google.cloud.tasks.v2.ListQueuesResponse.next_page_token]
+    /// returned from the previous call to
+    /// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues] method. It is an
+    /// error to switch the value of the
+    /// [filter][google.cloud.tasks.v2.ListQueuesRequest.filter] while iterating
+    /// through pages.
+    page_token: []const u8 = "",
+};
+
+/// Response message for
+/// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues].
+pub const ListQueuesResponse = struct {
+    /// The list of queues.
+    queues: []const _root.Queue = &.{},
+    /// A token to retrieve next page of results.
+    ///
+    /// To return the next page of results, call
+    /// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues] with this value
+    /// as the [page_token][google.cloud.tasks.v2.ListQueuesRequest.page_token].
+    ///
+    /// If the next_page_token is empty, there are no more results.
+    ///
+    /// The page token is valid for only 2 hours.
+    next_page_token: []const u8 = "",
+};
+
+/// Request message for [GetQueue][google.cloud.tasks.v2.CloudTasks.GetQueue].
+pub const GetQueueRequest = struct {
+    /// Required. The resource name of the queue. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [CreateQueue][google.cloud.tasks.v2.CloudTasks.CreateQueue].
+pub const CreateQueueRequest = struct {
+    /// Required. The location name in which the queue will be created.
+    /// For example: `projects/PROJECT_ID/locations/LOCATION_ID`
+    ///
+    /// The list of allowed locations can be obtained by calling Cloud
+    /// Tasks' implementation of
+    /// [ListLocations][google.cloud.location.Locations.ListLocations].
+    parent: []const u8 = "",
+    /// Required. The queue to create.
+    ///
+    /// [Queue's name][google.cloud.tasks.v2.Queue.name] cannot be the same as an
+    /// existing queue.
+    queue: ?_root.Queue = null,
+};
+
+/// Request message for
+/// [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue].
+pub const UpdateQueueRequest = struct {
+    /// Required. The queue to create or update.
+    ///
+    /// The queue's [name][google.cloud.tasks.v2.Queue.name] must be specified.
+    ///
+    /// Output only fields cannot be modified using UpdateQueue.
+    /// Any value specified for an output only field will be ignored.
+    /// The queue's [name][google.cloud.tasks.v2.Queue.name] cannot be changed.
+    queue: ?_root.Queue = null,
+    /// A mask used to specify which fields of the queue are being updated.
+    ///
+    /// If empty, then all fields will be updated.
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// Request message for
+/// [DeleteQueue][google.cloud.tasks.v2.CloudTasks.DeleteQueue].
+pub const DeleteQueueRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [PurgeQueue][google.cloud.tasks.v2.CloudTasks.PurgeQueue].
+pub const PurgeQueueRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID`
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [PauseQueue][google.cloud.tasks.v2.CloudTasks.PauseQueue].
+pub const PauseQueueRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID`
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [ResumeQueue][google.cloud.tasks.v2.CloudTasks.ResumeQueue].
+pub const ResumeQueueRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID`
+    name: []const u8 = "",
+};
+
+/// Request message for listing tasks using
+/// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks].
+pub const ListTasksRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    parent: []const u8 = "",
+    /// The response_view specifies which subset of the
+    /// [Task][google.cloud.tasks.v2.Task] will be returned.
+    ///
+    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
+    /// not all information is retrieved by default because some data, such as
+    /// payloads, might be desirable to return only when needed because
+    /// of its large size or because of the sensitivity of data that it
+    /// contains.
+    ///
+    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
+    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
+    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
+    response_view: _root.Task.View = .view_unspecified,
+    /// Maximum page size.
+    ///
+    /// Fewer tasks than requested might be returned, even if more tasks exist; use
+    /// [next_page_token][google.cloud.tasks.v2.ListTasksResponse.next_page_token]
+    /// in the response to determine if more tasks exist.
+    ///
+    /// The maximum page size is 1000. If unspecified, the page size will be the
+    /// maximum.
+    page_size: i32 = 0,
+    /// A token identifying the page of results to return.
+    ///
+    /// To request the first page results, page_token must be empty. To
+    /// request the next page of results, page_token must be the value of
+    /// [next_page_token][google.cloud.tasks.v2.ListTasksResponse.next_page_token]
+    /// returned from the previous call to
+    /// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks] method.
+    ///
+    /// The page token is valid for only 2 hours.
+    page_token: []const u8 = "",
+};
+
+/// Response message for listing tasks using
+/// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks].
+pub const ListTasksResponse = struct {
+    /// The list of tasks.
+    tasks: []const _root.Task = &.{},
+    /// A token to retrieve next page of results.
+    ///
+    /// To return the next page of results, call
+    /// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks] with this value as
+    /// the [page_token][google.cloud.tasks.v2.ListTasksRequest.page_token].
+    ///
+    /// If the next_page_token is empty, there are no more results.
+    next_page_token: []const u8 = "",
+};
+
+/// Request message for getting a task using
+/// [GetTask][google.cloud.tasks.v2.CloudTasks.GetTask].
+pub const GetTaskRequest = struct {
+    /// Required. The task name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
+    name: []const u8 = "",
+    /// The response_view specifies which subset of the
+    /// [Task][google.cloud.tasks.v2.Task] will be returned.
+    ///
+    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
+    /// not all information is retrieved by default because some data, such as
+    /// payloads, might be desirable to return only when needed because
+    /// of its large size or because of the sensitivity of data that it
+    /// contains.
+    ///
+    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
+    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
+    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
+    response_view: _root.Task.View = .view_unspecified,
+};
+
+/// Request message for
+/// [CreateTask][google.cloud.tasks.v2.CloudTasks.CreateTask].
+pub const CreateTaskRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    ///
+    /// The queue must already exist.
+    parent: []const u8 = "",
+    /// Required. The task to add.
+    ///
+    /// Task names have the following format:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`.
+    /// The user can optionally specify a task
+    /// [name][google.cloud.tasks.v2.Task.name]. If a name is not specified then
+    /// the system will generate a random unique task id, which will be set in the
+    /// task returned in the [response][google.cloud.tasks.v2.Task.name].
+    ///
+    /// If [schedule_time][google.cloud.tasks.v2.Task.schedule_time] is not set or
+    /// is in the past then Cloud Tasks will set it to the current time.
+    ///
+    /// Task De-duplication:
+    ///
+    /// Explicitly specifying a task ID enables task de-duplication.  If
+    /// a task's ID is identical to that of an existing task or a task
+    /// that was deleted or executed recently then the call will fail
+    /// with [ALREADY_EXISTS][google.rpc.Code.ALREADY_EXISTS].
+    /// The IDs of deleted tasks are not immediately available for reuse.  It can
+    /// take up to 24 hours (or 9 days if the task's queue was created using a
+    /// queue.yaml or queue.xml) for the task ID to be released and made available
+    /// again.
+    ///
+    /// Because there is an extra lookup cost to identify duplicate task
+    /// names, these [CreateTask][google.cloud.tasks.v2.CloudTasks.CreateTask]
+    /// calls have significantly increased latency. Using hashed strings for the
+    /// task id or for the prefix of the task id is recommended. Choosing task ids
+    /// that are sequential or have sequential prefixes, for example using a
+    /// timestamp, causes an increase in latency and error rates in all
+    /// task commands. The infrastructure relies on an approximately
+    /// uniform distribution of task ids to store and serve tasks
+    /// efficiently.
+    task: ?_root.Task = null,
+    /// The response_view specifies which subset of the
+    /// [Task][google.cloud.tasks.v2.Task] will be returned.
+    ///
+    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
+    /// not all information is retrieved by default because some data, such as
+    /// payloads, might be desirable to return only when needed because
+    /// of its large size or because of the sensitivity of data that it
+    /// contains.
+    ///
+    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
+    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
+    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
+    response_view: _root.Task.View = .view_unspecified,
+};
+
+/// Request message for [BatchCreateTasks].
+pub const BatchCreateTasksRequest = struct {
+    /// Required. The queue name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    ///
+    /// The queue must already exist.
+    parent: []const u8 = "",
+    /// Required. The list of requests to create tasks.
+    /// The queue specified in parent field of each CreateTaskRequest will be
+    /// the same. This validation happens on the client side as well as in the
+    /// handler.
+    /// BatchCreateTasksRequest.parent will also be the same value as the
+    /// individual CreateTaskRequest.parent.
+    /// The maximum number of requests is 100.
+    requests: []const _root.CreateTaskRequest = &.{},
+    /// Optional. This field will be used to identify the long running operation,
+    /// avoiding duplication when user retries. If not provided, then a UUID will
+    /// be generated at server side.
+    request_id: []const u8 = "",
+};
+
+/// Request message for deleting a task using
+/// [DeleteTask][google.cloud.tasks.v2.CloudTasks.DeleteTask].
+pub const DeleteTaskRequest = struct {
+    /// Required. The task name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
+    name: []const u8 = "",
+};
+
+/// Request message for deleting a batch of tasks using
+/// [BatchDeleteTasks][google.cloud.tasks.v2.CloudTasks.BatchDeleteTasks].
+pub const BatchDeleteTasksRequest = struct {
+    /// Required. The queue name. For example:
+    /// Format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    parent: []const u8 = "",
+    /// Required. The names of the tasks to delete.
+    /// A maximum of 1000 tasks can be deleted in a batch.
+    /// For example:
+    /// Format:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
+    names: []const []const u8 = &.{},
+    /// Optional. This field will be used to identify the long running operation,
+    /// avoiding duplication when user retries. If not provided, then a UUID will
+    /// be generated at server side.
+    request_id: []const u8 = "",
+};
+
+/// Metadata for the long-running operation returned by
+/// [BatchDeleteTasks][google.cloud.tasks.v2.CloudTasks.BatchDeleteTasks].
+/// This message is used to hold metadata information about the
+/// batch delete tasks operation; that is, it is put in
+/// [google.longrunning.Operation.metadata][google.longrunning.Operation.metadata].
+pub const BatchDeleteTasksMetadata = struct {
+    /// Output only. The time when the batch delete started.
+    start_time: ?wkt.Timestamp = null,
+    /// Output only. The time when the batch delete finished.
+    end_time: ?wkt.Timestamp = null,
+    /// Output only. The state of the batch delete operation.
+    state: _root.BatchDeleteTasksMetadata.State = .state_unspecified,
+    /// Output only. A map of failed requests, where the key is the index of the
+    /// request in BatchDeleteTasksRequest.names and the value is the error status.
+    failed_requests: wkt.MapOf(i32, google_rpc.Status) = .{},
+    /// The state of the batch delete operation.
+    /// This enum is not frozen and new values may be added in the future.
+    pub const State = enum(i32) {
+        /// The default value. This value is used if the state is omitted.
+        state_unspecified = 0,
+        /// The batch delete is running.
+        running = 1,
+        /// The batch delete has finished and all tasks were successfully deleted.
+        succeeded = 2,
+        /// The batch delete has finished with partial success.
+        /// The tasks that failed to be deleted are reported in
+        /// [failed_requests][google.cloud.tasks.v2.BatchDeleteTasksMetadata.failed_requests].
+        /// When all requests in the batch fail,
+        /// [google.longrunning.Operation.error][google.longrunning.Operation.error]
+        /// will be set with `code` = `google.rpc.Code.ABORTED` and `message` = "None
+        /// of the requests succeeded, refer to
+        /// BatchDeleteTasksMetadata.failed_requests for individual error details".
+        partially_succeeded = 3,
+        /// The batch delete has failed.
+        /// This means the overall batch delete operation failed to complete.
+        /// This can happen due to an internal error preventing the operation from
+        /// finishing.
+        failed = 4,
+        _,
+    };
+};
+
+/// Request message for forcing a task to run now using
+/// [RunTask][google.cloud.tasks.v2.CloudTasks.RunTask].
+pub const RunTaskRequest = struct {
+    /// Required. The task name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
+    name: []const u8 = "",
+    /// The response_view specifies which subset of the
+    /// [Task][google.cloud.tasks.v2.Task] will be returned.
+    ///
+    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
+    /// not all information is retrieved by default because some data, such as
+    /// payloads, might be desirable to return only when needed because
+    /// of its large size or because of the sensitivity of data that it
+    /// contains.
+    ///
+    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
+    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
+    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
+    response_view: _root.Task.View = .view_unspecified,
+};
+
+/// Request message for
+/// [UpdateCmekConfig][google.cloud.tasks.v2.CloudTasks.UpdateCmekConfig].
+pub const UpdateCmekConfigRequest = struct {
+    /// Required. The config to update.  Its name attribute distinguishes it.
+    cmek_config: ?_root.CmekConfig = null,
+    /// List of fields to be updated in this request.
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// Request message for
+/// [GetCmekConfig][google.cloud.tasks.v2.CloudTasks.GetCmekConfig].
+pub const GetCmekConfigRequest = struct {
+    /// Required. The config. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/CmekConfig`
+    name: []const u8 = "",
+};
+
+/// Response message for [BatchCreateTasks].
+pub const BatchCreateTasksResponse = struct {
+    /// The tasks that were successfully created.
+    tasks: []const _root.Task = &.{},
+};
+
+/// Metadata message for [BatchCreateTasks].
+pub const BatchCreateTasksMetadata = struct {
+    /// The time when the batch create started.
+    start_time: ?wkt.Timestamp = null,
+    /// The time when the batch create finished.
+    end_time: ?wkt.Timestamp = null,
+    /// Output only. The state of the batch create operation.
+    state: _root.BatchCreateTasksMetadata.State = .state_unspecified,
+    /// A map of failed requests, where the key is the index of the request in
+    /// BatchCreateTasksRequest.requests and the value is the error status.
+    failed_requests: wkt.MapOf(i32, google_rpc.Status) = .{},
+    /// The state of the batch create operation.
+    pub const State = enum(i32) {
+        /// The default value. This value is used if the state is omitted.
+        state_unspecified = 0,
+        /// The batch create is running.
+        running = 1,
+        /// The batch create has finished.
+        /// All tasks in the request were successfully created.
+        succeeded = 2,
+        /// The batch create has finished with partial success.
+        /// The tasks that failed to be created are reported in
+        /// [failed_requests][google.cloud.tasks.v2.BatchCreateTasksMetadata.failed_requests].
+        partially_succeeded = 5,
+        /// The batch create has failed.
+        /// This means the overall batch create operation failed to complete.
+        /// This can happen due to an internal error preventing the operation from
+        /// finishing.
+        failed = 3,
+        /// The batch create was cancelled.
+        cancelled = 4,
+        _,
+    };
+};
+
 /// Describes the customer-managed encryption key (CMEK) configuration associated
 /// with a project and location.
 pub const CmekConfig = struct {
@@ -563,6 +991,352 @@ pub const CmekConfig = struct {
     /// that will be used to encrypt the Queues & Tasks in the region. Setting
     /// this as blank will turn off CMEK encryption.
     kms_key: []const u8 = "",
+};
+
+/// A queue is a container of related tasks. Queues are configured to manage
+/// how those tasks are dispatched. Configurable properties include rate limits,
+/// retry options, queue types, and others.
+pub const Queue = struct {
+    /// Caller-specified and required in
+    /// [CreateQueue][google.cloud.tasks.v2.CloudTasks.CreateQueue], after which it
+    /// becomes output only.
+    ///
+    /// The queue name.
+    ///
+    /// The queue name must have the following format:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
+    ///
+    /// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
+    ///    hyphens (-), colons (:), or periods (.).
+    ///    For more information, see
+    ///    [Identifying
+    ///    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
+    /// * `LOCATION_ID` is the canonical ID for the queue's location.
+    ///    The list of available locations can be obtained by calling
+    ///    [ListLocations][google.cloud.location.Locations.ListLocations].
+    ///    For more information, see https://cloud.google.com/about/locations/.
+    /// * `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
+    ///   hyphens (-). The maximum length is 100 characters.
+    name: []const u8 = "",
+    /// Overrides for
+    /// [task-level
+    /// app_engine_routing][google.cloud.tasks.v2.AppEngineHttpRequest.app_engine_routing].
+    /// These settings apply only to
+    /// [App Engine tasks][google.cloud.tasks.v2.AppEngineHttpRequest] in this
+    /// queue. [Http tasks][google.cloud.tasks.v2.HttpRequest] are not affected.
+    ///
+    /// If set, `app_engine_routing_override` is used for all
+    /// [App Engine tasks][google.cloud.tasks.v2.AppEngineHttpRequest] in the
+    /// queue, no matter what the setting is for the [task-level
+    /// app_engine_routing][google.cloud.tasks.v2.AppEngineHttpRequest.app_engine_routing].
+    app_engine_routing_override: ?_root.AppEngineRouting = null,
+    /// Modifies HTTP target for HTTP tasks.
+    http_target: ?_root.HttpTarget = null,
+    /// Rate limits for task dispatches.
+    ///
+    /// [rate_limits][google.cloud.tasks.v2.Queue.rate_limits] and
+    /// [retry_config][google.cloud.tasks.v2.Queue.retry_config] are related
+    /// because they both control task attempts. However they control task attempts
+    /// in different ways:
+    ///
+    /// * [rate_limits][google.cloud.tasks.v2.Queue.rate_limits] controls the total
+    /// rate of
+    ///   dispatches from a queue (i.e. all traffic dispatched from the
+    ///   queue, regardless of whether the dispatch is from a first
+    ///   attempt or a retry).
+    /// * [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls what
+    /// happens to a
+    ///   particular task after its first attempt fails. That is,
+    ///   [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls task
+    ///   retries (the second attempt, third attempt, etc).
+    ///
+    /// The queue's actual dispatch rate is the result of:
+    ///
+    /// * Number of tasks in the queue
+    /// * User-specified throttling:
+    /// [rate_limits][google.cloud.tasks.v2.Queue.rate_limits],
+    ///   [retry_config][google.cloud.tasks.v2.Queue.retry_config], and the
+    ///   [queue's state][google.cloud.tasks.v2.Queue.state].
+    /// * System throttling due to `429` (Too Many Requests) or `503` (Service
+    ///   Unavailable) responses from the worker, high error rates, or to smooth
+    ///   sudden large traffic spikes.
+    rate_limits: ?_root.RateLimits = null,
+    /// Settings that determine the retry behavior.
+    ///
+    /// * For tasks created using Cloud Tasks: the queue-level retry settings
+    ///   apply to all tasks in the queue that were created using Cloud Tasks.
+    ///   Retry settings cannot be set on individual tasks.
+    /// * For tasks created using the App Engine SDK: the queue-level retry
+    ///   settings apply to all tasks in the queue which do not have retry settings
+    ///   explicitly set on the task and were created by the App Engine SDK. See
+    ///   [App Engine
+    ///   documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).
+    retry_config: ?_root.RetryConfig = null,
+    /// Output only. The state of the queue.
+    ///
+    /// `state` can only be changed by calling
+    /// [PauseQueue][google.cloud.tasks.v2.CloudTasks.PauseQueue],
+    /// [ResumeQueue][google.cloud.tasks.v2.CloudTasks.ResumeQueue], or uploading
+    /// [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref).
+    /// [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue] cannot be used
+    /// to change `state`.
+    state: _root.Queue.State = .state_unspecified,
+    /// Output only. The last time this queue was purged.
+    ///
+    /// All tasks that were [created][google.cloud.tasks.v2.Task.create_time]
+    /// before this time were purged.
+    ///
+    /// A queue can be purged using
+    /// [PurgeQueue][google.cloud.tasks.v2.CloudTasks.PurgeQueue], the [App Engine
+    /// Task Queue SDK, or the Cloud
+    /// Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue).
+    ///
+    /// Purge time will be truncated to the nearest microsecond. Purge
+    /// time will be unset if the queue has never been purged.
+    purge_time: ?wkt.Timestamp = null,
+    /// Configuration options for writing logs to
+    /// [Stackdriver Logging](https://cloud.google.com/logging/docs/). If this
+    /// field is unset, then no logs are written.
+    stackdriver_logging_config: ?_root.StackdriverLoggingConfig = null,
+    /// State of the queue.
+    pub const State = enum(i32) {
+        /// Unspecified state.
+        state_unspecified = 0,
+        /// The queue is running. Tasks can be dispatched.
+        ///
+        /// If the queue was created using Cloud Tasks and the queue has
+        /// had no activity (method calls or task dispatches) for 30 days,
+        /// the queue may take a few minutes to re-activate. Some method
+        /// calls may return [NOT_FOUND][google.rpc.Code.NOT_FOUND] and
+        /// tasks may not be dispatched for a few minutes until the queue
+        /// has been re-activated.
+        running = 1,
+        /// Tasks are paused by the user. If the queue is paused then Cloud
+        /// Tasks will stop delivering tasks from it, but more tasks can
+        /// still be added to it by the user.
+        paused = 2,
+        /// The queue is disabled.
+        ///
+        /// A queue becomes `DISABLED` when
+        /// [queue.yaml](https://cloud.google.com/appengine/docs/python/config/queueref)
+        /// or
+        /// [queue.xml](https://cloud.google.com/appengine/docs/standard/java/config/queueref)
+        /// is uploaded which does not contain the queue. You cannot directly disable
+        /// a queue.
+        ///
+        /// When a queue is disabled, tasks can still be added to a queue
+        /// but the tasks are not dispatched.
+        ///
+        /// To permanently delete this queue and all of its tasks, call
+        /// [DeleteQueue][google.cloud.tasks.v2.CloudTasks.DeleteQueue].
+        disabled = 3,
+        _,
+    };
+};
+
+/// Rate limits.
+///
+/// This message determines the maximum rate that tasks can be dispatched by a
+/// queue, regardless of whether the dispatch is a first task attempt or a retry.
+///
+/// Note: The debugging command,
+/// [RunTask][google.cloud.tasks.v2.CloudTasks.RunTask], will run a task even if
+/// the queue has reached its [RateLimits][google.cloud.tasks.v2.RateLimits].
+pub const RateLimits = struct {
+    /// The maximum rate at which tasks are dispatched from this queue.
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    /// The maximum allowed value is 500.
+    ///
+    ///
+    /// This field has the same meaning as
+    /// [rate in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#rate).
+    max_dispatches_per_second: f64 = 0,
+    /// Output only. The max burst size.
+    ///
+    /// Max burst size limits how fast tasks in queue are processed when
+    /// many tasks are in the queue and the rate is high. This field
+    /// allows the queue to have a high rate so processing starts shortly
+    /// after a task is enqueued, but still limits resource usage when
+    /// many tasks are enqueued in a short period of time.
+    ///
+    /// The [token bucket](https://wikipedia.org/wiki/Token_Bucket)
+    /// algorithm is used to control the rate of task dispatches. Each
+    /// queue has a token bucket that holds tokens, up to the maximum
+    /// specified by `max_burst_size`. Each time a task is dispatched, a
+    /// token is removed from the bucket. Tasks will be dispatched until
+    /// the queue's bucket runs out of tokens. The bucket will be
+    /// continuously refilled with new tokens based on
+    /// `max_dispatches_per_second`.
+    ///
+    /// Cloud Tasks automatically sets an appropriate `max_burst_size` based
+    /// on the value of `max_dispatches_per_second`. The value is dynamically
+    /// optimized to ensure queue stability and throughput. It is generally at
+    /// least equal to `max_dispatches_per_second` but might be higher to
+    /// accommodate bursts of traffic.
+    ///
+    /// For queues that were created or updated using
+    /// `queue.yaml/xml`, `max_burst_size` is equal to
+    /// [bucket_size](https://cloud.google.com/appengine/docs/standard/python/config/queueref#bucket_size).
+    /// Since `max_burst_size` is output only, if
+    /// [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue] is called on a
+    /// queue created by `queue.yaml/xml`, `max_burst_size` will be reset based on
+    /// the value of `max_dispatches_per_second`, regardless of whether
+    /// `max_dispatches_per_second` is updated.
+    max_burst_size: i32 = 0,
+    /// The maximum number of concurrent tasks that Cloud Tasks allows
+    /// to be dispatched for this queue. After this threshold has been
+    /// reached, Cloud Tasks stops dispatching tasks until the number of
+    /// concurrent requests decreases.
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    ///
+    /// The maximum allowed value is 5,000.
+    ///
+    ///
+    /// This field has the same meaning as
+    /// [max_concurrent_requests in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#max_concurrent_requests).
+    max_concurrent_dispatches: i32 = 0,
+};
+
+/// Retry config.
+///
+/// These settings determine when a failed task attempt is retried.
+pub const RetryConfig = struct {
+    /// Number of attempts per task, including the first attempt. (If the
+    /// first attempt fails, there will be `max_attempts - 1` retries.)
+    ///
+    /// Must be greater than or equal to -1, which indicates unlimited attempts.
+    ///
+    ///
+    /// Cloud Tasks stops retrying only when `max_attempts` and
+    /// `max_retry_duration` are both satisfied, or when the task is successfully
+    /// executed. When the task has been attempted
+    /// `max_attempts` times and when the `max_retry_duration` time has passed, no
+    /// further attempts are made, and the task is deleted. If `max_attempts` is
+    /// set to -1 and `max_retry_duration` is set to 0, the task is retried
+    /// until the [maximum task
+    /// retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit is
+    /// reached.
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    /// This field has the same meaning as
+    /// [task_retry_limit in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+    max_attempts: i32 = 0,
+    /// If positive, `max_retry_duration` specifies the time limit for
+    /// retrying a failed task, measured from when the task was first
+    /// attempted. Once `max_retry_duration` time has passed *and* the
+    /// task has been attempted
+    /// [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times, no
+    /// further attempts are made and the task is deleted.
+    ///
+    /// A zero (0) indicates an unlimited duration, up to the
+    /// [maximum task
+    /// retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit.
+    ///
+    ///
+    /// The value must be given as a string that indicates the length of time
+    /// (in seconds) followed by `s` (for "seconds"). For the maximum possible
+    /// value or the format, see the documentation for
+    /// [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+    /// `max_retry_duration` will be truncated to the nearest second.
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    /// This field has the same meaning as
+    /// [task_age_limit in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+    max_retry_duration: ?wkt.Duration = null,
+    /// A task will be [scheduled][google.cloud.tasks.v2.Task.schedule_time] for
+    /// retry between [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff]
+    /// and [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] duration
+    /// after it fails, if the queue's
+    /// [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
+    /// should be retried.
+    ///
+    ///
+    /// The value must be given as a string that indicates the length of time
+    /// (in seconds) followed by `s` (for "seconds"). For more information on the
+    /// format, see the documentation for
+    /// [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+    /// `min_backoff` will be truncated to the nearest second.
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    /// This field has the same meaning as
+    /// [min_backoff_seconds in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+    min_backoff: ?wkt.Duration = null,
+    /// A task will be [scheduled][google.cloud.tasks.v2.Task.schedule_time] for
+    /// retry between [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff]
+    /// and [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] duration
+    /// after it fails, if the queue's
+    /// [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
+    /// should be retried.
+    ///
+    ///
+    /// The value must be given as a string that indicates the length of time
+    /// (in seconds) followed by `s` (for "seconds"). For more information on the
+    /// format, see the documentation for
+    /// [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
+    /// `max_backoff` will be truncated to the nearest second.
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    /// This field has the same meaning as
+    /// [max_backoff_seconds in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+    max_backoff: ?wkt.Duration = null,
+    /// The time between retries will double `max_doublings` times.
+    ///
+    /// A task's retry interval starts at
+    /// [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff], then doubles
+    /// `max_doublings` times, then increases linearly, and finally
+    /// retries at intervals of
+    /// [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] up to
+    /// [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times.
+    ///
+    /// For example, if
+    /// [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff] is 10s,
+    /// [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] is 300s, and
+    /// `max_doublings` is 3, then the a task will first be retried in
+    /// 10s. The retry interval will double three times, and then
+    /// increase linearly by 2^3 * 10s.  Finally, the task will retry at
+    /// intervals of [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff]
+    /// until the task has been attempted
+    /// [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times. Thus,
+    /// the requests will retry at 10s, 20s, 40s, 80s, 160s, 240s, 300s, 300s, ....
+    ///
+    /// If unspecified when the queue is created, Cloud Tasks will pick the
+    /// default.
+    ///
+    ///
+    /// This field has the same meaning as
+    /// [max_doublings in
+    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
+    max_doublings: i32 = 0,
+};
+
+/// Configuration options for writing logs to
+/// [Stackdriver Logging](https://cloud.google.com/logging/docs/).
+pub const StackdriverLoggingConfig = struct {
+    /// Specifies the fraction of operations to write to
+    /// [Stackdriver Logging](https://cloud.google.com/logging/docs/).
+    /// This field may contain any value between 0.0 and 1.0, inclusive.
+    /// 0.0 is the default and means that no operations are logged.
+    sampling_ratio: f64 = 0,
 };
 
 /// PathOverride.
@@ -1157,352 +1931,6 @@ pub const HttpMethod = enum(i32) {
     _,
 };
 
-/// A queue is a container of related tasks. Queues are configured to manage
-/// how those tasks are dispatched. Configurable properties include rate limits,
-/// retry options, queue types, and others.
-pub const Queue = struct {
-    /// Caller-specified and required in
-    /// [CreateQueue][google.cloud.tasks.v2.CloudTasks.CreateQueue], after which it
-    /// becomes output only.
-    ///
-    /// The queue name.
-    ///
-    /// The queue name must have the following format:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    ///
-    /// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
-    ///    hyphens (-), colons (:), or periods (.).
-    ///    For more information, see
-    ///    [Identifying
-    ///    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
-    /// * `LOCATION_ID` is the canonical ID for the queue's location.
-    ///    The list of available locations can be obtained by calling
-    ///    [ListLocations][google.cloud.location.Locations.ListLocations].
-    ///    For more information, see https://cloud.google.com/about/locations/.
-    /// * `QUEUE_ID` can contain letters ([A-Za-z]), numbers ([0-9]), or
-    ///   hyphens (-). The maximum length is 100 characters.
-    name: []const u8 = "",
-    /// Overrides for
-    /// [task-level
-    /// app_engine_routing][google.cloud.tasks.v2.AppEngineHttpRequest.app_engine_routing].
-    /// These settings apply only to
-    /// [App Engine tasks][google.cloud.tasks.v2.AppEngineHttpRequest] in this
-    /// queue. [Http tasks][google.cloud.tasks.v2.HttpRequest] are not affected.
-    ///
-    /// If set, `app_engine_routing_override` is used for all
-    /// [App Engine tasks][google.cloud.tasks.v2.AppEngineHttpRequest] in the
-    /// queue, no matter what the setting is for the [task-level
-    /// app_engine_routing][google.cloud.tasks.v2.AppEngineHttpRequest.app_engine_routing].
-    app_engine_routing_override: ?_root.AppEngineRouting = null,
-    /// Modifies HTTP target for HTTP tasks.
-    http_target: ?_root.HttpTarget = null,
-    /// Rate limits for task dispatches.
-    ///
-    /// [rate_limits][google.cloud.tasks.v2.Queue.rate_limits] and
-    /// [retry_config][google.cloud.tasks.v2.Queue.retry_config] are related
-    /// because they both control task attempts. However they control task attempts
-    /// in different ways:
-    ///
-    /// * [rate_limits][google.cloud.tasks.v2.Queue.rate_limits] controls the total
-    /// rate of
-    ///   dispatches from a queue (i.e. all traffic dispatched from the
-    ///   queue, regardless of whether the dispatch is from a first
-    ///   attempt or a retry).
-    /// * [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls what
-    /// happens to a
-    ///   particular task after its first attempt fails. That is,
-    ///   [retry_config][google.cloud.tasks.v2.Queue.retry_config] controls task
-    ///   retries (the second attempt, third attempt, etc).
-    ///
-    /// The queue's actual dispatch rate is the result of:
-    ///
-    /// * Number of tasks in the queue
-    /// * User-specified throttling:
-    /// [rate_limits][google.cloud.tasks.v2.Queue.rate_limits],
-    ///   [retry_config][google.cloud.tasks.v2.Queue.retry_config], and the
-    ///   [queue's state][google.cloud.tasks.v2.Queue.state].
-    /// * System throttling due to `429` (Too Many Requests) or `503` (Service
-    ///   Unavailable) responses from the worker, high error rates, or to smooth
-    ///   sudden large traffic spikes.
-    rate_limits: ?_root.RateLimits = null,
-    /// Settings that determine the retry behavior.
-    ///
-    /// * For tasks created using Cloud Tasks: the queue-level retry settings
-    ///   apply to all tasks in the queue that were created using Cloud Tasks.
-    ///   Retry settings cannot be set on individual tasks.
-    /// * For tasks created using the App Engine SDK: the queue-level retry
-    ///   settings apply to all tasks in the queue which do not have retry settings
-    ///   explicitly set on the task and were created by the App Engine SDK. See
-    ///   [App Engine
-    ///   documentation](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/retrying-tasks).
-    retry_config: ?_root.RetryConfig = null,
-    /// Output only. The state of the queue.
-    ///
-    /// `state` can only be changed by calling
-    /// [PauseQueue][google.cloud.tasks.v2.CloudTasks.PauseQueue],
-    /// [ResumeQueue][google.cloud.tasks.v2.CloudTasks.ResumeQueue], or uploading
-    /// [queue.yaml/xml](https://cloud.google.com/appengine/docs/python/config/queueref).
-    /// [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue] cannot be used
-    /// to change `state`.
-    state: _root.Queue.State = .state_unspecified,
-    /// Output only. The last time this queue was purged.
-    ///
-    /// All tasks that were [created][google.cloud.tasks.v2.Task.create_time]
-    /// before this time were purged.
-    ///
-    /// A queue can be purged using
-    /// [PurgeQueue][google.cloud.tasks.v2.CloudTasks.PurgeQueue], the [App Engine
-    /// Task Queue SDK, or the Cloud
-    /// Console](https://cloud.google.com/appengine/docs/standard/python/taskqueue/push/deleting-tasks-and-queues#purging_all_tasks_from_a_queue).
-    ///
-    /// Purge time will be truncated to the nearest microsecond. Purge
-    /// time will be unset if the queue has never been purged.
-    purge_time: ?wkt.Timestamp = null,
-    /// Configuration options for writing logs to
-    /// [Stackdriver Logging](https://cloud.google.com/logging/docs/). If this
-    /// field is unset, then no logs are written.
-    stackdriver_logging_config: ?_root.StackdriverLoggingConfig = null,
-    /// State of the queue.
-    pub const State = enum(i32) {
-        /// Unspecified state.
-        state_unspecified = 0,
-        /// The queue is running. Tasks can be dispatched.
-        ///
-        /// If the queue was created using Cloud Tasks and the queue has
-        /// had no activity (method calls or task dispatches) for 30 days,
-        /// the queue may take a few minutes to re-activate. Some method
-        /// calls may return [NOT_FOUND][google.rpc.Code.NOT_FOUND] and
-        /// tasks may not be dispatched for a few minutes until the queue
-        /// has been re-activated.
-        running = 1,
-        /// Tasks are paused by the user. If the queue is paused then Cloud
-        /// Tasks will stop delivering tasks from it, but more tasks can
-        /// still be added to it by the user.
-        paused = 2,
-        /// The queue is disabled.
-        ///
-        /// A queue becomes `DISABLED` when
-        /// [queue.yaml](https://cloud.google.com/appengine/docs/python/config/queueref)
-        /// or
-        /// [queue.xml](https://cloud.google.com/appengine/docs/standard/java/config/queueref)
-        /// is uploaded which does not contain the queue. You cannot directly disable
-        /// a queue.
-        ///
-        /// When a queue is disabled, tasks can still be added to a queue
-        /// but the tasks are not dispatched.
-        ///
-        /// To permanently delete this queue and all of its tasks, call
-        /// [DeleteQueue][google.cloud.tasks.v2.CloudTasks.DeleteQueue].
-        disabled = 3,
-        _,
-    };
-};
-
-/// Rate limits.
-///
-/// This message determines the maximum rate that tasks can be dispatched by a
-/// queue, regardless of whether the dispatch is a first task attempt or a retry.
-///
-/// Note: The debugging command,
-/// [RunTask][google.cloud.tasks.v2.CloudTasks.RunTask], will run a task even if
-/// the queue has reached its [RateLimits][google.cloud.tasks.v2.RateLimits].
-pub const RateLimits = struct {
-    /// The maximum rate at which tasks are dispatched from this queue.
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    /// The maximum allowed value is 500.
-    ///
-    ///
-    /// This field has the same meaning as
-    /// [rate in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#rate).
-    max_dispatches_per_second: f64 = 0,
-    /// Output only. The max burst size.
-    ///
-    /// Max burst size limits how fast tasks in queue are processed when
-    /// many tasks are in the queue and the rate is high. This field
-    /// allows the queue to have a high rate so processing starts shortly
-    /// after a task is enqueued, but still limits resource usage when
-    /// many tasks are enqueued in a short period of time.
-    ///
-    /// The [token bucket](https://wikipedia.org/wiki/Token_Bucket)
-    /// algorithm is used to control the rate of task dispatches. Each
-    /// queue has a token bucket that holds tokens, up to the maximum
-    /// specified by `max_burst_size`. Each time a task is dispatched, a
-    /// token is removed from the bucket. Tasks will be dispatched until
-    /// the queue's bucket runs out of tokens. The bucket will be
-    /// continuously refilled with new tokens based on
-    /// `max_dispatches_per_second`.
-    ///
-    /// Cloud Tasks automatically sets an appropriate `max_burst_size` based
-    /// on the value of `max_dispatches_per_second`. The value is dynamically
-    /// optimized to ensure queue stability and throughput. It is generally at
-    /// least equal to `max_dispatches_per_second` but might be higher to
-    /// accommodate bursts of traffic.
-    ///
-    /// For queues that were created or updated using
-    /// `queue.yaml/xml`, `max_burst_size` is equal to
-    /// [bucket_size](https://cloud.google.com/appengine/docs/standard/python/config/queueref#bucket_size).
-    /// Since `max_burst_size` is output only, if
-    /// [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue] is called on a
-    /// queue created by `queue.yaml/xml`, `max_burst_size` will be reset based on
-    /// the value of `max_dispatches_per_second`, regardless of whether
-    /// `max_dispatches_per_second` is updated.
-    max_burst_size: i32 = 0,
-    /// The maximum number of concurrent tasks that Cloud Tasks allows
-    /// to be dispatched for this queue. After this threshold has been
-    /// reached, Cloud Tasks stops dispatching tasks until the number of
-    /// concurrent requests decreases.
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    ///
-    /// The maximum allowed value is 5,000.
-    ///
-    ///
-    /// This field has the same meaning as
-    /// [max_concurrent_requests in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#max_concurrent_requests).
-    max_concurrent_dispatches: i32 = 0,
-};
-
-/// Retry config.
-///
-/// These settings determine when a failed task attempt is retried.
-pub const RetryConfig = struct {
-    /// Number of attempts per task, including the first attempt. (If the
-    /// first attempt fails, there will be `max_attempts - 1` retries.)
-    ///
-    /// Must be greater than or equal to -1, which indicates unlimited attempts.
-    ///
-    ///
-    /// Cloud Tasks stops retrying only when `max_attempts` and
-    /// `max_retry_duration` are both satisfied, or when the task is successfully
-    /// executed. When the task has been attempted
-    /// `max_attempts` times and when the `max_retry_duration` time has passed, no
-    /// further attempts are made, and the task is deleted. If `max_attempts` is
-    /// set to -1 and `max_retry_duration` is set to 0, the task is retried
-    /// until the [maximum task
-    /// retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit is
-    /// reached.
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    /// This field has the same meaning as
-    /// [task_retry_limit in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-    max_attempts: i32 = 0,
-    /// If positive, `max_retry_duration` specifies the time limit for
-    /// retrying a failed task, measured from when the task was first
-    /// attempted. Once `max_retry_duration` time has passed *and* the
-    /// task has been attempted
-    /// [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times, no
-    /// further attempts are made and the task is deleted.
-    ///
-    /// A zero (0) indicates an unlimited duration, up to the
-    /// [maximum task
-    /// retention](https://docs.cloud.google.com/tasks/docs/quotas#limits) limit.
-    ///
-    ///
-    /// The value must be given as a string that indicates the length of time
-    /// (in seconds) followed by `s` (for "seconds"). For the maximum possible
-    /// value or the format, see the documentation for
-    /// [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
-    /// `max_retry_duration` will be truncated to the nearest second.
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    /// This field has the same meaning as
-    /// [task_age_limit in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-    max_retry_duration: ?wkt.Duration = null,
-    /// A task will be [scheduled][google.cloud.tasks.v2.Task.schedule_time] for
-    /// retry between [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff]
-    /// and [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] duration
-    /// after it fails, if the queue's
-    /// [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
-    /// should be retried.
-    ///
-    ///
-    /// The value must be given as a string that indicates the length of time
-    /// (in seconds) followed by `s` (for "seconds"). For more information on the
-    /// format, see the documentation for
-    /// [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
-    /// `min_backoff` will be truncated to the nearest second.
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    /// This field has the same meaning as
-    /// [min_backoff_seconds in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-    min_backoff: ?wkt.Duration = null,
-    /// A task will be [scheduled][google.cloud.tasks.v2.Task.schedule_time] for
-    /// retry between [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff]
-    /// and [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] duration
-    /// after it fails, if the queue's
-    /// [RetryConfig][google.cloud.tasks.v2.RetryConfig] specifies that the task
-    /// should be retried.
-    ///
-    ///
-    /// The value must be given as a string that indicates the length of time
-    /// (in seconds) followed by `s` (for "seconds"). For more information on the
-    /// format, see the documentation for
-    /// [Duration](https://protobuf.dev/reference/protobuf/google.protobuf/#duration).
-    /// `max_backoff` will be truncated to the nearest second.
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    /// This field has the same meaning as
-    /// [max_backoff_seconds in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-    max_backoff: ?wkt.Duration = null,
-    /// The time between retries will double `max_doublings` times.
-    ///
-    /// A task's retry interval starts at
-    /// [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff], then doubles
-    /// `max_doublings` times, then increases linearly, and finally
-    /// retries at intervals of
-    /// [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] up to
-    /// [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times.
-    ///
-    /// For example, if
-    /// [min_backoff][google.cloud.tasks.v2.RetryConfig.min_backoff] is 10s,
-    /// [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff] is 300s, and
-    /// `max_doublings` is 3, then the a task will first be retried in
-    /// 10s. The retry interval will double three times, and then
-    /// increase linearly by 2^3 * 10s.  Finally, the task will retry at
-    /// intervals of [max_backoff][google.cloud.tasks.v2.RetryConfig.max_backoff]
-    /// until the task has been attempted
-    /// [max_attempts][google.cloud.tasks.v2.RetryConfig.max_attempts] times. Thus,
-    /// the requests will retry at 10s, 20s, 40s, 80s, 160s, 240s, 300s, 300s, ....
-    ///
-    /// If unspecified when the queue is created, Cloud Tasks will pick the
-    /// default.
-    ///
-    ///
-    /// This field has the same meaning as
-    /// [max_doublings in
-    /// queue.yaml/xml](https://cloud.google.com/appengine/docs/standard/python/config/queueref#retry_parameters).
-    max_doublings: i32 = 0,
-};
-
-/// Configuration options for writing logs to
-/// [Stackdriver Logging](https://cloud.google.com/logging/docs/).
-pub const StackdriverLoggingConfig = struct {
-    /// Specifies the fraction of operations to write to
-    /// [Stackdriver Logging](https://cloud.google.com/logging/docs/).
-    /// This field may contain any value between 0.0 and 1.0, inclusive.
-    /// 0.0 is the default and means that no operations are logged.
-    sampling_ratio: f64 = 0,
-};
-
 /// A unit of scheduled work.
 pub const Task = struct {
     /// Optionally caller-specified in
@@ -1662,432 +2090,4 @@ pub const Attempt = struct {
     /// If `response_time` is unset, then the task has not been attempted or is
     /// currently running and the `response_status` field is meaningless.
     response_status: ?google_rpc.Status = null,
-};
-
-/// Request message for
-/// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues].
-pub const ListQueuesRequest = struct {
-    /// Required. The location name.
-    /// For example: `projects/PROJECT_ID/locations/LOCATION_ID`
-    parent: []const u8 = "",
-    /// `filter` can be used to specify a subset of queues. Any
-    /// [Queue][google.cloud.tasks.v2.Queue] field can be used as a filter and
-    /// several operators as supported. For example: `<=, <, >=, >, !=, =, :`. The
-    /// filter syntax is the same as described in [Stackdriver's Advanced Logs
-    /// Filters](https://cloud.google.com/logging/docs/view/advanced_filters).
-    ///
-    /// Sample filter "state: PAUSED".
-    ///
-    /// Note that using filters might cause fewer queues than the
-    /// requested page_size to be returned.
-    filter: []const u8 = "",
-    /// Requested page size.
-    ///
-    /// The maximum page size is 9800. If unspecified, the page size will
-    /// be the maximum. Fewer queues than requested might be returned,
-    /// even if more queues exist; use the
-    /// [next_page_token][google.cloud.tasks.v2.ListQueuesResponse.next_page_token]
-    /// in the response to determine if more queues exist.
-    page_size: i32 = 0,
-    /// A token identifying the page of results to return.
-    ///
-    /// To request the first page results, page_token must be empty. To
-    /// request the next page of results, page_token must be the value of
-    /// [next_page_token][google.cloud.tasks.v2.ListQueuesResponse.next_page_token]
-    /// returned from the previous call to
-    /// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues] method. It is an
-    /// error to switch the value of the
-    /// [filter][google.cloud.tasks.v2.ListQueuesRequest.filter] while iterating
-    /// through pages.
-    page_token: []const u8 = "",
-};
-
-/// Response message for
-/// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues].
-pub const ListQueuesResponse = struct {
-    /// The list of queues.
-    queues: []const _root.Queue = &.{},
-    /// A token to retrieve next page of results.
-    ///
-    /// To return the next page of results, call
-    /// [ListQueues][google.cloud.tasks.v2.CloudTasks.ListQueues] with this value
-    /// as the [page_token][google.cloud.tasks.v2.ListQueuesRequest.page_token].
-    ///
-    /// If the next_page_token is empty, there are no more results.
-    ///
-    /// The page token is valid for only 2 hours.
-    next_page_token: []const u8 = "",
-};
-
-/// Request message for [GetQueue][google.cloud.tasks.v2.CloudTasks.GetQueue].
-pub const GetQueueRequest = struct {
-    /// Required. The resource name of the queue. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [CreateQueue][google.cloud.tasks.v2.CloudTasks.CreateQueue].
-pub const CreateQueueRequest = struct {
-    /// Required. The location name in which the queue will be created.
-    /// For example: `projects/PROJECT_ID/locations/LOCATION_ID`
-    ///
-    /// The list of allowed locations can be obtained by calling Cloud
-    /// Tasks' implementation of
-    /// [ListLocations][google.cloud.location.Locations.ListLocations].
-    parent: []const u8 = "",
-    /// Required. The queue to create.
-    ///
-    /// [Queue's name][google.cloud.tasks.v2.Queue.name] cannot be the same as an
-    /// existing queue.
-    queue: ?_root.Queue = null,
-};
-
-/// Request message for
-/// [UpdateQueue][google.cloud.tasks.v2.CloudTasks.UpdateQueue].
-pub const UpdateQueueRequest = struct {
-    /// Required. The queue to create or update.
-    ///
-    /// The queue's [name][google.cloud.tasks.v2.Queue.name] must be specified.
-    ///
-    /// Output only fields cannot be modified using UpdateQueue.
-    /// Any value specified for an output only field will be ignored.
-    /// The queue's [name][google.cloud.tasks.v2.Queue.name] cannot be changed.
-    queue: ?_root.Queue = null,
-    /// A mask used to specify which fields of the queue are being updated.
-    ///
-    /// If empty, then all fields will be updated.
-    update_mask: ?wkt.FieldMask = null,
-};
-
-/// Request message for
-/// [DeleteQueue][google.cloud.tasks.v2.CloudTasks.DeleteQueue].
-pub const DeleteQueueRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [PurgeQueue][google.cloud.tasks.v2.CloudTasks.PurgeQueue].
-pub const PurgeQueueRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID`
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [PauseQueue][google.cloud.tasks.v2.CloudTasks.PauseQueue].
-pub const PauseQueueRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID`
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [ResumeQueue][google.cloud.tasks.v2.CloudTasks.ResumeQueue].
-pub const ResumeQueueRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/location/LOCATION_ID/queues/QUEUE_ID`
-    name: []const u8 = "",
-};
-
-/// Request message for listing tasks using
-/// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks].
-pub const ListTasksRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    parent: []const u8 = "",
-    /// The response_view specifies which subset of the
-    /// [Task][google.cloud.tasks.v2.Task] will be returned.
-    ///
-    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
-    /// not all information is retrieved by default because some data, such as
-    /// payloads, might be desirable to return only when needed because
-    /// of its large size or because of the sensitivity of data that it
-    /// contains.
-    ///
-    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
-    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
-    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
-    response_view: _root.Task.View = .view_unspecified,
-    /// Maximum page size.
-    ///
-    /// Fewer tasks than requested might be returned, even if more tasks exist; use
-    /// [next_page_token][google.cloud.tasks.v2.ListTasksResponse.next_page_token]
-    /// in the response to determine if more tasks exist.
-    ///
-    /// The maximum page size is 1000. If unspecified, the page size will be the
-    /// maximum.
-    page_size: i32 = 0,
-    /// A token identifying the page of results to return.
-    ///
-    /// To request the first page results, page_token must be empty. To
-    /// request the next page of results, page_token must be the value of
-    /// [next_page_token][google.cloud.tasks.v2.ListTasksResponse.next_page_token]
-    /// returned from the previous call to
-    /// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks] method.
-    ///
-    /// The page token is valid for only 2 hours.
-    page_token: []const u8 = "",
-};
-
-/// Response message for listing tasks using
-/// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks].
-pub const ListTasksResponse = struct {
-    /// The list of tasks.
-    tasks: []const _root.Task = &.{},
-    /// A token to retrieve next page of results.
-    ///
-    /// To return the next page of results, call
-    /// [ListTasks][google.cloud.tasks.v2.CloudTasks.ListTasks] with this value as
-    /// the [page_token][google.cloud.tasks.v2.ListTasksRequest.page_token].
-    ///
-    /// If the next_page_token is empty, there are no more results.
-    next_page_token: []const u8 = "",
-};
-
-/// Request message for getting a task using
-/// [GetTask][google.cloud.tasks.v2.CloudTasks.GetTask].
-pub const GetTaskRequest = struct {
-    /// Required. The task name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
-    name: []const u8 = "",
-    /// The response_view specifies which subset of the
-    /// [Task][google.cloud.tasks.v2.Task] will be returned.
-    ///
-    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
-    /// not all information is retrieved by default because some data, such as
-    /// payloads, might be desirable to return only when needed because
-    /// of its large size or because of the sensitivity of data that it
-    /// contains.
-    ///
-    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
-    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
-    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
-    response_view: _root.Task.View = .view_unspecified,
-};
-
-/// Request message for
-/// [CreateTask][google.cloud.tasks.v2.CloudTasks.CreateTask].
-pub const CreateTaskRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    ///
-    /// The queue must already exist.
-    parent: []const u8 = "",
-    /// Required. The task to add.
-    ///
-    /// Task names have the following format:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`.
-    /// The user can optionally specify a task
-    /// [name][google.cloud.tasks.v2.Task.name]. If a name is not specified then
-    /// the system will generate a random unique task id, which will be set in the
-    /// task returned in the [response][google.cloud.tasks.v2.Task.name].
-    ///
-    /// If [schedule_time][google.cloud.tasks.v2.Task.schedule_time] is not set or
-    /// is in the past then Cloud Tasks will set it to the current time.
-    ///
-    /// Task De-duplication:
-    ///
-    /// Explicitly specifying a task ID enables task de-duplication.  If
-    /// a task's ID is identical to that of an existing task or a task
-    /// that was deleted or executed recently then the call will fail
-    /// with [ALREADY_EXISTS][google.rpc.Code.ALREADY_EXISTS].
-    /// The IDs of deleted tasks are not immediately available for reuse.  It can
-    /// take up to 24 hours (or 9 days if the task's queue was created using a
-    /// queue.yaml or queue.xml) for the task ID to be released and made available
-    /// again.
-    ///
-    /// Because there is an extra lookup cost to identify duplicate task
-    /// names, these [CreateTask][google.cloud.tasks.v2.CloudTasks.CreateTask]
-    /// calls have significantly increased latency. Using hashed strings for the
-    /// task id or for the prefix of the task id is recommended. Choosing task ids
-    /// that are sequential or have sequential prefixes, for example using a
-    /// timestamp, causes an increase in latency and error rates in all
-    /// task commands. The infrastructure relies on an approximately
-    /// uniform distribution of task ids to store and serve tasks
-    /// efficiently.
-    task: ?_root.Task = null,
-    /// The response_view specifies which subset of the
-    /// [Task][google.cloud.tasks.v2.Task] will be returned.
-    ///
-    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
-    /// not all information is retrieved by default because some data, such as
-    /// payloads, might be desirable to return only when needed because
-    /// of its large size or because of the sensitivity of data that it
-    /// contains.
-    ///
-    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
-    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
-    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
-    response_view: _root.Task.View = .view_unspecified,
-};
-
-/// Request message for [BatchCreateTasks].
-pub const BatchCreateTasksRequest = struct {
-    /// Required. The queue name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    ///
-    /// The queue must already exist.
-    parent: []const u8 = "",
-    /// Required. The list of requests to create tasks.
-    /// The queue specified in parent field of each CreateTaskRequest will be
-    /// the same. This validation happens on the client side as well as in the
-    /// handler.
-    /// BatchCreateTasksRequest.parent will also be the same value as the
-    /// individual CreateTaskRequest.parent.
-    /// The maximum number of requests is 100.
-    requests: []const _root.CreateTaskRequest = &.{},
-    /// Optional. This field will be used to identify the long running operation,
-    /// avoiding duplication when user retries. If not provided, then a UUID will
-    /// be generated at server side.
-    request_id: []const u8 = "",
-};
-
-/// Request message for deleting a task using
-/// [DeleteTask][google.cloud.tasks.v2.CloudTasks.DeleteTask].
-pub const DeleteTaskRequest = struct {
-    /// Required. The task name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
-    name: []const u8 = "",
-};
-
-/// Request message for deleting a batch of tasks using
-/// [BatchDeleteTasks][google.cloud.tasks.v2.CloudTasks.BatchDeleteTasks].
-pub const BatchDeleteTasksRequest = struct {
-    /// Required. The queue name. For example:
-    /// Format: `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID`
-    parent: []const u8 = "",
-    /// Required. The names of the tasks to delete.
-    /// A maximum of 1000 tasks can be deleted in a batch.
-    /// For example:
-    /// Format:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
-    names: []const []const u8 = &.{},
-    /// Optional. This field will be used to identify the long running operation,
-    /// avoiding duplication when user retries. If not provided, then a UUID will
-    /// be generated at server side.
-    request_id: []const u8 = "",
-};
-
-/// Metadata for the long-running operation returned by
-/// [BatchDeleteTasks][google.cloud.tasks.v2.CloudTasks.BatchDeleteTasks].
-/// This message is used to hold metadata information about the
-/// batch delete tasks operation; that is, it is put in
-/// [google.longrunning.Operation.metadata][google.longrunning.Operation.metadata].
-pub const BatchDeleteTasksMetadata = struct {
-    /// Output only. The time when the batch delete started.
-    start_time: ?wkt.Timestamp = null,
-    /// Output only. The time when the batch delete finished.
-    end_time: ?wkt.Timestamp = null,
-    /// Output only. The state of the batch delete operation.
-    state: _root.BatchDeleteTasksMetadata.State = .state_unspecified,
-    /// Output only. A map of failed requests, where the key is the index of the
-    /// request in BatchDeleteTasksRequest.names and the value is the error status.
-    failed_requests: wkt.MapOf(i32, google_rpc.Status) = .{},
-    /// The state of the batch delete operation.
-    /// This enum is not frozen and new values may be added in the future.
-    pub const State = enum(i32) {
-        /// The default value. This value is used if the state is omitted.
-        state_unspecified = 0,
-        /// The batch delete is running.
-        running = 1,
-        /// The batch delete has finished and all tasks were successfully deleted.
-        succeeded = 2,
-        /// The batch delete has finished with partial success.
-        /// The tasks that failed to be deleted are reported in
-        /// [failed_requests][google.cloud.tasks.v2.BatchDeleteTasksMetadata.failed_requests].
-        /// When all requests in the batch fail,
-        /// [google.longrunning.Operation.error][google.longrunning.Operation.error]
-        /// will be set with `code` = `google.rpc.Code.ABORTED` and `message` = "None
-        /// of the requests succeeded, refer to
-        /// BatchDeleteTasksMetadata.failed_requests for individual error details".
-        partially_succeeded = 3,
-        /// The batch delete has failed.
-        /// This means the overall batch delete operation failed to complete.
-        /// This can happen due to an internal error preventing the operation from
-        /// finishing.
-        failed = 4,
-        _,
-    };
-};
-
-/// Request message for forcing a task to run now using
-/// [RunTask][google.cloud.tasks.v2.CloudTasks.RunTask].
-pub const RunTaskRequest = struct {
-    /// Required. The task name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/queues/QUEUE_ID/tasks/TASK_ID`
-    name: []const u8 = "",
-    /// The response_view specifies which subset of the
-    /// [Task][google.cloud.tasks.v2.Task] will be returned.
-    ///
-    /// By default response_view is [BASIC][google.cloud.tasks.v2.Task.View.BASIC];
-    /// not all information is retrieved by default because some data, such as
-    /// payloads, might be desirable to return only when needed because
-    /// of its large size or because of the sensitivity of data that it
-    /// contains.
-    ///
-    /// Authorization for [FULL][google.cloud.tasks.v2.Task.View.FULL] requires
-    /// `cloudtasks.tasks.fullView` [Google IAM](https://cloud.google.com/iam/)
-    /// permission on the [Task][google.cloud.tasks.v2.Task] resource.
-    response_view: _root.Task.View = .view_unspecified,
-};
-
-/// Request message for
-/// [UpdateCmekConfig][google.cloud.tasks.v2.CloudTasks.UpdateCmekConfig].
-pub const UpdateCmekConfigRequest = struct {
-    /// Required. The config to update.  Its name attribute distinguishes it.
-    cmek_config: ?_root.CmekConfig = null,
-    /// List of fields to be updated in this request.
-    update_mask: ?wkt.FieldMask = null,
-};
-
-/// Request message for
-/// [GetCmekConfig][google.cloud.tasks.v2.CloudTasks.GetCmekConfig].
-pub const GetCmekConfigRequest = struct {
-    /// Required. The config. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/CmekConfig`
-    name: []const u8 = "",
-};
-
-/// Response message for [BatchCreateTasks].
-pub const BatchCreateTasksResponse = struct {
-    /// The tasks that were successfully created.
-    tasks: []const _root.Task = &.{},
-};
-
-/// Metadata message for [BatchCreateTasks].
-pub const BatchCreateTasksMetadata = struct {
-    /// The time when the batch create started.
-    start_time: ?wkt.Timestamp = null,
-    /// The time when the batch create finished.
-    end_time: ?wkt.Timestamp = null,
-    /// Output only. The state of the batch create operation.
-    state: _root.BatchCreateTasksMetadata.State = .state_unspecified,
-    /// A map of failed requests, where the key is the index of the request in
-    /// BatchCreateTasksRequest.requests and the value is the error status.
-    failed_requests: wkt.MapOf(i32, google_rpc.Status) = .{},
-    /// The state of the batch create operation.
-    pub const State = enum(i32) {
-        /// The default value. This value is used if the state is omitted.
-        state_unspecified = 0,
-        /// The batch create is running.
-        running = 1,
-        /// The batch create has finished.
-        /// All tasks in the request were successfully created.
-        succeeded = 2,
-        /// The batch create has finished with partial success.
-        /// The tasks that failed to be created are reported in
-        /// [failed_requests][google.cloud.tasks.v2.BatchCreateTasksMetadata.failed_requests].
-        partially_succeeded = 5,
-        /// The batch create has failed.
-        /// This means the overall batch create operation failed to complete.
-        /// This can happen due to an internal error preventing the operation from
-        /// finishing.
-        failed = 3,
-        /// The batch create was cancelled.
-        cancelled = 4,
-        _,
-    };
 };

@@ -2,8 +2,8 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
-//   google/pubsub/v1/schema.proto
 //   google/pubsub/v1/pubsub.proto
+//   google/pubsub/v1/schema.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
@@ -875,246 +875,6 @@ pub const Subscriber = struct {
             },
         };
     };
-};
-
-/// A schema resource.
-pub const Schema = struct {
-    /// Required. Name of the schema.
-    /// Format is `projects/{project}/schemas/{schema}`.
-    name: []const u8 = "",
-    /// The type of the schema definition.
-    type: _root.Schema.Type = .type_unspecified,
-    /// The definition of the schema. This should contain a string representing
-    /// the full definition of the schema that is a valid schema definition of
-    /// the type specified in `type`.
-    definition: []const u8 = "",
-    /// The configuration of the schema.
-    /// This field is mutually exclusive with the `definition` field above, meaning
-    /// either `definition` or one of the fields below can be set in a valid Schema
-    /// object.
-    configuration: ?ConfigurationOneof = null,
-    /// Output only. Immutable. The revision ID of the schema.
-    revision_id: []const u8 = "",
-    /// Output only. The timestamp that the revision was created.
-    revision_create_time: ?wkt.Timestamp = null,
-
-    pub const ConfigurationOneof = union(enum) {
-        /// Optional. Configuration for a schema provided as a pre-compiled Protocol
-        /// Buffer FileDescriptorSet. The `type` field above must be set to
-        /// PROTOCOL_BUFFER.
-        compiled_proto_schema: _root.CompiledProtoSchema,
-    };
-    /// Possible schema definition types.
-    pub const Type = enum(i32) {
-        /// Default value. This value is unused.
-        type_unspecified = 0,
-        /// A Protocol Buffer schema definition.
-        protocol_buffer = 1,
-        /// An Avro schema definition.
-        avro = 2,
-        _,
-    };
-};
-
-/// Request for the CreateSchema method.
-pub const CreateSchemaRequest = struct {
-    /// Required. The name of the project in which to create the schema.
-    /// Format is `projects/{project-id}`.
-    parent: []const u8 = "",
-    /// Required. The schema object to create.
-    ///
-    /// This schema's `name` parameter is ignored. The schema object returned
-    /// by CreateSchema will have a `name` made using the given `parent` and
-    /// `schema_id`.
-    schema: ?_root.Schema = null,
-    /// The ID to use for the schema, which will become the final component of
-    /// the schema's resource name.
-    ///
-    /// See https://cloud.google.com/pubsub/docs/pubsub-basics#resource_names for
-    /// resource name constraints.
-    schema_id: []const u8 = "",
-};
-
-/// Request for the GetSchema method.
-pub const GetSchemaRequest = struct {
-    /// Required. The name of the schema to get.
-    /// Format is `projects/{project}/schemas/{schema}`.
-    name: []const u8 = "",
-    /// The set of fields to return in the response. If not set, returns a Schema
-    /// with all fields filled out. Set to `BASIC` to omit the `definition`.
-    view: _root.SchemaView = .schema_view_unspecified,
-};
-
-/// Request for the `ListSchemas` method.
-pub const ListSchemasRequest = struct {
-    /// Required. The name of the project in which to list schemas.
-    /// Format is `projects/{project-id}`.
-    parent: []const u8 = "",
-    /// The set of Schema fields to return in the response. If not set, returns
-    /// Schemas with `name` and `type`, but not `definition`. Set to `FULL` to
-    /// retrieve all fields.
-    view: _root.SchemaView = .schema_view_unspecified,
-    /// Maximum number of schemas to return.
-    page_size: i32 = 0,
-    /// The value returned by the last `ListSchemasResponse`; indicates that
-    /// this is a continuation of a prior `ListSchemas` call, and that the
-    /// system should return the next page of data.
-    page_token: []const u8 = "",
-};
-
-/// Response for the `ListSchemas` method.
-pub const ListSchemasResponse = struct {
-    /// The resulting schemas.
-    schemas: []const _root.Schema = &.{},
-    /// If not empty, indicates that there may be more schemas that match the
-    /// request; this value should be passed in a new `ListSchemasRequest`.
-    next_page_token: []const u8 = "",
-};
-
-/// Request for the `ListSchemaRevisions` method.
-pub const ListSchemaRevisionsRequest = struct {
-    /// Required. The name of the schema to list revisions for.
-    name: []const u8 = "",
-    /// The set of Schema fields to return in the response. If not set, returns
-    /// Schemas with `name` and `type`, but not `definition`. Set to `FULL` to
-    /// retrieve all fields.
-    view: _root.SchemaView = .schema_view_unspecified,
-    /// The maximum number of revisions to return per page.
-    page_size: i32 = 0,
-    /// The page token, received from a previous ListSchemaRevisions call.
-    /// Provide this to retrieve the subsequent page.
-    page_token: []const u8 = "",
-};
-
-/// Response for the `ListSchemaRevisions` method.
-pub const ListSchemaRevisionsResponse = struct {
-    /// The revisions of the schema.
-    schemas: []const _root.Schema = &.{},
-    /// A token that can be sent as `page_token` to retrieve the next page.
-    /// If this field is empty, there are no subsequent pages.
-    next_page_token: []const u8 = "",
-};
-
-/// Request for CommitSchema method.
-pub const CommitSchemaRequest = struct {
-    /// Required. The name of the schema we are revising.
-    /// Format is `projects/{project}/schemas/{schema}`.
-    name: []const u8 = "",
-    /// Required. The schema revision to commit.
-    schema: ?_root.Schema = null,
-};
-
-/// Request for the `RollbackSchema` method.
-pub const RollbackSchemaRequest = struct {
-    /// Required. The schema being rolled back with revision id.
-    name: []const u8 = "",
-    /// Required. The revision ID to roll back to.
-    /// It must be a revision of the same schema.
-    ///
-    ///   Example: c7cfa2a8
-    revision_id: []const u8 = "",
-};
-
-/// Request for the `DeleteSchemaRevision` method.
-pub const DeleteSchemaRevisionRequest = struct {
-    /// Required. The name of the schema revision to be deleted, with a revision ID
-    /// explicitly included.
-    ///
-    /// Example: `projects/123/schemas/my-schema@c7cfa2a8`
-    name: []const u8 = "",
-    /// Optional. This field is deprecated and should not be used for specifying
-    /// the revision ID. The revision ID should be specified via the `name`
-    /// parameter.
-    revision_id: []const u8 = "",
-};
-
-/// Request for the `DeleteSchema` method.
-pub const DeleteSchemaRequest = struct {
-    /// Required. Name of the schema to delete.
-    /// Format is `projects/{project}/schemas/{schema}`.
-    name: []const u8 = "",
-};
-
-/// Request for the `ValidateSchema` method.
-pub const ValidateSchemaRequest = struct {
-    /// Required. The name of the project in which to validate schemas.
-    /// Format is `projects/{project-id}`.
-    parent: []const u8 = "",
-    /// Required. The schema object to validate.
-    schema: ?_root.Schema = null,
-};
-
-/// Response for the `ValidateSchema` method.
-/// Empty for now.
-pub const ValidateSchemaResponse = struct {};
-
-/// Request for the `ValidateMessage` method.
-pub const ValidateMessageRequest = struct {
-    /// Required. The name of the project in which to validate schemas.
-    /// Format is `projects/{project-id}`.
-    parent: []const u8 = "",
-    schema_spec: ?SchemaSpecOneof = null,
-    /// Message to validate against the provided `schema_spec`.
-    message: []const u8 = "",
-    /// The encoding expected for messages
-    encoding: _root.Encoding = .encoding_unspecified,
-
-    pub const SchemaSpecOneof = union(enum) {
-        /// Name of the schema against which to validate.
-        ///
-        /// Format is `projects/{project}/schemas/{schema}`.
-        name: []const u8,
-        /// Ad-hoc schema against which to validate
-        schema: _root.Schema,
-    };
-
-    pub const proto_meta: wkt.Meta = .{
-        .bytes = &.{
-            "message",
-        },
-    };
-};
-
-/// Response for the `ValidateMessage` method.
-/// Empty for now.
-pub const ValidateMessageResponse = struct {};
-
-/// Configuration specific to compiled Protocol Buffer schemas.
-pub const CompiledProtoSchema = struct {
-    /// Required. The name of the root message type in the schema.
-    root_message: []const u8 = "",
-    /// Required. The compiled FileDescriptorSet binary.
-    compiled_bytes: []const u8 = "",
-
-    pub const proto_meta: wkt.Meta = .{
-        .bytes = &.{
-            "compiled_bytes",
-        },
-    };
-};
-
-/// View of Schema object fields to be returned by GetSchema and ListSchemas.
-pub const SchemaView = enum(i32) {
-    /// The default / unset value.
-    /// The API will default to the BASIC view.
-    schema_view_unspecified = 0,
-    /// Include the name and type of the schema, but not the definition.
-    basic = 1,
-    /// Include all Schema object fields.
-    full = 2,
-    _,
-};
-
-/// Possible encoding types for messages.
-pub const Encoding = enum(i32) {
-    /// Unspecified
-    encoding_unspecified = 0,
-    /// JSON encoding
-    json = 1,
-    /// Binary encoding, as defined by the schema type. For some schema types,
-    /// binary encoding may not be available.
-    binary = 2,
-    _,
 };
 
 /// A policy constraining the storage of messages published to the topic.
@@ -2728,3 +2488,243 @@ pub const SeekRequest = struct {
 
 /// Response for the `Seek` method (this response is empty).
 pub const SeekResponse = struct {};
+
+/// A schema resource.
+pub const Schema = struct {
+    /// Required. Name of the schema.
+    /// Format is `projects/{project}/schemas/{schema}`.
+    name: []const u8 = "",
+    /// The type of the schema definition.
+    type: _root.Schema.Type = .type_unspecified,
+    /// The definition of the schema. This should contain a string representing
+    /// the full definition of the schema that is a valid schema definition of
+    /// the type specified in `type`.
+    definition: []const u8 = "",
+    /// The configuration of the schema.
+    /// This field is mutually exclusive with the `definition` field above, meaning
+    /// either `definition` or one of the fields below can be set in a valid Schema
+    /// object.
+    configuration: ?ConfigurationOneof = null,
+    /// Output only. Immutable. The revision ID of the schema.
+    revision_id: []const u8 = "",
+    /// Output only. The timestamp that the revision was created.
+    revision_create_time: ?wkt.Timestamp = null,
+
+    pub const ConfigurationOneof = union(enum) {
+        /// Optional. Configuration for a schema provided as a pre-compiled Protocol
+        /// Buffer FileDescriptorSet. The `type` field above must be set to
+        /// PROTOCOL_BUFFER.
+        compiled_proto_schema: _root.CompiledProtoSchema,
+    };
+    /// Possible schema definition types.
+    pub const Type = enum(i32) {
+        /// Default value. This value is unused.
+        type_unspecified = 0,
+        /// A Protocol Buffer schema definition.
+        protocol_buffer = 1,
+        /// An Avro schema definition.
+        avro = 2,
+        _,
+    };
+};
+
+/// Request for the CreateSchema method.
+pub const CreateSchemaRequest = struct {
+    /// Required. The name of the project in which to create the schema.
+    /// Format is `projects/{project-id}`.
+    parent: []const u8 = "",
+    /// Required. The schema object to create.
+    ///
+    /// This schema's `name` parameter is ignored. The schema object returned
+    /// by CreateSchema will have a `name` made using the given `parent` and
+    /// `schema_id`.
+    schema: ?_root.Schema = null,
+    /// The ID to use for the schema, which will become the final component of
+    /// the schema's resource name.
+    ///
+    /// See https://cloud.google.com/pubsub/docs/pubsub-basics#resource_names for
+    /// resource name constraints.
+    schema_id: []const u8 = "",
+};
+
+/// Request for the GetSchema method.
+pub const GetSchemaRequest = struct {
+    /// Required. The name of the schema to get.
+    /// Format is `projects/{project}/schemas/{schema}`.
+    name: []const u8 = "",
+    /// The set of fields to return in the response. If not set, returns a Schema
+    /// with all fields filled out. Set to `BASIC` to omit the `definition`.
+    view: _root.SchemaView = .schema_view_unspecified,
+};
+
+/// Request for the `ListSchemas` method.
+pub const ListSchemasRequest = struct {
+    /// Required. The name of the project in which to list schemas.
+    /// Format is `projects/{project-id}`.
+    parent: []const u8 = "",
+    /// The set of Schema fields to return in the response. If not set, returns
+    /// Schemas with `name` and `type`, but not `definition`. Set to `FULL` to
+    /// retrieve all fields.
+    view: _root.SchemaView = .schema_view_unspecified,
+    /// Maximum number of schemas to return.
+    page_size: i32 = 0,
+    /// The value returned by the last `ListSchemasResponse`; indicates that
+    /// this is a continuation of a prior `ListSchemas` call, and that the
+    /// system should return the next page of data.
+    page_token: []const u8 = "",
+};
+
+/// Response for the `ListSchemas` method.
+pub const ListSchemasResponse = struct {
+    /// The resulting schemas.
+    schemas: []const _root.Schema = &.{},
+    /// If not empty, indicates that there may be more schemas that match the
+    /// request; this value should be passed in a new `ListSchemasRequest`.
+    next_page_token: []const u8 = "",
+};
+
+/// Request for the `ListSchemaRevisions` method.
+pub const ListSchemaRevisionsRequest = struct {
+    /// Required. The name of the schema to list revisions for.
+    name: []const u8 = "",
+    /// The set of Schema fields to return in the response. If not set, returns
+    /// Schemas with `name` and `type`, but not `definition`. Set to `FULL` to
+    /// retrieve all fields.
+    view: _root.SchemaView = .schema_view_unspecified,
+    /// The maximum number of revisions to return per page.
+    page_size: i32 = 0,
+    /// The page token, received from a previous ListSchemaRevisions call.
+    /// Provide this to retrieve the subsequent page.
+    page_token: []const u8 = "",
+};
+
+/// Response for the `ListSchemaRevisions` method.
+pub const ListSchemaRevisionsResponse = struct {
+    /// The revisions of the schema.
+    schemas: []const _root.Schema = &.{},
+    /// A token that can be sent as `page_token` to retrieve the next page.
+    /// If this field is empty, there are no subsequent pages.
+    next_page_token: []const u8 = "",
+};
+
+/// Request for CommitSchema method.
+pub const CommitSchemaRequest = struct {
+    /// Required. The name of the schema we are revising.
+    /// Format is `projects/{project}/schemas/{schema}`.
+    name: []const u8 = "",
+    /// Required. The schema revision to commit.
+    schema: ?_root.Schema = null,
+};
+
+/// Request for the `RollbackSchema` method.
+pub const RollbackSchemaRequest = struct {
+    /// Required. The schema being rolled back with revision id.
+    name: []const u8 = "",
+    /// Required. The revision ID to roll back to.
+    /// It must be a revision of the same schema.
+    ///
+    ///   Example: c7cfa2a8
+    revision_id: []const u8 = "",
+};
+
+/// Request for the `DeleteSchemaRevision` method.
+pub const DeleteSchemaRevisionRequest = struct {
+    /// Required. The name of the schema revision to be deleted, with a revision ID
+    /// explicitly included.
+    ///
+    /// Example: `projects/123/schemas/my-schema@c7cfa2a8`
+    name: []const u8 = "",
+    /// Optional. This field is deprecated and should not be used for specifying
+    /// the revision ID. The revision ID should be specified via the `name`
+    /// parameter.
+    revision_id: []const u8 = "",
+};
+
+/// Request for the `DeleteSchema` method.
+pub const DeleteSchemaRequest = struct {
+    /// Required. Name of the schema to delete.
+    /// Format is `projects/{project}/schemas/{schema}`.
+    name: []const u8 = "",
+};
+
+/// Request for the `ValidateSchema` method.
+pub const ValidateSchemaRequest = struct {
+    /// Required. The name of the project in which to validate schemas.
+    /// Format is `projects/{project-id}`.
+    parent: []const u8 = "",
+    /// Required. The schema object to validate.
+    schema: ?_root.Schema = null,
+};
+
+/// Response for the `ValidateSchema` method.
+/// Empty for now.
+pub const ValidateSchemaResponse = struct {};
+
+/// Request for the `ValidateMessage` method.
+pub const ValidateMessageRequest = struct {
+    /// Required. The name of the project in which to validate schemas.
+    /// Format is `projects/{project-id}`.
+    parent: []const u8 = "",
+    schema_spec: ?SchemaSpecOneof = null,
+    /// Message to validate against the provided `schema_spec`.
+    message: []const u8 = "",
+    /// The encoding expected for messages
+    encoding: _root.Encoding = .encoding_unspecified,
+
+    pub const SchemaSpecOneof = union(enum) {
+        /// Name of the schema against which to validate.
+        ///
+        /// Format is `projects/{project}/schemas/{schema}`.
+        name: []const u8,
+        /// Ad-hoc schema against which to validate
+        schema: _root.Schema,
+    };
+
+    pub const proto_meta: wkt.Meta = .{
+        .bytes = &.{
+            "message",
+        },
+    };
+};
+
+/// Response for the `ValidateMessage` method.
+/// Empty for now.
+pub const ValidateMessageResponse = struct {};
+
+/// Configuration specific to compiled Protocol Buffer schemas.
+pub const CompiledProtoSchema = struct {
+    /// Required. The name of the root message type in the schema.
+    root_message: []const u8 = "",
+    /// Required. The compiled FileDescriptorSet binary.
+    compiled_bytes: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .bytes = &.{
+            "compiled_bytes",
+        },
+    };
+};
+
+/// View of Schema object fields to be returned by GetSchema and ListSchemas.
+pub const SchemaView = enum(i32) {
+    /// The default / unset value.
+    /// The API will default to the BASIC view.
+    schema_view_unspecified = 0,
+    /// Include the name and type of the schema, but not the definition.
+    basic = 1,
+    /// Include all Schema object fields.
+    full = 2,
+    _,
+};
+
+/// Possible encoding types for messages.
+pub const Encoding = enum(i32) {
+    /// Unspecified
+    encoding_unspecified = 0,
+    /// JSON encoding
+    json = 1,
+    /// Binary encoding, as defined by the schema type. For some schema types,
+    /// binary encoding may not be available.
+    binary = 2,
+    _,
+};

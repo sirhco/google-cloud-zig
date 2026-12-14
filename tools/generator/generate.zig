@@ -8,23 +8,25 @@ const getBindings = @import("service_yaml.zig").getBindings;
 const writer = @import("writer.zig");
 const Allocator = std.mem.Allocator;
 
-pub const Service = struct {
-    /// Such as "google.cloud.secretmanager.v1.SecretManagerService".
-    name: []const u8,
-    /// The module expected to hold the service; a mismatch is an error.
-    module: []const u8,
-    /// The text of its gRPC service config.
-    config: []const u8,
-    /// The text of its service YAML file. Needed only if it has long-running
-    /// operations.
+/// One version of one API: the services defined in one folder of googleapis.
+pub const Api = struct {
+    /// Such as "google/cloud/secretmanager/v1".
+    dir: []const u8,
+    /// The names of the services to generate. Null means every one.
+    services: ?[]const []const u8 = null,
+    /// The text of its gRPC service config. A few APIs have none.
+    config: ?[]const u8 = null,
+    /// The text of its service YAML file. Needed only for long-running operations.
     service_yaml: ?[]const u8 = null,
-    /// Files that must be in the descriptor set.
-    proto_files: []const []const u8 = &.{},
 };
 
 pub const File = struct {
+    /// Such as "google_cloud_secretmanager_v1".
+    module: []const u8,
     /// Such as "google/cloud/secretmanager/v1.zig".
     path: []const u8,
+    /// The other generated modules it imports, sorted.
+    imports: []const []const u8,
     source: []const u8,
 };
 
@@ -32,57 +34,111 @@ pub const Error = error{Rejected} || Allocator.Error;
 
 /// Returns one file per package that holds a needed type. On error.Rejected,
 /// "problem" names the offending proto element.
-pub fn generate(arena: Allocator, descriptor_set: []const u8, services: []const Service, problem: *[]const u8) Error![]const File {
-    const files = descriptor.decode(arena, descriptor_set) catch |err| switch (err) {
+pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api, problem: *[]const u8) Error![]const File {
+    const decoded = descriptor.decode(arena, descriptor_set) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidProtobuf => {
             problem.* = "the descriptor set is malformed";
             return error.Rejected;
         },
     };
+    const files = try arena.dupe(descriptor.File, decoded);
+    // protoc's order can change when any file does, and would change the output.
+    std.mem.sortUnstable(descriptor.File, files, {}, struct {
+        fn lessThan(_: void, a: descriptor.File, b: descriptor.File) bool {
+            return std.mem.lessThan(u8, a.name, b.name);
+        }
+    }.lessThan);
     var m: model.Model = try .init(arena, files);
     errdefer problem.* = m.problem;
 
-    const inputs = try arena.alloc(writer.ServiceInput, services.len);
-    for (inputs, services) |*input, requested| {
-        for (requested.proto_files) |name| {
-            if (!contains(files, name)) return m.reject(name, "not in the descriptor set; add it to proto_files in build.zig");
-        }
-        const service = try m.findService(requested.name);
-        const module = try writer.moduleName(arena, service.file.package);
-        if (!std.mem.eql(u8, module, requested.module)) {
-            return m.reject(requested.name, try std.fmt.allocPrint(arena, "belongs to module {s}, not {s}", .{ module, requested.module }));
-        }
+    var inputs: std.ArrayList(writer.ServiceInput) = .empty;
+    for (apis) |api| for (try serviceNames(&m, api)) |name| {
+        const service = try m.findService(name);
         try m.addService(service);
-        input.* = .{
+        try inputs.append(arena, .{
             .service = service,
-            .settings = try methodSettings(&m, service, requested.config),
-            .get_operation = try operationBindings(&m, service, requested.service_yaml),
-        };
-    }
+            .settings = try methodSettings(&m, service, api.config),
+            .get_operation = try operationBindings(&m, service, api.service_yaml),
+        });
+    };
 
     var packages: std.StringArrayHashMapUnmanaged(void) = .empty;
-    for (inputs) |input| try packages.put(arena, input.service.file.package, {});
+    for (inputs.items) |input| try packages.put(arena, input.service.file.package, {});
     for (m.types.values()) |t| if (t.reachable) try packages.put(arena, t.file.package, {});
 
     const outputs = try arena.alloc(File, packages.count());
     for (outputs, packages.keys()) |*output, package| {
         var in_package: std.ArrayList(writer.ServiceInput) = .empty;
-        for (inputs) |input| {
+        for (inputs.items) |input| {
             if (std.mem.eql(u8, input.service.file.package, package)) try in_package.append(arena, input);
         }
         const path = try std.fmt.allocPrint(arena, "{s}.zig", .{package});
         std.mem.replaceScalar(u8, path[0..package.len], '.', '/');
+        const module = try writer.writePackage(&m, package, in_package.items);
         output.* = .{
+            .module = try writer.moduleName(arena, package),
             .path = path,
-            .source = try writer.writePackage(&m, package, in_package.items),
+            .imports = module.imports,
+            .source = module.source,
         };
     }
     return outputs;
 }
 
-fn methodSettings(m: *model.Model, service: model.Service, text: []const u8) Error![]const service_config.Settings {
-    const config = service_config.ServiceConfig.parse(m.arena, text) catch |err| switch (err) {
+/// Returns the full names of the services that "api" asks for, sorted.
+fn serviceNames(m: *model.Model, api: Api) Error![]const []const u8 {
+    var names: std.ArrayList([]const u8) = .empty;
+    const requested = api.services orelse &.{};
+    const found = try m.arena.alloc(bool, requested.len);
+    @memset(found, false);
+    for (m.files) |file| {
+        if (!std.mem.eql(u8, std.fs.path.dirname(file.name) orelse ".", api.dir)) continue;
+        for (file.services) |service| {
+            if (api.services != null) {
+                const index = for (requested, 0..) |name, i| {
+                    if (std.mem.eql(u8, name, service.name)) break i;
+                } else continue;
+                found[index] = true;
+            }
+            try names.append(m.arena, try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ file.package, service.name }));
+        }
+    }
+    for (requested, found) |name, was_found| {
+        if (!was_found) return m.reject(api.dir, try std.fmt.allocPrint(m.arena, "the folder has no service {s}", .{name}));
+    }
+    if (names.items.len == 0) return m.reject(api.dir, "the folder has no services");
+    std.mem.sortUnstable([]const u8, names.items, {}, struct {
+        fn lessThan(_: void, a: []const u8, b: []const u8) bool {
+            return std.mem.lessThan(u8, a, b);
+        }
+    }.lessThan);
+    return names.items;
+}
+
+/// Returns the list of modules that build.zig imports, sorted.
+pub fn writeModules(arena: Allocator, files: []const File) Allocator.Error![]const u8 {
+    const Module = struct {
+        module: []const u8,
+        path: []const u8,
+        imports: []const []const u8,
+
+        fn lessThan(_: void, a: @This(), b: @This()) bool {
+            return std.mem.lessThan(u8, a.module, b.module);
+        }
+    };
+    const modules = try arena.alloc(Module, files.len);
+    for (modules, files) |*module, file| module.* = .{ .module = file.module, .path = file.path, .imports = file.imports };
+    std.mem.sortUnstable(Module, modules, {}, Module.lessThan);
+    var out: std.Io.Writer.Allocating = .init(arena);
+    out.writer.writeAll("// Generated by tools/generator. DO NOT EDIT.\n") catch return error.OutOfMemory;
+    std.zon.stringify.serialize(modules, .{}, &out.writer) catch return error.OutOfMemory;
+    out.writer.writeByte('\n') catch return error.OutOfMemory;
+    return out.written();
+}
+
+fn methodSettings(m: *model.Model, service: model.Service, text: ?[]const u8) Error![]const service_config.Settings {
+    const config = service_config.ServiceConfig.parse(m.arena, text orelse "{}") catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidServiceConfig => return m.reject(service.full_name, "the gRPC service config is malformed"),
     };
@@ -99,15 +155,10 @@ fn operationBindings(m: *model.Model, service: model.Service, service_yaml: ?[]c
     for (service.descriptor.methods) |method| {
         if (m.omission(method) == null and model.isLongRunning(method)) break;
     } else return &.{};
-    const text = service_yaml orelse return m.reject(service.full_name, "long-running operations need service_yaml in services.zon");
+    const text = service_yaml orelse return m.reject(service.full_name, "long-running operations need a service YAML file in the folder of the API");
     const selector = "google.longrunning.Operations.GetOperation";
     return getBindings(m.arena, text, selector) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidServiceYaml => return m.reject(service.full_name, "the service YAML has no usable HTTP rule for " ++ selector),
     };
-}
-
-fn contains(files: []const descriptor.File, name: []const u8) bool {
-    for (files) |file| if (std.mem.eql(u8, file.name, name)) return true;
-    return false;
 }

@@ -2,9 +2,9 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
-//   google/cloud/scheduler/v1/target.proto
-//   google/cloud/scheduler/v1/job.proto
 //   google/cloud/scheduler/v1/cloudscheduler.proto
+//   google/cloud/scheduler/v1/job.proto
+//   google/cloud/scheduler/v1/target.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
@@ -191,6 +191,324 @@ pub const CloudScheduler = struct {
             .timeout = .fromMilliseconds(600000),
         };
     };
+};
+
+/// Request message for listing jobs using
+/// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs].
+pub const ListJobsRequest = struct {
+    /// Required. The location name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID`.
+    parent: []const u8 = "",
+    /// Requested page size.
+    ///
+    /// The maximum page size is 500. If unspecified, the page size will
+    /// be the maximum. Fewer jobs than requested might be returned,
+    /// even if more jobs exist; use next_page_token to determine if more
+    /// jobs exist.
+    page_size: i32 = 0,
+    /// A token identifying a page of results the server will return. To
+    /// request the first page results, page_token must be empty. To
+    /// request the next page of results, page_token must be the value of
+    /// [next_page_token][google.cloud.scheduler.v1.ListJobsResponse.next_page_token]
+    /// returned from the previous call to
+    /// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs].
+    page_token: []const u8 = "",
+};
+
+/// Response message for listing jobs using
+/// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs].
+pub const ListJobsResponse = struct {
+    /// The list of jobs.
+    jobs: []const _root.Job = &.{},
+    /// A token to retrieve next page of results. Pass this value in the
+    /// [page_token][google.cloud.scheduler.v1.ListJobsRequest.page_token] field in
+    /// the subsequent call to
+    /// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs] to retrieve
+    /// the next page of results. If this is empty it indicates that there are no
+    /// more results through which to paginate.
+    ///
+    /// The page token is valid for only 2 hours.
+    next_page_token: []const u8 = "",
+};
+
+/// Request message for
+/// [GetJob][google.cloud.scheduler.v1.CloudScheduler.GetJob].
+pub const GetJobRequest = struct {
+    /// Required. The job name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [CreateJob][google.cloud.scheduler.v1.CloudScheduler.CreateJob].
+pub const CreateJobRequest = struct {
+    /// Required. The location name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID`.
+    parent: []const u8 = "",
+    /// Required. The job to add. The user can optionally specify a name for the
+    /// job in [name][google.cloud.scheduler.v1.Job.name].
+    /// [name][google.cloud.scheduler.v1.Job.name] cannot be the same as an
+    /// existing job. If a name is not specified then the system will
+    /// generate a random unique name that will be returned
+    /// ([name][google.cloud.scheduler.v1.Job.name]) in the response.
+    job: ?_root.Job = null,
+};
+
+/// Request message for
+/// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
+pub const UpdateJobRequest = struct {
+    /// Required. The new job properties.
+    /// [name][google.cloud.scheduler.v1.Job.name] must be specified.
+    ///
+    /// Output only fields cannot be modified using UpdateJob.
+    /// Any value specified for an output only field will be ignored.
+    job: ?_root.Job = null,
+    /// A  mask used to specify which fields of the job are being updated.
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// Request message for deleting a job using
+/// [DeleteJob][google.cloud.scheduler.v1.CloudScheduler.DeleteJob].
+pub const DeleteJobRequest = struct {
+    /// Required. The job name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [PauseJob][google.cloud.scheduler.v1.CloudScheduler.PauseJob].
+pub const PauseJobRequest = struct {
+    /// Required. The job name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
+    name: []const u8 = "",
+};
+
+/// Request message for
+/// [ResumeJob][google.cloud.scheduler.v1.CloudScheduler.ResumeJob].
+pub const ResumeJobRequest = struct {
+    /// Required. The job name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
+    name: []const u8 = "",
+};
+
+/// Request message for forcing a job to run now using
+/// [RunJob][google.cloud.scheduler.v1.CloudScheduler.RunJob].
+pub const RunJobRequest = struct {
+    /// Required. The job name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
+    name: []const u8 = "",
+};
+
+/// Configuration for a job.
+/// The maximum allowed size for a job is 1MB.
+pub const Job = struct {
+    /// Optionally caller-specified in
+    /// [CreateJob][google.cloud.scheduler.v1.CloudScheduler.CreateJob], after
+    /// which it becomes output only.
+    ///
+    /// The job name. For example:
+    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
+    ///
+    /// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
+    ///    hyphens (-), colons (:), or periods (.).
+    ///    For more information, see
+    ///    [Identifying
+    ///    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
+    /// * `LOCATION_ID` is the canonical ID for the job's location.
+    ///    The list of available locations can be obtained by calling
+    ///    [ListLocations][google.cloud.location.Locations.ListLocations].
+    ///    For more information, see https://cloud.google.com/about/locations/.
+    /// * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]),
+    ///    hyphens (-), or underscores (_). The maximum length is 500 characters.
+    name: []const u8 = "",
+    /// Optionally caller-specified in
+    /// [CreateJob][google.cloud.scheduler.v1.CloudScheduler.CreateJob] or
+    /// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
+    ///
+    /// A human-readable description for the job. This string must not contain
+    /// more than 500 characters.
+    description: []const u8 = "",
+    /// Required.
+    ///
+    /// Delivery settings containing destination and parameters.
+    target: ?TargetOneof = null,
+    /// Required, except when used with
+    /// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
+    ///
+    /// Describes the schedule on which the job will be executed.
+    ///
+    /// The schedule can be either of the following types:
+    ///
+    /// * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview)
+    /// * English-like
+    /// [schedule](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules)
+    ///
+    /// As a general rule, execution `n + 1` of a job will not begin
+    /// until execution `n` has finished. Cloud Scheduler will never
+    /// allow two simultaneously outstanding executions. For example,
+    /// this implies that if the `n+1`th execution is scheduled to run at
+    /// 16:00 but the `n`th execution takes until 16:15, the `n+1`th
+    /// execution will not start until `16:15`.
+    /// A scheduled start time will be delayed if the previous
+    /// execution has not ended when its scheduled time occurs.
+    ///
+    /// If [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count] > 0 and
+    /// a job attempt fails, the job will be tried a total of
+    /// [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count] times,
+    /// with exponential backoff, until the next scheduled start time. If
+    /// retry_count is 0, a job attempt will not be retried if it fails. Instead
+    /// the Cloud Scheduler system will wait for the next scheduled execution time.
+    /// Setting retry_count to 0 does not prevent failed jobs from running
+    /// according to schedule after the failure.
+    schedule: []const u8 = "",
+    /// Specifies the time zone to be used in interpreting
+    /// [schedule][google.cloud.scheduler.v1.Job.schedule]. The value of this field
+    /// must be a time zone name from the [tz
+    /// database](http://en.wikipedia.org/wiki/Tz_database).
+    ///
+    /// Note that some time zones include a provision for
+    /// daylight savings time. The rules for daylight saving time are
+    /// determined by the chosen tz. For UTC use the string "utc". If a
+    /// time zone is not specified, the default will be in UTC (also known
+    /// as GMT).
+    time_zone: []const u8 = "",
+    /// Output only. The creation time of the job.
+    user_update_time: ?wkt.Timestamp = null,
+    /// Output only. State of the job.
+    state: _root.Job.State = .state_unspecified,
+    /// Output only. The response from the target for the last attempted execution.
+    status: ?google_rpc.Status = null,
+    /// Output only. The next time the job is scheduled. Note that this may be a
+    /// retry of a previously failed attempt or the next execution time
+    /// according to the schedule.
+    schedule_time: ?wkt.Timestamp = null,
+    /// Output only. The time the last job attempt started.
+    last_attempt_time: ?wkt.Timestamp = null,
+    /// Settings that determine the retry behavior.
+    retry_config: ?_root.RetryConfig = null,
+    /// The deadline for job attempts. If the request handler does not respond by
+    /// this deadline then the request is cancelled and the attempt is marked as a
+    /// `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in
+    /// execution logs. Cloud Scheduler will retry the job according
+    /// to the [RetryConfig][google.cloud.scheduler.v1.RetryConfig].
+    ///
+    /// The default and the allowed values depend on the type of target:
+    ///
+    /// * For [HTTP targets][google.cloud.scheduler.v1.Job.http_target], the
+    /// default is 3 minutes. The deadline must be in the interval [15 seconds, 30
+    /// minutes].
+    ///
+    /// * For [App Engine HTTP
+    /// targets][google.cloud.scheduler.v1.Job.app_engine_http_target], 0 indicates
+    /// that the request has the default deadline. The default deadline depends on
+    /// the scaling type of the service: 10 minutes for standard apps with
+    /// automatic scaling, 24 hours for standard apps with manual and basic
+    /// scaling, and 60 minutes for flex apps. If the request deadline is set, it
+    /// must be in the interval [15 seconds, 24 hours 15 seconds].
+    ///
+    /// * For [Pub/Sub targets][google.cloud.scheduler.v1.Job.pubsub_target], this
+    /// field is ignored.
+    attempt_deadline: ?wkt.Duration = null,
+
+    pub const TargetOneof = union(enum) {
+        /// Pub/Sub target.
+        pubsub_target: _root.PubsubTarget,
+        /// App Engine HTTP target.
+        app_engine_http_target: _root.AppEngineHttpTarget,
+        /// HTTP target.
+        http_target: _root.HttpTarget,
+    };
+    /// State of the job.
+    pub const State = enum(i32) {
+        /// Unspecified state.
+        state_unspecified = 0,
+        /// The job is executing normally.
+        enabled = 1,
+        /// The job is paused by the user. It will not execute. A user can
+        /// intentionally pause the job using
+        /// [PauseJobRequest][google.cloud.scheduler.v1.PauseJobRequest].
+        paused = 2,
+        /// The job is disabled by the system due to error. The user
+        /// cannot directly set a job to be disabled.
+        disabled = 3,
+        /// The job state resulting from a failed
+        /// [CloudScheduler.UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob]
+        /// operation. To recover a job from this state, retry
+        /// [CloudScheduler.UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob]
+        /// until a successful response is received.
+        update_failed = 4,
+        _,
+    };
+};
+
+/// Settings that determine the retry behavior.
+///
+/// By default, if a job does not complete successfully (meaning that
+/// an acknowledgement is not received from the handler, then it will be retried
+/// with exponential backoff according to the settings in
+/// [RetryConfig][google.cloud.scheduler.v1.RetryConfig].
+pub const RetryConfig = struct {
+    /// The number of attempts that the system will make to run a job using the
+    /// exponential backoff procedure described by
+    /// [max_doublings][google.cloud.scheduler.v1.RetryConfig.max_doublings].
+    ///
+    /// The default value of retry_count is zero.
+    ///
+    /// If retry_count is 0, a job attempt will not be retried if
+    /// it fails. Instead the Cloud Scheduler system will wait for the
+    /// next scheduled execution time. Setting retry_count to 0 does not prevent
+    /// failed jobs from running according to schedule after the failure.
+    ///
+    /// If retry_count is set to a non-zero number then Cloud Scheduler
+    /// will retry failed attempts, using exponential backoff,
+    /// retry_count times, or until the next scheduled execution time,
+    /// whichever comes first.
+    ///
+    /// Values greater than 5 and negative values are not allowed.
+    retry_count: i32 = 0,
+    /// The time limit for retrying a failed job, measured from time when an
+    /// execution was first attempted. If specified with
+    /// [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count], the job
+    /// will be retried until both limits are reached.
+    ///
+    /// The default value for max_retry_duration is zero, which means retry
+    /// duration is unlimited.
+    max_retry_duration: ?wkt.Duration = null,
+    /// The minimum amount of time to wait before retrying a job after
+    /// it fails.
+    ///
+    /// The default value of this field is 5 seconds.
+    min_backoff_duration: ?wkt.Duration = null,
+    /// The maximum amount of time to wait before retrying a job after
+    /// it fails.
+    ///
+    /// The default value of this field is 1 hour.
+    max_backoff_duration: ?wkt.Duration = null,
+    /// The time between retries will double `max_doublings` times.
+    ///
+    /// A job's retry interval starts at
+    /// [min_backoff_duration][google.cloud.scheduler.v1.RetryConfig.min_backoff_duration],
+    /// then doubles `max_doublings` times, then increases linearly, and finally
+    /// retries at intervals of
+    /// [max_backoff_duration][google.cloud.scheduler.v1.RetryConfig.max_backoff_duration]
+    /// up to [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count]
+    /// times.
+    ///
+    /// For example, if
+    /// [min_backoff_duration][google.cloud.scheduler.v1.RetryConfig.min_backoff_duration]
+    /// is 10s,
+    /// [max_backoff_duration][google.cloud.scheduler.v1.RetryConfig.max_backoff_duration]
+    /// is 300s, and `max_doublings` is 3, then the job will first be retried in
+    /// 10s. The retry interval will double three times, and then increase linearly
+    /// by 2^3 * 10s.  Finally, the job will retry at intervals of
+    /// [max_backoff_duration][google.cloud.scheduler.v1.RetryConfig.max_backoff_duration]
+    /// until the job has been attempted
+    /// [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count] times.
+    /// Thus, the requests will retry at 10s, 20s, 40s, 80s, 160s, 240s, 300s,
+    /// 300s, ....
+    ///
+    /// The default value of this field is 5.
+    max_doublings: i32 = 0,
 };
 
 /// Http target. The job will be pushed to the job handler by means of
@@ -541,322 +859,4 @@ pub const HttpMethod = enum(i32) {
     /// HTTP OPTIONS
     options = 7,
     _,
-};
-
-/// Configuration for a job.
-/// The maximum allowed size for a job is 1MB.
-pub const Job = struct {
-    /// Optionally caller-specified in
-    /// [CreateJob][google.cloud.scheduler.v1.CloudScheduler.CreateJob], after
-    /// which it becomes output only.
-    ///
-    /// The job name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
-    ///
-    /// * `PROJECT_ID` can contain letters ([A-Za-z]), numbers ([0-9]),
-    ///    hyphens (-), colons (:), or periods (.).
-    ///    For more information, see
-    ///    [Identifying
-    ///    projects](https://cloud.google.com/resource-manager/docs/creating-managing-projects#identifying_projects)
-    /// * `LOCATION_ID` is the canonical ID for the job's location.
-    ///    The list of available locations can be obtained by calling
-    ///    [ListLocations][google.cloud.location.Locations.ListLocations].
-    ///    For more information, see https://cloud.google.com/about/locations/.
-    /// * `JOB_ID` can contain only letters ([A-Za-z]), numbers ([0-9]),
-    ///    hyphens (-), or underscores (_). The maximum length is 500 characters.
-    name: []const u8 = "",
-    /// Optionally caller-specified in
-    /// [CreateJob][google.cloud.scheduler.v1.CloudScheduler.CreateJob] or
-    /// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
-    ///
-    /// A human-readable description for the job. This string must not contain
-    /// more than 500 characters.
-    description: []const u8 = "",
-    /// Required.
-    ///
-    /// Delivery settings containing destination and parameters.
-    target: ?TargetOneof = null,
-    /// Required, except when used with
-    /// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
-    ///
-    /// Describes the schedule on which the job will be executed.
-    ///
-    /// The schedule can be either of the following types:
-    ///
-    /// * [Crontab](https://en.wikipedia.org/wiki/Cron#Overview)
-    /// * English-like
-    /// [schedule](https://cloud.google.com/scheduler/docs/configuring/cron-job-schedules)
-    ///
-    /// As a general rule, execution `n + 1` of a job will not begin
-    /// until execution `n` has finished. Cloud Scheduler will never
-    /// allow two simultaneously outstanding executions. For example,
-    /// this implies that if the `n+1`th execution is scheduled to run at
-    /// 16:00 but the `n`th execution takes until 16:15, the `n+1`th
-    /// execution will not start until `16:15`.
-    /// A scheduled start time will be delayed if the previous
-    /// execution has not ended when its scheduled time occurs.
-    ///
-    /// If [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count] > 0 and
-    /// a job attempt fails, the job will be tried a total of
-    /// [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count] times,
-    /// with exponential backoff, until the next scheduled start time. If
-    /// retry_count is 0, a job attempt will not be retried if it fails. Instead
-    /// the Cloud Scheduler system will wait for the next scheduled execution time.
-    /// Setting retry_count to 0 does not prevent failed jobs from running
-    /// according to schedule after the failure.
-    schedule: []const u8 = "",
-    /// Specifies the time zone to be used in interpreting
-    /// [schedule][google.cloud.scheduler.v1.Job.schedule]. The value of this field
-    /// must be a time zone name from the [tz
-    /// database](http://en.wikipedia.org/wiki/Tz_database).
-    ///
-    /// Note that some time zones include a provision for
-    /// daylight savings time. The rules for daylight saving time are
-    /// determined by the chosen tz. For UTC use the string "utc". If a
-    /// time zone is not specified, the default will be in UTC (also known
-    /// as GMT).
-    time_zone: []const u8 = "",
-    /// Output only. The creation time of the job.
-    user_update_time: ?wkt.Timestamp = null,
-    /// Output only. State of the job.
-    state: _root.Job.State = .state_unspecified,
-    /// Output only. The response from the target for the last attempted execution.
-    status: ?google_rpc.Status = null,
-    /// Output only. The next time the job is scheduled. Note that this may be a
-    /// retry of a previously failed attempt or the next execution time
-    /// according to the schedule.
-    schedule_time: ?wkt.Timestamp = null,
-    /// Output only. The time the last job attempt started.
-    last_attempt_time: ?wkt.Timestamp = null,
-    /// Settings that determine the retry behavior.
-    retry_config: ?_root.RetryConfig = null,
-    /// The deadline for job attempts. If the request handler does not respond by
-    /// this deadline then the request is cancelled and the attempt is marked as a
-    /// `DEADLINE_EXCEEDED` failure. The failed attempt can be viewed in
-    /// execution logs. Cloud Scheduler will retry the job according
-    /// to the [RetryConfig][google.cloud.scheduler.v1.RetryConfig].
-    ///
-    /// The default and the allowed values depend on the type of target:
-    ///
-    /// * For [HTTP targets][google.cloud.scheduler.v1.Job.http_target], the
-    /// default is 3 minutes. The deadline must be in the interval [15 seconds, 30
-    /// minutes].
-    ///
-    /// * For [App Engine HTTP
-    /// targets][google.cloud.scheduler.v1.Job.app_engine_http_target], 0 indicates
-    /// that the request has the default deadline. The default deadline depends on
-    /// the scaling type of the service: 10 minutes for standard apps with
-    /// automatic scaling, 24 hours for standard apps with manual and basic
-    /// scaling, and 60 minutes for flex apps. If the request deadline is set, it
-    /// must be in the interval [15 seconds, 24 hours 15 seconds].
-    ///
-    /// * For [Pub/Sub targets][google.cloud.scheduler.v1.Job.pubsub_target], this
-    /// field is ignored.
-    attempt_deadline: ?wkt.Duration = null,
-
-    pub const TargetOneof = union(enum) {
-        /// Pub/Sub target.
-        pubsub_target: _root.PubsubTarget,
-        /// App Engine HTTP target.
-        app_engine_http_target: _root.AppEngineHttpTarget,
-        /// HTTP target.
-        http_target: _root.HttpTarget,
-    };
-    /// State of the job.
-    pub const State = enum(i32) {
-        /// Unspecified state.
-        state_unspecified = 0,
-        /// The job is executing normally.
-        enabled = 1,
-        /// The job is paused by the user. It will not execute. A user can
-        /// intentionally pause the job using
-        /// [PauseJobRequest][google.cloud.scheduler.v1.PauseJobRequest].
-        paused = 2,
-        /// The job is disabled by the system due to error. The user
-        /// cannot directly set a job to be disabled.
-        disabled = 3,
-        /// The job state resulting from a failed
-        /// [CloudScheduler.UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob]
-        /// operation. To recover a job from this state, retry
-        /// [CloudScheduler.UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob]
-        /// until a successful response is received.
-        update_failed = 4,
-        _,
-    };
-};
-
-/// Settings that determine the retry behavior.
-///
-/// By default, if a job does not complete successfully (meaning that
-/// an acknowledgement is not received from the handler, then it will be retried
-/// with exponential backoff according to the settings in
-/// [RetryConfig][google.cloud.scheduler.v1.RetryConfig].
-pub const RetryConfig = struct {
-    /// The number of attempts that the system will make to run a job using the
-    /// exponential backoff procedure described by
-    /// [max_doublings][google.cloud.scheduler.v1.RetryConfig.max_doublings].
-    ///
-    /// The default value of retry_count is zero.
-    ///
-    /// If retry_count is 0, a job attempt will not be retried if
-    /// it fails. Instead the Cloud Scheduler system will wait for the
-    /// next scheduled execution time. Setting retry_count to 0 does not prevent
-    /// failed jobs from running according to schedule after the failure.
-    ///
-    /// If retry_count is set to a non-zero number then Cloud Scheduler
-    /// will retry failed attempts, using exponential backoff,
-    /// retry_count times, or until the next scheduled execution time,
-    /// whichever comes first.
-    ///
-    /// Values greater than 5 and negative values are not allowed.
-    retry_count: i32 = 0,
-    /// The time limit for retrying a failed job, measured from time when an
-    /// execution was first attempted. If specified with
-    /// [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count], the job
-    /// will be retried until both limits are reached.
-    ///
-    /// The default value for max_retry_duration is zero, which means retry
-    /// duration is unlimited.
-    max_retry_duration: ?wkt.Duration = null,
-    /// The minimum amount of time to wait before retrying a job after
-    /// it fails.
-    ///
-    /// The default value of this field is 5 seconds.
-    min_backoff_duration: ?wkt.Duration = null,
-    /// The maximum amount of time to wait before retrying a job after
-    /// it fails.
-    ///
-    /// The default value of this field is 1 hour.
-    max_backoff_duration: ?wkt.Duration = null,
-    /// The time between retries will double `max_doublings` times.
-    ///
-    /// A job's retry interval starts at
-    /// [min_backoff_duration][google.cloud.scheduler.v1.RetryConfig.min_backoff_duration],
-    /// then doubles `max_doublings` times, then increases linearly, and finally
-    /// retries at intervals of
-    /// [max_backoff_duration][google.cloud.scheduler.v1.RetryConfig.max_backoff_duration]
-    /// up to [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count]
-    /// times.
-    ///
-    /// For example, if
-    /// [min_backoff_duration][google.cloud.scheduler.v1.RetryConfig.min_backoff_duration]
-    /// is 10s,
-    /// [max_backoff_duration][google.cloud.scheduler.v1.RetryConfig.max_backoff_duration]
-    /// is 300s, and `max_doublings` is 3, then the job will first be retried in
-    /// 10s. The retry interval will double three times, and then increase linearly
-    /// by 2^3 * 10s.  Finally, the job will retry at intervals of
-    /// [max_backoff_duration][google.cloud.scheduler.v1.RetryConfig.max_backoff_duration]
-    /// until the job has been attempted
-    /// [retry_count][google.cloud.scheduler.v1.RetryConfig.retry_count] times.
-    /// Thus, the requests will retry at 10s, 20s, 40s, 80s, 160s, 240s, 300s,
-    /// 300s, ....
-    ///
-    /// The default value of this field is 5.
-    max_doublings: i32 = 0,
-};
-
-/// Request message for listing jobs using
-/// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs].
-pub const ListJobsRequest = struct {
-    /// Required. The location name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID`.
-    parent: []const u8 = "",
-    /// Requested page size.
-    ///
-    /// The maximum page size is 500. If unspecified, the page size will
-    /// be the maximum. Fewer jobs than requested might be returned,
-    /// even if more jobs exist; use next_page_token to determine if more
-    /// jobs exist.
-    page_size: i32 = 0,
-    /// A token identifying a page of results the server will return. To
-    /// request the first page results, page_token must be empty. To
-    /// request the next page of results, page_token must be the value of
-    /// [next_page_token][google.cloud.scheduler.v1.ListJobsResponse.next_page_token]
-    /// returned from the previous call to
-    /// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs].
-    page_token: []const u8 = "",
-};
-
-/// Response message for listing jobs using
-/// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs].
-pub const ListJobsResponse = struct {
-    /// The list of jobs.
-    jobs: []const _root.Job = &.{},
-    /// A token to retrieve next page of results. Pass this value in the
-    /// [page_token][google.cloud.scheduler.v1.ListJobsRequest.page_token] field in
-    /// the subsequent call to
-    /// [ListJobs][google.cloud.scheduler.v1.CloudScheduler.ListJobs] to retrieve
-    /// the next page of results. If this is empty it indicates that there are no
-    /// more results through which to paginate.
-    ///
-    /// The page token is valid for only 2 hours.
-    next_page_token: []const u8 = "",
-};
-
-/// Request message for
-/// [GetJob][google.cloud.scheduler.v1.CloudScheduler.GetJob].
-pub const GetJobRequest = struct {
-    /// Required. The job name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [CreateJob][google.cloud.scheduler.v1.CloudScheduler.CreateJob].
-pub const CreateJobRequest = struct {
-    /// Required. The location name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID`.
-    parent: []const u8 = "",
-    /// Required. The job to add. The user can optionally specify a name for the
-    /// job in [name][google.cloud.scheduler.v1.Job.name].
-    /// [name][google.cloud.scheduler.v1.Job.name] cannot be the same as an
-    /// existing job. If a name is not specified then the system will
-    /// generate a random unique name that will be returned
-    /// ([name][google.cloud.scheduler.v1.Job.name]) in the response.
-    job: ?_root.Job = null,
-};
-
-/// Request message for
-/// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
-pub const UpdateJobRequest = struct {
-    /// Required. The new job properties.
-    /// [name][google.cloud.scheduler.v1.Job.name] must be specified.
-    ///
-    /// Output only fields cannot be modified using UpdateJob.
-    /// Any value specified for an output only field will be ignored.
-    job: ?_root.Job = null,
-    /// A  mask used to specify which fields of the job are being updated.
-    update_mask: ?wkt.FieldMask = null,
-};
-
-/// Request message for deleting a job using
-/// [DeleteJob][google.cloud.scheduler.v1.CloudScheduler.DeleteJob].
-pub const DeleteJobRequest = struct {
-    /// Required. The job name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [PauseJob][google.cloud.scheduler.v1.CloudScheduler.PauseJob].
-pub const PauseJobRequest = struct {
-    /// Required. The job name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
-    name: []const u8 = "",
-};
-
-/// Request message for
-/// [ResumeJob][google.cloud.scheduler.v1.CloudScheduler.ResumeJob].
-pub const ResumeJobRequest = struct {
-    /// Required. The job name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
-    name: []const u8 = "",
-};
-
-/// Request message for forcing a job to run now using
-/// [RunJob][google.cloud.scheduler.v1.CloudScheduler.RunJob].
-pub const RunJobRequest = struct {
-    /// Required. The job name. For example:
-    /// `projects/PROJECT_ID/locations/LOCATION_ID/jobs/JOB_ID`.
-    name: []const u8 = "",
 };
