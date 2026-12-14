@@ -7,6 +7,13 @@ JSON over `std.http`, and depend only on the Zig standard library.
 This is an early version, and its API may change. It is not an official Google
 product.
 
+It covers 201 Google Cloud APIs: every stable one that the generator supports. A
+module is named after its API's package and version, so `google.cloud.kms.v1` is
+`google_cloud_kms_v1`. [`modules.zon`](src/generated/modules.zon) lists them all.
+
+These have been tested against the real APIs. The others compile, but have not
+been tried:
+
 | Service | Module | Client |
 |---|---|---|
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
@@ -264,17 +271,24 @@ by default; set `.retry` if you want them to.
   their time limits, and connections on macOS may fail.
 - Methods that need gRPC, such as those that stream requests, are left out. So
   are methods that send or return data other than JSON. A client's documentation
-  lists any that are missing. Of the services above, only Vertex AI and Pub/Sub
-  have such methods.
+  lists any that are missing.
 - Uploads and downloads of content, such as the files in Artifact Registry, are
   not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.
+- Compute Engine has its own kind of operation, without this library's `wait`. Use
+  the clients `ZoneOperations`, `RegionOperations` and `GlobalOperations` instead.
+- Some Google Cloud APIs are missing, because the generator does not support
+  something they need. They include Cloud Storage, Bigtable's data API, Google
+  Kubernetes Engine, Cloud Billing, Cloud Logging, Document AI, Sensitive Data
+  Protection and Spanner's admin APIs.
+- Beta versions of APIs are not included.
 
 ## Development
 
 | Command | What it does |
 |---|---|
 | `zig build test` | Runs all offline tests |
+| `zig build check-clients` | Compiles every method of every client |
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |

@@ -225,6 +225,22 @@ pub fn build(b: *std.Build) !void {
         }
     }
 
+    // Each module is compiled by itself, because all of them together need more
+    // memory than most computers have.
+    const check_step = b.step("check-clients", "Compile every method of every client (takes minutes)");
+    for (generated_modules) |entry| {
+        const compile = b.addTest(.{
+            .name = entry.module,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("tests/support/every_client.zig"),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{.{ .name = "module", .module = b.modules.get(entry.module).? }},
+            }),
+        });
+        check_step.dependOn(&compile.step);
+    }
+
     const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
     const golden_step = b.step("golden-descriptors", "Rebuild tests/golden/*.binpb (needs -Dregenerate)");
     if (regenerate) {

@@ -1,0 +1,2 @@
+# Keeps generated code out of diffs and language statistics on GitHub.
+src/generated/** linguist-generated
