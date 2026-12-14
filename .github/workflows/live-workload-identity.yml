@@ -1,0 +1,56 @@
+# Signs in to Google Cloud with workload identity and runs the Pub/Sub live test.
+# See docs/live-workload-identity.md for the setup.
+name: Live test with workload identity
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['live-test/**']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        identity: [direct, service-account]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Install Zig
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfLO "https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz"
+          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  zig-x86_64-linux-0.17.1.tar.xz" | shasum -a 256 -c
+          tar -xJf zig-x86_64-linux-0.17.1.tar.xz
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.17.1" >> "$GITHUB_PATH"
+
+      - name: Check the settings
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+          PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          SERVICE_ACCOUNT: ${{ vars.GCP_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$PROJECT" ] || [ -z "$PROVIDER" ] || [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "Set the repository variables described in docs/live-workload-identity.md"
+            exit 1
+          fi
+
+      - name: Write the credential file
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3
+        with:
+          project_id: ${{ vars.GCP_PROJECT }}
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ matrix.identity == 'service-account' && vars.GCP_SERVICE_ACCOUNT || '' }}
+
+      - name: Run the live test
+        env:
+          PROJECT: ${{ vars.GCP_PROJECT }}
+        run: zig build test-live-pubsub "-Dproject=$PROJECT"
