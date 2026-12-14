@@ -10,12 +10,14 @@ pub const Diagnostics = errors.Diagnostics;
 pub const CallOptions = options.CallOptions;
 pub const ClientOptions = options.ClientOptions;
 pub const Method = options.Method;
+pub const RawResponse = options.RawResponse;
 pub const Response = options.Response;
 pub const RetryPolicy = options.RetryPolicy;
 
 pub const InitError = Transport.InitError;
 pub const Operation = @import("operation.zig").Operation;
 pub const Pager = @import("pager.zig").Pager;
+pub const RawStream = @import("stream.zig").RawStream;
 pub const Stream = @import("stream.zig").Stream;
 pub const Transport = @import("Transport.zig");
 pub const WaitOptions = @import("operation.zig").WaitOptions;

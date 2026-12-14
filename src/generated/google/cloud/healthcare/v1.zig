@@ -9,51 +9,6 @@ const wkt = @import("google_cloud_wkt");
 const gax = @import("google_cloud_gax");
 
 /// Manage, store, and access healthcare data in Google Cloud Platform.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - ProjectsLocationsDatasetsDicomStoresSearchForInstances
-/// - ProjectsLocationsDatasetsDicomStoresSearchForSeries
-/// - ProjectsLocationsDatasetsDicomStoresSearchForStudies
-/// - ProjectsLocationsDatasetsDicomStoresStoreInstances
-/// - ProjectsLocationsDatasetsDicomStoresStudiesRetrieveMetadata
-/// - ProjectsLocationsDatasetsDicomStoresStudiesRetrieveStudy
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSearchForInstances
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSearchForSeries
-/// - ProjectsLocationsDatasetsDicomStoresStudiesStoreInstances
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveMetadata
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveSeries
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesSearchForInstances
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveInstance
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveMetadata
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveRendered
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesBulkdataRetrieveBulkdata
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveFrames
-/// - ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveRendered
-/// - ProjectsLocationsDatasetsFhirStoresBulkExportGroup
-/// - ProjectsLocationsDatasetsFhirStoresFhirBinaryCreate
-/// - ProjectsLocationsDatasetsFhirStoresFhirBinaryRead
-/// - ProjectsLocationsDatasetsFhirStoresFhirBinaryUpdate
-/// - ProjectsLocationsDatasetsFhirStoresFhirBinaryVread
-/// - ProjectsLocationsDatasetsFhirStoresFhirConsentEnforcementStatus
-/// - ProjectsLocationsDatasetsFhirStoresFhirPatientConsentEnforcementStatus
-/// - ProjectsLocationsDatasetsFhirStoresFhirPatientEverything
-/// - ProjectsLocationsDatasetsFhirStoresFhirResourceValidate
-/// - ProjectsLocationsDatasetsFhirStoresFhirBulkExport
-/// - ProjectsLocationsDatasetsFhirStoresFhirCapabilities
-/// - ProjectsLocationsDatasetsFhirStoresFhirConditionalPatch
-/// - ProjectsLocationsDatasetsFhirStoresFhirConditionalUpdate
-/// - ProjectsLocationsDatasetsFhirStoresFhirCreate
-/// - ProjectsLocationsDatasetsFhirStoresFhirDelete
-/// - ProjectsLocationsDatasetsFhirStoresFhirExecuteBundle
-/// - ProjectsLocationsDatasetsFhirStoresFhirHistory
-/// - ProjectsLocationsDatasetsFhirStoresFhirPatch
-/// - ProjectsLocationsDatasetsFhirStoresFhirRead
-/// - ProjectsLocationsDatasetsFhirStoresFhirSearch
-/// - ProjectsLocationsDatasetsFhirStoresFhirSearchType
-/// - ProjectsLocationsDatasetsFhirStoresFhirUpdate
-/// - ProjectsLocationsDatasetsFhirStoresFhirVread
-/// - ProjectsLocationsDatasetsFhirStoresOperationsDeleteFhirOperation
-/// - ProjectsLocationsDatasetsFhirStoresOperationsGetFhirOperationStatus
 pub const CloudHealthcare = struct {
     transport: gax.Transport,
 
@@ -547,6 +502,47 @@ pub const CloudHealthcare = struct {
         return client.transport.call(_root.DicomStore, methods.projects_locations_datasets_dicom_stores_patch, request, options);
     }
 
+    /// SearchForInstances returns a list of matching instances. See [Search
+    /// Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.6).
+    /// For details on the implementation of SearchForInstances, see [Search
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#search_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call SearchForInstances, see [Search for DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#search-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresSearchForInstances(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresSearchForInstancesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_search_for_instances, request, options);
+    }
+
+    /// SearchForSeries returns a list of matching series. See [Search Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.6).
+    /// For details on the implementation of SearchForSeries, see [Search
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#search_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call SearchForSeries, see [Search for DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#search-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresSearchForSeries(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresSearchForSeriesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_search_for_series, request, options);
+    }
+
+    /// SearchForStudies returns a list of matching studies. See [Search
+    /// Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.6).
+    /// For details on the implementation of SearchForStudies, see [Search
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#search_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call SearchForStudies, see [Search for DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#search-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresSearchForStudies(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresSearchForStudiesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_search_for_studies, request, options);
+    }
+
     /// SetBlobStorageSettings sets the blob storage settings of the specified
     /// resources.
     pub fn projectsLocationsDatasetsDicomStoresSetBlobStorageSettings(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresSetBlobStorageSettingsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Operation) {
@@ -558,6 +554,20 @@ pub const CloudHealthcare = struct {
     /// `PERMISSION_DENIED` errors.
     pub fn projectsLocationsDatasetsDicomStoresSetIamPolicy(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresSetIamPolicyRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Policy) {
         return client.transport.call(_root.Policy, methods.projects_locations_datasets_dicom_stores_set_iam_policy, request, options);
+    }
+
+    /// StoreInstances stores DICOM instances associated with study instance unique
+    /// identifiers (SUID). See [Store Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.5).
+    /// For details on the implementation of StoreInstances, see [Store
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#store_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call StoreInstances, see [Store DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#store-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStoreInstances(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStoreInstancesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_store_instances, request, options);
     }
 
     /// Returns permissions that a caller has on the specified resource. If the
@@ -601,6 +611,75 @@ pub const CloudHealthcare = struct {
         return client.transport.call(_root.Operation, methods.projects_locations_datasets_dicom_stores_studies_delete, request, options);
     }
 
+    /// RetrieveStudyMetadata returns instance associated with the given study
+    /// presented as metadata. See [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveStudyMetadata, see [Metadata
+    /// resources](https://cloud.google.com/healthcare/docs/dicom#metadata_resources)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveStudyMetadata, see [Retrieve
+    /// metadata](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-metadata).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesRetrieveMetadata(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesRetrieveMetadataRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_retrieve_metadata, request, options);
+    }
+
+    /// RetrieveStudy returns all instances within the given study. See
+    /// [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveStudy, see [DICOM
+    /// study/series/instances](https://cloud.google.com/healthcare/docs/dicom#dicom_studyseriesinstances)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveStudy, see [Retrieve DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesRetrieveStudy(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesRetrieveStudyRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_retrieve_study, request, options);
+    }
+
+    /// SearchForInstances returns a list of matching instances. See [Search
+    /// Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.6).
+    /// For details on the implementation of SearchForInstances, see [Search
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#search_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call SearchForInstances, see [Search for DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#search-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSearchForInstances(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSearchForInstancesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_search_for_instances, request, options);
+    }
+
+    /// SearchForSeries returns a list of matching series. See [Search Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.6).
+    /// For details on the implementation of SearchForSeries, see [Search
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#search_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call SearchForSeries, see [Search for DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#search-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSearchForSeries(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSearchForSeriesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_search_for_series, request, options);
+    }
+
+    /// StoreInstances stores DICOM instances associated with study instance unique
+    /// identifiers (SUID). See [Store Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.5).
+    /// For details on the implementation of StoreInstances, see [Store
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#store_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call StoreInstances, see [Store DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#store-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesStoreInstances(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesStoreInstancesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_store_instances, request, options);
+    }
+
     /// DeleteSeries deletes all instances within the given study and series. Delete
     /// requests are equivalent to the GET requests specified in the Retrieve
     /// transaction. The method returns an Operation which will be marked successful
@@ -613,6 +692,48 @@ pub const CloudHealthcare = struct {
         return client.transport.call(_root.Operation, methods.projects_locations_datasets_dicom_stores_studies_series_delete, request, options);
     }
 
+    /// RetrieveSeriesMetadata returns instance associated with the given study and
+    /// series, presented as metadata. See [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveSeriesMetadata, see [Metadata
+    /// resources](https://cloud.google.com/healthcare/docs/dicom#metadata_resources)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveSeriesMetadata, see [Retrieve
+    /// metadata](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-metadata).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveMetadata(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveMetadataRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_retrieve_metadata, request, options);
+    }
+
+    /// RetrieveSeries returns all instances within the given study and series. See
+    /// [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveSeries, see [DICOM
+    /// study/series/instances](https://cloud.google.com/healthcare/docs/dicom#dicom_studyseriesinstances)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveSeries, see [Retrieve DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveSeries(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveSeriesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_retrieve_series, request, options);
+    }
+
+    /// SearchForInstances returns a list of matching instances. See [Search
+    /// Transaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.6).
+    /// For details on the implementation of SearchForInstances, see [Search
+    /// transaction](https://cloud.google.com/healthcare/docs/dicom#search_transaction)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call SearchForInstances, see [Search for DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#search-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesSearchForInstances(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesSearchForInstancesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_search_for_instances, request, options);
+    }
+
     /// DeleteInstance deletes an instance associated with the given study, series,
     /// and SOP Instance UID. Delete requests are equivalent to the GET requests
     /// specified in the Retrieve transaction. Study and series search results can
@@ -622,6 +743,95 @@ pub const CloudHealthcare = struct {
     /// instance](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#delete-dicom).
     pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesDelete(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesDeleteRequest, options: gax.CallOptions) gax.Error!void {
         return client.transport.callEmpty(methods.projects_locations_datasets_dicom_stores_studies_series_instances_delete, request, options);
+    }
+
+    /// RetrieveInstance returns instance associated with the given study, series,
+    /// and SOP Instance UID. See [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveInstance, see [DICOM
+    /// study/series/instances](https://cloud.google.com/healthcare/docs/dicom#dicom_studyseriesinstances)
+    /// and [DICOM
+    /// instances](https://cloud.google.com/healthcare/docs/dicom#dicom_instances)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveInstance, see [Retrieve an
+    /// instance](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-instance).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveInstance(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveInstanceRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_instances_retrieve_instance, request, options);
+    }
+
+    /// RetrieveInstanceMetadata returns instance associated with the given study,
+    /// series, and SOP Instance UID presented as metadata. See
+    /// [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveInstanceMetadata, see [Metadata
+    /// resources](https://cloud.google.com/healthcare/docs/dicom#metadata_resources)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveInstanceMetadata, see [Retrieve
+    /// metadata](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-metadata).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveMetadata(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveMetadataRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_instances_retrieve_metadata, request, options);
+    }
+
+    /// RetrieveRenderedInstance returns instance associated with the given study,
+    /// series, and SOP Instance UID in an acceptable Rendered Media Type. See
+    /// [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveRenderedInstance, see [Rendered
+    /// resources](https://cloud.google.com/healthcare/docs/dicom#rendered_resources)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveRenderedInstance, see [Retrieve consumer image
+    /// formats](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-consumer).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveRendered(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveRenderedRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_instances_retrieve_rendered, request, options);
+    }
+
+    /// Returns uncompressed, unencoded bytes representing the referenced bulkdata
+    /// tag from an instance. See [Retrieve
+    /// Transaction](https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveBulkdata, see [Bulkdata
+    /// resources](https://cloud.google.com/healthcare/docs/dicom#bulkdata-resources)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveBulkdata, see [Retrieve
+    /// bulkdata](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-bulkdata).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesBulkdataRetrieveBulkdata(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesBulkdataRetrieveBulkdataRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_instances_bulkdata_retrieve_bulkdata, request, options);
+    }
+
+    /// RetrieveFrames returns instances associated with the given study, series,
+    /// SOP Instance UID and frame numbers. See [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4}.
+    /// For details on the implementation of RetrieveFrames, see [DICOM
+    /// frames](https://cloud.google.com/healthcare/docs/dicom#dicom_frames) in the
+    /// Cloud Healthcare API conformance statement. For samples that show how to
+    /// call RetrieveFrames, see [Retrieve DICOM
+    /// data](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-dicom).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveFrames(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveFramesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_instances_frames_retrieve_frames, request, options);
+    }
+
+    /// RetrieveRenderedFrames returns instances associated with the given study,
+    /// series, SOP Instance UID and frame numbers in an acceptable Rendered Media
+    /// Type. See [RetrieveTransaction]
+    /// (https://dicom.nema.org/medical/dicom/current/output/html/part18.html#sect_10.4).
+    /// For details on the implementation of RetrieveRenderedFrames, see [Rendered
+    /// resources](https://cloud.google.com/healthcare/docs/dicom#rendered_resources)
+    /// in the Cloud Healthcare API conformance statement. For samples that show how
+    /// to call RetrieveRenderedFrames, see [Retrieve consumer image
+    /// formats](https://cloud.google.com/healthcare/docs/how-tos/dicomweb#retrieve-consumer).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveRendered(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveRenderedRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_dicom_stores_studies_series_instances_frames_retrieve_rendered, request, options);
     }
 
     /// Applies the admin Consent resources for the FHIR store and reindexes the
@@ -659,6 +869,44 @@ pub const CloudHealthcare = struct {
     /// R5.
     pub fn projectsLocationsDatasetsFhirStoresApplyConsents(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresApplyConsentsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Operation) {
         return client.transport.call(_root.Operation, methods.projects_locations_datasets_fhir_stores_apply_consents, request, options);
+    }
+
+    /// Bulk exports a Group resource and resources in the member field, including
+    /// related resources for each Patient member. The export for each Patient is
+    /// identical to a GetPatientEverything request. Implements the FHIR
+    /// implementation guide [$export group of
+    /// patients](https://build.fhir.org/ig/HL7/bulk-data/export.html#endpoint---group-of-patients).
+    /// The following headers must be set in the request: * `Accept`: specifies the
+    /// format of the `OperationOutcome` response. Only `application/fhir+json` is
+    /// supported. * `Prefer`: specifies whether the response is immediate or
+    /// asynchronous. Must be to `respond-async` because only asynchronous responses
+    /// are supported. Specify the destination for the server to write result files
+    /// by setting the Cloud Storage location bulk_export_gcs_destination on the
+    /// FHIR store. URI of an existing Cloud Storage directory where the server
+    /// writes result files, in the format
+    /// gs://{bucket-id}/{path/to/destination/dir}. If there is no trailing slash,
+    /// the service appends one when composing the object path. The user is
+    /// responsible for creating the Cloud Storage bucket referenced. Supports the
+    /// following query parameters: * `_type`: string of comma-delimited FHIR
+    /// resource types. If provided, only resources of the specified type(s) are
+    /// exported. * `_since`: if provided, only resources updated after the
+    /// specified time are exported. * `_outputFormat`: optional, specify ndjson to
+    /// export data in NDJSON format. Exported file names use the format:
+    /// {export_id}_{resource_type}.ndjson. * `organizeOutputBy`: resource type to
+    /// organize the output by. Required and must be set to `Patient`. When
+    /// specified, output files are organized by instances of the specified resource
+    /// type, including the resource, referenced resources, and resources that
+    /// contain references to that resource. On success, the `Content-Location`
+    /// header of response is set to a URL that you can use to query the status of
+    /// the export. The URL is in the format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/operations/{export_id}`.
+    /// See get-fhir-operation-status for more information. Errors generated by the
+    /// FHIR store contain a JSON-encoded `OperationOutcome` resource describing the
+    /// reason for the error.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresBulkExportGroup(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresBulkExportGroupRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_bulk_export_group, request, options);
     }
 
     /// Bulk deletes the FHIR resources from the given FHIR store. This method
@@ -835,6 +1083,164 @@ pub const CloudHealthcare = struct {
         return client.transport.call(_root.TestIamPermissionsResponse, methods.projects_locations_datasets_fhir_stores_test_iam_permissions, request, options);
     }
 
+    /// Creates a FHIR Binary resource. This method can be used to create a Binary
+    /// resource either by using one of the accepted FHIR JSON content types, or as
+    /// a raw data stream. If a resource is created with this method using the FHIR
+    /// content type this method's behavior is the same as
+    /// [`fhir.create`](https://cloud.google.com/healthcare-api/docs/reference/rest/v1/projects.locations.datasets.fhirStores.fhir/create).
+    /// If a resource type other than Binary is used in the request it's treated in
+    /// the same way as non-FHIR data (e.g., images, zip archives, pdf files,
+    /// documents). When a non-FHIR content type is used in the request, a Binary
+    /// resource will be generated, and the uploaded data will be stored in the
+    /// `content` field (`DSTU2` and `STU3`), or the `data` field (`R4` and `R5`).
+    /// The Binary resource's `contentType` will be filled in using the value of the
+    /// `Content-Type` header, and the `securityContext` field (not present in
+    /// `DSTU2`) will be populated from the `X-Security-Context` header if it
+    /// exists. At this time `securityContext` has no special behavior in the Cloud
+    /// Healthcare API. Note: the limit on data ingested through this method is 1
+    /// GB. For best performance, use a non-FHIR data type instead of wrapping the
+    /// data in a Binary resource. Some of the Healthcare API features, such as
+    /// [exporting to
+    /// BigQuery](https://cloud.google.com/healthcare-api/docs/how-tos/fhir-export-bigquery)
+    /// or [Pub/Sub
+    /// notifications](https://cloud.google.com/healthcare-api/docs/fhir-pubsub#behavior_when_a_fhir_resource_is_too_large_or_traffic_is_high)
+    /// with full resource content, do not support Binary resources that are larger
+    /// than 10 MB. In these cases the resource's `data` field will be omitted.
+    /// Instead, the "http://hl7.org/fhir/StructureDefinition/data-absent-reason"
+    /// extension will be present to indicate that including the data is
+    /// `unsupported`. On success, an empty `201 Created` response is returned. The
+    /// newly created resource's ID and version are returned in the Location header.
+    /// Using `Prefer: representation=resource` is not allowed for this method. The
+    /// definition of the Binary REST API can be found at
+    /// https://hl7.org/fhir/binary.html#rest.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirBinaryCreate(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirBinaryCreateRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_binary_create, request, options);
+    }
+
+    /// Gets the contents of a FHIR Binary resource. This method can be used to
+    /// retrieve a Binary resource either by using the FHIR JSON mimetype as the
+    /// value for the Accept header, or as a raw data stream. If the FHIR Accept
+    /// type is used this method will return a Binary resource with the data
+    /// base64-encoded, regardless of how the resource was created. The resource
+    /// data can be retrieved in base64-decoded form if the Accept type of the
+    /// request matches the value of the resource's `contentType` field. The
+    /// definition of the Binary REST API can be found at
+    /// https://hl7.org/fhir/binary.html#rest.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirBinaryRead(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirBinaryReadRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_binary_read, request, options);
+    }
+
+    /// Updates the entire contents of a Binary resource. If the specified resource
+    /// does not exist and the FHIR store has enable_update_create set, creates the
+    /// resource with the client-specified ID. It is strongly advised not to include
+    /// or encode any sensitive data such as patient identifiers in client-specified
+    /// resource IDs. Those IDs are part of the FHIR resource path recorded in Cloud
+    /// Audit Logs and Pub/Sub notifications. Those IDs can also be contained in
+    /// reference fields within other resources. This method can be used to update a
+    /// Binary resource either by using one of the accepted FHIR JSON content types,
+    /// or as a raw data stream. If a resource is updated with this method using the
+    /// FHIR content type this method's behavior is the same as `update`. If a
+    /// resource type other than Binary is used in the request it will be treated in
+    /// the same way as non-FHIR data. When a non-FHIR content type is used in the
+    /// request, a Binary resource will be generated using the ID from the resource
+    /// path, and the uploaded data will be stored in the `content` field (`DSTU2`
+    /// and `STU3`), or the `data` field (`R4` and `R5`). The Binary resource's
+    /// `contentType` will be filled in using the value of the `Content-Type`
+    /// header, and the `securityContext` field (not present in `DSTU2`) will be
+    /// populated from the `X-Security-Context` header if it exists. At this time
+    /// `securityContext` has no special behavior in the Cloud Healthcare API. Note:
+    /// the limit on data ingested through this method is 2 GB. For best
+    /// performance, use a non-FHIR data type instead of wrapping the data in a
+    /// Binary resource. Some of the Healthcare API features, such as [exporting to
+    /// BigQuery](https://cloud.google.com/healthcare-api/docs/how-tos/fhir-export-bigquery)
+    /// or [Pub/Sub
+    /// notifications](https://cloud.google.com/healthcare-api/docs/fhir-pubsub#behavior_when_a_fhir_resource_is_too_large_or_traffic_is_high)
+    /// with full resource content, do not support Binary resources that are larger
+    /// than 10 MB. In these cases the resource's `data` field will be omitted.
+    /// Instead, the "http://hl7.org/fhir/StructureDefinition/data-absent-reason"
+    /// extension will be present to indicate that including the data is
+    /// `unsupported`. On success, an empty 200 OK response will be returned, or a
+    /// 201 Created if the resource did not exit. The resource's ID and version are
+    /// returned in the Location header. Using `Prefer: representation=resource` is
+    /// not allowed for this method. The definition of the Binary REST API can be
+    /// found at https://hl7.org/fhir/binary.html#rest.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirBinaryUpdate(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirBinaryUpdateRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_binary_update, request, options);
+    }
+
+    /// Gets the contents of a version (current or historical) of a FHIR Binary
+    /// resource by version ID. This method can be used to retrieve a Binary
+    /// resource version either by using the FHIR JSON mimetype as the value for the
+    /// Accept header, or as a raw data stream. If the FHIR Accept type is used this
+    /// method will return a Binary resource with the data base64-encoded,
+    /// regardless of how the resource version was created. The resource data can be
+    /// retrieved in base64-decoded form if the Accept type of the request matches
+    /// the value of the resource version's `contentType` field. The definition of
+    /// the Binary REST API can be found at https://hl7.org/fhir/binary.html#rest.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirBinaryVread(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirBinaryVreadRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_binary_vread, request, options);
+    }
+
+    /// Returns the consent enforcement status of a single consent resource. On
+    /// success, the response body contains a JSON-encoded representation of a
+    /// `Parameters` (http://hl7.org/fhir/parameters.html) FHIR resource, containing
+    /// the current enforcement status. Does not support DSTU2.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirConsentEnforcementStatus(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirConsentEnforcementStatusRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_consent_enforcement_status, request, options);
+    }
+
+    /// Returns the consent enforcement status of all consent resources for a
+    /// patient. On success, the response body contains a JSON-encoded
+    /// representation of a bundle of `Parameters`
+    /// (http://hl7.org/fhir/parameters.html) FHIR resources, containing the current
+    /// enforcement status for each consent resource of the patient. Does not
+    /// support DSTU2.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirPatientConsentEnforcementStatus(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirPatientConsentEnforcementStatusRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_patient_consent_enforcement_status, request, options);
+    }
+
+    /// Retrieves a Patient resource and resources related to that patient.
+    /// Implements the FHIR extended operation Patient-everything
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/patient-operations.html#everything),
+    /// [STU3](https://hl7.org/fhir/STU3/patient-operations.html#everything),
+    /// [R4](https://hl7.org/fhir/R4/patient-operation-everything.html),
+    /// [R5](https://hl7.org/fhir/R5/patient-operation-everything.html)). On
+    /// success, the response body contains a JSON-encoded representation of a
+    /// `Bundle` resource of type `searchset`, containing the results of the
+    /// operation. Errors generated by the FHIR store contain a JSON-encoded
+    /// `OperationOutcome` resource describing the reason for the error. If the
+    /// request cannot be mapped to a valid API method on a FHIR store, a generic
+    /// GCP error might be returned instead. The resources in scope for the response
+    /// are: * The patient resource itself. * All the resources directly referenced
+    /// by the patient resource. * Resources directly referencing the patient
+    /// resource that meet the inclusion criteria. The inclusion criteria are based
+    /// on the membership rules in the patient compartment definition
+    /// ([DSTU2](http://hl7.org/fhir/DSTU2/compartment-patient.html),
+    /// [STU3](http://www.hl7.org/fhir/stu3/compartmentdefinition-patient.html),
+    /// [R4](http://hl7.org/fhir/R4/compartmentdefinition-patient.html),
+    /// [R5](http://hl7.org/fhir/R5/compartmentdefinition-patient.html)), which
+    /// details the eligible resource types and referencing search parameters. For
+    /// samples that show how to call `Patient-everything`, see [Getting all patient
+    /// compartment
+    /// resources](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#getting_all_patient_compartment_resources).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirPatientEverything(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirPatientEverythingRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_patient_everything, request, options);
+    }
+
     /// Deletes all the historical versions of a resource (excluding the current
     /// version) from the FHIR store. To remove all versions of a resource, first
     /// delete the current version and then call this method. This is not a FHIR
@@ -843,6 +1249,79 @@ pub const CloudHealthcare = struct {
     /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#deleting_historical_versions_of_a_fhir_resource).
     pub fn projectsLocationsDatasetsFhirStoresFhirResourcePurge(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirResourcePurgeRequest, options: gax.CallOptions) gax.Error!void {
         return client.transport.callEmpty(methods.projects_locations_datasets_fhir_stores_fhir_resource_purge, request, options);
+    }
+
+    /// Validates an input FHIR resource's conformance to its profiles and the
+    /// profiles configured on the FHIR store. Implements the FHIR extended
+    /// operation $validate
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resource-operations.html#validate),
+    /// [STU3](https://hl7.org/fhir/STU3/resource-operations.html#validate),
+    /// [R4](https://hl7.org/fhir/R4/resource-operation-validate.html). or
+    /// [R5](https://hl7.org/fhir/R5/resource-operation-validate.html)). The request
+    /// body must contain a JSON-encoded FHIR resource, and the request headers must
+    /// contain `Content-Type: application/fhir+json`. The `Parameters` input syntax
+    /// is not supported. The `profile` query parameter can be used to request that
+    /// the resource only be validated against a specific profile. If a profile with
+    /// the given URL cannot be found in the FHIR store then an error is returned.
+    /// Errors generated by validation contain a JSON-encoded `OperationOutcome`
+    /// resource describing the reason for the error. If the request cannot be
+    /// mapped to a valid API method on a FHIR store, a generic GCP error might be
+    /// returned instead.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirResourceValidate(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirResourceValidateRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_resource_validate, request, options);
+    }
+
+    /// Bulk exports all resources from the FHIR store to the specified destination.
+    /// Implements the FHIR implementation guide [system level
+    /// $export](https://build.fhir.org/ig/HL7/bulk-data/export.html#endpoint---system-level-export).
+    /// The following headers must be set in the request: * `Accept`: specifies the
+    /// format of the `OperationOutcome` response. Only `application/fhir+json` is
+    /// supported. * `Prefer`: specifies whether the response is immediate or
+    /// asynchronous. Must be to `respond-async` because only asynchronous responses
+    /// are supported. Specify the destination for the server to write result files
+    /// by setting the Cloud Storage location bulk_export_gcs_destination on the
+    /// FHIR store. URI of an existing Cloud Storage directory where the server
+    /// writes result files, in the format
+    /// gs://{bucket-id}/{path/to/destination/dir}. If there is no trailing slash,
+    /// the service appends one when composing the object path. The user is
+    /// responsible for creating the Cloud Storage bucket referenced. Supports the
+    /// following query parameters: * `_type`: string of comma-delimited FHIR
+    /// resource types. If provided, only the resources of the specified type(s) are
+    /// exported. * `_since`: if provided, only the resources that are updated after
+    /// the specified time are exported. * `_outputFormat`: optional, specify ndjson
+    /// to export data in NDJSON format. Exported file names use the format:
+    /// {export_id}_{resource_type}.ndjson. On success, the `Content-Location`
+    /// header of the response is set to a URL that the user can use to query the
+    /// status of the export. The URL is in the format:
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/operations/{export_id}`.
+    /// See get-fhir-operation-status for more information. Errors generated by the
+    /// FHIR store contain a JSON-encoded `OperationOutcome` resource describing the
+    /// reason for the error.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirBulkExport(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirBulkExportRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_bulk_export, request, options);
+    }
+
+    /// Gets the FHIR capability statement
+    /// ([STU3](https://hl7.org/fhir/STU3/capabilitystatement.html),
+    /// [R4](https://hl7.org/fhir/R4/capabilitystatement.html),
+    /// [R5](https://hl7.org/fhir/R5/capabilitystatement.html)), or the [conformance
+    /// statement](https://hl7.org/fhir/DSTU2/conformance.html) in the DSTU2 case
+    /// for the store, which contains a description of functionality supported by
+    /// the server. Implements the FHIR standard capabilities interaction
+    /// ([STU3](https://hl7.org/fhir/STU3/http.html#capabilities),
+    /// [R4](https://hl7.org/fhir/R4/http.html#capabilities),
+    /// [R5](https://hl7.org/fhir/R5/http.html#capabilities)), or the [conformance
+    /// interaction](https://hl7.org/fhir/DSTU2/http.html#conformance) in the DSTU2
+    /// case. On success, the response body contains a JSON-encoded representation
+    /// of a `CapabilityStatement` resource.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirCapabilities(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirCapabilitiesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_capabilities, request, options);
     }
 
     /// Deletes a FHIR resource that match an identifier search query. Implements
@@ -859,6 +1338,446 @@ pub const CloudHealthcare = struct {
     /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#conditionally_deleting_a_fhir_resource).
     pub fn projectsLocationsDatasetsFhirStoresFhirConditionalDelete(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirConditionalDeleteRequest, options: gax.CallOptions) gax.Error!void {
         return client.transport.callEmpty(methods.projects_locations_datasets_fhir_stores_fhir_conditional_delete, request, options);
+    }
+
+    /// If a resource is found with the identifier specified in the query
+    /// parameters, updates part of that resource by applying the operations
+    /// specified in a [JSON Patch](http://jsonpatch.com/) document. Implements the
+    /// FHIR standard conditional patch interaction, limited to searching by
+    /// resource identifier. DSTU2 doesn't define a conditional patch method, but
+    /// the server supports it in the same way it supports STU3. Search term for
+    /// identifier should be in the pattern `identifier=system|value` or
+    /// `identifier=value` - similar to the `search` method on resources with a
+    /// specific identifier. If the search criteria identify more than one match,
+    /// the request returns a `412 Precondition Failed` error. If the search
+    /// criteria doesn't identify any matches, the request returns a `404 Not Found`
+    /// error. The request body must contain a JSON Patch document, and the request
+    /// headers must contain `Content-Type: application/json-patch+json`. On
+    /// success, the response body contains a JSON-encoded representation of the
+    /// updated resource, including the server-assigned version ID. Errors generated
+    /// by the FHIR store contain a JSON-encoded `OperationOutcome` resource
+    /// describing the reason for the error. If the request cannot be mapped to a
+    /// valid API method on a FHIR store, a generic GCP error might be returned
+    /// instead. For samples that show how to call `conditionalPatch`, see
+    /// [Conditionally patching a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#conditionally_patching_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirConditionalPatch(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirConditionalPatchRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_conditional_patch, request, options);
+    }
+
+    /// If a resource is found with the identifier specified in the query
+    /// parameters, updates the entire contents of that resource. Implements the
+    /// FHIR standard conditional update interaction, limited to searching by
+    /// resource identifier. Search term for identifier should be in the pattern
+    /// `identifier=system|value` or `identifier=value` - similar to the `search`
+    /// method on resources with a specific identifier. If the search criteria
+    /// identify more than one match, the request returns a `412 Precondition
+    /// Failed` error. If the search criteria identify zero matches, and the
+    /// supplied resource body contains an `id`, and the FHIR store has
+    /// enable_update_create set, creates the resource with the client-specified ID.
+    /// It is strongly advised not to include or encode any sensitive data such as
+    /// patient identifiers in client-specified resource IDs. Those IDs are part of
+    /// the FHIR resource path recorded in Cloud Audit Logs and Pub/Sub
+    /// notifications. Those IDs can also be contained in reference fields within
+    /// other resources. If the search criteria identify zero matches, and the
+    /// supplied resource body does not contain an `id`, the resource is created
+    /// with a server-assigned ID as per the create method. The request body must
+    /// contain a JSON-encoded FHIR resource, and the request headers must contain
+    /// `Content-Type: application/fhir+json`. On success, the response body
+    /// contains a JSON-encoded representation of the updated resource, including
+    /// the server-assigned version ID. Errors generated by the FHIR store contain a
+    /// JSON-encoded `OperationOutcome` resource describing the reason for the
+    /// error. If the request cannot be mapped to a valid API method on a FHIR
+    /// store, a generic GCP error might be returned instead. For samples that show
+    /// how to call `conditionalUpdate`, see [Conditionally updating a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#conditionally_updating_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirConditionalUpdate(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirConditionalUpdateRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_conditional_update, request, options);
+    }
+
+    /// Creates a FHIR resource. Implements the FHIR standard create interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#create),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#create),
+    /// [R4](https://hl7.org/fhir/R4/http.html#create),
+    /// [R5](https://hl7.org/fhir/R5/http.html#create)), which creates a new
+    /// resource with a server-assigned resource ID. Also supports the FHIR standard
+    /// conditional create interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#ccreate),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#ccreate),
+    /// [R4](https://hl7.org/fhir/R4/http.html#ccreate),
+    /// [R5](https://hl7.org/fhir/R5/http.html#ccreate)), specified by supplying an
+    /// `If-None-Exist` header containing a FHIR search query, limited to searching
+    /// by resource identifier. If no resources match this search query, the server
+    /// processes the create operation as normal. When using conditional create, the
+    /// search term for identifier should be in the pattern
+    /// `identifier=system|value` or `identifier=value` - similar to the `search`
+    /// method on resources with a specific identifier. The request body must
+    /// contain a JSON-encoded FHIR resource, and the request headers must contain
+    /// `Content-Type: application/fhir+json`. On success, the response body
+    /// contains a JSON-encoded representation of the resource as it was created on
+    /// the server, including the server-assigned resource ID and version ID. Errors
+    /// generated by the FHIR store contain a JSON-encoded `OperationOutcome`
+    /// resource describing the reason for the error. If the request cannot be
+    /// mapped to a valid API method on a FHIR store, a generic GCP error might be
+    /// returned instead. For samples that show how to call `create`, see [Creating
+    /// a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#creating_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirCreate(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirCreateRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_create, request, options);
+    }
+
+    /// Deletes a FHIR resource. Implements the FHIR standard delete interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#delete),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#delete),
+    /// [R4](https://hl7.org/fhir/R4/http.html#delete),
+    /// [R5](https://hl7.org/fhir/R5/http.html#delete)). Note: Unless resource
+    /// versioning is disabled by setting the disable_resource_versioning flag on
+    /// the FHIR store, the deleted resources will be moved to a history repository
+    /// that can still be retrieved through vread and related methods, unless they
+    /// are removed by the purge method. For samples that show how to call `delete`,
+    /// see [Deleting a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#deleting_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirDelete(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirDeleteRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_delete, request, options);
+    }
+
+    /// Executes all the requests in the given Bundle. Implements the FHIR standard
+    /// batch/transaction interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#transaction),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#transaction),
+    /// [R4](https://hl7.org/fhir/R4/http.html#transaction),
+    /// [R5](https://hl7.org/fhir/R5/http.html#transaction)). Supports all
+    /// interactions within a bundle, except search. This method accepts Bundles of
+    /// type `batch` and `transaction`, processing them according to the batch
+    /// processing rules ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#2.1.0.16.1),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#2.21.0.17.1),
+    /// [R4](https://hl7.org/fhir/R4/http.html#brules),
+    /// [R5](https://hl7.org/fhir/R5/http.html#brules)) and transaction processing
+    /// rules ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#2.1.0.16.2),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#2.21.0.17.2),
+    /// [R4](https://hl7.org/fhir/R4/http.html#trules),
+    /// [R5](https://hl7.org/fhir/R5/http.html#trules)). The request body must
+    /// contain a JSON-encoded FHIR `Bundle` resource, and the request headers must
+    /// contain `Content-Type: application/fhir+json`. For a batch bundle or a
+    /// successful transaction, the response body contains a JSON-encoded
+    /// representation of a `Bundle` resource of type `batch-response` or
+    /// `transaction-response` containing one entry for each entry in the request,
+    /// with the outcome of processing the entry. In the case of an error for a
+    /// transaction bundle, the response body contains a JSON-encoded
+    /// `OperationOutcome` resource describing the reason for the error. If the
+    /// request cannot be mapped to a valid API method on a FHIR store, a generic
+    /// GCP error might be returned instead. This method checks permissions for each
+    /// request in the bundle. The `executeBundle` permission is required to call
+    /// this method, but you must also grant sufficient permissions to execute the
+    /// individual requests in the bundle. For example, if the bundle contains a
+    /// request to create a FHIR resource, the caller must also have been granted
+    /// the `healthcare.fhirResources.create` permission. You can use audit logs to
+    /// view the permissions for `executeBundle` and each request in the bundle. For
+    /// more information, see [Viewing Cloud Audit
+    /// logs](https://cloud.google.com/healthcare-api/docs/how-tos/audit-logging).
+    /// For samples that show how to call `executeBundle`, see [Managing FHIR
+    /// resources using FHIR
+    /// bundles](https://cloud.google.com/healthcare/docs/how-tos/fhir-bundles).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirExecuteBundle(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirExecuteBundleRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_execute_bundle, request, options);
+    }
+
+    /// Lists all the versions of a resource (including the current version and
+    /// deleted versions) from the FHIR store. Implements the per-resource form of
+    /// the FHIR standard history interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#history),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#history),
+    /// [R4](https://hl7.org/fhir/R4/http.html#history),
+    /// [R5](https://hl7.org/fhir/R5/http.html#history)). On success, the response
+    /// body contains a JSON-encoded representation of a `Bundle` resource of type
+    /// `history`, containing the version history sorted from most recent to oldest
+    /// versions. Errors generated by the FHIR store contain a JSON-encoded
+    /// `OperationOutcome` resource describing the reason for the error. If the
+    /// request cannot be mapped to a valid API method on a FHIR store, a generic
+    /// GCP error might be returned instead. For samples that show how to call
+    /// `history`, see [Listing FHIR resource
+    /// versions](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#listing_fhir_resource_versions).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirHistory(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirHistoryRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_history, request, options);
+    }
+
+    /// Updates part of an existing resource by applying the operations specified in
+    /// a [JSON Patch](http://jsonpatch.com/) document. Implements the FHIR standard
+    /// patch interaction ([STU3](https://hl7.org/fhir/STU3/http.html#patch),
+    /// [R4](https://hl7.org/fhir/R4/http.html#patch),
+    /// [R5](https://hl7.org/fhir/R5/http.html#patch)). DSTU2 doesn't define a patch
+    /// method, but the server supports it in the same way it supports STU3. The
+    /// request body must contain a JSON Patch document, and the request headers
+    /// must contain `Content-Type: application/json-patch+json`. On success, the
+    /// response body contains a JSON-encoded representation of the updated
+    /// resource, including the server-assigned version ID. Errors generated by the
+    /// FHIR store contain a JSON-encoded `OperationOutcome` resource describing the
+    /// reason for the error. If the request cannot be mapped to a valid API method
+    /// on a FHIR store, a generic GCP error might be returned instead. For samples
+    /// that show how to call `patch`, see [Patching a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#patching_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirPatch(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirPatchRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_patch, request, options);
+    }
+
+    /// Gets the contents of a FHIR resource. Implements the FHIR standard read
+    /// interaction ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#read),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#read),
+    /// [R4](https://hl7.org/fhir/R4/http.html#read),
+    /// [R5](https://hl7.org/fhir/R5/http.html#read)). Also supports the FHIR
+    /// standard conditional read interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#cread),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#cread),
+    /// [R4](https://hl7.org/fhir/R4/http.html#cread),
+    /// [R5](https://hl7.org/fhir/R5/http.html#cread)) specified by supplying an
+    /// `If-Modified-Since` header with a date/time value or an `If-None-Match`
+    /// header with an ETag value. On success, the response body contains a
+    /// JSON-encoded representation of the resource. Errors generated by the FHIR
+    /// store contain a JSON-encoded `OperationOutcome` resource describing the
+    /// reason for the error. If the request cannot be mapped to a valid API method
+    /// on a FHIR store, a generic GCP error might be returned instead. For samples
+    /// that show how to call `read`, see [Getting a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#getting_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirRead(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirReadRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_read, request, options);
+    }
+
+    /// Searches for resources in the given FHIR store according to criteria
+    /// specified as query parameters. Implements the FHIR standard search
+    /// interaction ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#search),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#search),
+    /// [R4](https://hl7.org/fhir/R4/http.html#search),
+    /// [R5](https://hl7.org/fhir/R5/http.html#search)) using the search semantics
+    /// described in the FHIR Search specification
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/search.html),
+    /// [STU3](https://hl7.org/fhir/STU3/search.html),
+    /// [R4](https://hl7.org/fhir/R4/search.html),
+    /// [R5](https://hl7.org/fhir/R5/search.html)). Supports four methods of search
+    /// defined by the specification: * `GET [base]?[parameters]` to search across
+    /// all resources. * `GET [base]/[type]?[parameters]` to search resources of a
+    /// specified type. * `POST [base]/_search?[parameters]` as an alternate form
+    /// having the same semantics as the `GET` method across all resources. * `POST
+    /// [base]/[type]/_search?[parameters]` as an alternate form having the same
+    /// semantics as the `GET` method for the specified type. The `GET` and `POST`
+    /// methods do not support compartment searches. The `POST` method does not
+    /// support `application/x-www-form-urlencoded` search parameters. On success,
+    /// the response body contains a JSON-encoded representation of a `Bundle`
+    /// resource of type `searchset`, containing the results of the search. Errors
+    /// generated by the FHIR store contain a JSON-encoded `OperationOutcome`
+    /// resource describing the reason for the error. If the request cannot be
+    /// mapped to a valid API method on a FHIR store, a generic GCP error might be
+    /// returned instead. The server's capability statement, retrieved through
+    /// capabilities, indicates what search parameters are supported on each FHIR
+    /// resource. A list of all search parameters defined by the specification can
+    /// be found in the FHIR Search Parameter Registry
+    /// ([STU3](https://hl7.org/fhir/STU3/searchparameter-registry.html),
+    /// [R4](https://hl7.org/fhir/R4/searchparameter-registry.html),
+    /// [R5](https://hl7.org/fhir/R5/searchparameter-registry.html)). FHIR search
+    /// parameters for DSTU2 can be found on each resource's definition page.
+    /// Supported search modifiers: `:missing`, `:exact`, `:contains`, `:text`,
+    /// `:in`, `:not-in`, `:above`, `:below`, `:[type]`, `:not`, and `recurse`
+    /// (DSTU2 and STU3) or `:iterate` (R4 and R5). Supported search result
+    /// parameters: `_sort`, `_count`, `_include`, `_revinclude`, `_summary=text`,
+    /// `_summary=data`, and `_elements`. The maximum number of search results
+    /// returned defaults to 100, which can be overridden by the `_count` parameter
+    /// up to a maximum limit of 1000. The server might return fewer resources than
+    /// requested to prevent excessively large responses. If there are additional
+    /// results, the returned `Bundle` contains a link of `relation` "next", which
+    /// has a `_page_token` parameter for an opaque pagination token that can be
+    /// used to retrieve the next page. Resources with a total size larger than 5MB
+    /// or a field count larger than 50,000 might not be fully searchable as the
+    /// server might trim its generated search index in those cases. Note: FHIR
+    /// resources are indexed asynchronously, so there might be a slight delay
+    /// between the time a resource is created or changed, and the time when the
+    /// change reflects in search results. The only exception is resource identifier
+    /// data, which is indexed synchronously as a special index. As a result,
+    /// searching using resource identifier is not subject to indexing delay. To use
+    /// the special synchronous index, the search term for identifier should be in
+    /// the pattern `identifier=[system]|[value]` or `identifier=[value]`, and any
+    /// of the following search result parameters can be used: * `_count` *
+    /// `_include` * `_revinclude` * `_summary` * `_elements` If your query contains
+    /// any other search parameters, the standard asynchronous index will be used
+    /// instead. Note that searching against the special index is optimized for
+    /// resolving a small number of matches. The search isn't optimized if your
+    /// identifier search criteria matches a large number (i.e. more than 2,000) of
+    /// resources. For a search query that will match a large number of resources,
+    /// you can avoiding using the special synchronous index by including an
+    /// additional `_sort` parameter in your query. Use `_sort=-_lastUpdated` if you
+    /// want to keep the default sorting order. For samples and detailed
+    /// information, see [Searching for FHIR
+    /// resources](https://cloud.google.com/healthcare/docs/how-tos/fhir-search) and
+    /// [Advanced FHIR search
+    /// features](https://cloud.google.com/healthcare/docs/how-tos/fhir-advanced-search).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirSearch(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirSearchRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_search, request, options);
+    }
+
+    /// Searches for resources in the given FHIR store according to criteria
+    /// specified as query parameters. Implements the FHIR standard search
+    /// interaction ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#search),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#search),
+    /// [R4](https://hl7.org/fhir/R4/http.html#search),
+    /// [R5](https://hl7.org/fhir/R5/http.html#search)) using the search semantics
+    /// described in the FHIR Search specification
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/search.html),
+    /// [STU3](https://hl7.org/fhir/STU3/search.html),
+    /// [R4](https://hl7.org/fhir/R4/search.html),
+    /// [R5](https://hl7.org/fhir/R5/search.html)). Supports four methods of search
+    /// defined by the specification: * `GET [base]?[parameters]` to search across
+    /// all resources. * `GET [base]/[type]?[parameters]` to search resources of a
+    /// specified type. * `POST [base]/_search?[parameters]` as an alternate form
+    /// having the same semantics as the `GET` method across all resources. * `POST
+    /// [base]/[type]/_search?[parameters]` as an alternate form having the same
+    /// semantics as the `GET` method for the specified type. The `GET` and `POST`
+    /// methods do not support compartment searches. The `POST` method does not
+    /// support `application/x-www-form-urlencoded` search parameters. On success,
+    /// the response body contains a JSON-encoded representation of a `Bundle`
+    /// resource of type `searchset`, containing the results of the search. Errors
+    /// generated by the FHIR store contain a JSON-encoded `OperationOutcome`
+    /// resource describing the reason for the error. If the request cannot be
+    /// mapped to a valid API method on a FHIR store, a generic GCP error might be
+    /// returned instead. The server's capability statement, retrieved through
+    /// capabilities, indicates what search parameters are supported on each FHIR
+    /// resource. A list of all search parameters defined by the specification can
+    /// be found in the FHIR Search Parameter Registry
+    /// ([STU3](https://hl7.org/fhir/STU3/searchparameter-registry.html),
+    /// [R4](https://hl7.org/fhir/R4/searchparameter-registry.html),
+    /// [R5](https://hl7.org/fhir/R5/searchparameter-registry.html)). FHIR search
+    /// parameters for DSTU2 can be found on each resource's definition page.
+    /// Supported search modifiers: `:missing`, `:exact`, `:contains`, `:text`,
+    /// `:in`, `:not-in`, `:above`, `:below`, `:[type]`, `:not`, and `recurse`
+    /// (DSTU2 and STU3) or `:iterate` (R4 and R5). Supported search result
+    /// parameters: `_sort`, `_count`, `_include`, `_revinclude`, `_summary=text`,
+    /// `_summary=data`, and `_elements`. The maximum number of search results
+    /// returned defaults to 100, which can be overridden by the `_count` parameter
+    /// up to a maximum limit of 1000. The server might return fewer resources than
+    /// requested to prevent excessively large responses. If there are additional
+    /// results, the returned `Bundle` contains a link of `relation` "next", which
+    /// has a `_page_token` parameter for an opaque pagination token that can be
+    /// used to retrieve the next page. Resources with a total size larger than 5MB
+    /// or a field count larger than 50,000 might not be fully searchable as the
+    /// server might trim its generated search index in those cases. Note: FHIR
+    /// resources are indexed asynchronously, so there might be a slight delay
+    /// between the time a resource is created or changed, and the time when the
+    /// change reflects in search results. The only exception is resource identifier
+    /// data, which is indexed synchronously as a special index. As a result,
+    /// searching using resource identifier is not subject to indexing delay. To use
+    /// the special synchronous index, the search term for identifier should be in
+    /// the pattern `identifier=[system]|[value]` or `identifier=[value]`, and any
+    /// of the following search result parameters can be used: * `_count` *
+    /// `_include` * `_revinclude` * `_summary` * `_elements` If your query contains
+    /// any other search parameters, the standard asynchronous index will be used
+    /// instead. Note that searching against the special index is optimized for
+    /// resolving a small number of matches. The search isn't optimized if your
+    /// identifier search criteria matches a large number (i.e. more than 2,000) of
+    /// resources. For a search query that will match a large number of resources,
+    /// you can avoiding using the special synchronous index by including an
+    /// additional `_sort` parameter in your query. Use `_sort=-_lastUpdated` if you
+    /// want to keep the default sorting order. For samples and detailed
+    /// information, see [Searching for FHIR
+    /// resources](https://cloud.google.com/healthcare/docs/how-tos/fhir-search) and
+    /// [Advanced FHIR search
+    /// features](https://cloud.google.com/healthcare/docs/how-tos/fhir-advanced-search).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirSearchType(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirSearchTypeRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_search_type, request, options);
+    }
+
+    /// Updates the entire contents of a resource. Implements the FHIR standard
+    /// update interaction ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#update),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#update),
+    /// [R4](https://hl7.org/fhir/R4/http.html#update),
+    /// [R5](https://hl7.org/fhir/R5/http.html#update)). If the specified resource
+    /// does not exist and the FHIR store has enable_update_create set, creates the
+    /// resource with the client-specified ID. It is strongly advised not to include
+    /// or encode any sensitive data such as patient identifiers in client-specified
+    /// resource IDs. Those IDs are part of the FHIR resource path recorded in Cloud
+    /// Audit Logs and Pub/Sub notifications. Those IDs can also be contained in
+    /// reference fields within other resources. The request body must contain a
+    /// JSON-encoded FHIR resource, and the request headers must contain
+    /// `Content-Type: application/fhir+json`. The resource must contain an `id`
+    /// element having an identical value to the ID in the REST path of the request.
+    /// On success, the response body contains a JSON-encoded representation of the
+    /// updated resource, including the server-assigned version ID. Errors generated
+    /// by the FHIR store contain a JSON-encoded `OperationOutcome` resource
+    /// describing the reason for the error. If the request cannot be mapped to a
+    /// valid API method on a FHIR store, a generic GCP error might be returned
+    /// instead. The conditional update interaction If-None-Match is supported,
+    /// including the wildcard behaviour, as defined by the R5 spec. This
+    /// functionality is supported in R4 and R5. For samples that show how to call
+    /// `update`, see [Updating a FHIR
+    /// resource](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#updating_a_fhir_resource).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirUpdate(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirUpdateRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_update, request, options);
+    }
+
+    /// Gets the contents of a version (current or historical) of a FHIR resource by
+    /// version ID. Implements the FHIR standard vread interaction
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/http.html#vread),
+    /// [STU3](https://hl7.org/fhir/STU3/http.html#vread),
+    /// [R4](https://hl7.org/fhir/R4/http.html#vread),
+    /// [R5](https://hl7.org/fhir/R5/http.html#vread)). On success, the response
+    /// body contains a JSON-encoded representation of the resource. Errors
+    /// generated by the FHIR store contain a JSON-encoded `OperationOutcome`
+    /// resource describing the reason for the error. If the request cannot be
+    /// mapped to a valid API method on a FHIR store, a generic GCP error might be
+    /// returned instead. For samples that show how to call `vread`, see [Retrieving
+    /// a FHIR resource
+    /// version](https://cloud.google.com/healthcare/docs/how-tos/fhir-resources#retrieving_a_fhir_resource_version).
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresFhirVread(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresFhirVreadRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_fhir_vread, request, options);
+    }
+
+    /// Deletes operations as defined in the FHIR specification. Implements the FHIR
+    /// implementation guide [bulk data delete
+    /// request](https://build.fhir.org/ig/HL7/bulk-data/export.html#bulk-data-delete-request).
+    /// Returns success if the operation was successfully cancelled. If the
+    /// operation is complete, or has already been cancelled, returns an error
+    /// response.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresOperationsDeleteFhirOperation(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresOperationsDeleteFhirOperationRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_operations_delete_fhir_operation, request, options);
+    }
+
+    /// Gets the status of operations as defined in the FHIR specification.
+    /// Implements the FHIR implementation guide [bulk data status
+    /// request](https://build.fhir.org/ig/HL7/bulk-data/export.html#bulk-data-status-request).
+    /// Operations can have one of these states: * in-progress: response status code
+    /// is `202` and `X-Progress` header is set to `in progress`. * complete:
+    /// response status code is `200` and the body is a JSON-encoded operation
+    /// response as defined by the spec. For a bulk export, this response is defined
+    /// in
+    /// https://build.fhir.org/ig/HL7/bulk-data/export.html#response---complete-status.
+    /// * error: response status code is `5XX`, and the body is a JSON-encoded
+    /// `OperationOutcome` resource describing the reason for the error.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsDatasetsFhirStoresOperationsGetFhirOperationStatus(client: *CloudHealthcare, request: _root.ProjectsLocationsDatasetsFhirStoresOperationsGetFhirOperationStatusRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_datasets_fhir_stores_operations_get_fhir_operation_status, request, options);
     }
 
     /// Creates a new HL7v2 store within the parent dataset.
@@ -1763,6 +2682,57 @@ pub const CloudHealthcare = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
+        pub const projects_locations_datasets_dicom_stores_search_for_instances: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresSearchForInstances",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=instances}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_search_for_series: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresSearchForSeries",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=series}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_search_for_studies: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresSearchForStudies",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
         pub const projects_locations_datasets_dicom_stores_set_blob_storage_settings: gax.Method = .{
             .name = "ProjectsLocationsDatasetsDicomStoresSetBlobStorageSettings",
             .http_method = .POST,
@@ -1780,6 +2750,16 @@ pub const CloudHealthcare = struct {
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
+        };
+        pub const projects_locations_datasets_dicom_stores_store_instances: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStoreInstances",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
         };
         pub const projects_locations_datasets_dicom_stores_test_iam_permissions: gax.Method = .{
             .name = "ProjectsLocationsDatasetsDicomStoresTestIamPermissions",
@@ -1856,6 +2836,84 @@ pub const CloudHealthcare = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
+        pub const projects_locations_datasets_dicom_stores_studies_retrieve_metadata: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesRetrieveMetadata",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/metadata}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_retrieve_study: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesRetrieveStudy",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_search_for_instances: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSearchForInstances",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/instances}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_search_for_series: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSearchForSeries",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_store_instances: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesStoreInstances",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
         pub const projects_locations_datasets_dicom_stores_studies_series_delete: gax.Method = .{
             .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesDelete",
             .http_method = .DELETE,
@@ -1865,6 +2923,57 @@ pub const CloudHealthcare = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
+        pub const projects_locations_datasets_dicom_stores_studies_series_retrieve_metadata: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveMetadata",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/metadata}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_retrieve_series: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveSeries",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_search_for_instances: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesSearchForInstances",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
         pub const projects_locations_datasets_dicom_stores_studies_series_instances_delete: gax.Method = .{
             .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesDelete",
             .http_method = .DELETE,
@@ -1873,6 +2982,108 @@ pub const CloudHealthcare = struct {
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_instances_retrieve_instance: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveInstance",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_instances_retrieve_metadata: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveMetadata",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances/*/metadata}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_instances_retrieve_rendered: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveRendered",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances/*/rendered}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_instances_bulkdata_retrieve_bulkdata: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesBulkdataRetrieveBulkdata",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances/*/bulkdata/*/**}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_instances_frames_retrieve_frames: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveFrames",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances/*/frames/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_dicom_stores_studies_series_instances_frames_retrieve_rendered: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveRendered",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/dicomStores/*}/dicomWeb/{dicom_web_path=studies/*/series/*/instances/*/frames/*/rendered}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
         };
         pub const projects_locations_datasets_fhir_stores_apply_admin_consents: gax.Method = .{
             .name = "ProjectsLocationsDatasetsFhirStoresApplyAdminConsents",
@@ -1891,6 +3102,23 @@ pub const CloudHealthcare = struct {
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
+        };
+        pub const projects_locations_datasets_fhir_stores_bulk_export_group: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresBulkExportGroup",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Group/*}/$export" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
         };
         pub const projects_locations_datasets_fhir_stores_bulk_delete: gax.Method = .{
             .name = "ProjectsLocationsDatasetsFhirStoresBulkDelete",
@@ -2062,6 +3290,111 @@ pub const CloudHealthcare = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
+        pub const projects_locations_datasets_fhir_stores_fhir_binary_create: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirBinaryCreate",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/Binary", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_binary_read: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirBinaryRead",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Binary/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_binary_update: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirBinaryUpdate",
+            .http_method = .PUT,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Binary/*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_binary_vread: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirBinaryVread",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Binary/*/_history/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_consent_enforcement_status: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirConsentEnforcementStatus",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Consent/*}/$consent-enforcement-status" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_patient_consent_enforcement_status: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirPatientConsentEnforcementStatus",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Patient/*}/$consent-enforcement-status" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_patient_everything: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirPatientEverything",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/Patient/*}/$everything" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
         pub const projects_locations_datasets_fhir_stores_fhir_resource_purge: gax.Method = .{
             .name = "ProjectsLocationsDatasetsFhirStoresFhirResourcePurge",
             .http_method = .DELETE,
@@ -2071,6 +3404,50 @@ pub const CloudHealthcare = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
+        pub const projects_locations_datasets_fhir_stores_fhir_resource_validate: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirResourceValidate",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/{type=*}/$validate", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_bulk_export: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirBulkExport",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/$export" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_capabilities: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirCapabilities",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/metadata" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
         pub const projects_locations_datasets_fhir_stores_fhir_conditional_delete: gax.Method = .{
             .name = "ProjectsLocationsDatasetsFhirStoresFhirConditionalDelete",
             .http_method = .DELETE,
@@ -2079,6 +3456,174 @@ pub const CloudHealthcare = struct {
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_conditional_patch: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirConditionalPatch",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/{type=*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_conditional_update: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirConditionalUpdate",
+            .http_method = .PUT,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/{type=*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_create: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirCreate",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/{type=*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_delete: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirDelete",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/*/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_execute_bundle: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirExecuteBundle",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_history: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirHistory",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/*/*}/_history" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_patch: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirPatch",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/*/*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_read: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirRead",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/*/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_search: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirSearch",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/_search", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_search_type: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirSearchType",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/datasets/*/fhirStores/*}/fhir/{resource_type}/_search", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_update: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirUpdate",
+            .http_method = .PUT,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/*/*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_fhir_vread: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresFhirVread",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/fhir/*/*/_history/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_operations_delete_fhir_operation: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresOperationsDeleteFhirOperation",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/operations/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const projects_locations_datasets_fhir_stores_operations_get_fhir_operation_status: gax.Method = .{
+            .name = "ProjectsLocationsDatasetsFhirStoresOperationsGetFhirOperationStatus",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/datasets/*/fhirStores/*/operations/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
         };
         pub const projects_locations_datasets_hl7_v2_stores_create: gax.Method = .{
             .name = "ProjectsLocationsDatasetsHl7V2StoresCreate",
@@ -6174,6 +7719,38 @@ pub const ProjectsLocationsDatasetsDicomStoresPatchRequest = struct {
     body: ?_root.DicomStore = null,
 };
 
+pub const ProjectsLocationsDatasetsDicomStoresSearchForInstancesRequest = struct {
+    /// Required. Required. The path of the SearchForInstancesRequest DICOMweb
+    /// request. For example, `instances`,
+    /// `studies/{study_uid}/series/{series_uid}/instances`, or
+    /// `studies/{study_uid}/instances`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresSearchForSeriesRequest = struct {
+    /// Required. Required. The path of the SearchForSeries DICOMweb request. For
+    /// example, `series` or `studies/{study_uid}/series`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresSearchForStudiesRequest = struct {
+    /// Required. Required. The path of the SearchForStudies DICOMweb request. For
+    /// example, `studies`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
 pub const ProjectsLocationsDatasetsDicomStoresSetBlobStorageSettingsRequest = struct {
     /// Required. Required. The path of the resource to update the blob storage
     /// settings in the format of
@@ -6194,6 +7771,17 @@ pub const ProjectsLocationsDatasetsDicomStoresSetIamPolicyRequest = struct {
     /// for the appropriate value for this field.
     resource: []const u8 = "",
     body: ?_root.SetIamPolicyRequest = null,
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStoreInstancesRequest = struct {
+    /// Required. Required. The path of the StoreInstances DICOMweb request. For
+    /// example, `studies/[{study_uid}]`. Note that the `study_uid` is optional.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+    body: ?wkt.HttpBody = null,
 };
 
 pub const ProjectsLocationsDatasetsDicomStoresTestIamPermissionsRequest = struct {
@@ -6246,9 +7834,94 @@ pub const ProjectsLocationsDatasetsDicomStoresStudiesDeleteRequest = struct {
     parent: []const u8 = "",
 };
 
+pub const ProjectsLocationsDatasetsDicomStoresStudiesRetrieveMetadataRequest = struct {
+    /// Required. Required. The path of the RetrieveStudyMetadata DICOMweb request.
+    /// For example, `studies/{study_uid}/metadata`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesRetrieveStudyRequest = struct {
+    /// Required. Required. The path of the RetrieveStudy DICOMweb request. For
+    /// example, `studies/{study_uid}`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSearchForInstancesRequest = struct {
+    /// Required. Required. The path of the SearchForInstancesRequest DICOMweb
+    /// request. For example, `instances`,
+    /// `studies/{study_uid}/series/{series_uid}/instances`, or
+    /// `studies/{study_uid}/instances`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSearchForSeriesRequest = struct {
+    /// Required. Required. The path of the SearchForSeries DICOMweb request. For
+    /// example, `series` or `studies/{study_uid}/series`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesStoreInstancesRequest = struct {
+    /// Required. Required. The path of the StoreInstances DICOMweb request. For
+    /// example, `studies/[{study_uid}]`. Note that the `study_uid` is optional.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
 pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesDeleteRequest = struct {
     /// Required. Required. The path of the DeleteSeries request. For example,
     /// `studies/{study_uid}/series/{series_uid}`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveMetadataRequest = struct {
+    /// Required. Required. The path of the RetrieveSeriesMetadata DICOMweb request.
+    /// For example, `studies/{study_uid}/series/{series_uid}/metadata`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesRetrieveSeriesRequest = struct {
+    /// Required. Required. The path of the RetrieveSeries DICOMweb request. For
+    /// example, `studies/{study_uid}/series/{series_uid}`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesSearchForInstancesRequest = struct {
+    /// Required. Required. The path of the SearchForInstancesRequest DICOMweb
+    /// request. For example, `instances`,
+    /// `studies/{study_uid}/series/{series_uid}/instances`, or
+    /// `studies/{study_uid}/instances`.
     dicom_web_path: []const u8 = "",
     /// Required. Required. The name of the DICOM store that is being accessed. For
     /// example,
@@ -6266,6 +7939,77 @@ pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesDeleteReques
     parent: []const u8 = "",
 };
 
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveInstanceRequest = struct {
+    /// Required. Required. The path of the RetrieveInstance DICOMweb request. For
+    /// example, `studies/{study_uid}/series/{series_uid}/instances/{instance_uid}`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveMetadataRequest = struct {
+    /// Required. Required. The path of the RetrieveInstanceMetadata DICOMweb
+    /// request. For example,
+    /// `studies/{study_uid}/series/{series_uid}/instances/{instance_uid}/metadata`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesRetrieveRenderedRequest = struct {
+    /// Required. Required. The path of the RetrieveRenderedInstance DICOMweb
+    /// request. For example,
+    /// `studies/{study_uid}/series/{series_uid}/instances/{instance_uid}/rendered`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+    /// Optional. The viewport setting to use as specified in
+    /// https://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.5.html#sect_8.3.5.1.3
+    viewport: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesBulkdataRetrieveBulkdataRequest = struct {
+    /// Required. Required. The path for the `RetrieveBulkdata` DICOMweb request.
+    /// For example,
+    /// `studies/{study_uid}/series/{series_uid}/instances/{instance_uid}/bukdata/{bulkdata_uri}`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveFramesRequest = struct {
+    /// Required. Required. The path of the RetrieveFrames DICOMweb request. For
+    /// example,
+    /// `studies/{study_uid}/series/{series_uid}/instances/{instance_uid}/frames/{frame_list}`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsDicomStoresStudiesSeriesInstancesFramesRetrieveRenderedRequest = struct {
+    /// Required. Required. The path of the RetrieveRenderedFrames DICOMweb request.
+    /// For example,
+    /// `studies/{study_uid}/series/{series_uid}/instances/{instance_uid}/frames/{frame_list}/rendered`.
+    dicom_web_path: []const u8 = "",
+    /// Required. Required. The name of the DICOM store that is being accessed. For
+    /// example,
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/dicomStores/{dicom_store_id}`.
+    parent: []const u8 = "",
+    /// Optional. The viewport setting to use as specified in
+    /// https://dicom.nema.org/medical/dicom/current/output/chtml/part18/sect_8.3.5.html#sect_8.3.5.1.3
+    viewport: []const u8 = "",
+};
+
 pub const ProjectsLocationsDatasetsFhirStoresApplyAdminConsentsRequest = struct {
     /// Required. Required. The name of the FHIR store to enforce, in the format
     /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}`.
@@ -6278,6 +8022,42 @@ pub const ProjectsLocationsDatasetsFhirStoresApplyConsentsRequest = struct {
     /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}`.
     name: []const u8 = "",
     body: ?_root.ApplyConsentsRequest = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresBulkExportGroupRequest = struct {
+    /// Optional. If provided, only resources updated after this time are exported.
+    /// The time uses the format YYYY-MM-DDThh:mm:ss.sss+zz:zz. For example,
+    /// `2015-02-07T13:28:17.239+02:00` or `2017-01-01T00:00:00Z`. The time must be
+    /// specified to the second and include a time zone.
+    since: []const u8 = "",
+    /// Optional. String of comma-delimited FHIR resource types. If provided, only
+    /// resources of the specified resource type(s) are exported.
+    type: []const u8 = "",
+    /// Required. Required. Name of the Group resource that is exported, in format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/fhir/Group/{group_id}`.
+    name: []const u8 = "",
+    /// Required. The FHIR resource type used to organize exported resources. Only
+    /// supports "Patient". When organized by Patient resource, output files are
+    /// grouped as follows: * Patient file(s) containing the Patient resources. Each
+    /// Patient is sequentially followed by all resources the Patient references,
+    /// and all resources that reference the Patient (equivalent to a
+    /// GetPatientEverything request). * Individual files grouped by resource type
+    /// for resources in the Group's member field and the Group resource itself.
+    /// Resources may be duplicated across multiple Patients. For example, if two
+    /// Patient resources reference the same Organization resource, it will appear
+    /// twice, once after each Patient. The Group resource from the request does not
+    /// appear in the Patient files.
+    organize_output_by: []const u8 = "",
+    /// Optional. Output format of the export. This field is optional and only
+    /// `application/fhir+ndjson` is supported.
+    output_format: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .json_names = &.{
+            .{ .field = "since", .json = "_since" },
+            .{ .field = "type", .json = "_type" },
+        },
+    };
 };
 
 pub const ProjectsLocationsDatasetsFhirStoresBulkDeleteRequest = struct {
@@ -6439,8 +8219,155 @@ pub const ProjectsLocationsDatasetsFhirStoresTestIamPermissionsRequest = struct 
     body: ?_root.TestIamPermissionsRequest = null,
 };
 
+pub const ProjectsLocationsDatasetsFhirStoresFhirBinaryCreateRequest = struct {
+    /// Required. Required. The name of the FHIR store this resource belongs to.
+    parent: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirBinaryReadRequest = struct {
+    /// Required. Required. The name of the Binary resource to retrieve.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirBinaryUpdateRequest = struct {
+    /// Required. Required. The name of the resource to update.
+    name: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirBinaryVreadRequest = struct {
+    /// Required. Required. The name of the Binary resource version to retrieve.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirConsentEnforcementStatusRequest = struct {
+    /// Required. Required. The name of the consent resource to find enforcement
+    /// status, in the format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/fhir/Consent/{consent_id}`
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirPatientConsentEnforcementStatusRequest = struct {
+    /// Optional. The maximum number of results on a page. If not specified, 100 is
+    /// used. May not be larger than 1000.
+    count: ?i32 = null,
+    /// Optional. Used to retrieve the first, previous, next, or last page of
+    /// consent enforcement statuses when using pagination. Value should be set to
+    /// the value of `_page_token` set in next or previous page links' URLs. Next
+    /// and previous page are returned in the response bundle's links field, where
+    /// `link.relation` is "previous" or "next". Omit `_page_token` if no previous
+    /// request has been made.
+    page_token: []const u8 = "",
+    /// Required. Required. The name of the patient to find enforcement statuses, in
+    /// the format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/fhir/Patient/{patient_id}`
+    name: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .json_names = &.{
+            .{ .field = "count", .json = "_count" },
+            .{ .field = "page_token", .json = "_page_token" },
+        },
+    };
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirPatientEverythingRequest = struct {
+    /// Optional. Maximum number of resources in a page. If not specified, 100 is
+    /// used. May not be larger than 1000.
+    count: ?i32 = null,
+    /// Used to retrieve the next or previous page of results when using pagination.
+    /// Set `_page_token` to the value of _page_token set in next or previous page
+    /// links' url. Next and previous page are returned in the response bundle's
+    /// links field, where `link.relation` is "previous" or "next". Omit
+    /// `_page_token` if no previous request has been made.
+    page_token: []const u8 = "",
+    /// Optional. If provided, only resources updated after this time are returned.
+    /// The time uses the format YYYY-MM-DDThh:mm:ss.sss+zz:zz. For example,
+    /// `2015-02-07T13:28:17.239+02:00` or `2017-01-01T00:00:00Z`. The time must be
+    /// specified to the second and include a time zone.
+    since: []const u8 = "",
+    /// Optional. String of comma-delimited FHIR resource types. If provided, only
+    /// resources of the specified resource type(s) are returned. Specifying
+    /// multiple `_type` parameters isn't supported. For example, the result of
+    /// `_type=Observation&_type=Encounter` is undefined. Use
+    /// `_type=Observation,Encounter` instead.
+    type: []const u8 = "",
+    /// Optional. The response includes records prior to the end date. The date uses
+    /// the format YYYY-MM-DD. If no end date is provided, all records subsequent to
+    /// the start date are in scope.
+    end: []const u8 = "",
+    /// Required. Required. Name of the `Patient` resource for which the information
+    /// is required.
+    name: []const u8 = "",
+    /// Optional. The response includes records subsequent to the start date. The
+    /// date uses the format YYYY-MM-DD. If no start date is provided, all records
+    /// prior to the end date are in scope.
+    start: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .json_names = &.{
+            .{ .field = "count", .json = "_count" },
+            .{ .field = "page_token", .json = "_page_token" },
+            .{ .field = "since", .json = "_since" },
+            .{ .field = "type", .json = "_type" },
+        },
+    };
+};
+
 pub const ProjectsLocationsDatasetsFhirStoresFhirResourcePurgeRequest = struct {
     /// Required. Required. The name of the resource to purge.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirResourceValidateRequest = struct {
+    /// Required. Required. The name of the FHIR store that holds the profiles being
+    /// used for validation.
+    parent: []const u8 = "",
+    /// Optional. The canonical URL of a profile that this resource should be
+    /// validated against. For example, to validate a Patient resource against the
+    /// US Core Patient profile this parameter would be
+    /// `http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient`. A
+    /// StructureDefinition with this canonical URL must exist in the FHIR store.
+    profile: []const u8 = "",
+    /// Required. Required. The FHIR resource type of the resource being validated.
+    /// For a complete list, see the FHIR Resource Index
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resourcelist.html),
+    /// [STU3](https://hl7.org/fhir/STU3/resourcelist.html),
+    /// [R4](https://hl7.org/fhir/R4/resourcelist.html), or
+    /// [R5](https://hl7.org/fhir/R5/resourcelist.html)). Must match the resource
+    /// type in the provided content.
+    type: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirBulkExportRequest = struct {
+    /// Optional. If provided, only resources updated after this time are exported.
+    /// The time uses the format YYYY-MM-DDThh:mm:ss.sss+zz:zz. For example,
+    /// `2015-02-07T13:28:17.239+02:00` or `2017-01-01T00:00:00Z`. The time must be
+    /// specified to the second and include a time zone.
+    since: []const u8 = "",
+    /// Optional. String of comma-delimited FHIR resource types. If provided, only
+    /// resources of the specified resource type(s) are exported.
+    type: []const u8 = "",
+    /// Required. Required. The name of the FHIR store to export resources from, in
+    /// the format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}`.
+    name: []const u8 = "",
+    /// Optional. Output format of the export. This field is optional and only
+    /// `application/fhir+ndjson` is supported.
+    output_format: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .json_names = &.{
+            .{ .field = "since", .json = "_since" },
+            .{ .field = "type", .json = "_type" },
+        },
+    };
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirCapabilitiesRequest = struct {
+    /// Required. Required. Name of the FHIR store to retrieve the capabilities for.
     name: []const u8 = "",
 };
 
@@ -6454,6 +8381,155 @@ pub const ProjectsLocationsDatasetsFhirStoresFhirConditionalDeleteRequest = stru
     /// [R4](https://hl7.org/fhir/R4/resourcelist.html),
     /// [R5](https://hl7.org/fhir/R5/resourcelist.html)).
     type: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirConditionalPatchRequest = struct {
+    /// Required. Required. The name of the FHIR store this resource belongs to.
+    parent: []const u8 = "",
+    /// Required. Required. The FHIR resource type to update, such as Patient or
+    /// Observation. For a complete list, see the FHIR Resource Index
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resourcelist.html),
+    /// [STU3](https://hl7.org/fhir/STU3/resourcelist.html),
+    /// [R4](https://hl7.org/fhir/R4/resourcelist.html),
+    /// [R5](https://hl7.org/fhir/R5/resourcelist.html)).
+    type: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirConditionalUpdateRequest = struct {
+    /// Required. Required. The name of the FHIR store this resource belongs to.
+    parent: []const u8 = "",
+    /// Required. Required. The FHIR resource type to update, such as Patient or
+    /// Observation. For a complete list, see the FHIR Resource Index
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resourcelist.html),
+    /// [STU3](https://hl7.org/fhir/STU3/resourcelist.html),
+    /// [R4](https://hl7.org/fhir/R4/resourcelist.html),
+    /// [R5](https://hl7.org/fhir/R5/resourcelist.html)). Must match the resource
+    /// type in the provided content.
+    type: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirCreateRequest = struct {
+    /// Required. Required. The name of the FHIR store this resource belongs to.
+    parent: []const u8 = "",
+    /// Required. Required. The FHIR resource type to create, such as Patient or
+    /// Observation. For a complete list, see the FHIR Resource Index
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resourcelist.html),
+    /// [STU3](https://hl7.org/fhir/STU3/resourcelist.html),
+    /// [R4](https://hl7.org/fhir/R4/resourcelist.html),
+    /// [R5](https://hl7.org/fhir/R5/resourcelist.html)). Must match the resource
+    /// type in the provided content.
+    type: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirDeleteRequest = struct {
+    /// Required. Required. The name of the resource to delete.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirExecuteBundleRequest = struct {
+    /// Required. Required. Name of the FHIR store in which this bundle will be
+    /// executed.
+    parent: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirHistoryRequest = struct {
+    /// Only include resource versions that were current at some point during the
+    /// time period specified in the date time value. The date parameter format is
+    /// yyyy-mm-ddThh:mm:ss[Z|(+|-)hh:mm] Clients may specify any of the following:
+    /// * An entire year: `_at=2019` * An entire month: `_at=2019-01` * A specific
+    /// day: `_at=2019-01-20` * A specific second: `_at=2018-12-31T23:59:58Z`
+    at: []const u8 = "",
+    /// The maximum number of search results on a page. If not specified, 100 is
+    /// used. May not be larger than 1000.
+    count: ?i32 = null,
+    /// Used to retrieve the first, previous, next, or last page of resource
+    /// versions when using pagination. Value should be set to the value of
+    /// `_page_token` set in next or previous page links' URLs. Next and previous
+    /// page are returned in the response bundle's links field, where
+    /// `link.relation` is "previous" or "next". Omit `_page_token` if no previous
+    /// request has been made.
+    page_token: []const u8 = "",
+    /// Only include resource versions that were created at or after the given
+    /// instant in time. The instant in time uses the format
+    /// YYYY-MM-DDThh:mm:ss.sss+zz:zz (for example 2015-02-07T13:28:17.239+02:00 or
+    /// 2017-01-01T00:00:00Z). The time must be specified to the second and include
+    /// a time zone.
+    since: []const u8 = "",
+    /// Required. Required. The name of the resource to retrieve.
+    name: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .json_names = &.{
+            .{ .field = "at", .json = "_at" },
+            .{ .field = "count", .json = "_count" },
+            .{ .field = "page_token", .json = "_page_token" },
+            .{ .field = "since", .json = "_since" },
+        },
+    };
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirPatchRequest = struct {
+    /// Required. Required. The name of the resource to update.
+    name: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirReadRequest = struct {
+    /// Required. Required. The name of the resource to retrieve.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirSearchRequest = struct {
+    /// Required. Required. Name of the FHIR store to retrieve resources from.
+    parent: []const u8 = "",
+    /// Optional. The FHIR resource type to search, such as Patient or Observation.
+    /// For a complete list, see the FHIR Resource Index
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resourcelist.html),
+    /// [STU3](https://hl7.org/fhir/STU3/resourcelist.html),
+    /// [R4](https://hl7.org/fhir/R4/resourcelist.html)),
+    /// [R5](https://hl7.org/fhir/R5/resourcelist.html)).
+    resource_type: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirSearchTypeRequest = struct {
+    /// Required. Required. Name of the FHIR store to retrieve resources from.
+    parent: []const u8 = "",
+    /// Required. Optional. The FHIR resource type to search, such as Patient or
+    /// Observation. For a complete list, see the FHIR Resource Index
+    /// ([DSTU2](https://hl7.org/fhir/DSTU2/resourcelist.html),
+    /// [STU3](https://hl7.org/fhir/STU3/resourcelist.html),
+    /// [R4](https://hl7.org/fhir/R4/resourcelist.html)),
+    /// [R5](https://hl7.org/fhir/R5/resourcelist.html)).
+    resource_type: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirUpdateRequest = struct {
+    /// Required. Required. The name of the resource to update.
+    name: []const u8 = "",
+    body: ?wkt.HttpBody = null,
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresFhirVreadRequest = struct {
+    /// Required. Required. The name of the resource version to retrieve.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresOperationsDeleteFhirOperationRequest = struct {
+    /// Required. Required. Name of the operation to be deleted, in the format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/operations/{operation_id}`.
+    name: []const u8 = "",
+};
+
+pub const ProjectsLocationsDatasetsFhirStoresOperationsGetFhirOperationStatusRequest = struct {
+    /// Required. Required. Name of the operation to query, in the format
+    /// `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}/fhirStores/{fhir_store_id}/operations/{operation_id}`.
+    name: []const u8 = "",
 };
 
 pub const ProjectsLocationsDatasetsHl7V2StoresCreateRequest = struct {

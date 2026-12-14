@@ -96,17 +96,19 @@ pub const Model = struct {
     /// used for any other reason are not left out, so their service is rejected.
     pub fn omission(m: *const Model, method: descriptor.Method) ?Omission {
         if (method.client_streaming or method.bindings.len == 0) return .needs_grpc;
-        if (isRaw(method.input) or isRaw(method.output)) return .raw_data;
+        if (isRaw(method.input)) return .raw_data;
         // Services take the HTTP body as it is for such a field, whatever the
-        // google.api.http rule says about the body.
-        if (m.messageNamed(method.input)) |input| {
-            for (input.fields) |field| if (isRaw(field.type_name)) return .raw_data;
+        // google.api.http rule says about the body. gax needs one such field, and
+        // a body to put it in.
+        const input = m.messageNamed(method.input) orelse return null;
+        var found = false;
+        for (input.fields) |field| {
+            if (!isRaw(field.type_name)) continue;
+            if (found or field.repeated or field.oneof_index != null) return .raw_data;
+            found = true;
         }
+        if (found) for (method.bindings) |binding| if (binding.body.len == 0) return .raw_data;
         return null;
-    }
-
-    fn isRaw(type_name: []const u8) bool {
-        return std.mem.eql(u8, type_name, ".google.api.HttpBody");
     }
 
     /// Checks "service" and marks every type its methods use as reachable.
@@ -133,7 +135,7 @@ pub const Model = struct {
                 return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a response is not supported", .{method.output[1..]}));
             }
             // gax finds the responses in a stream by their braces.
-            if (method.server_streaming) if (wellKnown(method.output)) |output| {
+            if (method.server_streaming and !isRaw(method.output)) if (wellKnown(method.output)) |output| {
                 for ([_][]const u8{ "Any", "Empty", "Struct" }) |object| {
                     if (std.mem.eql(u8, output, object)) break;
                 } else return m.reject(name, try std.fmt.allocPrint(m.arena, "{s} as a streamed response is not supported", .{method.output[1..]}));
@@ -340,12 +342,17 @@ pub fn isLongRunning(method: descriptor.Method) bool {
     return !method.client_streaming and !method.server_streaming and std.mem.eql(u8, method.output, ".google.longrunning.Operation");
 }
 
+/// Returns whether the type stands for an HTTP body that is not JSON.
+pub fn isRaw(type_name: []const u8) bool {
+    return std.mem.eql(u8, type_name, ".google.api.HttpBody");
+}
+
 /// Why a client leaves out a method.
 pub const Omission = enum {
     /// Requests can only be streamed over gRPC, and some other methods have no
     /// HTTP form either.
     needs_grpc,
-    /// The request or the response is arbitrary data instead of JSON.
+    /// The request holds arbitrary data in a place where gax cannot send it.
     raw_data,
 };
 
@@ -378,6 +385,7 @@ pub fn wrappedType(type_name: []const u8) ?descriptor.Field.Type {
 
 /// Returns the name in the wkt module of a supported well-known type.
 pub fn wellKnown(type_name: []const u8) ?[]const u8 {
+    if (isRaw(type_name)) return "HttpBody";
     const prefix = ".google.protobuf.";
     if (!std.mem.startsWith(u8, type_name, prefix)) return null;
     for ([_][]const u8{

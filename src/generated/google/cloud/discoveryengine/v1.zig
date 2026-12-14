@@ -3529,9 +3529,6 @@ pub const SiteSearchEngineService = struct {
 };
 
 /// Service for ingesting end user actions on a website to Discovery Engine API.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - CollectUserEvent
 pub const UserEventService = struct {
     transport: gax.Transport,
 
@@ -3549,6 +3546,17 @@ pub const UserEventService = struct {
     /// Writes a single user event.
     pub fn writeUserEvent(client: *UserEventService, request: _root.WriteUserEventRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.UserEvent) {
         return client.transport.call(_root.UserEvent, methods.write_user_event, request, options);
+    }
+
+    /// Writes a single user event from the browser. This uses a GET request to
+    /// due to browser restriction of POST-ing to a third-party domain.
+    ///
+    /// This method is used only by the Discovery Engine API JavaScript pixel and
+    /// Google Tag Manager. Users should not call this method directly.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn collectUserEvent(client: *UserEventService, request: _root.CollectUserEventRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.collect_user_event, request, options);
     }
 
     /// Deletes permanently all user events specified by the filter provided.
@@ -3606,6 +3614,24 @@ pub const UserEventService = struct {
                 .multiplier = 1.3,
                 .retryable = &.{.unavailable},
             },
+        };
+        pub const collect_user_event: gax.Method = .{
+            .name = "CollectUserEvent",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/dataStores/*}/userEvents:collect" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/collections/*/dataStores/*}/userEvents:collect" },
+                .{ .path = "/v1/{parent=projects/*/locations/*}/userEvents:collect" },
+            },
+            .timeout = .fromMilliseconds(30000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+            .raw_response = true,
         };
         pub const purge_user_events: gax.Method = .{
             .name = "PurgeUserEvents",
@@ -15766,6 +15792,33 @@ pub const WriteUserEventRequest = struct {
     /// If set to true, the user event is written asynchronously after
     /// validation, and the API responds without waiting for the write.
     write_async: bool = false,
+};
+
+/// Request message for CollectUserEvent method.
+pub const CollectUserEventRequest = struct {
+    /// Required. The parent resource name.
+    /// If the collect user event action is applied in
+    /// [DataStore][google.cloud.discoveryengine.v1.DataStore] level, the format
+    /// is:
+    /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}`.
+    /// If the collect user event action is applied in
+    /// [Location][google.cloud.location.Location] level, for example, the event
+    /// with [Document][google.cloud.discoveryengine.v1.Document] across multiple
+    /// [DataStore][google.cloud.discoveryengine.v1.DataStore], the format is:
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Required. URL encoded UserEvent proto with a length limit of 2,000,000
+    /// characters.
+    user_event: []const u8 = "",
+    /// The URL including cgi-parameters but excluding the hash fragment with a
+    /// length limit of 5,000 characters. This is often more useful than the
+    /// referer URL, because many browsers only send the domain for third-party
+    /// requests.
+    uri: ?[]const u8 = null,
+    /// The event timestamp in milliseconds. This prevents browser caching of
+    /// otherwise identical get requests. The name is abbreviated to reduce the
+    /// payload bytes.
+    ets: ?i64 = null,
 };
 
 /// User License information assigned by the admin.

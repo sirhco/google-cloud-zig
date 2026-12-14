@@ -19,11 +19,6 @@ const golden_shared = @import("golden_shared");
 /// - UploadBooks
 /// - DiscussBooks
 /// - WatchBooks
-///
-/// Left out, because they send or return data that is not JSON:
-/// - FetchCover
-/// - ReceiveCover
-/// - DownloadBook
 pub const Library = struct {
     transport: gax.Transport,
 
@@ -130,6 +125,21 @@ pub const Library = struct {
         return .start(&client.transport, methods.stream_books, request, options);
     }
 
+    /// Returns the response as it is, whatever its format.
+    pub fn fetchCover(client: *Library, request: _root.DeleteBookRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.fetch_cover, request, options);
+    }
+
+    pub fn receiveCover(client: *Library, request: _root.ReceiveCoverRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Book) {
+        return client.transport.call(_root.Book, methods.receive_cover, request, options);
+    }
+
+    /// Returns once the first data has arrived, or the stream has ended without
+    /// any. next() gives the data as it arrives. The caller must deinit the stream.
+    pub fn downloadBook(client: *Library, request: _root.DeleteBookRequest, options: gax.CallOptions) gax.Error!gax.RawStream {
+        return .start(&client.transport, methods.download_book, request, options);
+    }
+
     /// The HTTP mapping and default settings of each method.
     pub const methods = struct {
         pub const list_books: gax.Method = .{
@@ -228,6 +238,32 @@ pub const Library = struct {
                 .{ .path = "/v1/{parent=shelves/*}/books:stream" },
             },
             .timeout = .fromMilliseconds(30000),
+        };
+        pub const fetch_cover: gax.Method = .{
+            .name = "FetchCover",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/books/*}:cover" },
+            },
+            .timeout = .fromMilliseconds(30000),
+            .raw_response = true,
+        };
+        pub const receive_cover: gax.Method = .{
+            .name = "ReceiveCover",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/books/*}:cover", .body = .{ .field = "cover" } },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
+        pub const download_book: gax.Method = .{
+            .name = "DownloadBook",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/books/*}:download" },
+            },
+            .timeout = .fromMilliseconds(30000),
+            .raw_response = true,
         };
         pub const get_operation: gax.Method = .{
             .name = "GetOperation",
@@ -426,4 +462,9 @@ pub const PrintProgress = struct {
 
 pub const ClearShelfRequest = struct {
     name: []const u8 = "",
+};
+
+pub const ReceiveCoverRequest = struct {
+    name: []const u8 = "",
+    cover: ?wkt.HttpBody = null,
 };

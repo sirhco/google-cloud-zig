@@ -8,9 +8,6 @@ const _root = @This();
 const wkt = @import("google_cloud_wkt");
 const gax = @import("google_cloud_gax");
 
-/// Left out, because they send or return data that is not JSON:
-/// - ProjectsLocationsIntegrationsExecute
-/// - ProjectsLocationsIntegrationsSchedule
 pub const Integrations = struct {
     transport: gax.Transport,
 
@@ -28,6 +25,19 @@ pub const Integrations = struct {
     /// Generates an integration skeleton based on a natural language prompt.
     pub fn projectsLocationsGenerateIntegration(client: *Integrations, request: _root.ProjectsLocationsGenerateIntegrationRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudIntegrationsV2DuetGenerateIntegrationResponse) {
         return client.transport.call(_root.GoogleCloudIntegrationsV2DuetGenerateIntegrationResponse, methods.projects_locations_generate_integration, request, options);
+    }
+
+    /// Executes integrations synchronously. The response is not returned until the
+    /// requested execution is either fulfilled or experienced an error. Only one
+    /// integration can be executed. Request format URL:
+    /// https://integrations.googleapis.com/v2/projects/$PROJECT/locations/$LOCATION/integrations/$INTEGRATION_NAME:execute
+    /// Request payload: (the entire payload is optional unless input variables need
+    /// to be set.) {"variable1": "hello world", "variable2": 1, "variable3":
+    /// {"my_json_key": "my json string value" }
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsIntegrationsExecute(client: *Integrations, request: _root.ProjectsLocationsIntegrationsExecuteRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_integrations_execute, request, options);
     }
 
     /// Generates an integration branch.
@@ -48,6 +58,13 @@ pub const Integrations = struct {
     /// Recommends tasks to replace a selected task.
     pub fn projectsLocationsIntegrationsRecommendTasks(client: *Integrations, request: _root.ProjectsLocationsIntegrationsRecommendTasksRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.GoogleCloudIntegrationsV2DuetRecommendTasksResponse) {
         return client.transport.call(_root.GoogleCloudIntegrationsV2DuetRecommendTasksResponse, methods.projects_locations_integrations_recommend_tasks, request, options);
+    }
+
+    /// Schedules an integration for execution.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn projectsLocationsIntegrationsSchedule(client: *Integrations, request: _root.ProjectsLocationsIntegrationsScheduleRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.projects_locations_integrations_schedule, request, options);
     }
 
     /// Lists the results of all the integration executions. The response includes
@@ -86,6 +103,16 @@ pub const Integrations = struct {
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
         };
+        pub const projects_locations_integrations_execute: gax.Method = .{
+            .name = "ProjectsLocationsIntegrationsExecute",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v2/{parent=projects/*/locations/*/integrations/*}:execute", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
+        };
         pub const projects_locations_integrations_generate_integration_branch: gax.Method = .{
             .name = "ProjectsLocationsIntegrationsGenerateIntegrationBranch",
             .http_method = .POST,
@@ -121,6 +148,16 @@ pub const Integrations = struct {
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
+        };
+        pub const projects_locations_integrations_schedule: gax.Method = .{
+            .name = "ProjectsLocationsIntegrationsSchedule",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v2/{parent=projects/*/locations/*/integrations/*}:schedule", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+            .raw_response = true,
         };
         pub const projects_locations_integrations_executions_list: gax.Method = .{
             .name = "ProjectsLocationsIntegrationsExecutionsList",
@@ -841,6 +878,19 @@ pub const ProjectsLocationsGenerateIntegrationRequest = struct {
     body: ?_root.GoogleCloudIntegrationsV2DuetGenerateIntegrationRequest = null,
 };
 
+pub const ProjectsLocationsIntegrationsExecuteRequest = struct {
+    /// Required. Required. The integration resource name.
+    parent: []const u8 = "",
+    /// Optional. This is used to de-dup incoming request: if the duplicate request
+    /// was detected, the response from the previous execution is returned.
+    request_id: []const u8 = "",
+    /// Required. The API trigger id associated with the integration. An integration
+    /// can have multiple trigger_id. This field is required to disambiguate which
+    /// trigger should be invoked.
+    trigger_id: []const u8 = "",
+    body: ?wkt.Struct = null,
+};
+
 pub const ProjectsLocationsIntegrationsGenerateIntegrationBranchRequest = struct {
     /// Required. Required. Format:
     /// `projects/{project}/locations/{location}/integrations/{integration}`
@@ -867,6 +917,22 @@ pub const ProjectsLocationsIntegrationsRecommendTasksRequest = struct {
     /// `projects/{project}/locations/{location}/integrations/{integration}`
     parent: []const u8 = "",
     body: ?_root.GoogleCloudIntegrationsV2DuetRecommendTasksRequest = null,
+};
+
+pub const ProjectsLocationsIntegrationsScheduleRequest = struct {
+    /// Required. Required. The integration resource name.
+    parent: []const u8 = "",
+    /// Optional. This is used to de-dup incoming request: if the duplicate request
+    /// was detected, the response from the previous execution is returned.
+    request_id: []const u8 = "",
+    /// Optional. The time that the integration should be executed. If the time is
+    /// less or equal to the current time, the integration is executed immediately.
+    schedule_time: ?wkt.Timestamp = null,
+    /// Required. The API trigger id associated with the integration. An integration
+    /// can have multiple trigger_id. This field is required to disambiguate which
+    /// trigger should be invoked
+    trigger_id: []const u8 = "",
+    body: ?wkt.Struct = null,
 };
 
 pub const ProjectsLocationsIntegrationsExecutionsListRequest = struct {

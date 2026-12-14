@@ -21,13 +21,6 @@ const google_rpc = @import("google_rpc");
 /// Left out, because they are defined only for gRPC:
 /// - CheckIcebergNamespaceExists
 /// - CheckIcebergTableExists
-///
-/// Left out, because they send or return data that is not JSON:
-/// - CreateIcebergTable
-/// - GetIcebergTable
-/// - UpdateIcebergTable
-/// - RegisterIcebergTable
-/// - ReportIcebergTableMetrics
 pub const IcebergCatalogService = struct {
     transport: gax.Transport,
 
@@ -100,14 +93,48 @@ pub const IcebergCatalogService = struct {
         return .init(&client.transport, request, options);
     }
 
+    /// Creates a table in the namespace.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn createIcebergTable(client: *IcebergCatalogService, request: _root.CreateIcebergTableRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.create_iceberg_table, request, options);
+    }
+
     /// Deletes a table in the namespace.
     pub fn deleteIcebergTable(client: *IcebergCatalogService, request: _root.DeleteIcebergTableRequest, options: gax.CallOptions) gax.Error!void {
         return client.transport.callEmpty(methods.delete_iceberg_table, request, options);
     }
 
+    /// Gets a table in the namespace.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn getIcebergTable(client: *IcebergCatalogService, request: _root.GetIcebergTableRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.get_iceberg_table, request, options);
+    }
+
     /// Loads credentials for a table in the namespace.
     pub fn loadIcebergTableCredentials(client: *IcebergCatalogService, request: _root.GetIcebergTableRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.LoadIcebergTableCredentialsResponse) {
         return client.transport.call(_root.LoadIcebergTableCredentialsResponse, methods.load_iceberg_table_credentials, request, options);
+    }
+
+    /// This is CommitTable Iceberg API, which maps to `UpdateIcebergTable` in the
+    /// Google API nomenclature.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn updateIcebergTable(client: *IcebergCatalogService, request: _root.UpdateIcebergTableRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.update_iceberg_table, request, options);
+    }
+
+    /// Register a table using given metadata file location.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn registerIcebergTable(client: *IcebergCatalogService, request: _root.RegisterIcebergTableRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.register_iceberg_table, request, options);
+    }
+
+    /// Reports a metrics report for a table.
+    pub fn reportIcebergTableMetrics(client: *IcebergCatalogService, request: _root.ReportIcebergTableMetricsRequest, options: gax.CallOptions) gax.Error!void {
+        return client.transport.callEmpty(methods.report_iceberg_table_metrics, request, options);
     }
 
     /// Returns the Iceberg REST Catalog configuration options.
@@ -215,6 +242,15 @@ pub const IcebergCatalogService = struct {
             },
             .timeout = .fromMilliseconds(60000),
         };
+        pub const create_iceberg_table: gax.Method = .{
+            .name = "CreateIcebergTable",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/iceberg/v1/restcatalog/v1/{parent=projects/*/catalogs/*/namespaces/*}/tables", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
         pub const delete_iceberg_table: gax.Method = .{
             .name = "DeleteIcebergTable",
             .http_method = .DELETE,
@@ -223,11 +259,46 @@ pub const IcebergCatalogService = struct {
             },
             .timeout = .fromMilliseconds(60000),
         };
+        pub const get_iceberg_table: gax.Method = .{
+            .name = "GetIcebergTable",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*/tables/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
         pub const load_iceberg_table_credentials: gax.Method = .{
             .name = "LoadIcebergTableCredentials",
             .http_method = .GET,
             .bindings = &.{
                 .{ .path = "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*/tables/*}/credentials" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const update_iceberg_table: gax.Method = .{
+            .name = "UpdateIcebergTable",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*/tables/*}", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const register_iceberg_table: gax.Method = .{
+            .name = "RegisterIcebergTable",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/iceberg/v1/restcatalog/v1/{parent=projects/*/catalogs/*/namespaces/*}/register", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const report_iceberg_table_metrics: gax.Method = .{
+            .name = "ReportIcebergTableMetrics",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/iceberg/v1/restcatalog/v1/{name=projects/*/catalogs/*/namespaces/*/tables/*}/metrics", .body = .all },
             },
             .timeout = .fromMilliseconds(60000),
         };
@@ -792,6 +863,15 @@ pub const FailoverIcebergCatalogResponse = struct {
     replication_time: ?wkt.Timestamp = null,
 };
 
+/// The update message for the `UpdateIcebergTable` API.
+pub const UpdateIcebergTableRequest = struct {
+    /// Required. Table to commit in the format:
+    /// `projects/{projectId}/catalogs/{catalogId}/namespaces/{namespace}/tables/{table}`.
+    name: []const u8 = "",
+    /// Required.
+    http_body: ?wkt.HttpBody = null,
+};
+
 /// The request message for the `GetIcebergTable` API.
 pub const GetIcebergTableRequest = struct {
     /// Required. Table to get in the format:
@@ -808,6 +888,44 @@ pub const DeleteIcebergTableRequest = struct {
     /// Optional. If true we'll delete both the table and the data. Currently
     /// purgin data is not supported.
     purge_requested: bool = false,
+};
+
+/// The request message for the `CreateIcebergTable` API.
+pub const CreateIcebergTableRequest = struct {
+    /// Required. The parent resource where this table will be created.
+    /// Format: projects/{project_id}/catalogs/{catalog_id}/namespaces/{namespace}
+    parent: []const u8 = "",
+    /// Required.
+    http_body: ?wkt.HttpBody = null,
+};
+
+/// The request message for the `RegisterIcebergTable` API.
+pub const RegisterIcebergTableRequest = struct {
+    /// Required. Table to register in the format:
+    /// `projects/{project_id}/catalogs/{catalog_id}/namespaces/{namespace}`.
+    parent: []const u8 = "",
+    /// Required. The name of the table to register.
+    name: []const u8 = "",
+    /// Required. The metadata location of the table.
+    metadata_location: []const u8 = "",
+    /// Optional. Whether to overwrite the table if it already exists. Default is
+    /// false.
+    overwrite: bool = false,
+
+    pub const proto_meta: wkt.Meta = .{
+        .json_names = &.{
+            .{ .field = "metadata_location", .json = "metadata-location" },
+        },
+    };
+};
+
+/// The request message for the `ReportIcebergTableMetrics` API.
+pub const ReportIcebergTableMetricsRequest = struct {
+    /// Required. Table to report metrics for in the format:
+    /// `projects/{project_id}/namespaces/{namespace}/tables/{table}`.
+    name: []const u8 = "",
+    /// Required.
+    http_body: ?wkt.HttpBody = null,
 };
 
 /// The request message for the `ListIcebergTableIdentifiers` API.

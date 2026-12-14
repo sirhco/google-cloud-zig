@@ -3,7 +3,9 @@
 const std = @import("std");
 const auth = @import("google_cloud_auth");
 const wkt = @import("google_cloud_wkt");
-const bind = @import("binding.zig").bind;
+const binding = @import("binding.zig");
+const bind = binding.bind;
+const headers_ = @import("headers.zig");
 const errors = @import("errors.zig");
 const options_ = @import("options.zig");
 const Allocator = std.mem.Allocator;
@@ -97,6 +99,24 @@ pub fn callEmpty(t: *Transport, comptime method: Method, request: anytype, optio
     _ = try t.execute(arena.allocator(), method, request, options, WholeBody{});
 }
 
+/// Performs an RPC whose response is not JSON, and returns it as it is. Safe to
+/// call concurrently.
+pub fn callRaw(t: *Transport, comptime method: Method, request: anytype, options: CallOptions) Error!options_.RawResponse {
+    var arena: std.heap.ArenaAllocator = .init(t.safe.allocator());
+    errdefer arena.deinit();
+    var kept: auth.internal.http.KeptHeaders = .{ .arena = arena.allocator() };
+    const success = try t.execute(arena.allocator(), method, request, options, RawBody{ .headers = &kept });
+    // The response may outlive the transport.
+    arena.child_allocator = t.gpa;
+    return .{
+        .http_status = success.http_status,
+        .content_type = headers_.find(kept.list, "content-type") orelse "",
+        .data = success.body,
+        .headers = kept.list,
+        .arena = arena,
+    };
+}
+
 /// A 2xx response.
 pub const Success = struct { http_status: u16, body: []const u8 };
 
@@ -161,19 +181,25 @@ pub fn execute(
     const report: errors.Reporter = .{ .io = io, .diagnostics = options.diagnostics };
     report.reset();
 
-    const bound = switch (try bind(arena, method, t.endpoint, request)) {
-        .bound => |bound| bound,
-        .invalid => |message| {
-            report.record(.{ .code = .invalid_argument, .message = message });
-            return error.InvalidRequest;
-        },
+    const bound = bound: {
+        const message = headers_.findProblem(options.headers) orelse switch (try bind(arena, method, t.endpoint, request)) {
+            .bound => |bound| break :bound bound,
+            .invalid => |message| message,
+        };
+        report.record(.{ .code = .invalid_argument, .message = message });
+        return error.InvalidRequest;
+    };
+    const outgoing: Outgoing = .{
+        .bound = bound,
+        .url = try binding.addQuery(arena, bound.url, options.query),
+        .headers = options.headers,
     };
 
     var attempt: u32 = 1;
     while (true) : (attempt += 1) {
         if (options.diagnostics) |d| d.attempts = attempt;
         const outcome = auth.internal.callWithTimeout(io, .{ .deadline = deadline }, Attempt(@TypeOf(receiver)).send, .{
-            t, arena, receiver, bound.http_method, bound.url, bound.body,
+            t, arena, receiver, outgoing,
         }) catch |err| switch (err) {
             error.Timeout => {
                 report.record(.{ .code = .deadline_exceeded, .message = "the call exceeded its time limit" });
@@ -207,22 +233,31 @@ pub fn authorize(t: *Transport, arena: Allocator) Authorization {
     return .{ .headers = headers };
 }
 
+/// What every attempt sends, besides the headers that identify the caller.
+const Outgoing = struct { bound: binding.Bound, url: []const u8, headers: []const std.http.Header };
+
 fn Attempt(comptime Receiver: type) type {
     return struct {
         /// Results are allocated from "arena".
-        fn send(t: *Transport, arena: Allocator, receiver: Receiver, http_method: std.http.Method, url: []const u8, body: ?[]const u8) Outcome {
+        fn send(t: *Transport, arena: Allocator, receiver: Receiver, outgoing: Outgoing) Outcome {
             const headers = switch (t.authorize(arena)) {
                 .headers => |headers| headers,
                 .failed => |outcome| return outcome,
             };
-            return receiver.receive(t, arena, .{
-                .method = http_method,
-                .url = url,
-                .headers = headers,
-                // Sending can overwrite the body, so a retry needs an intact original.
-                .body = if (body) |original| arena.dupe(u8, original) catch |err| return .{ .fatal = err } else null,
+            var request: auth.internal.http.Request = .{
+                .method = outgoing.bound.http_method,
+                .url = outgoing.url,
+                .headers = std.mem.concat(arena, std.http.Header, &.{ headers, outgoing.headers }) catch |err| return .{ .fatal = err },
                 .max_response_bytes = max_response_bytes,
-            });
+            };
+            if (outgoing.bound.raw) |raw| {
+                request.content_type = raw.content_type;
+                request.parts = arena.dupe([]const u8, &.{raw.data}) catch |err| return .{ .fatal = err };
+            } else if (outgoing.bound.body) |original| {
+                // Sending can overwrite the body, so a retry needs an intact original.
+                request.body = arena.dupe(u8, original) catch |err| return .{ .fatal = err };
+            }
+            return receiver.receive(t, arena, request);
         }
     };
 }
@@ -235,6 +270,22 @@ const WholeBody = struct {
         const body = response.body orelse return .{ .too_large = http_status };
         if (response.status.class() == .success) return .{ .success = .{ .http_status = http_status, .body = body } };
         return .{ .failure = .fromResponse(arena, http_status, body) };
+    }
+};
+
+/// Receives a response as a whole, whatever it holds.
+const RawBody = struct {
+    headers: *auth.internal.http.KeptHeaders,
+
+    fn receive(receiver: RawBody, t: *Transport, arena: Allocator, request: auth.internal.http.Request) Outcome {
+        var any = request;
+        any.any_content_encoding = true;
+        any.keep_headers = receiver.headers;
+        const response = auth.internal.http.send(&t.http_client, arena, any) catch |err| return .fromError(err);
+        const http_status: u16 = @backingInt(response.status);
+        const body = response.body orelse return .{ .too_large = http_status };
+        if (response.status.class() == .success) return .{ .success = .{ .http_status = http_status, .body = body } };
+        return .{ .failure = .fromRawResponse(arena, http_status, body) };
     }
 };
 

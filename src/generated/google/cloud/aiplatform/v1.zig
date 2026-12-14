@@ -7544,10 +7544,6 @@ pub const PipelineService = struct {
 /// - StreamDirectRawPredict
 /// - StreamingPredict
 /// - StreamingRawPredict
-///
-/// Left out, because they send or return data that is not JSON:
-/// - RawPredict
-/// - StreamRawPredict
 pub const PredictionService = struct {
     transport: gax.Transport,
 
@@ -7565,6 +7561,31 @@ pub const PredictionService = struct {
     /// Perform an online prediction.
     pub fn predict(client: *PredictionService, request: _root.PredictRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.PredictResponse) {
         return client.transport.call(_root.PredictResponse, methods.predict, request, options);
+    }
+
+    /// Perform an online prediction with an arbitrary HTTP payload.
+    ///
+    /// The response includes the following HTTP headers:
+    ///
+    /// * `X-Vertex-AI-Endpoint-Id`: ID of the
+    /// [Endpoint][google.cloud.aiplatform.v1.Endpoint] that served this
+    /// prediction.
+    ///
+    /// * `X-Vertex-AI-Deployed-Model-Id`: ID of the Endpoint's
+    /// [DeployedModel][google.cloud.aiplatform.v1.DeployedModel] that served this
+    /// prediction.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn rawPredict(client: *PredictionService, request: _root.RawPredictRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.raw_predict, request, options);
+    }
+
+    /// Perform a streaming online prediction with an arbitrary HTTP payload.
+    ///
+    /// Returns once the first data has arrived, or the stream has ended without
+    /// any. next() gives the data as it arrives. The caller must deinit the stream.
+    pub fn streamRawPredict(client: *PredictionService, request: _root.StreamRawPredictRequest, options: gax.CallOptions) gax.Error!gax.RawStream {
+        return .start(&client.transport, methods.stream_raw_predict, request, options);
     }
 
     /// Perform an unary online prediction request to a gRPC model server for
@@ -7631,6 +7652,26 @@ pub const PredictionService = struct {
                 .{ .path = "/v1/{endpoint=projects/*/locations/*/publishers/*/models/*}:predict", .body = .all },
             },
             .timeout = .fromMilliseconds(60000),
+        };
+        pub const raw_predict: gax.Method = .{
+            .name = "RawPredict",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{endpoint=projects/*/locations/*/endpoints/*}:rawPredict", .body = .all },
+                .{ .path = "/v1/{endpoint=projects/*/locations/*/publishers/*/models/*}:rawPredict", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const stream_raw_predict: gax.Method = .{
+            .name = "StreamRawPredict",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{endpoint=projects/*/locations/*/endpoints/*}:streamRawPredict", .body = .all },
+                .{ .path = "/v1/{endpoint=projects/*/locations/*/publishers/*/models/*}:streamRawPredict", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
         };
         pub const direct_predict: gax.Method = .{
             .name = "DirectPredict",
@@ -7699,9 +7740,6 @@ pub const PredictionService = struct {
 };
 
 /// A service for executing queries on Reasoning Engine.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - StreamQueryReasoningEngine
 pub const ReasoningEngineExecutionService = struct {
     transport: gax.Transport,
 
@@ -7719,6 +7757,14 @@ pub const ReasoningEngineExecutionService = struct {
     /// Queries using a reasoning engine.
     pub fn queryReasoningEngine(client: *ReasoningEngineExecutionService, request: _root.QueryReasoningEngineRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.QueryReasoningEngineResponse) {
         return client.transport.call(_root.QueryReasoningEngineResponse, methods.query_reasoning_engine, request, options);
+    }
+
+    /// Streams queries using a reasoning engine.
+    ///
+    /// Returns once the first data has arrived, or the stream has ended without
+    /// any. next() gives the data as it arrives. The caller must deinit the stream.
+    pub fn streamQueryReasoningEngine(client: *ReasoningEngineExecutionService, request: _root.StreamQueryReasoningEngineRequest, options: gax.CallOptions) gax.Error!gax.RawStream {
+        return .start(&client.transport, methods.stream_query_reasoning_engine, request, options);
     }
 
     /// Async query using a reasoning engine.
@@ -7749,6 +7795,15 @@ pub const ReasoningEngineExecutionService = struct {
                 .{ .path = "/v1/{name=projects/*/locations/*/reasoningEngines/*}:query", .body = .all },
             },
             .timeout = .fromMilliseconds(60000),
+        };
+        pub const stream_query_reasoning_engine: gax.Method = .{
+            .name = "StreamQueryReasoningEngine",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/reasoningEngines/*}:streamQuery", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
         };
         pub const async_query_reasoning_engine: gax.Method = .{
             .name = "AsyncQueryReasoningEngine",
@@ -28389,6 +28444,42 @@ pub const PredictResponse = struct {
 };
 
 /// Request message for
+/// [PredictionService.RawPredict][google.cloud.aiplatform.v1.PredictionService.RawPredict].
+pub const RawPredictRequest = struct {
+    /// Required. The name of the Endpoint requested to serve the prediction.
+    /// Format:
+    /// `projects/{project}/locations/{location}/endpoints/{endpoint}`
+    endpoint: []const u8 = "",
+    /// The prediction input. Supports HTTP headers and arbitrary data payload.
+    ///
+    /// A [DeployedModel][google.cloud.aiplatform.v1.DeployedModel] may have an
+    /// upper limit on the number of instances it supports per request. When this
+    /// limit it is exceeded for an AutoML model, the
+    /// [RawPredict][google.cloud.aiplatform.v1.PredictionService.RawPredict]
+    /// method returns an error. When this limit is exceeded for a custom-trained
+    /// model, the behavior varies depending on the model.
+    ///
+    /// You can specify the schema for each instance in the
+    /// [predict_schemata.instance_schema_uri][google.cloud.aiplatform.v1.PredictSchemata.instance_schema_uri]
+    /// field when you create a [Model][google.cloud.aiplatform.v1.Model]. This
+    /// schema applies when you deploy the `Model` as a `DeployedModel` to an
+    /// [Endpoint][google.cloud.aiplatform.v1.Endpoint] and use the `RawPredict`
+    /// method.
+    http_body: ?wkt.HttpBody = null,
+};
+
+/// Request message for
+/// [PredictionService.StreamRawPredict][google.cloud.aiplatform.v1.PredictionService.StreamRawPredict].
+pub const StreamRawPredictRequest = struct {
+    /// Required. The name of the Endpoint requested to serve the prediction.
+    /// Format:
+    /// `projects/{project}/locations/{location}/endpoints/{endpoint}`
+    endpoint: []const u8 = "",
+    /// The prediction input. Supports HTTP headers and arbitrary data payload.
+    http_body: ?wkt.HttpBody = null,
+};
+
+/// Request message for
 /// [PredictionService.DirectPredict][google.cloud.aiplatform.v1.PredictionService.DirectPredict].
 pub const DirectPredictRequest = struct {
     /// Required. The name of the Endpoint requested to serve the prediction.
@@ -29375,6 +29466,20 @@ pub const QueryReasoningEngineRequest = struct {
 pub const QueryReasoningEngineResponse = struct {
     /// Response provided by users in JSON object format.
     output: ?wkt.Value = null,
+};
+
+/// Request message for [ReasoningEngineExecutionService.StreamQuery][].
+pub const StreamQueryReasoningEngineRequest = struct {
+    /// Required. The name of the ReasoningEngine resource to use.
+    /// Format:
+    /// `projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}`
+    name: []const u8 = "",
+    /// Optional. Input content provided by users in JSON object format. Examples
+    /// include text query, function calling parameters, media bytes, etc.
+    input: ?wkt.Struct = null,
+    /// Optional. Class method to be used for the stream query.
+    /// It is optional and defaults to "stream_query" if unspecified.
+    class_method: []const u8 = "",
 };
 
 /// Request message for

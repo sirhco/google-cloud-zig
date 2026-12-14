@@ -66,10 +66,31 @@ test "streaming methods are streams, and the client leaves out what it cannot ca
     try std.testing.expectEqual(gax.Error!gax.Stream(library.ListBooksResponse), StreamBooks.return_type.?);
     // A stream is not a list with pages.
     try std.testing.expect(!@hasDecl(Library, "StreamBooksPager"));
-    inline for (.{ "countBooks", "uploadBooks", "discussBooks", "watchBooks", "fetchCover", "receiveCover", "downloadBook" }) |name| try std.testing.expect(!@hasDecl(Library, name));
-    inline for (.{ "upload_books", "discuss_books", "watch_books", "fetch_cover", "receive_cover", "download_book" }) |name| try std.testing.expect(!@hasDecl(Library.methods, name));
+    inline for (.{ "countBooks", "uploadBooks", "discussBooks", "watchBooks" }) |name| try std.testing.expect(!@hasDecl(Library, name));
+    inline for (.{ "upload_books", "discuss_books", "watch_books" }) |name| try std.testing.expect(!@hasDecl(Library.methods, name));
     try std.testing.expect(!@hasDecl(library, "UploadBooksRequest"));
-    try std.testing.expect(!@hasDecl(library, "ReceiveCoverRequest"));
+}
+
+fn ReturnType(comptime function: anytype) type {
+    return @typeInfo(@TypeOf(function)).@"fn".return_type.?;
+}
+
+test "data other than JSON is sent and returned as it is" {
+    const Library = library.Library;
+    try std.testing.expectEqual(gax.Error!gax.RawResponse, ReturnType(Library.fetchCover));
+    try std.testing.expectEqual(gax.Error!gax.RawStream, ReturnType(Library.downloadBook));
+    try std.testing.expectEqual(gax.Error!gax.Response(library.Book), ReturnType(Library.receiveCover));
+    try std.testing.expectEqual(?wkt.HttpBody, @FieldType(library.ReceiveCoverRequest, "cover"));
+    try std.testing.expect(Library.methods.fetch_cover.raw_response);
+    try std.testing.expect(Library.methods.download_book.raw_response);
+    try std.testing.expect(!Library.methods.receive_cover.raw_response);
+
+    // Discovery documents describe the type themselves, under two names.
+    try std.testing.expectEqual(gax.Error!gax.RawResponse, ReturnType(zoo.Zoo.animalsDraw));
+    try std.testing.expectEqual(gax.Error!gax.Response(zoo.Animal), ReturnType(zoo.Zoo.animalsPaint));
+    try std.testing.expectEqual(?wkt.HttpBody, @FieldType(zoo.AnimalsPaintRequest, "body"));
+    try std.testing.expect(!@hasField(zoo.AnimalsPaintRequest, "clear"));
+    try std.testing.expect(!@hasDecl(zoo, "HttpBody"));
 }
 
 test "the golden client can be created" {
@@ -101,8 +122,4 @@ test "a discovery document's patterns, masks, empty types and free-form bodies" 
     try std.testing.expectEqual([]const wkt.ListValue, @FieldType(zoo.Animal, "scores"));
     try std.testing.expectEqual(gax.Error!void, @typeInfo(@TypeOf(zoo.Zoo.animalsRelease)).@"fn".return_type.?);
     try std.testing.expect(!@hasDecl(zoo, "Empty"));
-
-    // They return or send data that is not JSON. Documents name the type in two ways.
-    try std.testing.expect(!@hasDecl(zoo.Zoo, "animalsDraw"));
-    try std.testing.expect(!@hasDecl(zoo.Zoo, "animalsPaint"));
 }

@@ -9,6 +9,15 @@ pub const ParseError = error{InvalidProtoJson} || Allocator.Error;
 /// google.protobuf.Empty
 pub const Empty = struct {};
 
+/// google.api.HttpBody: data that is sent or received as it is, not as JSON.
+pub const HttpBody = struct {
+    /// Such as "application/pdf". Requests need one.
+    content_type: []const u8 = "",
+    data: []const u8 = "",
+
+    pub const proto_meta: @import("json.zig").Meta = .{ .bytes = &.{"data"} };
+};
+
 /// google.protobuf.Any, kept as the text of its JSON object. The text is sent
 /// as it is, so it must be valid JSON.
 pub const Any = struct {

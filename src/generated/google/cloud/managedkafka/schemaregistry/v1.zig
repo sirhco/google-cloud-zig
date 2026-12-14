@@ -58,19 +58,6 @@ const gax = @import("google_cloud_gax");
 /// write operations on the schema.
 /// * IMPORT: The schema registry is in import mode, which allows more editing
 /// operations on the schema for data importing purposes.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - ListContexts
-/// - GetRawSchema
-/// - ListSchemaVersions
-/// - ListSchemaTypes
-/// - ListSubjects
-/// - ListSubjectsBySchemaId
-/// - DeleteSubject
-/// - GetRawSchemaVersion
-/// - ListVersions
-/// - DeleteVersion
-/// - ListReferencedSchemas
 pub const ManagedSchemaRegistry = struct {
     transport: gax.Transport,
 
@@ -110,9 +97,65 @@ pub const ManagedSchemaRegistry = struct {
         return client.transport.call(_root.Context, methods.get_context, request, options);
     }
 
+    /// List contexts for a schema registry.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listContexts(client: *ManagedSchemaRegistry, request: _root.ListContextsRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_contexts, request, options);
+    }
+
     /// Get the schema for the given schema id.
     pub fn getSchema(client: *ManagedSchemaRegistry, request: _root.GetSchemaRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Schema) {
         return client.transport.call(_root.Schema, methods.get_schema, request, options);
+    }
+
+    /// Get the schema string for the given schema id.
+    /// The response will be the schema string.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn getRawSchema(client: *ManagedSchemaRegistry, request: _root.GetSchemaRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.get_raw_schema, request, options);
+    }
+
+    /// List the schema versions for the given schema id.
+    /// The response will be an array of subject-version pairs as:
+    /// [{"subject":"subject1", "version":1}, {"subject":"subject2", "version":2}].
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listSchemaVersions(client: *ManagedSchemaRegistry, request: _root.ListSchemaVersionsRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_schema_versions, request, options);
+    }
+
+    /// List the supported schema types.
+    /// The response will be an array of schema types.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listSchemaTypes(client: *ManagedSchemaRegistry, request: _root.ListSchemaTypesRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_schema_types, request, options);
+    }
+
+    /// List subjects in the schema registry.
+    /// The response will be an array of subject names.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listSubjects(client: *ManagedSchemaRegistry, request: _root.ListSubjectsRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_subjects, request, options);
+    }
+
+    /// List subjects which reference a particular schema id.
+    /// The response will be an array of subject names.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listSubjectsBySchemaId(client: *ManagedSchemaRegistry, request: _root.ListSubjectsBySchemaIdRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_subjects_by_schema_id, request, options);
+    }
+
+    /// Delete a subject.
+    /// The response will be an array of versions of the deleted subject.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn deleteSubject(client: *ManagedSchemaRegistry, request: _root.DeleteSubjectRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.delete_subject, request, options);
     }
 
     /// Lookup a schema under the specified subject.
@@ -125,9 +168,41 @@ pub const ManagedSchemaRegistry = struct {
         return client.transport.call(_root.SchemaVersion, methods.get_version, request, options);
     }
 
+    /// Get the schema string only for a version of a subject.
+    /// The response will be the schema string.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn getRawSchemaVersion(client: *ManagedSchemaRegistry, request: _root.GetVersionRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.get_raw_schema_version, request, options);
+    }
+
+    /// Get all versions of a subject.
+    /// The response will be an array of versions of the subject.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listVersions(client: *ManagedSchemaRegistry, request: _root.ListVersionsRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_versions, request, options);
+    }
+
     /// Register a new version under a given subject with the given schema.
     pub fn createVersion(client: *ManagedSchemaRegistry, request: _root.CreateVersionRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.CreateVersionResponse) {
         return client.transport.call(_root.CreateVersionResponse, methods.create_version, request, options);
+    }
+
+    /// Delete a version of a subject.
+    /// The response will be the deleted version id.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn deleteVersion(client: *ManagedSchemaRegistry, request: _root.DeleteVersionRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.delete_version, request, options);
+    }
+
+    /// Get a list of IDs of schemas that reference the schema with the given
+    /// subject and version.
+    ///
+    /// Returns the response as it is, whatever its format.
+    pub fn listReferencedSchemas(client: *ManagedSchemaRegistry, request: _root.ListReferencedSchemasRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.list_referenced_schemas, request, options);
     }
 
     /// Check compatibility of a schema with all versions or a specific version of
@@ -209,6 +284,15 @@ pub const ManagedSchemaRegistry = struct {
             },
             .timeout = .fromMilliseconds(60000),
         };
+        pub const list_contexts: gax.Method = .{
+            .name = "ListContexts",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*}/contexts" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
         pub const get_schema: gax.Method = .{
             .name = "GetSchema",
             .http_method = .GET,
@@ -217,6 +301,66 @@ pub const ManagedSchemaRegistry = struct {
                 .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/contexts/*/schemas/**}" },
             },
             .timeout = .fromMilliseconds(60000),
+        };
+        pub const get_raw_schema: gax.Method = .{
+            .name = "GetRawSchema",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/schemas/**}/schema" },
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/contexts/*/schemas/**}/schema" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const list_schema_versions: gax.Method = .{
+            .name = "ListSchemaVersions",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/schemas/**}/versions" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*/schemas/**}/versions" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const list_schema_types: gax.Method = .{
+            .name = "ListSchemaTypes",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*}/schemas/types" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*}/schemas/types" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const list_subjects: gax.Method = .{
+            .name = "ListSubjects",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*}/subjects" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*}/subjects" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const list_subjects_by_schema_id: gax.Method = .{
+            .name = "ListSubjectsBySchemaId",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/schemas/**}/subjects" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*/schemas/**}/subjects" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const delete_subject: gax.Method = .{
+            .name = "DeleteSubject",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/subjects/*}" },
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/contexts/*/subjects/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
         };
         pub const lookup_version: gax.Method = .{
             .name = "LookupVersion",
@@ -236,6 +380,26 @@ pub const ManagedSchemaRegistry = struct {
             },
             .timeout = .fromMilliseconds(60000),
         };
+        pub const get_raw_schema_version: gax.Method = .{
+            .name = "GetRawSchemaVersion",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/subjects/*/versions/*}/schema" },
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/contexts/*/subjects/*/versions/*}/schema" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const list_versions: gax.Method = .{
+            .name = "ListVersions",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/subjects/*}/versions" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*/subjects/*}/versions" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
         pub const create_version: gax.Method = .{
             .name = "CreateVersion",
             .http_method = .POST,
@@ -244,6 +408,26 @@ pub const ManagedSchemaRegistry = struct {
                 .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*/subjects/*}/versions", .body = .all },
             },
             .timeout = .fromMilliseconds(60000),
+        };
+        pub const delete_version: gax.Method = .{
+            .name = "DeleteVersion",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/subjects/*/versions/*}" },
+                .{ .path = "/v1/{name=projects/*/locations/*/schemaRegistries/*/contexts/*/subjects/*/versions/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
+        };
+        pub const list_referenced_schemas: gax.Method = .{
+            .name = "ListReferencedSchemas",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/subjects/*/versions/*}/referencedby" },
+                .{ .path = "/v1/{parent=projects/*/locations/*/schemaRegistries/*/contexts/*/subjects/*/versions/*}/referencedby" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .raw_response = true,
         };
         pub const check_compatibility: gax.Method = .{
             .name = "CheckCompatibility",
@@ -362,6 +546,13 @@ pub const GetContextRequest = struct {
     name: []const u8 = "",
 };
 
+/// Request for ListContexts.
+pub const ListContextsRequest = struct {
+    /// Required. The parent of the contexts. Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}`
+    parent: []const u8 = "",
+};
+
 /// Request for GetSchema.
 pub const GetSchemaRequest = struct {
     /// Required. The name of the schema to return. Structured like:
@@ -371,6 +562,90 @@ pub const GetSchemaRequest = struct {
     /// otherwise the schema ID will be searched for in all subjects in the given
     /// specified context.
     subject: ?[]const u8 = null,
+};
+
+/// Request for ListSchemaTypes.
+pub const ListSchemaTypesRequest = struct {
+    /// Required. The parent schema registry whose schema types are to be listed.
+    /// Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}`
+    parent: []const u8 = "",
+};
+
+/// Request for ListSchemaVersions.
+pub const ListSchemaVersionsRequest = struct {
+    /// Required. The schema whose schema versions are to be listed. Structured
+    /// like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/schemas/ids/{schema}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/schemas/ids/{schema}`
+    parent: []const u8 = "",
+    /// Optional. The subject to filter the subjects by.
+    subject: ?[]const u8 = null,
+    /// Optional. If true, the response will include soft-deleted versions of the
+    /// schema, even if the subject is soft-deleted. The default is false.
+    deleted: ?bool = null,
+};
+
+/// Request for listing subjects.
+pub const ListSubjectsRequest = struct {
+    /// Required. The parent schema registry/context whose subjects are to be
+    /// listed. Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}`
+    parent: []const u8 = "",
+    /// Optional. The context to filter the subjects by, in the format of
+    /// `:.{context}:`. If unset, all subjects in the registry are returned. Set to
+    /// empty string or add as
+    /// '?subjectPrefix=' at the end of this request to list subjects in the
+    /// default context.
+    subject_prefix: ?[]const u8 = null,
+    /// Optional. If true, the response will include soft-deleted subjects. The
+    /// default is false.
+    deleted: ?bool = null,
+};
+
+/// Request for listing subjects.
+pub const ListSubjectsBySchemaIdRequest = struct {
+    /// Required. The schema resource whose associated subjects are to be listed.
+    /// Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/schemas/ids/{schema}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/schemas/ids/{schema}`
+    parent: []const u8 = "",
+    /// Optional. The subject to filter the subjects by.
+    subject: ?[]const u8 = null,
+    /// Optional. If true, the response will include soft-deleted subjects. The
+    /// default is false.
+    deleted: ?bool = null,
+};
+
+/// Request for GetVersions.
+pub const ListVersionsRequest = struct {
+    /// Required. The subject whose versions are to be listed. Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/subjects/{subject}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/subjects/{subject}`
+    parent: []const u8 = "",
+    /// Optional. If true, the response will include soft-deleted versions of an
+    /// active or soft-deleted subject. The default is false.
+    deleted: ?bool = null,
+};
+
+/// Request for DeleteSubject.
+pub const DeleteSubjectRequest = struct {
+    /// Required. The name of the subject to delete. Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/subjects/{subject}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/subjects/{subject}`
+    name: []const u8 = "",
+    /// Optional. If true, the subject and all associated metadata including the
+    /// schema ID will be deleted permanently. Otherwise, only the subject is
+    /// soft-deleted. The default is false. Soft-deleted subjects can still be
+    /// searched in ListSubjects API call with deleted=true query parameter. A
+    /// soft-delete of a subject must be performed before a hard-delete.
+    permanent: ?bool = null,
 };
 
 /// Request for GetVersion.
@@ -440,6 +715,30 @@ pub const LookupVersionRequest = struct {
     /// matter if the subject is active or soft-deleted. If false, soft-deleted
     /// versions will be excluded. The default is false.
     deleted: ?bool = null,
+};
+
+/// Request for DeleteVersion.
+pub const DeleteVersionRequest = struct {
+    /// Required. The name of the subject version to delete. Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/subjects/{subject}/versions/{version}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/subjects/{subject}/versions/{version}`
+    name: []const u8 = "",
+    /// Optional. If true, both the version and the referenced schema ID will be
+    /// permanently deleted. The default is false. If false, the version will be
+    /// deleted but the schema ID will be retained. Soft-deleted versions can still
+    /// be searched in ListVersions API call with deleted=true query parameter. A
+    /// soft-delete of a version must be performed before a hard-delete.
+    permanent: ?bool = null,
+};
+
+/// Request for ListReferencedSchemas.
+pub const ListReferencedSchemasRequest = struct {
+    /// Required. The version to list referenced by. Structured like:
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/subjects/{subject}/versions/{version}`
+    /// or
+    /// `projects/{project}/locations/{location}/schemaRegistries/{schema_registry}/contexts/{context}/subjects/{subject}/versions/{version}`
+    parent: []const u8 = "",
 };
 
 /// Request for CheckCompatibility.

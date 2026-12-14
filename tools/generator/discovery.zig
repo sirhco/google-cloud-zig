@@ -3,6 +3,7 @@
 
 const std = @import("std");
 const descriptor = @import("descriptor.zig");
+const isRaw = @import("model.zig").isRaw;
 const Allocator = std.mem.Allocator;
 const Value = std.json.Value;
 const Field = descriptor.Field;
@@ -159,9 +160,10 @@ const Reader = struct {
                 try fields.append(r.arena, field);
             }
             if (method.request) |*body| {
-                try fields.append(r.arena, .{ .name = "body", .json_name = "body", .type = .message, .type_name = try r.bodyType(name, body) });
+                const body_type = try r.bodyType(name, body);
+                try fields.append(r.arena, .{ .name = "body", .json_name = "body", .type = .message, .type_name = body_type });
                 // A mask names the fields to change, so an unset one is removed.
-                if (std.mem.eql(u8, verb, "PATCH") and !has_mask) try fields.append(r.arena, .{
+                if (std.mem.eql(u8, verb, "PATCH") and !has_mask and !isRaw(body_type)) try fields.append(r.arena, .{
                     .name = "clear",
                     .json_name = "clear",
                     .type = .string,
@@ -223,8 +225,7 @@ const Reader = struct {
 
     fn resolve(r: *Reader, used_by: []const u8, name: []const u8) Error![]const u8 {
         const schema = r.document.schemas.map.get(name) orelse return r.reject("{s}: there is no type {s}", .{ used_by, name });
-        // The model leaves out the methods that use it. Some documents call it
-        // "GoogleApiHttpBody".
+        // An HTTP body that is not JSON. Some documents call it "GoogleApiHttpBody".
         if (std.mem.endsWith(u8, name, "HttpBody") and schema.properties.map.contains("contentType")) return ".google.api.HttpBody";
         if (schema.properties.map.count() == 0) {
             for ([_][]const u8{ "Empty", "GoogleProtobufEmpty" }) |empty| if (std.mem.eql(u8, name, empty)) return ".google.protobuf.Empty";

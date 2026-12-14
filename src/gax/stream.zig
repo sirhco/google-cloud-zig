@@ -78,6 +78,57 @@ pub fn Stream(comptime T: type) type {
     };
 }
 
+/// The data that a method sends little by little, such as the events of a model's
+/// answer. Client methods return it. The rules of Stream apply, with a piece of
+/// data in place of a response.
+pub const RawStream = struct {
+    incoming: *Incoming,
+
+    /// Sends the request, and waits for the first data or the end of the stream.
+    /// For generated code.
+    pub fn start(transport: *Transport, comptime method: options_.Method, request: anytype, options: options_.CallOptions) Error!RawStream {
+        const incoming = try Incoming.create(transport, .{
+            .timeout = options.timeout orelse transport.timeout orelse method.timeout,
+            .diagnostics = options.diagnostics,
+            .ambiguous_error = true,
+            .raw = true,
+        });
+        errdefer incoming.destroy();
+        const success = try transport.execute(incoming.request_arena.allocator(), method, request, options, incoming);
+        incoming.first = success.body;
+        return .{ .incoming = incoming };
+    }
+
+    /// Closes the connection if data is still to come.
+    pub fn deinit(stream: *RawStream) void {
+        stream.incoming.destroy();
+        stream.* = undefined;
+    }
+
+    /// Waits for more data, and returns null after the last. Pieces are never
+    /// empty, but can begin and end anywhere, even inside a character. The data is
+    /// valid until the next call or deinit. An error ends the stream: later calls
+    /// return it again.
+    pub fn next(stream: *RawStream) Error!?[]const u8 {
+        const incoming = stream.incoming;
+        if (incoming.failed) |err| return err;
+        return incoming.nextText() catch |err| {
+            incoming.failed = err;
+            return err;
+        };
+    }
+
+    /// Such as "text/event-stream". Empty if the service did not say.
+    pub fn contentType(stream: *const RawStream) []const u8 {
+        return stream.header("content-type") orelse "";
+    }
+
+    /// Returns the value of a response header, in any case, or null.
+    pub fn header(stream: *const RawStream, name: []const u8) ?[]const u8 {
+        return @import("headers.zig").find(stream.incoming.headers, name);
+    }
+};
+
 /// Whether the JSON form of a response can have a key "error".
 fn mayHoldError(comptime T: type) bool {
     if (T == wkt.Struct or T == wkt.Any) return true;
@@ -91,7 +142,7 @@ fn mayHoldError(comptime T: type) bool {
 }
 
 /// The part of a stream that does not depend on the type of its responses. The
-/// body is a JSON array with one object per response.
+/// body is a JSON array with one object per response, unless it is raw.
 const Incoming = struct {
     transport: *Transport,
     settings: Settings,
@@ -111,12 +162,16 @@ const Incoming = struct {
     /// The first response, until next returns it. Empty if there is none.
     first: []const u8 = "",
     failed: ?Error = null,
+    /// Those of the response, if it is raw.
+    headers: []const std.http.Header = &.{},
 
     const Settings = struct {
         timeout: std.Io.Duration,
         diagnostics: ?*errors.Diagnostics,
         /// Whether a key "error" may belong to a response.
         ambiguous_error: bool,
+        /// Whether the body is not JSON. Each piece of it counts as a response.
+        raw: bool = false,
     };
 
     fn create(transport: *Transport, settings: Settings) Allocator.Error!*Incoming {
@@ -156,15 +211,24 @@ const Incoming = struct {
         in.splitter = .{};
         in.clearResponse();
 
-        in.exchange.open(&t.http_client, request) catch |err| return .fromError(err);
+        var kept: http.KeptHeaders = .{ .arena = arena };
+        var adjusted = request;
+        if (in.settings.raw) {
+            adjusted.any_content_encoding = true;
+            adjusted.keep_headers = &kept;
+        }
+        in.exchange.open(&t.http_client, adjusted) catch |err| return .fromError(err);
+        in.headers = kept.list;
         in.is_open = true;
         in.http_status = @backingInt(in.exchange.status);
         if (in.exchange.status.class() == .success) return in.receiveNext();
         const body = in.exchange.readBody(arena, request.max_response_bytes) catch |err| return .fromError(err);
-        return .{ .failure = .fromResponse(arena, in.http_status, body orelse return .{ .too_large = in.http_status }) };
+        const text = body orelse return .{ .too_large = in.http_status };
+        return .{ .failure = if (in.settings.raw) .fromRawResponse(arena, in.http_status, text) else .fromResponse(arena, in.http_status, text) };
     }
 
-    /// Returns the JSON text of the next response, or null at the end.
+    /// Returns the JSON text of the next response or the next piece of raw data, or
+    /// null at the end.
     fn nextText(in: *Incoming) Error!?[]const u8 {
         if (in.first.len > 0) {
             defer in.first = "";
@@ -204,7 +268,7 @@ const Incoming = struct {
         while (true) {
             if (in.takeBuffered()) |outcome| return outcome;
             const progress = in.exchange.waitForBody() catch |err| return .fromError(err);
-            const may_end = switch (progress) {
+            const may_end = in.settings.raw and progress != .more or switch (progress) {
                 .more => continue,
                 // An empty body has no responses.
                 .complete => in.splitter.place == .before_array or in.splitter.place == .after_array,
@@ -220,6 +284,12 @@ const Incoming = struct {
     fn takeBuffered(in: *Incoming) ?Transport.Outcome {
         const arena = in.arena.allocator();
         const body = in.exchange.body;
+        if (in.settings.raw) {
+            if (body.bufferedLen() == 0) return null;
+            const piece = arena.dupe(u8, body.buffered()) catch |err| return .{ .fatal = err };
+            body.toss(piece.len);
+            return .{ .success = .{ .http_status = in.http_status, .body = piece } };
+        }
         while (body.bufferedLen() > 0) {
             const bytes = body.buffered();
             const step = in.splitter.advance(bytes) catch return .{ .malformed = in.http_status };

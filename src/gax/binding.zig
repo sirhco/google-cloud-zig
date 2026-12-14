@@ -3,20 +3,48 @@
 const std = @import("std");
 const wkt = @import("google_cloud_wkt");
 const Method = @import("options.zig").Method;
+const QueryParameter = @import("options.zig").CallOptions.QueryParameter;
 const clearFields = @import("clear.zig").clearFields;
+const isHeaderValue = @import("headers.zig").isValue;
 const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 
 /// Parameters of every request.
-fn systemParameters(style: Method.Style) []const u8 {
-    return switch (style) {
+fn systemParameters(method: Method) []const u8 {
+    if (method.raw_response) return "";
+    return switch (method.style) {
         // Asks the service to send enums as integers: "$alt=json;enum-encoding=int".
         .proto => "%24alt=json%3Benum-encoding%3Dint",
         .discovery => "prettyPrint=false",
     };
 }
 
-pub const Bound = struct { http_method: std.http.Method, url: []const u8, body: ?[]u8 };
+pub const Bound = struct {
+    http_method: std.http.Method,
+    url: []const u8,
+    /// JSON.
+    body: ?[]u8,
+    /// Replaces "body". Refers to the request.
+    raw: ?wkt.HttpBody = null,
+};
+
+/// Returns "url", which may have a query, with more parameters.
+pub fn addQuery(arena: Allocator, url: []const u8, parameters: []const QueryParameter) Allocator.Error![]const u8 {
+    if (parameters.len == 0) return url;
+    var out: Writer.Allocating = .init(arena);
+    writeParameters(&out.writer, url, parameters) catch return error.OutOfMemory;
+    return out.written();
+}
+
+fn writeParameters(w: *Writer, url: []const u8, parameters: []const QueryParameter) Writer.Error!void {
+    try w.writeAll(url);
+    for (parameters, 0..) |parameter, i| {
+        try w.writeByte(if (i == 0 and std.mem.findScalar(u8, url, '?') == null) '?' else '&');
+        try std.Uri.Component.percentEncode(w, parameter.name, isUnreserved);
+        try w.writeByte('=');
+        try std.Uri.Component.percentEncode(w, parameter.value, isUnreserved);
+    }
+}
 
 pub const Result = union(enum) {
     bound: Bound,
@@ -194,6 +222,15 @@ fn bindTo(
         },
     };
     try w.writeByte('?');
+    const raw_field = comptime if (binding.body == .none) null else rawField(Request);
+    if (raw_field) |name| {
+        const raw = @field(request, name) orelse return .{ .invalid = "field " ++ name ++ " is not set" };
+        if (raw.content_type.len == 0 or !isHeaderValue(raw.content_type)) {
+            return .{ .invalid = "the content_type of " ++ name ++ " is missing or malformed" };
+        }
+        try writeQuery(w, request, "", path_parameters ++ &[_][]const u8{comptime jsonPath(Request, name)});
+        return .{ .bound = .{ .http_method = binding.http_method orelse method.http_method, .url = try finish(w, &url, method), .body = null, .raw = raw } };
+    }
     const body: ?[]u8 = switch (binding.body) {
         .none => none: {
             try writeQuery(w, request, "", path_parameters);
@@ -222,8 +259,20 @@ fn bindTo(
             break :field wkt.json.encodeAlloc(arena, value) catch return error.WriteFailed;
         },
     };
-    try w.writeAll(comptime systemParameters(method.style));
-    return .{ .bound = .{ .http_method = binding.http_method orelse method.http_method, .url = url.written(), .body = body } };
+    return .{ .bound = .{ .http_method = binding.http_method orelse method.http_method, .url = try finish(w, &url, method), .body = body } };
+}
+
+/// Adds the last parameters to the URL, and returns it.
+fn finish(w: *Writer, url: *Writer.Allocating, comptime method: Method) Writer.Error![]const u8 {
+    try w.writeAll(comptime systemParameters(method));
+    return std.mem.trimEnd(u8, url.written(), "?&");
+}
+
+/// Returns the field that holds a body other than JSON.
+fn rawField(comptime Request: type) ?[]const u8 {
+    const info = @typeInfo(Request).@"struct";
+    for (info.field_names, info.field_types) |name, F| if (F == ?wkt.HttpBody) return name;
+    return null;
 }
 
 /// The query parameter name of a dotted proto field path.

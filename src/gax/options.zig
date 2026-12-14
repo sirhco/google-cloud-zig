@@ -48,6 +48,16 @@ pub const CallOptions = struct {
     timeout: ?Io.Duration = null,
     retry: ?RetryPolicy = null,
     diagnostics: ?*errors.Diagnostics = null,
+    /// More HTTP headers to send, such as "Accept" or "X-Goog-User-Project". Those
+    /// that the library sets itself, such as "Content-Type", are refused. wait()
+    /// of a long-running operation does not send them again.
+    headers: []const std.http.Header = &.{},
+    /// More parameters for the URL, for services that accept some without
+    /// documenting them in their definitions, such as searches in Cloud
+    /// Healthcare. Neither names nor values may be escaped already.
+    query: []const QueryParameter = &.{},
+
+    pub const QueryParameter = struct { name: []const u8, value: []const u8 };
 };
 
 pub const ClientOptions = struct {
@@ -73,6 +83,9 @@ pub const Method = struct {
     timeout: Io.Duration,
     retry: RetryPolicy = .none,
     style: Style = .proto,
+    /// Whether the response is data other than JSON. Asks the service for
+    /// nothing that only concerns JSON.
+    raw_response: bool = false,
 
     /// Which rules the service's HTTP interface follows.
     pub const Style = enum {
@@ -98,9 +111,32 @@ pub const Method = struct {
         none,
         /// Every field that is not in the path.
         all,
-        /// The named field.
+        /// The named field. A field of the type wkt.HttpBody is the body in both
+        /// cases, and then the other fields are query parameters.
         field: []const u8,
     };
+};
+
+/// A response that is not JSON, as the service sent it. Owns its memory.
+pub const RawResponse = struct {
+    http_status: u16,
+    /// Such as "application/dicom". Empty if the service did not say.
+    content_type: []const u8,
+    /// Still encoded if there is a header "Content-Encoding", which this library
+    /// does not ask for.
+    data: []const u8,
+    headers: []const std.http.Header,
+    arena: std.heap.ArenaAllocator,
+
+    pub fn deinit(r: *RawResponse) void {
+        r.arena.deinit();
+        r.* = undefined;
+    }
+
+    /// Returns the value of a header such as "ETag", in any case, or null.
+    pub fn header(r: *const RawResponse, name: []const u8) ?[]const u8 {
+        return @import("headers.zig").find(r.headers, name);
+    }
 };
 
 /// A decoded response that owns its memory.

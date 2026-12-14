@@ -9,10 +9,6 @@ const wkt = @import("google_cloud_wkt");
 const gax = @import("google_cloud_gax");
 
 /// Manages animals.
-///
-/// Left out, because they send or return data that is not JSON:
-/// - AnimalsDraw
-/// - AnimalsPaint
 pub const Zoo = struct {
     transport: gax.Transport,
 
@@ -61,6 +57,15 @@ pub const Zoo = struct {
 
     pub fn animalsAsk(client: *Zoo, request: _root.AnimalsAskRequest, options: gax.CallOptions) gax.Error!gax.Response(wkt.Struct) {
         return client.transport.call(wkt.Struct, methods.animals_ask, request, options);
+    }
+
+    /// Returns the response as it is, whatever its format.
+    pub fn animalsDraw(client: *Zoo, request: _root.AnimalsDrawRequest, options: gax.CallOptions) gax.Error!gax.RawResponse {
+        return client.transport.callRaw(methods.animals_draw, request, options);
+    }
+
+    pub fn animalsPaint(client: *Zoo, request: _root.AnimalsPaintRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Animal) {
+        return client.transport.call(_root.Animal, methods.animals_paint, request, options);
     }
 
     pub fn animalsVetVisitsGet(client: *Zoo, request: _root.AnimalsVetVisitsGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Animal) {
@@ -135,6 +140,32 @@ pub const Zoo = struct {
             .http_method = .POST,
             .bindings = &.{
                 .{ .path = "/zoo/v1/{name=*}:ask", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+        };
+        pub const animals_draw: gax.Method = .{
+            .name = "AnimalsDraw",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/zoo/v1/{name=*}:draw" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(32000),
+                .multiplier = 2,
+                .retryable = &.{ .unavailable, .resource_exhausted, .internal, .deadline_exceeded },
+            },
+            .style = .discovery,
+            .raw_response = true,
+        };
+        pub const animals_paint: gax.Method = .{
+            .name = "AnimalsPaint",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/zoo/v1/{name=*}:paint", .body = .{ .field = "body" } },
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
@@ -269,6 +300,17 @@ pub const AnimalsAskRequest = struct {
     /// Required.
     name: []const u8 = "",
     body: ?wkt.Struct = null,
+};
+
+pub const AnimalsDrawRequest = struct {
+    /// Required.
+    name: []const u8 = "",
+};
+
+pub const AnimalsPaintRequest = struct {
+    /// Required.
+    name: []const u8 = "",
+    body: ?wkt.HttpBody = null,
 };
 
 pub const AnimalsVetVisitsGetRequest = struct {
