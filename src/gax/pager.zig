@@ -5,7 +5,7 @@ const Transport = @import("Transport.zig");
 const Error = errors.Error;
 
 /// Walks through the pages of a List method. Use either nextPage or nextItem,
-/// not both. Memory behind the request is borrowed until deinit.
+/// not both. Memory behind the request and the options is borrowed until deinit.
 pub fn Pager(
     comptime Request: type,
     comptime Page: type,

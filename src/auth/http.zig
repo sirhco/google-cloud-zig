@@ -97,6 +97,9 @@ pub const Response = struct {
     status: http.Status,
     /// Null when the body is larger than max_response_bytes.
     body: ?[]const u8,
+    /// Whether the body ended where the server said it would. Otherwise the
+    /// connection closed, so some of it may be missing.
+    is_complete: bool,
     /// Whether the response carried "Metadata-Flavor: Google".
     from_metadata_server: bool,
 };
@@ -235,9 +238,11 @@ pub fn send(client: *Client, arena: Allocator, request: Request) Error!Response 
     try exchange.open(client, request);
     defer exchange.close();
     errdefer exchange.abandon();
+    const body = try exchange.readBody(arena, request.max_response_bytes);
     return .{
         .status = exchange.status,
-        .body = try exchange.readBody(arena, request.max_response_bytes),
+        .body = body,
+        .is_complete = exchange.request.reader.state == .ready,
         .from_metadata_server = exchange.from_metadata_server,
     };
 }

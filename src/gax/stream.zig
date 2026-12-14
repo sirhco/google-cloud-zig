@@ -268,7 +268,8 @@ const Incoming = struct {
         while (true) {
             if (in.takeBuffered()) |outcome| return outcome;
             const progress = in.exchange.waitForBody() catch |err| return .fromError(err);
-            const may_end = in.settings.raw and progress != .more or switch (progress) {
+            if (in.settings.raw and progress == .closed) return .unknown_end;
+            const may_end = in.settings.raw and progress == .complete or switch (progress) {
                 .more => continue,
                 // An empty body has no responses.
                 .complete => in.splitter.place == .before_array or in.splitter.place == .after_array,

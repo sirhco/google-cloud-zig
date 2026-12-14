@@ -37,6 +37,15 @@ fn isNameChar(c: u8) bool {
     return std.ascii.isAlphanumeric(c) or std.mem.findScalar(u8, "!#$%&'*+-.^_`|~", c) != null;
 }
 
+/// Returns "base" with "changes", which replace headers of the same name.
+pub fn merge(arena: std.mem.Allocator, base: []const Header, changes: []const Header) std.mem.Allocator.Error![]const Header {
+    if (changes.len == 0) return base;
+    var merged: std.ArrayList(Header) = try .initCapacity(arena, base.len + changes.len);
+    for (base) |header| if (find(changes, header.name) == null) merged.appendAssumeCapacity(header);
+    merged.appendSliceAssumeCapacity(changes);
+    return merged.items;
+}
+
 /// Returns the value of the first header called "name", in any case.
 pub fn find(headers: []const Header, name: []const u8) ?[]const u8 {
     for (headers) |header| if (std.ascii.eqlIgnoreCase(header.name, name)) return header.value;
