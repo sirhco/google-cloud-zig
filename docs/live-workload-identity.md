@@ -8,10 +8,11 @@ it by hand once the workflow is on the default branch.
 
 ## Set up
 
-**This gives access to the whole repository, not only to this workflow.** Anyone who
-can push a branch to it can get a token that reads, changes and deletes every
-Pub/Sub topic and subscription in the project. Use a project where that is
-acceptable, ideally one with nothing else in it.
+Google only accepts runs of this workflow, in this repository, that were started by
+the GitHub account you set it up with. Such a run can read, change and delete every
+Pub/Sub topic and subscription in the project, so use a project where that is
+acceptable, ideally one with nothing else in it. Code that you push to a
+`live-test/` branch gets this access too, so review other people's changes first.
 
 Run this once, with `gcloud` and `gh` signed in. Replace the first two values.
 Check the output: the commands after a failed one still run.
@@ -22,6 +23,7 @@ REPO=owner/repository
 
 NUMBER=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
 REPO_ID=$(gh api "repos/$REPO" --jq .id)
+USER_ID=$(gh api user --jq .id)
 POOL="projects/$NUMBER/locations/global/workloadIdentityPools/zig-live-test"
 REPOSITORY="principalSet://iam.googleapis.com/$POOL/attribute.repository_id/$REPO_ID"
 ROBOT="zig-live-test@$PROJECT.iam.gserviceaccount.com"
@@ -29,16 +31,17 @@ ROBOT="zig-live-test@$PROJECT.iam.gserviceaccount.com"
 gcloud services enable iam.googleapis.com iamcredentials.googleapis.com \
   sts.googleapis.com pubsub.googleapis.com --project="$PROJECT"
 
-# Trust GitHub Actions, but only this repository.
+# Trust GitHub Actions, but only this workflow of this repository, started by you.
+CONDITION="assertion.repository_id=='$REPO_ID' && assertion.actor_id=='$USER_ID' && assertion.workflow_ref.startsWith('$REPO/.github/workflows/live-workload-identity.yml@')"
 gcloud iam workload-identity-pools create zig-live-test \
   --project="$PROJECT" --location=global
 gcloud iam workload-identity-pools providers create-oidc github \
   --project="$PROJECT" --location=global --workload-identity-pool=zig-live-test \
   --issuer-uri=https://token.actions.githubusercontent.com \
   --attribute-mapping='google.subject=assertion.sub,attribute.repository_id=assertion.repository_id' \
-  --attribute-condition="assertion.repository_id=='$REPO_ID'"
+  --attribute-condition="$CONDITION"
 
-# Let workflows of this repository use Pub/Sub, directly and as a service account.
+# Let runs that Google accepts use Pub/Sub, directly and as a service account.
 # If the new service account is not found, wait a few seconds and repeat this part.
 gcloud iam service-accounts create zig-live-test --project="$PROJECT"
 for MEMBER in "$REPOSITORY" "serviceAccount:$ROBOT"; do
