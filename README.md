@@ -25,13 +25,8 @@ product.
 
 ## Install
 
-Add the package to your project:
-
-```sh
-zig fetch --save git+https://github.com/sirhco/google-cloud-zig
-```
-
-Or point `build.zig.zon` at a local clone:
+The repository is private for now, and `zig fetch` cannot sign in to GitHub. So
+clone it next to your project, and point your `build.zig.zon` at the clone:
 
 ```zig
 .dependencies = .{
