@@ -24,6 +24,8 @@ been tried:
 | Vertex AI (Gemini) | `google_cloud_aiplatform_v1` | `PredictionService` |
 | Artifact Registry | `google_devtools_artifactregistry_v1` | `ArtifactRegistry` |
 | Cloud Storage | `google_cloud_storage` | `Client` |
+| Cloud DNS | `google_cloud_dns_v1` | `Dns` |
+| Cloud Healthcare | `google_cloud_healthcare_v1` | `CloudHealthcare` |
 | Pub/Sub | `google_pubsub_v1` | `Publisher`, `Subscriber`, `SchemaService` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
 | Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
@@ -392,6 +394,9 @@ by default; set `.retry` if you want them to.
 - Nor do the operations of the APIs that come from discovery documents, such as
   Cloud Storage and Cloud Healthcare. Use the client's method for getting an
   operation, such as `operationsGet` or `projectsLocationsOperationsGet`.
+- Cloud DNS does not remove single labels of a zone named in `.clear`, such as
+  `labels.env`. Read the zone, change its labels, and write it back with
+  `managedZonesUpdate`.
 - Raw content is held in memory, and a response of more than 64 MiB is an error,
   except in a stream.
 - Sign-in always asks for the `cloud-platform` scope. Some methods of Cloud
@@ -411,7 +416,9 @@ by default; set `.retry` if you want them to.
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
+| `zig build test-live-dns -Dproject=<id>` | Tests Cloud DNS against the real API |
 | `zig build test-live-gemini -Dproject=<id>` | Tests Gemini on Vertex AI against the real API |
+| `zig build test-live-healthcare -Dproject=<id>` | Tests Cloud Healthcare against the real API |
 | `zig build test-live-pubsub -Dproject=<id>` | Tests Pub/Sub against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
 | `zig build test-live-storage -Dproject=<id>` | Tests Cloud Storage against the real API |
