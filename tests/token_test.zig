@@ -86,7 +86,7 @@ test "token server failures are classified and explained without leaking the bod
         var user = try auth.AuthorizedUser.init(gpa, io, .{
             .client_id = "id",
             .client_secret = "s",
-            .refresh_token = "r",
+            .refresh_token = "refresh-1",
             .token_url = try server.url("/token"),
         });
         defer user.deinit();
@@ -428,8 +428,14 @@ test "token requests can be cancelled when the allocator loses cancellations" {
     defer user.deinit();
     var metadata = try auth.MetadataServer.init(lossy.allocator, threaded.io(), .{ .host = host });
     defer metadata.deinit();
+    var external = try auth.ExternalAccount.init(lossy.allocator, threaded.io(), .{
+        .audience = "//iam.googleapis.com/projects/1/locations/global/workloadIdentityPools/p/providers/x",
+        .subject_token_type = "urn:ietf:params:oauth:token-type:jwt",
+        .subject_token = .{ .source = .{ .url = .{ .url = user.options.token_url } } },
+    });
+    defer external.deinit();
 
-    for ([_]auth.Credentials{ user.credentials(), metadata.credentials() }) |credentials| {
+    for ([_]auth.Credentials{ user.credentials(), metadata.credentials(), external.credentials() }) |credentials| {
         // Lets the limit expire at different points of the request.
         for (0..15) |i| {
             // Does not lose cancellations, so only the credentials' own allocations can.

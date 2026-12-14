@@ -6,6 +6,8 @@ const Io = std.Io;
 const auth = @import("credentials.zig");
 const cancelSafeIo = @import("cancel_safe.zig").cancelSafeIo;
 const AuthorizedUser = @import("AuthorizedUser.zig");
+const ExternalAccount = @import("ExternalAccount.zig");
+const external_account_file = @import("external_account_file.zig");
 const MetadataServer = @import("MetadataServer.zig");
 const ApplicationDefault = @This();
 
@@ -15,6 +17,7 @@ source: Source,
 /// The credential that was found. Heap-allocated so its address is stable.
 pub const Source = union(enum) {
     authorized_user: *AuthorizedUser,
+    external_account: *ExternalAccount,
     metadata_server: *MetadataServer,
 };
 
@@ -23,6 +26,10 @@ pub const Options = struct {
     diagnostics: ?*auth.Diagnostics = null,
     /// Internal: replaced in tests.
     token_url: []const u8 = AuthorizedUser.default_token_url,
+    /// Internal: replaced in tests.
+    sts_url: []const u8 = ExternalAccount.default_sts_url,
+    /// Internal: replaced in tests.
+    iam_url: []const u8 = ExternalAccount.default_iam_url,
     /// Internal: replaced in tests.
     probe_limit: Io.Duration = .fromSeconds(3),
 };
@@ -118,16 +125,36 @@ fn fromFile(
         error.OutOfMemory => |e| return e,
         else => return invalidFile(options.diagnostics, path, "it is not a credential file"),
     };
-    if (!std.mem.eql(u8, file.type, "authorized_user")) {
+    const Type = enum { authorized_user, external_account };
+    const file_type = std.meta.stringToEnum(Type, file.type) orelse {
         auth.report(options.diagnostics, "credentials of type \"{s}\" in {s} are not supported yet", .{ file.type, path });
         return error.UnsupportedCredentialType;
-    }
+    };
     const effective_quota_project = quota_project orelse project: {
         const project = file.quota_project_id orelse break :project null;
         if (project.len == 0) break :project null;
         if (!auth.isHeaderSafe(project)) return invalidFile(options.diagnostics, path, "quota_project_id is not a valid project");
         break :project project;
     };
+    if (file_type == .external_account) {
+        var reason: []const u8 = "";
+        var account_options = external_account_file.parse(arena, text, &reason) catch |err| switch (err) {
+            error.OutOfMemory => |e| return e,
+            error.InvalidCredentials => return invalidFile(options.diagnostics, path, reason),
+            error.UnsupportedCredentialType => |e| {
+                auth.report(options.diagnostics, "cannot use credentials from {s}: {s}", .{ path, reason });
+                return e;
+            },
+        };
+        account_options.quota_project = effective_quota_project;
+        account_options.sts_url = options.sts_url;
+        account_options.iam_url = options.iam_url;
+        account_options.diagnostics = options.diagnostics;
+        const account = try gpa.create(ExternalAccount);
+        errdefer gpa.destroy(account);
+        account.* = try .init(gpa, io, account_options);
+        return .{ .gpa = gpa, .source = .{ .external_account = account } };
+    }
     const user = try gpa.create(AuthorizedUser);
     errdefer gpa.destroy(user);
     user.* = try .init(gpa, io, .{

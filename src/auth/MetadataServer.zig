@@ -103,5 +103,5 @@ fn fetch(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics) Erro
         .url = try std.fmt.allocPrint(arena, "http://{s}{s}", .{ server.options.host, token_path }),
         .headers = &.{flavor},
         .max_response_bytes = 1024 * 1024,
-    }, diagnostics);
+    }, "", diagnostics);
 }

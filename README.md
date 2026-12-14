@@ -59,7 +59,14 @@ for ([_][]const u8{
 3. The metadata server, on Compute Engine, GKE and Cloud Run.
 
 For local development, run `gcloud auth application-default login` once.
-Service account key files and workload identity federation are not supported yet.
+
+Outside Google Cloud, such as in GitHub Actions, GitLab or Azure, use
+[workload identity federation](https://docs.cloud.google.com/iam/docs/workload-identity-federation).
+Point `GOOGLE_APPLICATION_CREDENTIALS` at the credential file that `gcloud` or the
+`google-github-actions/auth` action writes; your code stays the same. The identity
+token can come from a file or a URL. Identities from AWS, tokens from a program,
+and client certificates are not supported yet, and neither are service account
+key files.
 
 ## Read a secret
 
@@ -277,6 +284,9 @@ by default; set `.retry` if you want them to.
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
 | `zig build test-live-tasks -Dproject=<id>` | Tests Cloud Tasks against the real API |
 | `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |
+
+[Another live test](docs/live-workload-identity.md) signs in from GitHub Actions
+with workload identity.
 
 Regenerating needs `protoc` and downloads about 170 MB. The live tests create
 resources in your project and delete them afterwards. The Gemini test creates
