@@ -624,9 +624,9 @@ pub const ObjectMetadataReportOptions = struct {
     /// Optional. The metadata fields included in an inventory report.
     metadata_fields: []const []const u8 = &.{},
     /// Filters buckets to generate inventory reports for Cloud Storage.
-    filter: ?FilterOneof = null,
+    filter: ?_root.ObjectMetadataReportOptions.FilterOneof = null,
     /// Options to store reports in Cloud Storage.
-    destination_options: ?DestinationOptionsOneof = null,
+    destination_options: ?_root.ObjectMetadataReportOptions.DestinationOptionsOneof = null,
 
     pub const FilterOneof = union(enum) {
         /// Filters buckets to generate inventory reports for Cloud Storage.
@@ -658,9 +658,9 @@ pub const ReportConfig = struct {
     /// Optional. The frequency of the inventory report generation.
     frequency_options: ?_root.FrequencyOptions = null,
     /// Format in which the inventory report is generated.
-    report_format: ?ReportFormatOneof = null,
+    report_format: ?_root.ReportConfig.ReportFormatOneof = null,
     /// Configuration options for inventory report contents.
-    report_kind: ?ReportKindOneof = null,
+    report_kind: ?_root.ReportConfig.ReportKindOneof = null,
     /// Optional. Labels as key value pairs
     labels: wkt.Map([]const u8) = .{},
     /// Optional. User provided display name that can be empty and limited to 256
@@ -720,11 +720,11 @@ pub const DatasetConfig = struct {
     /// considered when creating the dataset.
     organization_number: i64 = 0,
     /// Defines the options for providing source identifiers for the dataset.
-    source_options: ?SourceOptionsOneof = null,
+    source_options: ?_root.DatasetConfig.SourceOptionsOneof = null,
     /// Cloud Storage locations to include or exclude.
-    cloud_storage_locations: ?CloudStorageLocationsOneof = null,
+    cloud_storage_locations: ?_root.DatasetConfig.CloudStorageLocationsOneof = null,
     /// Cloud Storage buckets to include or exclude.
-    cloud_storage_buckets: ?CloudStorageBucketsOneof = null,
+    cloud_storage_buckets: ?_root.DatasetConfig.CloudStorageBucketsOneof = null,
     /// Optional. If set to `true`, the request includes all the newly created
     /// buckets in the dataset that meet the inclusion and exclusion rules.
     include_newly_created_buckets: bool = false,
@@ -812,7 +812,7 @@ pub const DatasetConfig = struct {
         /// Defines the bucket by its name or a regex pattern to match buckets.
         pub const CloudStorageBucket = struct {
             /// Cloud Storage bucket name or regex pattern.
-            cloud_storage_bucket: ?CloudStorageBucketOneof = null,
+            cloud_storage_bucket: ?_root.DatasetConfig.CloudStorageBuckets.CloudStorageBucket.CloudStorageBucketOneof = null,
 
             pub const CloudStorageBucketOneof = union(enum) {
                 /// Cloud Storage bucket name.

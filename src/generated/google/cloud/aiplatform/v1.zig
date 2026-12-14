@@ -2090,7 +2090,7 @@ pub const FeatureOnlineStoreAdminService = struct {
 
 /// A service for fetching feature values from the online store.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - FeatureViewDirectWrite
 pub const FeatureOnlineStoreService = struct {
     transport: gax.Transport,
@@ -7539,7 +7539,7 @@ pub const PipelineService = struct {
 
 /// A service for online predictions and explanations.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamDirectPredict
 /// - StreamDirectRawPredict
 /// - StreamingPredict
@@ -11585,7 +11585,7 @@ pub const AnnotationSpec = struct {
 /// The generic reusable api auth config.
 pub const ApiAuth = struct {
     /// The auth config.
-    auth_config: ?AuthConfigOneof = null,
+    auth_config: ?_root.ApiAuth.AuthConfigOneof = null,
 
     pub const AuthConfigOneof = union(enum) {
         /// The API secret.
@@ -11840,7 +11840,7 @@ pub const BatchPredictionJob = struct {
     /// via any of them.
     pub const InputConfig = struct {
         /// Required. The source of the input.
-        source: ?SourceOneof = null,
+        source: ?_root.BatchPredictionJob.InputConfig.SourceOneof = null,
         /// Required. The format in which instances are given, must be one of the
         /// [Model's][google.cloud.aiplatform.v1.BatchPredictionJob.model]
         /// [supported_input_storage_formats][google.cloud.aiplatform.v1.Model.supported_input_storage_formats].
@@ -11963,7 +11963,7 @@ pub const BatchPredictionJob = struct {
     /// them.
     pub const OutputConfig = struct {
         /// Required. The destination of the output.
-        destination: ?DestinationOneof = null,
+        destination: ?_root.BatchPredictionJob.OutputConfig.DestinationOneof = null,
         /// Required. The format in which Vertex AI gives the predictions, must be
         /// one of the [Model's][google.cloud.aiplatform.v1.BatchPredictionJob.model]
         /// [supported_output_storage_formats][google.cloud.aiplatform.v1.Model.supported_output_storage_formats].
@@ -12025,7 +12025,7 @@ pub const BatchPredictionJob = struct {
     /// [output_config][google.cloud.aiplatform.v1.BatchPredictionJob.output_config].
     pub const OutputInfo = struct {
         /// The output location into which prediction output is written.
-        output_location: ?OutputLocationOneof = null,
+        output_location: ?_root.BatchPredictionJob.OutputInfo.OutputLocationOneof = null,
         /// Output only. The name of the BigQuery table created, in
         /// `predictions_<timestamp>`
         /// format, into which the prediction output is written.
@@ -12052,7 +12052,7 @@ pub const BatchPredictionJob = struct {
 /// and how to cache.
 pub const CachedContent = struct {
     /// Expiration time of the cached content.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.CachedContent.ExpirationOneof = null,
     /// Immutable. Identifier. The server-generated resource name of the cached
     /// content Format:
     /// projects/{project}/locations/{location}/cachedContents/{cached_content}
@@ -12153,13 +12153,13 @@ pub const Content = struct {
 /// A `Part` must have a fixed IANA MIME type identifying the type and subtype
 /// of the media if `inline_data` or `file_data` field is filled with raw bytes.
 pub const Part = struct {
-    data: ?DataOneof = null,
+    data: ?_root.Part.DataOneof = null,
     /// Indicates if the part is thought from the model.
     thought: bool = false,
     /// An opaque signature for the thought so it can be reused in subsequent
     /// requests.
     thought_signature: []const u8 = "",
-    metadata: ?MetadataOneof = null,
+    metadata: ?_root.Part.MetadataOneof = null,
     /// per part media resolution.
     /// Media resolution for the input media.
     media_resolution: ?_root.Part.MediaResolution = null,
@@ -12194,7 +12194,7 @@ pub const Part = struct {
     /// per part media resolution.
     /// Media resolution for the input media.
     pub const MediaResolution = struct {
-        value: ?ValueOneof = null,
+        value: ?_root.Part.MediaResolution.ValueOneof = null,
 
         pub const ValueOneof = union(enum) {
             /// The tokenization quality used for given media.
@@ -12285,7 +12285,7 @@ pub const ReplicatedVoiceConfig = struct {
 /// Configuration for a voice.
 pub const VoiceConfig = struct {
     /// The configuration for the speaker to use.
-    voice_config: ?VoiceConfigOneof = null,
+    voice_config: ?_root.VoiceConfig.VoiceConfigOneof = null,
 
     pub const VoiceConfigOneof = union(enum) {
         /// The configuration for a prebuilt voice.
@@ -12472,7 +12472,7 @@ pub const GenerationConfig = struct {
     /// The configuration for routing the request to a specific model.
     pub const RoutingConfig = struct {
         /// Routing mode.
-        routing_config: ?RoutingConfigOneof = null,
+        routing_config: ?_root.GenerationConfig.RoutingConfig.RoutingConfigOneof = null,
 
         pub const RoutingConfigOneof = union(enum) {
             /// Automated routing.
@@ -12795,7 +12795,7 @@ pub const Segment = struct {
 /// Grounding chunk.
 pub const GroundingChunk = struct {
     /// Chunk type.
-    chunk_type: ?ChunkTypeOneof = null,
+    chunk_type: ?_root.GroundingChunk.ChunkTypeOneof = null,
 
     pub const ChunkTypeOneof = union(enum) {
         /// Grounding chunk from the web.
@@ -12816,7 +12816,7 @@ pub const GroundingChunk = struct {
     /// Chunk from context retrieved by the retrieval tools.
     pub const RetrievedContext = struct {
         /// Tool-specific details about the retrieved context.
-        context_details: ?ContextDetailsOneof = null,
+        context_details: ?_root.GroundingChunk.RetrievedContext.ContextDetailsOneof = null,
         /// URI reference of the attribution.
         uri: ?[]const u8 = null,
         /// Title of the attribution.
@@ -13245,7 +13245,7 @@ pub const CustomJobSpec = struct {
 /// Represents the spec of a worker pool in a job.
 pub const WorkerPoolSpec = struct {
     /// The custom task to be executed in this worker pool.
-    task: ?TaskOneof = null,
+    task: ?_root.WorkerPoolSpec.TaskOneof = null,
     /// Optional. Immutable. The specification of a single machine.
     machine_spec: ?_root.MachineSpec = null,
     /// Optional. The number of worker replicas to use for this worker pool.
@@ -13346,7 +13346,7 @@ pub const Scheduling = struct {
 /// Request message for DataFoundryService.GenerateSyntheticData.
 pub const GenerateSyntheticDataRequest = struct {
     /// The generation strategy to use.
-    strategy: ?StrategyOneof = null,
+    strategy: ?_root.GenerateSyntheticDataRequest.StrategyOneof = null,
     /// Required. The resource name of the Location to run the job.
     /// Format: `projects/{project}/locations/{location}`
     location: []const u8 = "",
@@ -13541,7 +13541,7 @@ pub const DataLabelingJob = struct {
 pub const ActiveLearningConfig = struct {
     /// Required. Max human labeling DataItems. The rest part will be labeled by
     /// machine.
-    human_labeling_budget: ?HumanLabelingBudgetOneof = null,
+    human_labeling_budget: ?_root.ActiveLearningConfig.HumanLabelingBudgetOneof = null,
     /// Active learning data sampling config. For every active learning labeling
     /// iteration, it will select a batch of data based on the sampling strategy.
     sample_config: ?_root.SampleConfig = null,
@@ -13563,10 +13563,10 @@ pub const ActiveLearningConfig = struct {
 pub const SampleConfig = struct {
     /// Decides sample size for the initial batch. initial_batch_sample_percentage
     /// is used by default.
-    initial_batch_sample_size: ?InitialBatchSampleSizeOneof = null,
+    initial_batch_sample_size: ?_root.SampleConfig.InitialBatchSampleSizeOneof = null,
     /// Decides sample size for the following batches.
     /// following_batch_sample_percentage is used by default.
-    following_batch_sample_size: ?FollowingBatchSampleSizeOneof = null,
+    following_batch_sample_size: ?_root.SampleConfig.FollowingBatchSampleSizeOneof = null,
     /// Field to choose sampling strategy. Sampling strategy will decide which data
     /// should be selected for human labeling in every batch.
     sample_strategy: _root.SampleConfig.SampleStrategy = .sample_strategy_unspecified,
@@ -13676,7 +13676,7 @@ pub const Dataset = struct {
 /// with the labels that will be applied to the DataItems and the Annotations.
 pub const ImportDataConfig = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportDataConfig.SourceOneof = null,
     /// Labels that will be applied to newly imported DataItems. If an identical
     /// DataItem as one being imported already exists in the Dataset, then these
     /// labels will be appended to these of the already existing one, and if labels
@@ -13718,10 +13718,10 @@ pub const ImportDataConfig = struct {
 /// the export and how to export.
 pub const ExportDataConfig = struct {
     /// The destination of the output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportDataConfig.DestinationOneof = null,
     /// The instructions how the export data should be split between the
     /// training, validation and test sets.
-    split: ?SplitOneof = null,
+    split: ?_root.ExportDataConfig.SplitOneof = null,
     /// An expression for filtering what part of the Dataset is to be exported.
     /// Only Annotations that match this filter will be exported. The filter syntax
     /// is the same as in
@@ -14140,7 +14140,7 @@ pub const ListDataItemsResponse = struct {
 /// Request message for
 /// [DatasetService.SearchDataItems][google.cloud.aiplatform.v1.DatasetService.SearchDataItems].
 pub const SearchDataItemsRequest = struct {
-    order: ?OrderOneof = null,
+    order: ?_root.SearchDataItemsRequest.OrderOneof = null,
     /// Required. The resource name of the Dataset from which to search DataItems.
     /// Format:
     /// `projects/{project}/locations/{location}/datasets/{dataset}`
@@ -14688,7 +14688,7 @@ pub const DeployedModel = struct {
     /// Not all Models support all resources types. See
     /// [Model.supported_deployment_resources_types][google.cloud.aiplatform.v1.Model.supported_deployment_resources_types].
     /// Required except for Large Model Deploy use cases.
-    prediction_resources: ?PredictionResourcesOneof = null,
+    prediction_resources: ?_root.DeployedModel.PredictionResourcesOneof = null,
     /// Immutable. The ID of the DeployedModel. If not provided upon deployment,
     /// Vertex AI will generate a value for this ID.
     ///
@@ -14861,7 +14861,7 @@ pub const GenAiAdvancedFeaturesConfig = struct {
 /// Configuration for Speculative Decoding.
 pub const SpeculativeDecodingSpec = struct {
     /// The type of speculation method to use.
-    speculation: ?SpeculationOneof = null,
+    speculation: ?_root.SpeculativeDecodingSpec.SpeculationOneof = null,
     /// The number of speculative tokens to generate at each step.
     speculative_token_count: i32 = 0,
 
@@ -15373,7 +15373,7 @@ pub const ErrorAnalysisAnnotation = struct {
 /// Request message for EvaluationService.EvaluateInstances.
 pub const EvaluateInstancesRequest = struct {
     /// Instances and specs for evaluation
-    metric_inputs: ?MetricInputsOneof = null,
+    metric_inputs: ?_root.EvaluateInstancesRequest.MetricInputsOneof = null,
     /// Required. The resource name of the Location to evaluate the instances.
     /// Format: `projects/{project}/locations/{location}`
     location: []const u8 = "",
@@ -15443,7 +15443,7 @@ pub const EvaluateInstancesRequest = struct {
 pub const Metric = struct {
     /// The spec for the metric.
     /// It would be either a pre-defined metric, or a inline metric spec.
-    metric_spec: ?MetricSpecOneof = null,
+    metric_spec: ?_root.Metric.MetricSpecOneof = null,
     /// Optional. The aggregation metrics to use.
     aggregation_metrics: []const _root.Metric.AggregationMetric = &.{},
 
@@ -15525,7 +15525,7 @@ pub const AutoraterConfig = struct {
 pub const EvaluateInstancesResponse = struct {
     /// Evaluation results will be served in the same order as presented in
     /// EvaluationRequest.instances.
-    evaluation_results: ?EvaluationResultsOneof = null,
+    evaluation_results: ?_root.EvaluateInstancesResponse.EvaluationResultsOneof = null,
     /// Metric results for each instance.
     /// The order of the metric results is guaranteed to be the same as the order
     /// of the instances in the request.
@@ -15607,7 +15607,7 @@ pub const MetricResult = struct {
 /// Config for evaluation output.
 pub const OutputConfig = struct {
     /// The destination for evaluation output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Cloud storage destination for evaluation output.
@@ -15618,7 +15618,7 @@ pub const OutputConfig = struct {
 /// The dataset used for evaluation.
 pub const EvaluationDataset = struct {
     /// The source of the dataset.
-    source: ?SourceOneof = null,
+    source: ?_root.EvaluationDataset.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Cloud storage source holds the dataset. Currently only one Cloud Storage
@@ -15641,7 +15641,7 @@ pub const EvaluateDatasetResponse = struct {
 /// Describes the info for output of EvaluationService.
 pub const OutputInfo = struct {
     /// The output location into which evaluation output is written.
-    output_location: ?OutputLocationOneof = null,
+    output_location: ?_root.OutputInfo.OutputLocationOneof = null,
 
     pub const OutputLocationOneof = union(enum) {
         /// Output only. The full path of the Cloud Storage directory created, into
@@ -15661,7 +15661,7 @@ pub const AggregationOutput = struct {
 /// The aggregation result for a single metric.
 pub const AggregationResult = struct {
     /// The aggregation result.
-    aggregation_result: ?AggregationResultOneof = null,
+    aggregation_result: ?_root.AggregationResult.AggregationResultOneof = null,
     /// Aggregation metric.
     aggregation_metric: _root.Metric.AggregationMetric = .aggregation_metric_unspecified,
 
@@ -15712,7 +15712,7 @@ pub const ComputationBasedMetricSpec = struct {
 /// Specification for an LLM based metric.
 pub const LLMBasedMetricSpec = struct {
     /// Source of the rubrics to be used for evaluation.
-    rubrics_source: ?RubricsSourceOneof = null,
+    rubrics_source: ?_root.LLMBasedMetricSpec.RubricsSourceOneof = null,
     /// Required. Template for the prompt sent to the judge model.
     metric_prompt_template: ?[]const u8 = null,
     /// Optional. System instructions for the judge model.
@@ -16359,7 +16359,7 @@ pub const PointwiseMetricInput = struct {
 /// evaluation dataset.
 pub const PointwiseMetricInstance = struct {
     /// Instance for pointwise metric.
-    instance: ?InstanceOneof = null,
+    instance: ?_root.PointwiseMetricInstance.InstanceOneof = null,
 
     pub const InstanceOneof = union(enum) {
         /// Instance specified as a json string. String key-value pairs are expected
@@ -16392,7 +16392,7 @@ pub const PointwiseMetricSpec = struct {
 /// Spec for custom output format configuration.
 pub const CustomOutputFormatConfig = struct {
     /// Custom output format configuration.
-    custom_output_format_config: ?CustomOutputFormatConfigOneof = null,
+    custom_output_format_config: ?_root.CustomOutputFormatConfig.CustomOutputFormatConfigOneof = null,
 
     pub const CustomOutputFormatConfigOneof = union(enum) {
         /// Optional. Whether to return raw output.
@@ -16413,7 +16413,7 @@ pub const PointwiseMetricResult = struct {
 /// Spec for custom output.
 pub const CustomOutput = struct {
     /// Custom output.
-    custom_output: ?CustomOutputOneof = null,
+    custom_output: ?_root.CustomOutput.CustomOutputOneof = null,
 
     pub const CustomOutputOneof = union(enum) {
         /// Output only. List of raw output strings.
@@ -16439,7 +16439,7 @@ pub const PairwiseMetricInput = struct {
 /// evaluation dataset.
 pub const PairwiseMetricInstance = struct {
     /// Instance for pairwise metric.
-    instance: ?InstanceOneof = null,
+    instance: ?_root.PairwiseMetricInstance.InstanceOneof = null,
 
     pub const InstanceOneof = union(enum) {
         /// Instance specified as a json string. String key-value pairs are expected
@@ -17015,7 +17015,7 @@ pub const ExplanationSpec = struct {
 
 /// Parameters to configure explaining for Model's predictions.
 pub const ExplanationParameters = struct {
-    method: ?MethodOneof = null,
+    method: ?_root.ExplanationParameters.MethodOneof = null,
     /// If populated, returns attributions for top K indices of outputs
     /// (defaults to 1). Only applies to Models that predicts more than one outputs
     /// (e,g, multi-class Models). When set to -1, returns explanations for all
@@ -17137,7 +17137,7 @@ pub const SmoothGradConfig = struct {
     /// Represents the standard deviation of the gaussian kernel
     /// that will be used to add noise to the interpolated inputs
     /// prior to computing gradients.
-    GradientNoiseSigma: ?GradientNoiseSigmaOneof = null,
+    GradientNoiseSigma: ?_root.SmoothGradConfig.GradientNoiseSigmaOneof = null,
     /// The number of gradient samples to use for
     /// approximation. The higher this number, the more accurate the gradient
     /// is, but the runtime complexity increases by this factor as well.
@@ -17209,8 +17209,8 @@ pub const BlurBaselineConfig = struct {
 /// Example-based explainability that returns the nearest neighbors from the
 /// provided dataset.
 pub const Examples = struct {
-    source: ?SourceOneof = null,
-    config: ?ConfigOneof = null,
+    source: ?_root.Examples.SourceOneof = null,
+    config: ?_root.Examples.ConfigOneof = null,
     /// The number of neighbors to return when querying for examples.
     neighbor_count: i32 = 0,
 
@@ -17671,7 +17671,7 @@ pub const ExplanationMetadata = struct {
         /// If neither of the fields are specified,
         /// [Attribution.output_display_name][google.cloud.aiplatform.v1.Attribution.output_display_name]
         /// will not be populated.
-        display_name_mapping: ?DisplayNameMappingOneof = null,
+        display_name_mapping: ?_root.ExplanationMetadata.OutputMetadata.DisplayNameMappingOneof = null,
         /// Name of the output tensor. Required and is only applicable to Vertex
         /// AI provided images for Tensorflow.
         output_tensor_name: []const u8 = "",
@@ -17822,7 +17822,7 @@ pub const Feature = struct {
 
 /// Vertex AI Feature Group.
 pub const FeatureGroup = struct {
-    source: ?SourceOneof = null,
+    source: ?_root.FeatureGroup.SourceOneof = null,
     /// Identifier. Name of the FeatureGroup. Format:
     /// `projects/{project}/locations/{location}/featureGroups/{featureGroup}`
     name: []const u8 = "",
@@ -17951,7 +17951,7 @@ pub const FeatureStatsAnomaly = struct {
 /// ML features and embedding indexes at low latency. The Feature Online Store is
 /// a top-level container.
 pub const FeatureOnlineStore = struct {
-    storage_type: ?StorageTypeOneof = null,
+    storage_type: ?_root.FeatureOnlineStore.StorageTypeOneof = null,
     /// Identifier. Name of the FeatureOnlineStore. Format:
     /// `projects/{project}/locations/{location}/featureOnlineStores/{featureOnlineStore}`
     name: []const u8 = "",
@@ -18438,7 +18438,7 @@ pub const ListFeatureViewSyncsResponse = struct {
 
 /// Lookup key for a feature view.
 pub const FeatureViewDataKey = struct {
-    key_oneof: ?KeyOneofOneof = null,
+    key_oneof: ?_root.FeatureViewDataKey.KeyOneofOneof = null,
 
     pub const KeyOneofOneof = union(enum) {
         /// String key to use for lookup.
@@ -18473,7 +18473,7 @@ pub const FetchFeatureValuesRequest = struct {
 /// Response message for
 /// [FeatureOnlineStoreService.FetchFeatureValues][google.cloud.aiplatform.v1.FeatureOnlineStoreService.FetchFeatureValues]
 pub const FetchFeatureValuesResponse = struct {
-    format: ?FormatOneof = null,
+    format: ?_root.FetchFeatureValuesResponse.FormatOneof = null,
     /// The data key associated with this response.
     /// Will only be populated for
     /// [FeatureOnlineStoreService.StreamingFetchFeatureValues][] RPCs.
@@ -18492,7 +18492,7 @@ pub const FetchFeatureValuesResponse = struct {
         features: []const _root.FetchFeatureValuesResponse.FeatureNameValuePairList.FeatureNameValuePair = &.{},
         /// Feature name & value pair.
         pub const FeatureNameValuePair = struct {
-            data: ?DataOneof = null,
+            data: ?_root.FetchFeatureValuesResponse.FeatureNameValuePairList.FeatureNameValuePair.DataOneof = null,
             /// Feature short name.
             name: []const u8 = "",
 
@@ -18506,7 +18506,7 @@ pub const FetchFeatureValuesResponse = struct {
 
 /// A query to find a number of similar entities.
 pub const NearestNeighborQuery = struct {
-    instance: ?InstanceOneof = null,
+    instance: ?_root.NearestNeighborQuery.InstanceOneof = null,
     /// Optional. The number of similar entities to be retrieved from feature view
     /// for each query.
     neighbor_count: i32 = 0,
@@ -18564,7 +18564,7 @@ pub const NearestNeighborQuery = struct {
     pub const NumericFilter = struct {
         /// The type of Value must be consistent for all datapoints with a given
         /// name.  This is verified at runtime.
-        Value: ?ValueOneof = null,
+        Value: ?_root.NearestNeighborQuery.NumericFilter.ValueOneof = null,
         /// Required. Column name in BigQuery that used as filters.
         name: []const u8 = "",
         /// Optional. This MUST be specified for queries and must NOT be specified
@@ -18843,7 +18843,7 @@ pub const FeatureSelector = struct {
 /// FeatureView is representation of values that the FeatureOnlineStore will
 /// serve based on its syncConfig.
 pub const FeatureView = struct {
-    source: ?SourceOneof = null,
+    source: ?_root.FeatureView.SourceOneof = null,
     /// Identifier. Name of the FeatureView. Format:
     /// `projects/{project}/locations/{location}/featureOnlineStores/{feature_online_store}/featureViews/{feature_view}`
     name: []const u8 = "",
@@ -18932,7 +18932,7 @@ pub const FeatureView = struct {
     pub const IndexConfig = struct {
         /// The configuration with regard to the algorithms used for efficient
         /// search.
-        algorithm_config: ?AlgorithmConfigOneof = null,
+        algorithm_config: ?_root.FeatureView.IndexConfig.AlgorithmConfigOneof = null,
         /// Optional. Column of embedding. This column contains the source data to
         /// create index for vector search. embedding_column must be set when using
         /// vector search.
@@ -19302,7 +19302,7 @@ pub const FeaturestoreMonitoringConfig = struct {
 
     /// The config for Featurestore Monitoring threshold.
     pub const ThresholdConfig = struct {
-        threshold: ?ThresholdOneof = null,
+        threshold: ?_root.FeaturestoreMonitoringConfig.ThresholdConfig.ThresholdOneof = null,
 
         pub const ThresholdOneof = union(enum) {
             /// Specify a threshold value that can trigger the alert.
@@ -19408,7 +19408,7 @@ pub const ReadFeatureValuesResponse = struct {
         /// Container to hold value(s), successive in time, for one Feature from the
         /// request.
         pub const Data = struct {
-            data: ?DataOneof = null,
+            data: ?_root.ReadFeatureValuesResponse.EntityView.Data.DataOneof = null,
 
             pub const DataOneof = union(enum) {
                 /// Feature value if a single value is requested.
@@ -19445,7 +19445,7 @@ pub const StreamingReadFeatureValuesRequest = struct {
 /// Value for a feature.
 pub const FeatureValue = struct {
     /// Value for the feature.
-    value: ?ValueOneof = null,
+    value: ?_root.FeatureValue.ValueOneof = null,
     /// Metadata of feature value.
     metadata: ?_root.FeatureValue.Metadata = null,
 
@@ -19643,10 +19643,10 @@ pub const DeleteFeaturestoreRequest = struct {
 pub const ImportFeatureValuesRequest = struct {
     /// Details about the source data, including the location of the storage and
     /// the format.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportFeatureValuesRequest.SourceOneof = null,
     /// Source of Feature timestamp for all Feature values of each entity.
     /// Timestamps must be millisecond-aligned.
-    feature_time_source: ?FeatureTimeSourceOneof = null,
+    feature_time_source: ?_root.ImportFeatureValuesRequest.FeatureTimeSourceOneof = null,
     /// Required. The resource name of the EntityType grouping the Features for
     /// which values are being imported. Format:
     /// `projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entityType}`
@@ -19718,7 +19718,7 @@ pub const ImportFeatureValuesResponse = struct {
 /// Request message for
 /// [FeaturestoreService.BatchReadFeatureValues][google.cloud.aiplatform.v1.FeaturestoreService.BatchReadFeatureValues].
 pub const BatchReadFeatureValuesRequest = struct {
-    read_option: ?ReadOptionOneof = null,
+    read_option: ?_root.BatchReadFeatureValuesRequest.ReadOptionOneof = null,
     /// Required. The resource name of the Featurestore from which to query Feature
     /// values. Format:
     /// `projects/{project}/locations/{location}/featurestores/{featurestore}`
@@ -19798,7 +19798,7 @@ pub const BatchReadFeatureValuesRequest = struct {
 /// [FeaturestoreService.ExportFeatureValues][google.cloud.aiplatform.v1.FeaturestoreService.ExportFeatureValues].
 pub const ExportFeatureValuesRequest = struct {
     /// Required. The mode in which Feature values are exported.
-    mode: ?ModeOneof = null,
+    mode: ?_root.ExportFeatureValuesRequest.ModeOneof = null,
     /// Required. The resource name of the EntityType from which to export Feature
     /// values. Format:
     /// `projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entity_type}`
@@ -19855,7 +19855,7 @@ pub const DestinationFeatureSetting = struct {
 
 /// A destination location for Feature values and format.
 pub const FeatureValueDestination = struct {
-    destination: ?DestinationOneof = null,
+    destination: ?_root.FeatureValueDestination.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Output in BigQuery format.
@@ -20387,7 +20387,7 @@ pub const BatchCreateFeaturesOperationMetadata = struct {
 /// [FeaturestoreService.DeleteFeatureValues][google.cloud.aiplatform.v1.FeaturestoreService.DeleteFeatureValues].
 pub const DeleteFeatureValuesRequest = struct {
     /// Defines options to select feature values to be deleted.
-    DeleteOption: ?DeleteOptionOneof = null,
+    DeleteOption: ?_root.DeleteFeatureValuesRequest.DeleteOptionOneof = null,
     /// Required. The resource name of the EntityType grouping the Features for
     /// which values are being deleted from. Format:
     /// `projects/{project}/locations/{location}/featurestores/{featurestore}/entityTypes/{entityType}`
@@ -20434,7 +20434,7 @@ pub const DeleteFeatureValuesRequest = struct {
 pub const DeleteFeatureValuesResponse = struct {
     /// Response based on which delete option is specified in the
     /// request
-    response: ?ResponseOneof = null,
+    response: ?_root.DeleteFeatureValuesResponse.ResponseOneof = null,
 
     pub const ResponseOneof = union(enum) {
         /// Response for request specifying the entities to delete
@@ -20476,7 +20476,7 @@ pub const DeleteFeatureValuesResponse = struct {
 pub const EntityIdSelector = struct {
     /// Details about the source data, including the location of the storage and
     /// the format.
-    EntityIdsSource: ?EntityIdsSourceOneof = null,
+    EntityIdsSource: ?_root.EntityIdSelector.EntityIdsSourceOneof = null,
     /// Source column that holds entity IDs. If not provided, entity IDs are
     /// extracted from the column named entity_id.
     entity_id_field: []const u8 = "",
@@ -20815,7 +20815,7 @@ pub const IndexDatapoint = struct {
     pub const NumericRestriction = struct {
         /// The type of Value must be consistent for all datapoints with a given
         /// namespace name. This is verified at runtime.
-        Value: ?ValueOneof = null,
+        Value: ?_root.IndexDatapoint.NumericRestriction.ValueOneof = null,
         /// The namespace of this restriction. e.g.: cost.
         namespace: []const u8 = "",
         /// This MUST be specified for queries and must NOT be specified for
@@ -21692,9 +21692,9 @@ pub const SharePointSources = struct {
     /// An individual SharePointSource.
     pub const SharePointSource = struct {
         /// The SharePoint folder source. If not provided, uses "root".
-        folder_source: ?FolderSourceOneof = null,
+        folder_source: ?_root.SharePointSources.SharePointSource.FolderSourceOneof = null,
         /// The SharePoint drive source.
-        drive_source: ?DriveSourceOneof = null,
+        drive_source: ?_root.SharePointSources.SharePointSource.DriveSourceOneof = null,
         /// The Application ID for the app registered in Microsoft Azure Portal.
         /// The application must also be configured with MS Graph permissions
         /// "Files.ReadAll", "Sites.ReadAll" and BrowserSiteLists.Read.All.
@@ -22758,7 +22758,7 @@ pub const FindNeighborsRequest = struct {
     /// A query to find a number of the nearest neighbors (most similar vectors)
     /// of a vector.
     pub const Query = struct {
-        ranking: ?RankingOneof = null,
+        ranking: ?_root.FindNeighborsRequest.Query.RankingOneof = null,
         /// Required. The datapoint/vector whose nearest neighbors should be searched
         /// for.
         datapoint: ?_root.IndexDatapoint = null,
@@ -23708,7 +23708,7 @@ pub const MetadataStore = struct {
 /// Represents one resource that exists in automl.googleapis.com,
 /// datalabeling.googleapis.com or ml.googleapis.com.
 pub const MigratableResource = struct {
-    resource: ?ResourceOneof = null,
+    resource: ?_root.MigratableResource.ResourceOneof = null,
     /// Output only. Timestamp when the last migration attempt on this
     /// MigratableResource started. Will not be set if there's no migration attempt
     /// on this MigratableResource.
@@ -23840,7 +23840,7 @@ pub const BatchMigrateResourcesRequest = struct {
 /// Config of migrating one resource from automl.googleapis.com,
 /// datalabeling.googleapis.com and ml.googleapis.com to Vertex AI.
 pub const MigrateResourceRequest = struct {
-    request: ?RequestOneof = null,
+    request: ?_root.MigrateResourceRequest.RequestOneof = null,
 
     pub const RequestOneof = union(enum) {
         /// Config for migrating Version in ml.googleapis.com to Vertex AI's Model.
@@ -23934,7 +23934,7 @@ pub const BatchMigrateResourcesResponse = struct {
 /// Describes a successfully migrated resource.
 pub const MigrateResourceResponse = struct {
     /// After migration, the resource name in Vertex AI.
-    migrated_resource: ?MigratedResourceOneof = null,
+    migrated_resource: ?_root.MigrateResourceResponse.MigratedResourceOneof = null,
     /// Before migration, the identifier in ml.googleapis.com,
     /// automl.googleapis.com or datalabeling.googleapis.com.
     migratable_resource: ?_root.MigratableResource = null,
@@ -23960,7 +23960,7 @@ pub const BatchMigrateResourcesOperationMetadata = struct {
         /// If the resource's migration is ongoing, none of the result will be set.
         /// If the resource's migration is finished, either error or one of the
         /// migrated resource name will be filled.
-        result: ?ResultOneof = null,
+        result: ?_root.BatchMigrateResourcesOperationMetadata.PartialResult.ResultOneof = null,
         /// It's the same as the value in
         /// [BatchMigrateResourcesRequest.migrate_resource_requests][google.cloud.aiplatform.v1.BatchMigrateResourcesRequest.migrate_resource_requests].
         request: ?_root.MigrateResourceRequest = null,
@@ -24313,7 +24313,7 @@ pub const Model = struct {
     /// User input field to specify the base model source. Currently it only
     /// supports specifing the Model Garden models and Genie models.
     pub const BaseModelSource = struct {
-        source: ?SourceOneof = null,
+        source: ?_root.Model.BaseModelSource.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// Source information of Model Garden models.
@@ -24703,7 +24703,7 @@ pub const ModelSourceInfo = struct {
 /// Probe describes a health check to be performed against a container to
 /// determine whether it is alive or ready to receive traffic.
 pub const Probe = struct {
-    probe_type: ?ProbeTypeOneof = null,
+    probe_type: ?_root.Probe.ProbeTypeOneof = null,
     /// How often (in seconds) to perform the probe. Default to 10 seconds.
     /// Minimum value is 1. Must be less than timeout_seconds.
     ///
@@ -25218,7 +25218,7 @@ pub const ModelEvaluationSlice = struct {
             /// "Canada" in another slice, and zip_code 12345 and country "Mexico" in
             /// another slice, totaling 3 slices.
             pub const SliceConfig = struct {
-                kind: ?KindOneof = null,
+                kind: ?_root.ModelEvaluationSlice.Slice.SliceSpec.SliceConfig.KindOneof = null,
 
                 pub const KindOneof = union(enum) {
                     /// A unique specific value for a given feature.
@@ -25246,7 +25246,7 @@ pub const ModelEvaluationSlice = struct {
 
             /// Single value that supports strings and floats.
             pub const Value = struct {
-                kind: ?KindOneof = null,
+                kind: ?_root.ModelEvaluationSlice.Slice.SliceSpec.Value.KindOneof = null,
 
                 pub const KindOneof = union(enum) {
                     /// String type.
@@ -25282,7 +25282,7 @@ pub const GetPublisherModelRequest = struct {
 /// [ModelGardenService.Deploy][google.cloud.aiplatform.v1.ModelGardenService.Deploy].
 pub const DeployRequest = struct {
     /// The artifacts to deploy.
-    artifacts: ?ArtifactsOneof = null,
+    artifacts: ?_root.DeployRequest.ArtifactsOneof = null,
     /// Required. The resource name of the Location to deploy the model in.
     /// Format: `projects/{project}/locations/{location}`
     destination: []const u8 = "",
@@ -25451,7 +25451,7 @@ pub const ModelMonitoringObjectiveConfig = struct {
     explanation_config: ?_root.ModelMonitoringObjectiveConfig.ExplanationConfig = null,
     /// Training Dataset information.
     pub const TrainingDataset = struct {
-        data_source: ?DataSourceOneof = null,
+        data_source: ?_root.ModelMonitoringObjectiveConfig.TrainingDataset.DataSourceOneof = null,
         /// Data format of the dataset, only applicable if the input is from
         /// Google Cloud Storage.
         /// The possible formats are:
@@ -25534,7 +25534,7 @@ pub const ModelMonitoringObjectiveConfig = struct {
         pub const ExplanationBaseline = struct {
             /// The configuration specifying of BatchExplain job output. This can be
             /// used to generate the baseline of feature attribution scores.
-            destination: ?DestinationOneof = null,
+            destination: ?_root.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline.DestinationOneof = null,
             /// The storage format of the predictions generated BatchPrediction job.
             prediction_format: _root.ModelMonitoringObjectiveConfig.ExplanationConfig.ExplanationBaseline.PredictionFormat = .prediction_format_unspecified,
 
@@ -25560,7 +25560,7 @@ pub const ModelMonitoringObjectiveConfig = struct {
 
 /// The alert config for model monitoring.
 pub const ModelMonitoringAlertConfig = struct {
-    alert: ?AlertOneof = null,
+    alert: ?_root.ModelMonitoringAlertConfig.AlertOneof = null,
     /// Dump the anomalies to Cloud Logging. The anomalies will be put to json
     /// payload encoded from proto
     /// [ModelMonitoringStatsAnomalies][google.cloud.aiplatform.v1.ModelMonitoringStatsAnomalies].
@@ -25585,7 +25585,7 @@ pub const ModelMonitoringAlertConfig = struct {
 
 /// The config for feature monitoring threshold.
 pub const ThresholdConfig = struct {
-    threshold: ?ThresholdOneof = null,
+    threshold: ?_root.ThresholdConfig.ThresholdOneof = null,
 
     pub const ThresholdOneof = union(enum) {
         /// Specify a threshold value that can trigger the alert.
@@ -25991,7 +25991,7 @@ pub const ExportModelResponse = struct {};
 /// [ModelService.CopyModel][google.cloud.aiplatform.v1.ModelService.CopyModel].
 pub const CopyModelRequest = struct {
     /// If both fields are unset, a new Model will be created with a generated ID.
-    destination_model: ?DestinationModelOneof = null,
+    destination_model: ?_root.CopyModelRequest.DestinationModelOneof = null,
     /// Required. The resource name of the Location into which to copy the Model.
     /// Format: `projects/{project}/locations/{location}`
     parent: []const u8 = "",
@@ -26249,7 +26249,7 @@ pub const NasTrialDetail = struct {
 /// Represents the spec of a NasJob.
 pub const NasJobSpec = struct {
     /// The Neural Architecture Search (NAS) algorithm specification.
-    nas_algorithm_spec: ?NasAlgorithmSpecOneof = null,
+    nas_algorithm_spec: ?_root.NasJobSpec.NasAlgorithmSpecOneof = null,
     /// The ID of the existing NasJob in the same Project and Location
     /// which will be used to resume search. search_space_spec and
     /// nas_algorithm_spec are obtained from previous NasJob hence should not
@@ -26344,7 +26344,7 @@ pub const NasJobSpec = struct {
 /// Represents a uCAIP NasJob output.
 pub const NasJobOutput = struct {
     /// The output of this Neural Architecture Search (NAS) job.
-    output: ?OutputOneof = null,
+    output: ?_root.NasJobOutput.OutputOneof = null,
 
     pub const OutputOneof = union(enum) {
         /// Output only. The output of this multi-trial Neural Architecture Search
@@ -26426,16 +26426,16 @@ pub const NotebookEucConfig = struct {
 /// NotebookExecutionJob represents an instance of a notebook execution.
 pub const NotebookExecutionJob = struct {
     /// The input notebook.
-    notebook_source: ?NotebookSourceOneof = null,
+    notebook_source: ?_root.NotebookExecutionJob.NotebookSourceOneof = null,
     /// The compute config to use for an execution job.
-    environment_spec: ?EnvironmentSpecOneof = null,
+    environment_spec: ?_root.NotebookExecutionJob.EnvironmentSpecOneof = null,
     /// The location to store the notebook execution result.
-    execution_sink: ?ExecutionSinkOneof = null,
+    execution_sink: ?_root.NotebookExecutionJob.ExecutionSinkOneof = null,
     /// The identity to run the execution as.
-    execution_identity: ?ExecutionIdentityOneof = null,
+    execution_identity: ?_root.NotebookExecutionJob.ExecutionIdentityOneof = null,
     /// Runtime environment for the notebook execution job. If unspecified, the
     /// default runtime of Colab is used.
-    runtime_environment: ?RuntimeEnvironmentOneof = null,
+    runtime_environment: ?_root.NotebookExecutionJob.RuntimeEnvironmentOneof = null,
     /// Output only. The resource name of this NotebookExecutionJob. Format:
     /// `projects/{project_id}/locations/{location}/notebookExecutionJobs/{job_id}`
     name: []const u8 = "",
@@ -27247,7 +27247,7 @@ pub const ColabImage = struct {
 /// makes software configurations in UI.
 pub const NotebookSoftwareConfig = struct {
     /// The image to be used by the notebook runtime.
-    runtime_image: ?RuntimeImageOneof = null,
+    runtime_image: ?_root.NotebookSoftwareConfig.RuntimeImageOneof = null,
     /// Optional. Environment variables to be passed to the container.
     /// Maximum limit is 100.
     env: []const _root.EnvVar = &.{},
@@ -27871,7 +27871,7 @@ pub const PipelineJob = struct {
         input_artifacts: wkt.Map(_root.PipelineJob.RuntimeConfig.InputArtifact) = .{},
         /// The type of an input artifact.
         pub const InputArtifact = struct {
-            kind: ?KindOneof = null,
+            kind: ?_root.PipelineJob.RuntimeConfig.InputArtifact.KindOneof = null,
 
             pub const KindOneof = union(enum) {
                 /// Artifact resource id from MLMD. Which is the last portion of an
@@ -28002,7 +28002,7 @@ pub const PipelineTaskDetail = struct {
 
 /// The runtime detail of a pipeline executor.
 pub const PipelineTaskExecutorDetail = struct {
-    details: ?DetailsOneof = null,
+    details: ?_root.PipelineTaskExecutorDetail.DetailsOneof = null,
 
     pub const DetailsOneof = union(enum) {
         /// Output only. The detailed info for a container executor.
@@ -28837,7 +28837,7 @@ pub const PublisherModel = struct {
     predict_schemata: ?_root.PredictSchemata = null,
     /// Reference to a resource.
     pub const ResourceReference = struct {
-        reference: ?ReferenceOneof = null,
+        reference: ?_root.PublisherModel.ResourceReference.ReferenceOneof = null,
 
         pub const ReferenceOneof = union(enum) {
             /// The URI of the resource.
@@ -28928,7 +28928,7 @@ pub const PublisherModel = struct {
         pub const Deploy = struct {
             /// The prediction (for example, the machine) resources that the
             /// DeployedModel uses.
-            prediction_resources: ?PredictionResourcesOneof = null,
+            prediction_resources: ?_root.PublisherModel.CallToAction.Deploy.PredictionResourcesOneof = null,
             /// Optional. Default model display name.
             model_display_name: []const u8 = "",
             /// Optional. Large model reference. When this is set, model_artifact_spec
@@ -29040,7 +29040,7 @@ pub const ReasoningEngineSpec = struct {
     /// Defines the source for the deployment.
     /// The `package_spec` field should not be set if `deployment_source` is
     /// specified.
-    deployment_source: ?DeploymentSourceOneof = null,
+    deployment_source: ?_root.ReasoningEngineSpec.DeploymentSourceOneof = null,
     /// Optional. The service account that the Reasoning Engine artifact runs as.
     /// It should have "roles/storage.objectViewer" for reading the user project's
     /// Cloud Storage and "roles/aiplatform.user" for using Vertex extensions. If
@@ -29176,10 +29176,10 @@ pub const ReasoningEngineSpec = struct {
     /// Specification for deploying from source code.
     pub const SourceCodeSpec = struct {
         /// Specifies where the source code is located.
-        source: ?SourceOneof = null,
+        source: ?_root.ReasoningEngineSpec.SourceCodeSpec.SourceOneof = null,
         /// Specifies the language-specific configuration for building and running
         /// the code.
-        language_spec: ?LanguageSpecOneof = null,
+        language_spec: ?_root.ReasoningEngineSpec.SourceCodeSpec.LanguageSpecOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// Source code is provided directly in the request.
@@ -29581,11 +29581,11 @@ pub const SavedQuery = struct {
 pub const Schedule = struct {
     /// Required.
     /// The time specification to launch scheduled runs.
-    time_specification: ?TimeSpecificationOneof = null,
+    time_specification: ?_root.Schedule.TimeSpecificationOneof = null,
     /// Required.
     /// The API request template to launch the scheduled runs.
     /// User-specified ID is not supported in the request template.
-    request: ?RequestOneof = null,
+    request: ?_root.Schedule.RequestOneof = null,
     /// Immutable. The resource name of the Schedule.
     name: []const u8 = "",
     /// Required. User provided name of the Schedule.
@@ -30104,7 +30104,7 @@ pub const PSCAutomationState = enum(i32) {
 /// A session contains a set of actions between users and Vertex agents.
 pub const Session = struct {
     /// The expiration of the session.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.Session.ExpirationOneof = null,
     /// Identifier. The resource name of the session.
     /// Format:
     /// 'projects/{project}/locations/{location}/reasoningEngines/{reasoning_engine}/sessions/{session}'.
@@ -30638,7 +30638,7 @@ pub const TrialContext = struct {
 
 /// Time-based Constraint for Study
 pub const StudyTimeConstraint = struct {
-    constraint: ?ConstraintOneof = null,
+    constraint: ?_root.StudyTimeConstraint.ConstraintOneof = null,
 
     pub const ConstraintOneof = union(enum) {
         /// Counts the wallclock time passed since the creation of this Study.
@@ -30650,7 +30650,7 @@ pub const StudyTimeConstraint = struct {
 
 /// Represents specification of a Study.
 pub const StudySpec = struct {
-    automated_stopping_spec: ?AutomatedStoppingSpecOneof = null,
+    automated_stopping_spec: ?_root.StudySpec.AutomatedStoppingSpecOneof = null,
     /// Required. Metric specs for the Study.
     metrics: []const _root.StudySpec.MetricSpec = &.{},
     /// Required. The set of parameters to tune.
@@ -30713,7 +30713,7 @@ pub const StudySpec = struct {
 
     /// Represents a single parameter to optimize.
     pub const ParameterSpec = struct {
-        parameter_value_spec: ?ParameterValueSpecOneof = null,
+        parameter_value_spec: ?_root.StudySpec.ParameterSpec.ParameterValueSpecOneof = null,
         /// Required. The ID of the parameter. Must not contain whitespaces and must
         /// be unique amongst all ParameterSpecs.
         parameter_id: []const u8 = "",
@@ -30801,7 +30801,7 @@ pub const StudySpec = struct {
         pub const ConditionalParameterSpec = struct {
             /// A set of parameter values from the parent ParameterSpec's feasible
             /// space.
-            parent_value_condition: ?ParentValueConditionOneof = null,
+            parent_value_condition: ?_root.StudySpec.ParameterSpec.ConditionalParameterSpec.ParentValueConditionOneof = null,
             /// Required. The spec for a conditional parameter.
             parameter_spec: ?_root.StudySpec.ParameterSpec = null,
 
@@ -31134,7 +31134,7 @@ pub const TimeSeriesData = struct {
 /// A TensorboardTimeSeries data point.
 pub const TimeSeriesDataPoint = struct {
     /// Value of this time series data point.
-    value: ?ValueOneof = null,
+    value: ?_root.TimeSeriesDataPoint.ValueOneof = null,
     /// Wall clock timestamp when this data point is generated by the end user.
     wall_time: ?wkt.Timestamp = null,
     /// Step index of this data point within the run.
@@ -32181,7 +32181,7 @@ pub const FunctionCall = struct {
 /// Partial argument value of the function call.
 pub const PartialArg = struct {
     /// The delta of field value being streamed.
-    delta: ?DeltaOneof = null,
+    delta: ?_root.PartialArg.DeltaOneof = null,
     /// Required. A JSON Path (RFC 9535) to the argument being streamed.
     /// https://datatracker.ietf.org/doc/html/rfc9535. e.g. "$.foo.bar[0].data".
     json_path: []const u8 = "",
@@ -32213,7 +32213,7 @@ pub const PartialArg = struct {
 /// bytes.
 pub const FunctionResponsePart = struct {
     /// The data of the function response part.
-    data: ?DataOneof = null,
+    data: ?_root.FunctionResponsePart.DataOneof = null,
 
     pub const DataOneof = union(enum) {
         /// Inline media bytes.
@@ -32329,7 +32329,7 @@ pub const CodeExecutionResult = struct {
 /// Defines a retrieval tool that model can call to access external knowledge.
 pub const Retrieval = struct {
     /// The source of the retrieval.
-    source: ?SourceOneof = null,
+    source: ?_root.Retrieval.SourceOneof = null,
     /// Optional. Deprecated. This option is no longer supported.
     disable_attribution: bool = false,
 
@@ -32512,7 +32512,7 @@ pub const RagRetrievalConfig = struct {
     pub const Filter = struct {
         /// Filter contexts retrieved from the vector DB based on either vector
         /// distance or vector similarity.
-        vector_db_threshold: ?VectorDbThresholdOneof = null,
+        vector_db_threshold: ?_root.RagRetrievalConfig.Filter.VectorDbThresholdOneof = null,
         /// Optional. String for metadata filtering.
         metadata_filter: []const u8 = "",
 
@@ -32529,7 +32529,7 @@ pub const RagRetrievalConfig = struct {
     /// Config for ranking and reranking.
     pub const Ranking = struct {
         /// Config options for ranking. Currently only Rank Service is supported.
-        ranking_config: ?RankingConfigOneof = null,
+        ranking_config: ?_root.RagRetrievalConfig.Ranking.RankingConfigOneof = null,
 
         pub const RankingConfigOneof = union(enum) {
             /// Optional. Config for Rank Service.
@@ -32663,7 +32663,7 @@ pub const InputDataConfig = struct {
     /// If no split type is provided, the
     /// [fraction_split][google.cloud.aiplatform.v1.InputDataConfig.fraction_split]
     /// is used by default.
-    split: ?SplitOneof = null,
+    split: ?_root.InputDataConfig.SplitOneof = null,
     /// Only applicable to Custom and Hyperparameter Tuning TrainingPipelines.
     ///
     /// The destination of the training data to be written to.
@@ -32679,7 +32679,7 @@ pub const InputDataConfig = struct {
     /// * AIP_TRAINING_DATA_URI : Sharded exported training data uris.
     /// * AIP_VALIDATION_DATA_URI : Sharded exported validation data uris.
     /// * AIP_TEST_DATA_URI : Sharded exported test data uris.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.InputDataConfig.DestinationOneof = null,
     /// Required. The ID of the Dataset in the same Project and Location which data
     /// will be used to train the Model. The Dataset must use schema compatible
     /// with Model being trained, and what is compatible should be described in the
@@ -32924,8 +32924,8 @@ pub const StratifiedSplit = struct {
 
 /// Represents a TuningJob that runs with Google owned models.
 pub const TuningJob = struct {
-    source_model: ?SourceModelOneof = null,
-    tuning_spec: ?TuningSpecOneof = null,
+    source_model: ?_root.TuningJob.SourceModelOneof = null,
+    tuning_spec: ?_root.TuningJob.TuningSpecOneof = null,
     /// Output only. Identifier. Resource name of a TuningJob. Format:
     /// `projects/{project}/locations/{location}/tuningJobs/{tuning_job}`
     name: []const u8 = "",
@@ -33101,7 +33101,7 @@ pub const SupervisedTuningDataStats = struct {
 /// The tuning data statistic values for
 /// [TuningJob][google.cloud.aiplatform.v1.TuningJob].
 pub const TuningDataStats = struct {
-    tuning_data_stats: ?TuningDataStatsOneof = null,
+    tuning_data_stats: ?_root.TuningDataStats.TuningDataStatsOneof = null,
 
     pub const TuningDataStatsOneof = union(enum) {
         /// The SFT Tuning data stats.
@@ -33159,7 +33159,7 @@ pub const SupervisedTuningSpec = struct {
 /// TunedModel Reference for legacy model migration.
 pub const TunedModelRef = struct {
     /// The Tuned Model Reference for the model.
-    tuned_model_ref: ?TunedModelRefOneof = null,
+    tuned_model_ref: ?_root.TunedModelRef.TunedModelRefOneof = null,
 
     pub const TunedModelRefOneof = union(enum) {
         /// Support migration from model registry.
@@ -33396,7 +33396,7 @@ pub const UsageMetadata = struct {
 /// References an API call. It contains more information about long running
 /// operation and Jobs that are triggered by the API call.
 pub const UserActionReference = struct {
-    reference: ?ReferenceOneof = null,
+    reference: ?_root.UserActionReference.ReferenceOneof = null,
     /// The method name of the API RPC call. For example,
     /// "/google.cloud.aiplatform.{apiVersion}.DatasetService.CreateDataset"
     method: []const u8 = "",
@@ -33417,7 +33417,7 @@ pub const UserActionReference = struct {
 
 /// Value is the value of the field.
 pub const Value = struct {
-    value: ?ValueOneof = null,
+    value: ?_root.Value.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// An integer value.
@@ -33432,7 +33432,7 @@ pub const Value = struct {
 /// Config for the embedding model to use for RAG.
 pub const RagEmbeddingModelConfig = struct {
     /// The model config to use.
-    model_config: ?ModelConfigOneof = null,
+    model_config: ?_root.RagEmbeddingModelConfig.ModelConfigOneof = null,
 
     pub const ModelConfigOneof = union(enum) {
         /// The Vertex AI Prediction Endpoint that either refers to a publisher model
@@ -33464,7 +33464,7 @@ pub const RagEmbeddingModelConfig = struct {
 /// Config for the Vector DB to use for RAG.
 pub const RagVectorDbConfig = struct {
     /// The config for the Vector DB.
-    vector_db: ?VectorDbOneof = null,
+    vector_db: ?_root.RagVectorDbConfig.VectorDbOneof = null,
     /// Authentication config for the chosen Vector DB.
     api_auth: ?_root.ApiAuth = null,
     /// Optional. Immutable. The embedding model config of the Vector DB.
@@ -33481,7 +33481,7 @@ pub const RagVectorDbConfig = struct {
     /// The config for the default RAG-managed Vector DB.
     pub const RagManagedDb = struct {
         /// Choice of retrieval strategy.
-        retrieval_strategy: ?RetrievalStrategyOneof = null,
+        retrieval_strategy: ?_root.RagVectorDbConfig.RagManagedDb.RetrievalStrategyOneof = null,
 
         pub const RetrievalStrategyOneof = union(enum) {
             /// Performs a KNN search on RagCorpus.
@@ -33594,7 +33594,7 @@ pub const CorpusStatus = struct {
 pub const RagCorpus = struct {
     /// The backend config of the RagCorpus.
     /// It can be data store and/or retrieval engine.
-    backend_config: ?BackendConfigOneof = null,
+    backend_config: ?_root.RagCorpus.BackendConfigOneof = null,
     /// Output only. The resource name of the RagCorpus.
     name: []const u8 = "",
     /// Required. The display name of the RagCorpus.
@@ -33627,7 +33627,7 @@ pub const RagCorpus = struct {
 pub const RagFile = struct {
     /// The origin location of the RagFile if it is imported from Google Cloud
     /// Storage or Google Drive.
-    rag_file_source: ?RagFileSourceOneof = null,
+    rag_file_source: ?_root.RagFile.RagFileSourceOneof = null,
     /// Output only. The resource name of the RagFile.
     name: []const u8 = "",
     /// Required. The display name of the RagFile.
@@ -33681,7 +33681,7 @@ pub const RagChunk = struct {
 /// Specifies the size and overlap of chunks for RagFiles.
 pub const RagFileChunkingConfig = struct {
     /// Specifies the chunking config for RagFiles.
-    chunking_config: ?ChunkingConfigOneof = null,
+    chunking_config: ?_root.RagFileChunkingConfig.ChunkingConfigOneof = null,
 
     pub const ChunkingConfigOneof = union(enum) {
         /// Specifies the fixed length chunking config.
@@ -33705,7 +33705,7 @@ pub const RagFileTransformationConfig = struct {
 /// Specifies the parsing config for RagFiles.
 pub const RagFileParsingConfig = struct {
     /// The parser to use for RagFiles.
-    parser: ?ParserOneof = null,
+    parser: ?_root.RagFileParsingConfig.ParserOneof = null,
 
     pub const ParserOneof = union(enum) {
         /// The Layout Parser to use for RagFiles.
@@ -33757,13 +33757,13 @@ pub const UploadRagFileConfig = struct {
 /// Config for importing RagFiles.
 pub const ImportRagFilesConfig = struct {
     /// The source of the import.
-    import_source: ?ImportSourceOneof = null,
+    import_source: ?_root.ImportRagFilesConfig.ImportSourceOneof = null,
     /// Optional. If provided, all partial failures are written to the sink.
     /// Deprecated. Prefer to use the `import_result_sink`.
-    partial_failure_sink: ?PartialFailureSinkOneof = null,
+    partial_failure_sink: ?_root.ImportRagFilesConfig.PartialFailureSinkOneof = null,
     /// Optional. If provided, all successfully imported files and all partial
     /// failures are written to the sink.
-    import_result_sink: ?ImportResultSinkOneof = null,
+    import_result_sink: ?_root.ImportRagFilesConfig.ImportResultSinkOneof = null,
     /// Specifies the transformation config for RagFiles.
     rag_file_transformation_config: ?_root.RagFileTransformationConfig = null,
     /// Optional. Specifies the parsing config for RagFiles.
@@ -33831,7 +33831,7 @@ pub const ImportRagFilesConfig = struct {
 /// Configuration message for RagManagedDb used by RagEngine.
 pub const RagManagedDbConfig = struct {
     /// The tier of the RagManagedDb.
-    tier: ?TierOneof = null,
+    tier: ?_root.RagManagedDbConfig.TierOneof = null,
 
     pub const TierOneof = union(enum) {
         /// Sets the RagManagedDb to the Scaled tier.
@@ -33954,7 +33954,7 @@ pub const UploadRagFileRequest = struct {
 /// [VertexRagDataService.UploadRagFile][google.cloud.aiplatform.v1.VertexRagDataService.UploadRagFile].
 pub const UploadRagFileResponse = struct {
     /// The result of the upload.
-    result: ?ResultOneof = null,
+    result: ?_root.UploadRagFileResponse.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// The RagFile that had been uploaded into the RagCorpus.
@@ -33981,7 +33981,7 @@ pub const ImportRagFilesRequest = struct {
 /// [VertexRagDataService.ImportRagFiles][google.cloud.aiplatform.v1.VertexRagDataService.ImportRagFiles].
 pub const ImportRagFilesResponse = struct {
     /// The location into which the partial failures were written.
-    partial_failure_sink: ?PartialFailureSinkOneof = null,
+    partial_failure_sink: ?_root.ImportRagFilesResponse.PartialFailureSinkOneof = null,
     /// The number of RagFiles that had been imported into the RagCorpus.
     imported_rag_files_count: i64 = 0,
     /// The number of RagFiles that had failed while importing into the RagCorpus.
@@ -34112,7 +34112,7 @@ pub const UpdateRagEngineConfigOperationMetadata = struct {
 pub const RagQuery = struct {
     /// The query to retrieve contexts.
     /// Currently only text query is supported.
-    query: ?QueryOneof = null,
+    query: ?_root.RagQuery.QueryOneof = null,
     /// Optional. The retrieval config for the query.
     rag_retrieval_config: ?_root.RagRetrievalConfig = null,
 
@@ -34126,7 +34126,7 @@ pub const RagQuery = struct {
 /// [VertexRagService.RetrieveContexts][google.cloud.aiplatform.v1.VertexRagService.RetrieveContexts].
 pub const RetrieveContextsRequest = struct {
     /// Data Source to retrieve contexts.
-    data_source: ?DataSourceOneof = null,
+    data_source: ?_root.RetrieveContextsRequest.DataSourceOneof = null,
     /// Required. The resource name of the Location from which to retrieve
     /// RagContexts. The users must have permission to make a call in the project.
     /// Format:
@@ -34200,7 +34200,7 @@ pub const RetrieveContextsResponse = struct {
 /// Request message for AugmentPrompt.
 pub const AugmentPromptRequest = struct {
     /// The data source for retrieving contexts.
-    data_source: ?DataSourceOneof = null,
+    data_source: ?_root.AugmentPromptRequest.DataSourceOneof = null,
     /// Required. The resource name of the Location from which to augment prompt.
     /// The users must have permission to make a call in the project.
     /// Format:

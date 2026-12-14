@@ -27,7 +27,7 @@ const google_type = @import("google_type");
 /// integrations with Firebase and Google Cloud Platform accelerate building
 /// truly serverless apps.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - Write
 /// - Listen
 pub const Firestore = struct {
@@ -437,7 +437,7 @@ pub const DocumentMask = struct {
 /// A precondition on a document, used for conditional operations.
 pub const Precondition = struct {
     /// The type of precondition.
-    condition_type: ?ConditionTypeOneof = null,
+    condition_type: ?_root.Precondition.ConditionTypeOneof = null,
 
     pub const ConditionTypeOneof = union(enum) {
         /// When set to `true`, the target document must exist.
@@ -452,7 +452,7 @@ pub const Precondition = struct {
 /// Options for creating a new transaction.
 pub const TransactionOptions = struct {
     /// The mode of the transaction.
-    mode: ?ModeOneof = null,
+    mode: ?_root.TransactionOptions.ModeOneof = null,
 
     pub const ModeOneof = union(enum) {
         /// The transaction can only be used for read operations.
@@ -485,7 +485,7 @@ pub const TransactionOptions = struct {
     pub const ReadOnly = struct {
         /// The consistency mode for this transaction. If not set, defaults to strong
         /// consistency.
-        consistency_selector: ?ConsistencySelectorOneof = null,
+        consistency_selector: ?_root.TransactionOptions.ReadOnly.ConsistencySelectorOneof = null,
 
         pub const ConsistencySelectorOneof = union(enum) {
             /// Reads documents at the given time.
@@ -564,7 +564,7 @@ pub const Document = struct {
 /// A message that can hold any of the supported value types.
 pub const Value = struct {
     /// Must have a value set.
-    value_type: ?ValueTypeOneof = null,
+    value_type: ?_root.Value.ValueTypeOneof = null,
 
     pub const ValueTypeOneof = union(enum) {
         /// A null value.
@@ -742,7 +742,7 @@ pub const GetDocumentRequest = struct {
     mask: ?_root.DocumentMask = null,
     /// The consistency mode for this transaction.
     /// If not set, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.GetDocumentRequest.ConsistencySelectorOneof = null,
     /// Optional. Any additional options for the request.
     request_options: ?_root.RequestOptions = null,
 
@@ -807,7 +807,7 @@ pub const ListDocumentsRequest = struct {
     mask: ?_root.DocumentMask = null,
     /// The consistency mode for this transaction.
     /// If not set, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.ListDocumentsRequest.ConsistencySelectorOneof = null,
     /// If the list should show missing documents.
     ///
     /// A document is missing if it does not exist, but there are sub-documents
@@ -932,7 +932,7 @@ pub const BatchGetDocumentsRequest = struct {
     mask: ?_root.DocumentMask = null,
     /// The consistency mode for this transaction.
     /// If not set, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.BatchGetDocumentsRequest.ConsistencySelectorOneof = null,
     /// Optional. Any additional options for the request.
     request_options: ?_root.RequestOptions = null,
 
@@ -964,7 +964,7 @@ pub const BatchGetDocumentsRequest = struct {
 pub const BatchGetDocumentsResponse = struct {
     /// A single result.
     /// This can be empty if the server is just returning a transaction.
-    result: ?ResultOneof = null,
+    result: ?_root.BatchGetDocumentsResponse.ResultOneof = null,
     /// The transaction that was started as part of this request.
     /// Will only be set in the first response, and only if
     /// [BatchGetDocumentsRequest.new_transaction][google.firestore.v1.BatchGetDocumentsRequest.new_transaction]
@@ -1077,10 +1077,10 @@ pub const RunQueryRequest = struct {
     /// `projects/my-project/databases/my-database/documents/chatrooms/my-chatroom`
     parent: []const u8 = "",
     /// The query to run.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.RunQueryRequest.QueryTypeOneof = null,
     /// The consistency mode for this transaction.
     /// If not set, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.RunQueryRequest.ConsistencySelectorOneof = null,
     /// Optional. Explain options for the query. If set, additional query
     /// statistics will be returned. If not, only query results will be returned.
     explain_options: ?_root.ExplainOptions = null,
@@ -1142,7 +1142,7 @@ pub const RunQueryResponse = struct {
     /// The continuation mode for the query. If present, it indicates the current
     /// query response stream has finished. This can be set with or without a
     /// `document` present, but when set, no more results are returned.
-    continuation_selector: ?ContinuationSelectorOneof = null,
+    continuation_selector: ?_root.RunQueryResponse.ContinuationSelectorOneof = null,
     /// Query explain metrics. This is only present when the
     /// [RunQueryRequest.explain_options][google.firestore.v1.RunQueryRequest.explain_options]
     /// is provided, and it is sent only once with the last response in the stream.
@@ -1167,9 +1167,9 @@ pub const ExecutePipelineRequest = struct {
     /// Required. Database identifier, in the form
     /// `projects/{project}/databases/{database}`.
     database: []const u8 = "",
-    pipeline_type: ?PipelineTypeOneof = null,
+    pipeline_type: ?_root.ExecutePipelineRequest.PipelineTypeOneof = null,
     /// Optional consistency arguments, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.ExecutePipelineRequest.ConsistencySelectorOneof = null,
     /// Optional. Automatically commits the transaction after the pipeline has been
     /// executed. Only permitted in combination with `transaction` or
     /// `new_transaction`.
@@ -1266,9 +1266,9 @@ pub const RunAggregationQueryRequest = struct {
     /// `projects/my-project/databases/my-database/documents/chatrooms/my-chatroom`
     parent: []const u8 = "",
     /// The query to run.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.RunAggregationQueryRequest.QueryTypeOneof = null,
     /// The consistency mode for the query, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.RunAggregationQueryRequest.ConsistencySelectorOneof = null,
     /// Optional. Explain options for the query. If set, additional query
     /// statistics will be returned. If not, only query results will be returned.
     explain_options: ?_root.ExplainOptions = null,
@@ -1347,7 +1347,7 @@ pub const PartitionQueryRequest = struct {
     /// can be specified.
     parent: []const u8 = "",
     /// The query to partition.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.PartitionQueryRequest.QueryTypeOneof = null,
     /// The desired maximum number of partition points.
     /// The partitions may be returned across multiple pages of results.
     /// The number must be positive. The actual number of partitions
@@ -1381,7 +1381,7 @@ pub const PartitionQueryRequest = struct {
     page_size: i32 = 0,
     /// The consistency mode for this request.
     /// If not set, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.PartitionQueryRequest.ConsistencySelectorOneof = null,
     /// Optional. Any additional options for the request.
     request_options: ?_root.RequestOptions = null,
 
@@ -1448,7 +1448,7 @@ pub const ListCollectionIdsRequest = struct {
     page_token: []const u8 = "",
     /// The consistency mode for this request.
     /// If not set, defaults to strong consistency.
-    consistency_selector: ?ConsistencySelectorOneof = null,
+    consistency_selector: ?_root.ListCollectionIdsRequest.ConsistencySelectorOneof = null,
     /// Optional. Any additional options for the request.
     request_options: ?_root.RequestOptions = null,
 
@@ -1647,7 +1647,7 @@ pub const StructuredQuery = struct {
     /// A filter.
     pub const Filter = struct {
         /// The type of filter.
-        filter_type: ?FilterTypeOneof = null,
+        filter_type: ?_root.StructuredQuery.Filter.FilterTypeOneof = null,
 
         pub const FilterTypeOneof = union(enum) {
             /// A composite filter.
@@ -1764,7 +1764,7 @@ pub const StructuredQuery = struct {
         /// The unary operator to apply.
         op: _root.StructuredQuery.UnaryFilter.Operator = .operator_unspecified,
         /// The argument to the filter.
-        operand_type: ?OperandTypeOneof = null,
+        operand_type: ?_root.StructuredQuery.UnaryFilter.OperandTypeOneof = null,
 
         pub const OperandTypeOneof = union(enum) {
             /// The field to which to apply the operator.
@@ -1897,7 +1897,7 @@ pub const StructuredQuery = struct {
 /// [StructuredQuery][google.firestore.v1.StructuredQuery].
 pub const StructuredAggregationQuery = struct {
     /// The base query to aggregate over.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.StructuredAggregationQuery.QueryTypeOneof = null,
     /// Optional. Series of aggregations to apply over the results of the
     /// `structured_query`.
     ///
@@ -1913,7 +1913,7 @@ pub const StructuredAggregationQuery = struct {
     /// Defines an aggregation that produces a single result.
     pub const Aggregation = struct {
         /// The type of aggregation to perform, required.
-        operator: ?OperatorOneof = null,
+        operator: ?_root.StructuredAggregationQuery.Aggregation.OperatorOneof = null,
         /// Optional. Optional name of the field to store the result of the
         /// aggregation into.
         ///
@@ -2099,7 +2099,7 @@ pub const ExecutionStats = struct {
 /// A write on a document.
 pub const Write = struct {
     /// The operation to execute.
-    operation: ?OperationOneof = null,
+    operation: ?_root.Write.OperationOneof = null,
     /// The fields to update in this write.
     ///
     /// This field can be set only when the operation is `update`.
@@ -2148,7 +2148,7 @@ pub const DocumentTransform = struct {
         /// syntax reference.
         field_path: []const u8 = "",
         /// The transformation to apply on the field.
-        transform_type: ?TransformTypeOneof = null,
+        transform_type: ?_root.DocumentTransform.FieldTransform.TransformTypeOneof = null,
 
         pub const TransformTypeOneof = union(enum) {
             /// Sets the field to the given server value.

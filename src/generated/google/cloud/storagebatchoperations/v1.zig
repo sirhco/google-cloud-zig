@@ -349,9 +349,9 @@ pub const Job = struct {
     /// 1024 bytes when Unicode-encoded.
     description: []const u8 = "",
     /// Specifies objects to be transformed.
-    source: ?SourceOneof = null,
+    source: ?_root.Job.SourceOneof = null,
     /// Operation to be performed on the objects.
-    transformation: ?TransformationOneof = null,
+    transformation: ?_root.Job.TransformationOneof = null,
     /// Optional. Logging configuration.
     logging_config: ?_root.LoggingConfig = null,
     /// Output only. The time that the job was created.
@@ -420,9 +420,9 @@ pub const BucketOperation = struct {
     /// The bucket name of the objects to be transformed in the BucketOperation.
     bucket_name: []const u8 = "",
     /// Specifies objects to be transformed in the BucketOperation.
-    object_configuration: ?ObjectConfigurationOneof = null,
+    object_configuration: ?_root.BucketOperation.ObjectConfigurationOneof = null,
     /// Action to be performed on the objects.
-    transformation: ?TransformationOneof = null,
+    transformation: ?_root.BucketOperation.TransformationOneof = null,
     /// Output only. The time that the BucketOperation was created.
     create_time: ?wkt.Timestamp = null,
     /// Output only. The time that the BucketOperation was started.
@@ -487,7 +487,7 @@ pub const BucketList = struct {
         /// Required. Bucket name for the objects to be transformed.
         bucket: []const u8 = "",
         /// Specifies objects to be transformed.
-        object_configuration: ?ObjectConfigurationOneof = null,
+        object_configuration: ?_root.BucketList.Bucket.ObjectConfigurationOneof = null,
 
         pub const ObjectConfigurationOneof = union(enum) {
             /// Specifies objects matching a prefix set.
@@ -659,7 +659,7 @@ pub const CustomContextUpdates = struct {
 /// Describes options to update object custom contexts.
 pub const UpdateObjectCustomContext = struct {
     /// One of the actions must be set.
-    action: ?ActionOneof = null,
+    action: ?_root.UpdateObjectCustomContext.ActionOneof = null,
 
     pub const ActionOneof = union(enum) {
         /// A collection of updates to apply to specific custom contexts.

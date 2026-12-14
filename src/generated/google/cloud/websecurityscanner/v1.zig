@@ -545,7 +545,7 @@ pub const ScanConfig = struct {
     pub const Authentication = struct {
         /// Required.
         /// Authentication configuration
-        authentication: ?AuthenticationOneof = null,
+        authentication: ?_root.ScanConfig.Authentication.AuthenticationOneof = null,
 
         pub const AuthenticationOneof = union(enum) {
             /// Authentication using a Google account.
@@ -578,7 +578,7 @@ pub const ScanConfig = struct {
         /// Describes authentication configuration for Identity-Aware-Proxy (IAP).
         pub const IapCredential = struct {
             /// Identity-Aware-Proxy (IAP) Authentication Configuration
-            iap_credentials: ?IapCredentialsOneof = null,
+            iap_credentials: ?_root.ScanConfig.Authentication.IapCredential.IapCredentialsOneof = null,
 
             pub const IapCredentialsOneof = union(enum) {
                 /// Authentication configuration when Web-Security-Scanner service

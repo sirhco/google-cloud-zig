@@ -1113,7 +1113,7 @@ pub const Step = struct {
     /// has no permission to view the configuration in this step, for non-final
     /// states a special state is populated (VIEWER_PERMISSION_MISSING), and for
     /// final state the configuration is cleared.
-    step_info: ?StepInfoOneof = null,
+    step_info: ?_root.Step.StepInfoOneof = null,
 
     pub const StepInfoOneof = union(enum) {
         /// Display information of a Compute Engine instance.
@@ -3298,7 +3298,7 @@ pub const VpcFlowLogsConfig = struct {
     /// which traffic is logged. The target resource must belong to the same
     /// project as the configuration.
     /// This field is not supported for organization level configurations.
-    target_resource: ?TargetResourceOneof = null,
+    target_resource: ?_root.VpcFlowLogsConfig.TargetResourceOneof = null,
     /// Optional. Resource labels to represent user-provided metadata.
     labels: wkt.Map([]const u8) = .{},
     /// Output only. The time the config was created.
@@ -3436,7 +3436,7 @@ pub const EffectiveVpcFlowLogsConfig = struct {
     /// which traffic is logged. The target resource must belong to the same
     /// project as the configuration.
     /// This field is not supported for organization level configurations.
-    target_resource: ?TargetResourceOneof = null,
+    target_resource: ?_root.EffectiveVpcFlowLogsConfig.TargetResourceOneof = null,
     /// Specifies the scope of the config (e.g., SUBNET, NETWORK, ORGANIZATION..).
     scope: ?_root.EffectiveVpcFlowLogsConfig.Scope = null,
 

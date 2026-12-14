@@ -277,7 +277,7 @@ pub const LicenseManagementService = struct {
 /// Assignment protocol for a license pool.
 pub const AssignmentProtocol = struct {
     /// The type of assignment protocol.
-    assignment_type: ?AssignmentTypeOneof = null,
+    assignment_type: ?_root.AssignmentProtocol.AssignmentTypeOneof = null,
 
     pub const AssignmentTypeOneof = union(enum) {
         /// Allow manual assignments triggered by administrative operations only.
@@ -494,7 +494,7 @@ pub const Parameter = struct {
     value: ?_root.Parameter.Value = null,
     pub const Value = struct {
         /// The kind of value.
-        kind: ?KindOneof = null,
+        kind: ?_root.Parameter.Value.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// Represents an int64 value.

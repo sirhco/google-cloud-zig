@@ -28,7 +28,7 @@ pub const Operation = struct {
     /// If `done` == `false`, neither `error` nor `response` is set.
     /// If `done` == `true`, exactly one of `error` or `response` can be set.
     /// Some services might not provide the result.
-    result: ?ResultOneof = null,
+    result: ?_root.Operation.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// The error result of the operation in case of failure or cancellation.

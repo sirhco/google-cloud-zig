@@ -375,7 +375,7 @@ pub const VmImage = struct {
     /// to. Format: `{project_id}`
     project: []const u8 = "",
     /// The reference to an external Compute Engine VM image.
-    image: ?ImageOneof = null,
+    image: ?_root.VmImage.ImageOneof = null,
 
     pub const ImageOneof = union(enum) {
         /// Optional. Use VM image name to find the image.
@@ -534,7 +534,7 @@ pub const GceSetup = struct {
     /// instance. Currently supports only one service account.
     service_accounts: []const _root.ServiceAccount = &.{},
     /// Type of the image; can be one of VM image, or container image.
-    image: ?ImageOneof = null,
+    image: ?_root.GceSetup.ImageOneof = null,
     /// Optional. The boot disk for the VM.
     boot_disk: ?_root.BootDisk = null,
     /// Optional. Data disks attached to the VM instance.
@@ -646,7 +646,7 @@ pub const Instance = struct {
     /// `projects/{project_id}/locations/{location}/instances/{instance_id}`
     name: []const u8 = "",
     /// Setup for the Notebook instance.
-    infrastructure: ?InfrastructureOneof = null,
+    infrastructure: ?_root.Instance.InfrastructureOneof = null,
     /// Output only. The proxy endpoint that is used to access the Jupyter
     /// notebook.
     proxy_uri: []const u8 = "",

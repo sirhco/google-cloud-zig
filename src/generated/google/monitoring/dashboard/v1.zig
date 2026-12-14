@@ -572,7 +572,7 @@ pub const Dashboard = struct {
     /// dashboard creation.
     etag: []const u8 = "",
     /// A dashboard's root container element that defines the layout style.
-    layout: ?LayoutOneof = null,
+    layout: ?_root.Dashboard.LayoutOneof = null,
     /// Filters to reduce the amount of data charted based on the filter criteria.
     dashboard_filters: []const _root.DashboardFilter = &.{},
     /// Labels applied to the dashboard
@@ -603,7 +603,7 @@ pub const DashboardFilter = struct {
     /// widgets in the dashboard.
     template_variable: []const u8 = "",
     /// The default value used in the filter comparison
-    default_value: ?DefaultValueOneof = null,
+    default_value: ?_root.DashboardFilter.DefaultValueOneof = null,
     /// The specified filter type
     filter_type: _root.DashboardFilter.FilterType = .filter_type_unspecified,
 
@@ -824,7 +824,7 @@ pub const LogsPanel = struct {
 /// series data from the Stackdriver metrics API.
 pub const TimeSeriesQuery = struct {
     /// Parameters needed to obtain data for the chart.
-    source: ?SourceOneof = null,
+    source: ?_root.TimeSeriesQuery.SourceOneof = null,
     /// The unit of data contained in fetched time series. If non-empty, this
     /// unit will override any unit that accompanies fetched data. The format is
     /// the same as the
@@ -868,7 +868,7 @@ pub const TimeSeriesFilter = struct {
     /// Apply a second aggregation after `aggregation` is applied.
     secondary_aggregation: ?_root.Aggregation = null,
     /// Selects an optional time series filter.
-    output_filter: ?OutputFilterOneof = null,
+    output_filter: ?_root.TimeSeriesFilter.OutputFilterOneof = null,
 
     pub const OutputFilterOneof = union(enum) {
         /// Ranking based time series filter.
@@ -891,7 +891,7 @@ pub const TimeSeriesFilterRatio = struct {
     secondary_aggregation: ?_root.Aggregation = null,
     /// Selects an optional filter that is applied to the time series after
     /// computing the ratio.
-    output_filter: ?OutputFilterOneof = null,
+    output_filter: ?_root.TimeSeriesFilterRatio.OutputFilterOneof = null,
 
     pub const OutputFilterOneof = union(enum) {
         /// Ranking based time series filter.
@@ -1027,7 +1027,7 @@ pub const Scorecard = struct {
     time_series_query: ?_root.TimeSeriesQuery = null,
     /// Defines the optional additional chart shown on the scorecard. If
     /// neither is included - then a default scorecard is shown.
-    data_view: ?DataViewOneof = null,
+    data_view: ?_root.Scorecard.DataViewOneof = null,
     /// The thresholds used to determine the state of the scorecard given the
     /// time series' current value. For an actual value x, the scorecard is in a
     /// danger state if x is less than or equal to a danger threshold that triggers
@@ -1311,7 +1311,7 @@ pub const Widget = struct {
     /// Optional. The title of the widget.
     title: []const u8 = "",
     /// Content defines the component used to populate the widget.
-    content: ?ContentOneof = null,
+    content: ?_root.Widget.ContentOneof = null,
     /// Optional. The widget id. Ids may be made up of alphanumerics, dashes and
     /// underscores. Widget ids are optional.
     id: []const u8 = "",

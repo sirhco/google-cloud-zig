@@ -331,7 +331,7 @@ pub const Job = struct {
     /// Required.
     ///
     /// Delivery settings containing destination and parameters.
-    target: ?TargetOneof = null,
+    target: ?_root.Job.TargetOneof = null,
     /// Required, except when used with
     /// [UpdateJob][google.cloud.scheduler.v1.CloudScheduler.UpdateJob].
     ///
@@ -573,7 +573,7 @@ pub const HttpTarget = struct {
     /// If specified, all `Authorization` headers in the
     /// [HttpTarget.headers][google.cloud.scheduler.v1.HttpTarget.headers] field
     /// will be overridden.
-    authorization_header: ?AuthorizationHeaderOneof = null,
+    authorization_header: ?_root.HttpTarget.AuthorizationHeaderOneof = null,
 
     pub const AuthorizationHeaderOneof = union(enum) {
         /// If specified, an

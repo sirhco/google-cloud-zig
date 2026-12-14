@@ -645,7 +645,7 @@ pub const PredictionService = struct {
 pub const AnnotationPayload = struct {
     /// Output only . Additional information about the annotation
     /// specific to the AutoML domain.
-    detail: ?DetailOneof = null,
+    detail: ?_root.AnnotationPayload.DetailOneof = null,
     /// Output only . The resource ID of the annotation spec that
     /// this annotation pertains to. The annotation spec comes from either an
     /// ancestor dataset, or the dataset that was used to train the model in use.
@@ -816,7 +816,7 @@ pub const ClassificationType = enum(i32) {
 pub const Image = struct {
     /// Input only. The data representing the image.
     /// For Predict calls [image_bytes][google.cloud.automl.v1.Image.image_bytes] must be set .
-    data: ?DataOneof = null,
+    data: ?_root.Image.DataOneof = null,
     /// Output only. HTTP URI to the thumbnail image.
     thumbnail_uri: []const u8 = "",
 
@@ -941,7 +941,7 @@ pub const Document = struct {
 /// Example data used for training or prediction.
 pub const ExamplePayload = struct {
     /// Required. The example data.
-    payload: ?PayloadOneof = null,
+    payload: ?_root.ExamplePayload.PayloadOneof = null,
 
     pub const PayloadOneof = union(enum) {
         /// Example image.
@@ -958,7 +958,7 @@ pub const ExamplePayload = struct {
 pub const Dataset = struct {
     /// Required.
     /// The dataset metadata that is specific to the problem type.
-    dataset_metadata: ?DatasetMetadataOneof = null,
+    dataset_metadata: ?_root.Dataset.DatasetMetadataOneof = null,
     /// Output only. The resource name of the dataset.
     /// Form: `projects/{project_id}/locations/{location_id}/datasets/{dataset_id}`
     name: []const u8 = "",
@@ -1840,7 +1840,7 @@ pub const ImageObjectDetectionModelDeploymentMetadata = struct {
 ///  Operation.metadata.partial_failures.
 pub const InputConfig = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.InputConfig.SourceOneof = null,
     /// Additional domain-specific parameters describing the semantic of the
     /// imported data, any string must be up to 25000
     /// characters long.
@@ -2130,7 +2130,7 @@ pub const InputConfig = struct {
 ///  Operation.metadata.partial_failures.
 pub const BatchPredictInputConfig = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.BatchPredictInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Required. The Google Cloud Storage location for the input content.
@@ -2179,7 +2179,7 @@ pub const DocumentInputConfig = struct {
 ///           filled with precisely the same data as this obtained on import.
 pub const OutputConfig = struct {
     /// The destination of the output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Required. The Google Cloud Storage location where the output is to be
@@ -2444,7 +2444,7 @@ pub const OutputConfig = struct {
 ///           represented as a STRUCT, and containing only `code` and `message`.
 pub const BatchPredictOutputConfig = struct {
     /// The destination of the output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.BatchPredictOutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Required. The Google Cloud Storage location of the directory where the
@@ -2456,7 +2456,7 @@ pub const BatchPredictOutputConfig = struct {
 /// Output configuration for ModelExport Action.
 pub const ModelExportOutputConfig = struct {
     /// The destination of the output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ModelExportOutputConfig.DestinationOneof = null,
     /// The format in which the model must be exported. The available, and default,
     /// formats depend on the problem and model type (if given problem and type
     /// combination doesn't have a format listed, it means its models are not
@@ -2537,7 +2537,7 @@ pub const Model = struct {
     /// Required.
     /// The model metadata that is specific to the problem type.
     /// Must match the metadata type of the dataset used to train the model.
-    model_metadata: ?ModelMetadataOneof = null,
+    model_metadata: ?_root.Model.ModelMetadataOneof = null,
     /// Output only. Resource name of the model.
     /// Format: `projects/{project_id}/locations/{location_id}/models/{model_id}`
     name: []const u8 = "",
@@ -2598,7 +2598,7 @@ pub const Model = struct {
 /// Evaluation results of a model.
 pub const ModelEvaluation = struct {
     /// Output only. Problem type specific evaluation metrics.
-    metrics: ?MetricsOneof = null,
+    metrics: ?_root.ModelEvaluation.MetricsOneof = null,
     /// Output only. Resource name of the model evaluation.
     /// Format:
     /// `projects/{project_id}/locations/{location_id}/models/{model_id}/modelEvaluations/{model_evaluation_id}`
@@ -2656,7 +2656,7 @@ pub const ModelEvaluation = struct {
 pub const OperationMetadata = struct {
     /// Ouptut only. Details of specific operation. Even if this field is empty,
     /// the presence allows to distinguish different types of operations.
-    details: ?DetailsOneof = null,
+    details: ?_root.OperationMetadata.DetailsOneof = null,
     /// Output only. Progress of operation. Range: [0, 100].
     /// Not used currently.
     progress_percent: i32 = 0,
@@ -2719,7 +2719,7 @@ pub const ExportDataOperationMetadata = struct {
     /// [OutputConfig][google.cloud.automl.v1.OutputConfig].
     pub const ExportDataOutputInfo = struct {
         /// The output location to which the exported data is written.
-        output_location: ?OutputLocationOneof = null,
+        output_location: ?_root.ExportDataOperationMetadata.ExportDataOutputInfo.OutputLocationOneof = null,
 
         pub const OutputLocationOneof = union(enum) {
             /// The full path of the Google Cloud Storage directory created, into which
@@ -2741,7 +2741,7 @@ pub const BatchPredictOperationMetadata = struct {
     /// [BatchPredictOutputConfig][google.cloud.automl.v1.BatchPredictOutputConfig].
     pub const BatchPredictOutputInfo = struct {
         /// The output location into which prediction output is written.
-        output_location: ?OutputLocationOneof = null,
+        output_location: ?_root.BatchPredictOperationMetadata.BatchPredictOutputInfo.OutputLocationOneof = null,
 
         pub const OutputLocationOneof = union(enum) {
             /// The full path of the Google Cloud Storage directory created, into which
@@ -3101,7 +3101,7 @@ pub const UpdateModelRequest = struct {
 /// Request message for [AutoMl.DeployModel][google.cloud.automl.v1.AutoMl.DeployModel].
 pub const DeployModelRequest = struct {
     /// The per-domain specific deployment parameters.
-    model_deployment_metadata: ?ModelDeploymentMetadataOneof = null,
+    model_deployment_metadata: ?_root.DeployModelRequest.ModelDeploymentMetadataOneof = null,
     /// Required. Resource name of the model to deploy.
     name: []const u8 = "",
 
@@ -3208,7 +3208,7 @@ pub const TextSentimentModelMetadata = struct {};
 pub const TextExtractionAnnotation = struct {
     /// Required. Text extraction annotations can either be a text segment or a
     /// text relation.
-    annotation: ?AnnotationOneof = null,
+    annotation: ?_root.TextExtractionAnnotation.AnnotationOneof = null,
     /// Output only. A confidence estimate between 0.0 and 1.0. A higher value
     /// means greater confidence in correctness of the annotation.
     score: f32 = 0,

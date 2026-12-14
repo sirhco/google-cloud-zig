@@ -364,7 +364,7 @@ pub const EnrollResourceRequest = struct {
     /// Details about the bucket where you want to upload the audit report.
     pub const EligibleDestination = struct {
         /// Available Cloud Storage buckets.
-        eligible_destinations: ?EligibleDestinationsOneof = null,
+        eligible_destinations: ?_root.EnrollResourceRequest.EligibleDestination.EligibleDestinationsOneof = null,
 
         pub const EligibleDestinationsOneof = union(enum) {
             /// The location of the Cloud Storage bucket where you want to upload the
@@ -429,7 +429,7 @@ pub const GenerateAuditScopeReportRequest = struct {
 /// [GenerateAuditReport][google.cloud.auditmanager.v1.AuditManager.GenerateAuditReport].
 pub const GenerateAuditReportRequest = struct {
     /// Options for the report destination location.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.GenerateAuditReportRequest.DestinationOneof = null,
     /// Required. Organization, folder, or project that the audit applies to, in
     /// one of the following formats:
     ///
@@ -615,7 +615,7 @@ pub const Enrollment = struct {
 /// Audit scope report.
 pub const AuditScopeReport = struct {
     /// Specific format or delivery method for the exported audit scope report.
-    audit_report: ?AuditReportOneof = null,
+    audit_report: ?_root.AuditScopeReport.AuditReportOneof = null,
     /// Identifier. Name for the audit scope report, in one of the following
     /// formats:
     ///
@@ -845,7 +845,7 @@ pub const Control = struct {
 /// Cloud Storage bucket where the audit report is uploaded to.
 pub const DestinationDetails = struct {
     /// The specific destination where the audit report and evidence are stored.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.DestinationDetails.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// URI for the Cloud Storage bucket, in the format
@@ -1135,7 +1135,7 @@ pub const StringList = struct {
 /// The possible parameter value types.
 pub const ParamValue = struct {
     /// The list of possible parameter value types.
-    kind: ?KindOneof = null,
+    kind: ?_root.ParamValue.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Optional. A string value.

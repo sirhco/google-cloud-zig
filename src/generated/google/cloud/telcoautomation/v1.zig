@@ -1466,7 +1466,7 @@ pub const ApplyHydratedDeploymentRequest = struct {
 pub const ManagementConfig = struct {
     /// The configuration can be one of StandardManagementConfig
     /// and FullManagementConfig
-    oneof_config: ?OneofConfigOneof = null,
+    oneof_config: ?_root.ManagementConfig.OneofConfigOneof = null,
 
     pub const OneofConfigOneof = union(enum) {
         /// Configuration of the standard (GKE) cluster management

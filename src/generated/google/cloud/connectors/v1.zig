@@ -445,7 +445,7 @@ pub const AuthConfig = struct {
     /// The type of authentication configured.
     auth_type: _root.AuthType = .auth_type_unspecified,
     /// Supported auth types.
-    type: ?TypeOneof = null,
+    type: ?_root.AuthConfig.TypeOneof = null,
     /// List containing additional auth configs.
     additional_variables: []const _root.ConfigVariable = &.{},
 
@@ -644,7 +644,7 @@ pub const ConfigVariable = struct {
     /// Key of the config variable.
     key: []const u8 = "",
     /// Value type of the config variable.
-    value: ?ValueOneof = null,
+    value: ?_root.ConfigVariable.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// Value is an integer
@@ -1354,7 +1354,7 @@ pub const SupportedRuntimeFeatures = struct {
 /// derived from the configurations provided by the customer in Connection
 /// resource.
 pub const EgressControlConfig = struct {
-    oneof_backends: ?OneofBackendsOneof = null,
+    oneof_backends: ?_root.EgressControlConfig.OneofBackendsOneof = null,
 
     pub const OneofBackendsOneof = union(enum) {
         /// Static Comma separated backends which are common for all Connection
@@ -1419,7 +1419,7 @@ pub const DestinationConfig = struct {
 };
 
 pub const Destination = struct {
-    destination: ?DestinationOneof = null,
+    destination: ?_root.Destination.DestinationOneof = null,
     /// The port is the target port number that is accepted by the destination.
     port: i32 = 0,
 

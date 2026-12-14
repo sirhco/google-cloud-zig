@@ -64,7 +64,7 @@ test "streaming methods are streams, and the client leaves out what it cannot ca
     try std.testing.expectEqual(gax.Error!gax.Stream(library.ListBooksResponse), StreamBooks.return_type.?);
     // A stream is not a list with pages.
     try std.testing.expect(!@hasDecl(Library, "StreamBooksPager"));
-    inline for (.{ "uploadBooks", "discussBooks", "watchBooks", "fetchCover", "receiveCover", "downloadBook" }) |name| try std.testing.expect(!@hasDecl(Library, name));
+    inline for (.{ "countBooks", "uploadBooks", "discussBooks", "watchBooks", "fetchCover", "receiveCover", "downloadBook" }) |name| try std.testing.expect(!@hasDecl(Library, name));
     inline for (.{ "upload_books", "discuss_books", "watch_books", "fetch_cover", "receive_cover", "download_book" }) |name| try std.testing.expect(!@hasDecl(Library.methods, name));
     try std.testing.expect(!@hasDecl(library, "UploadBooksRequest"));
     try std.testing.expect(!@hasDecl(library, "ReceiveCoverRequest"));

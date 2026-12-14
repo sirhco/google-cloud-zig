@@ -1106,7 +1106,7 @@ pub const AccessLevel = struct {
     /// Description of the `AccessLevel` and its use. Does not affect behavior.
     description: []const u8 = "",
     /// Required. Describes the necessary conditions for the level to apply.
-    level: ?LevelOneof = null,
+    level: ?_root.AccessLevel.LevelOneof = null,
     /// Output only. Time the `AccessLevel` was created in UTC.
     create_time: ?wkt.Timestamp = null,
     /// Output only. Time the `AccessLevel` was updated in UTC.
@@ -1428,7 +1428,7 @@ pub const ServicePerimeterConfig = struct {
     /// [google.identity.accesscontextmanager.v1.ServicePerimeterConfig.ApiOperation].
     pub const MethodSelector = struct {
         /// The API method name or Cloud IAM permission name to allow.
-        kind: ?KindOneof = null,
+        kind: ?_root.ServicePerimeterConfig.MethodSelector.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// Value for `method` should be a valid method name for the corresponding
@@ -1470,7 +1470,7 @@ pub const ServicePerimeterConfig = struct {
         /// Allowed ingress source. It can be one of [AccessLevel]
         /// [google.identity.accesscontextmanager.v1.AccessLevel] or Google
         /// Cloud resource.
-        source: ?SourceOneof = null,
+        source: ?_root.ServicePerimeterConfig.IngressSource.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// An [AccessLevel]

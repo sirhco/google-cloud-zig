@@ -10,7 +10,7 @@ const gax = @import("google_cloud_gax");
 
 /// Provides methods for managing Spanner users.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - CreateUser
 pub const UsersService = struct {
     transport: gax.Transport,

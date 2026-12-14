@@ -1709,7 +1709,7 @@ pub const PullRequestComment = struct {
     update_time: ?wkt.Timestamp = null,
     /// The comment detail. A comment can be a review, a general comment, or a
     /// code comment.
-    comment_detail: ?CommentDetailOneof = null,
+    comment_detail: ?_root.PullRequestComment.CommentDetailOneof = null,
 
     pub const CommentDetailOneof = union(enum) {
         /// Optional. The review summary comment.

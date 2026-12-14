@@ -77,6 +77,26 @@ fn expectRejected(descriptor_set: []const u8, requested: generator.Api, expected
     try testing.expectEqualStrings(expected, problem);
 }
 
+test "the address of operations can be given if the service YAML has none" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    var problem: []const u8 = "";
+    var requested = api;
+    requested.get_operation = "/v9/{name=elsewhere/**}";
+    for ([_]?[]const u8{ null, @embedFile("golden/no_operations/library.yaml") }) |yaml| {
+        requested.service_yaml = yaml;
+        const files = try generator.generate(arena.allocator(), library, &.{requested}, &problem);
+        try testing.expect(std.mem.find(u8, files[0].source, ".{ .path = \"/v9/{name=elsewhere/**}\" }") != null);
+    }
+    requested.service_yaml = api.service_yaml;
+    try expectRejected(library, requested, "golden.library.v1.Library: the service YAML says where operations are, so get_operation must not");
+    requested.service_yaml = null;
+    for ([_][]const u8{ "", "v1/{name=**}", "/v1/{name=**}/a{name}", "/v1/operations", "/v1/{id=**}", "/v1/{name=**/a}", "/v1/{name=a" }) |path| {
+        requested.get_operation = path;
+        try expectRejected(library, requested, "golden.library.v1.Library: get_operation must be a path with the variable name");
+    }
+}
+
 test "bad inputs are explained" {
     var requested = api;
     requested.services = &.{ "Library", "Missing" };

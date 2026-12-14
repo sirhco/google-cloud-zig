@@ -71,7 +71,7 @@ pub const UniversalActionExtensionPoint = struct {
     label: []const u8 = "",
     /// Required. The action type supported on a universal action menu item. It
     /// could be either a link to open or an endpoint to execute.
-    action_type: ?ActionTypeOneof = null,
+    action_type: ?_root.UniversalActionExtensionPoint.ActionTypeOneof = null,
 
     pub const ActionTypeOneof = union(enum) {
         /// URL to be opened by the UniversalAction.

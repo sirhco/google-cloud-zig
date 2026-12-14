@@ -426,7 +426,7 @@ pub const ThreatInfo = struct {
     threat_justification: ?_root.ThreatInfo.ThreatJustification = null,
     /// Confidence that a URI is unsafe.
     pub const Confidence = struct {
-        value: ?ValueOneof = null,
+        value: ?_root.ThreatInfo.Confidence.ValueOneof = null,
 
         pub const ValueOneof = union(enum) {
             /// A decimal representation of confidence in the range of 0

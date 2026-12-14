@@ -3741,7 +3741,7 @@ pub const AuthorizationPolicy = struct {
             http_header_match: ?_root.AuthorizationPolicy.Rule.Destination.HttpHeaderMatch = null,
             /// Specification of HTTP header match attributes.
             pub const HttpHeaderMatch = struct {
-                type: ?TypeOneof = null,
+                type: ?_root.AuthorizationPolicy.Rule.Destination.HttpHeaderMatch.TypeOneof = null,
                 /// Required. The name of the HTTP header to match. For matching
                 /// against the HTTP request's authority, use a headerMatch
                 /// with the header name ":authority". For matching a
@@ -3937,7 +3937,7 @@ pub const AuthzPolicy = struct {
         when: []const u8 = "",
         /// Determines how a string value should be matched.
         pub const StringMatch = struct {
-            match_pattern: ?MatchPatternOneof = null,
+            match_pattern: ?_root.AuthzPolicy.AuthzRule.StringMatch.MatchPatternOneof = null,
             /// If true, indicates the exact/prefix/suffix/contains matching should be
             /// case insensitive. For example, the matcher ``data`` will match both
             /// input string ``Data`` and ``data`` if set to true.
@@ -5160,7 +5160,7 @@ pub const UpdateGatewaySecurityPolicyRequest = struct {
 /// GatewaySecurityPolicy and represents a traffic matching condition and
 /// associated action to perform.
 pub const GatewaySecurityPolicyRule = struct {
-    profile: ?ProfileOneof = null,
+    profile: ?_root.GatewaySecurityPolicyRule.ProfileOneof = null,
     /// Required. Immutable. Name of the resource. ame is the full resource name so
     /// projects/{project}/locations/{location}/gatewaySecurityPolicies/{gateway_security_policy}/rules/{rule}
     /// rule should match the
@@ -6689,7 +6689,7 @@ pub const SecurityProfile = struct {
     /// The behavior for the ProfileType that the SecurityProfile resource is meant
     /// to configure. This field must correspond to the ProfileType of the
     /// SecurityProfile.
-    profile: ?ProfileOneof = null,
+    profile: ?_root.SecurityProfile.ProfileOneof = null,
     /// Immutable. Identifier. Name of the SecurityProfile resource. It matches
     /// pattern
     /// `projects|organizations/*/locations/{location}/securityProfiles/{security_profile}`.
@@ -7500,7 +7500,7 @@ pub const GrpcEndpoint = struct {
 /// Certificate Authority certificate to validate the peer certificate.
 pub const ValidationCA = struct {
     /// The type of certificate provider which provides the CA certificate.
-    type: ?TypeOneof = null,
+    type: ?_root.ValidationCA.TypeOneof = null,
 
     pub const TypeOneof = union(enum) {
         /// gRPC specific configuration to access the gRPC server to
@@ -7529,7 +7529,7 @@ pub const CertificateProviderInstance = struct {
 pub const CertificateProvider = struct {
     /// The type of certificate provider which provides the certificates and
     /// private keys.
-    type: ?TypeOneof = null,
+    type: ?_root.CertificateProvider.TypeOneof = null,
 
     pub const TypeOneof = union(enum) {
         /// gRPC specific configuration to access the gRPC server to

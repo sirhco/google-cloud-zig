@@ -851,7 +851,7 @@ pub const Replay = struct {
 /// The result of replaying a single access tuple against a simulated state.
 pub const ReplayResult = struct {
     /// The result of replaying the access tuple.
-    result: ?ResultOneof = null,
+    result: ?_root.ReplayResult.ResultOneof = null,
     /// The resource name of the `ReplayResult`, in the following format:
     ///
     /// `{projects|folders|organizations}/{resource-id}/locations/global/replays/{replay-id}/results/{replay-result-id}`,

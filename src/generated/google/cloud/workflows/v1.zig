@@ -230,7 +230,7 @@ pub const Workflow = struct {
     /// Required. Location of the workflow source code.
     /// Modifying this field for an existing workflow results in a new workflow
     /// revision.
-    source_code: ?SourceCodeOneof = null,
+    source_code: ?_root.Workflow.SourceCodeOneof = null,
     /// Optional. The resource name of a KMS crypto key used to encrypt or decrypt
     /// the data associated with the workflow.
     ///

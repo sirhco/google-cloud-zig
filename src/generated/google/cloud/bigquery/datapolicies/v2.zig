@@ -364,7 +364,7 @@ pub const ListDataPoliciesResponse = struct {
 /// Represents the label-policy binding.
 pub const DataPolicy = struct {
     /// The policy that is bound to this data policy.
-    policy: ?PolicyOneof = null,
+    policy: ?_root.DataPolicy.PolicyOneof = null,
     /// Identifier. Resource name of this data policy, in the format of
     /// `projects/{project_number}/locations/{location_id}/dataPolicies/{data_policy_id}`.
     name: []const u8 = "",
@@ -432,7 +432,7 @@ pub const DataPolicy = struct {
 /// The policy used to specify data masking rule.
 pub const DataMaskingPolicy = struct {
     /// A masking expression to bind to the data masking rule.
-    masking_expression: ?MaskingExpressionOneof = null,
+    masking_expression: ?_root.DataMaskingPolicy.MaskingExpressionOneof = null,
 
     pub const MaskingExpressionOneof = union(enum) {
         /// Optional. A predefined masking expression.

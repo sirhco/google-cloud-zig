@@ -124,7 +124,7 @@ pub const FinalizeMfaEnrollmentRequest = struct {
     /// second factors with same type or different type.
     display_name: []const u8 = "",
     /// MFA enrollment information to be verified.
-    verification_info: ?VerificationInfoOneof = null,
+    verification_info: ?_root.FinalizeMfaEnrollmentRequest.VerificationInfoOneof = null,
     /// The ID of the Identity Platform tenant that the user enrolling MFA belongs
     /// to. If not set, the user belongs to the default Identity Platform project.
     tenant_id: []const u8 = "",
@@ -142,7 +142,7 @@ pub const FinalizeMfaEnrollmentResponse = struct {
     /// Refresh token updated to reflect MFA enrollment.
     refresh_token: []const u8 = "",
     /// MFA verified enrollment information.
-    auxiliary_auth_info: ?AuxiliaryAuthInfoOneof = null,
+    auxiliary_auth_info: ?_root.FinalizeMfaEnrollmentResponse.AuxiliaryAuthInfoOneof = null,
 
     pub const AuxiliaryAuthInfoOneof = union(enum) {
         /// Auxiliary auth info specific to phone auth.
@@ -155,7 +155,7 @@ pub const StartMfaEnrollmentRequest = struct {
     /// Required. User's ID token.
     id_token: []const u8 = "",
     /// MFA information by type of 2nd factor.
-    enrollment_info: ?EnrollmentInfoOneof = null,
+    enrollment_info: ?_root.StartMfaEnrollmentRequest.EnrollmentInfoOneof = null,
     /// The ID of the Identity Platform tenant that the user enrolling MFA belongs
     /// to. If not set, the user belongs to the default Identity Platform project.
     tenant_id: []const u8 = "",
@@ -169,7 +169,7 @@ pub const StartMfaEnrollmentRequest = struct {
 /// StartMfaEnrollment response.
 pub const StartMfaEnrollmentResponse = struct {
     /// MFA start enrollment response by 2nd factor type.
-    enrollment_response: ?EnrollmentResponseOneof = null,
+    enrollment_response: ?_root.StartMfaEnrollmentResponse.EnrollmentResponseOneof = null,
 
     pub const EnrollmentResponseOneof = union(enum) {
         /// Verification info to authorize sending an SMS for phone verification.
@@ -202,7 +202,7 @@ pub const FinalizeMfaSignInRequest = struct {
     /// Required. Pending credential from first factor sign-in.
     mfa_pending_credential: []const u8 = "",
     /// Proof of completion of the MFA challenge.
-    verification_info: ?VerificationInfoOneof = null,
+    verification_info: ?_root.FinalizeMfaSignInRequest.VerificationInfoOneof = null,
     /// The ID of the Identity Platform tenant the user is signing in to. If not
     /// set, the user will sign in to the default Identity Platform project.
     tenant_id: []const u8 = "",
@@ -220,7 +220,7 @@ pub const FinalizeMfaSignInResponse = struct {
     /// Refresh token for the authenticated user.
     refresh_token: []const u8 = "",
     /// MFA verified sign-in information.
-    auxiliary_auth_info: ?AuxiliaryAuthInfoOneof = null,
+    auxiliary_auth_info: ?_root.FinalizeMfaSignInResponse.AuxiliaryAuthInfoOneof = null,
 
     pub const AuxiliaryAuthInfoOneof = union(enum) {
         /// Extra phone auth info, including android verification proof.
@@ -235,7 +235,7 @@ pub const StartMfaSignInRequest = struct {
     /// Required. MFA enrollment id from the user's list of current MFA enrollments.
     mfa_enrollment_id: []const u8 = "",
     /// MFA information by type of 2nd factor.
-    sign_in_info: ?SignInInfoOneof = null,
+    sign_in_info: ?_root.StartMfaSignInRequest.SignInInfoOneof = null,
     /// The ID of the Identity Platform tenant the user is signing in to. If not
     /// set, the user will sign in to the default Identity Platform project.
     tenant_id: []const u8 = "",
@@ -249,7 +249,7 @@ pub const StartMfaSignInRequest = struct {
 /// StartMfaSignIn response.
 pub const StartMfaSignInResponse = struct {
     /// MultiFactor start sign-in response by 2nd factor type.
-    response_info: ?ResponseInfoOneof = null,
+    response_info: ?_root.StartMfaSignInResponse.ResponseInfoOneof = null,
 
     pub const ResponseInfoOneof = union(enum) {
         /// MultiFactor sign-in session information specific to SMS-type second

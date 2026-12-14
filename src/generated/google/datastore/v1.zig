@@ -277,7 +277,7 @@ pub const RunQueryRequest = struct {
     /// The options for this query.
     read_options: ?_root.ReadOptions = null,
     /// The type of query.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.RunQueryRequest.QueryTypeOneof = null,
     /// The properties to return.
     /// This field must not be set for a projection query.
     ///
@@ -349,7 +349,7 @@ pub const RunAggregationQueryRequest = struct {
     /// The options for this query.
     read_options: ?_root.ReadOptions = null,
     /// The type of query.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.RunAggregationQueryRequest.QueryTypeOneof = null,
     /// Optional. Explain options for the query. If set, additional query
     /// statistics will be returned. If not, only query results will be returned.
     explain_options: ?_root.ExplainOptions = null,
@@ -459,7 +459,7 @@ pub const CommitRequest = struct {
     /// The type of commit to perform. Defaults to `TRANSACTIONAL`.
     mode: _root.CommitRequest.Mode = .mode_unspecified,
     /// Must be set when mode is `TRANSACTIONAL`.
-    transaction_selector: ?TransactionSelectorOneof = null,
+    transaction_selector: ?_root.CommitRequest.TransactionSelectorOneof = null,
     /// The mutations to perform.
     ///
     /// When mode is `TRANSACTIONAL`, mutations affecting a single entity are
@@ -576,11 +576,11 @@ pub const Mutation = struct {
     ///   not even a property in an entity in a value.
     /// - No value in the entity may have meaning 18,
     ///   not even a value in an entity in another value.
-    operation: ?OperationOneof = null,
+    operation: ?_root.Mutation.OperationOneof = null,
     /// When set, the server will detect whether or not this mutation conflicts
     /// with the current version of the entity on the server. Conflicting mutations
     /// are not applied, and are marked as such in MutationResult.
-    conflict_detection_strategy: ?ConflictDetectionStrategyOneof = null,
+    conflict_detection_strategy: ?_root.Mutation.ConflictDetectionStrategyOneof = null,
     /// The strategy to use when a conflict is detected. Defaults to
     /// `SERVER_VALUE`.
     /// If this is set, then `conflict_detection_strategy` must also be set.
@@ -650,7 +650,7 @@ pub const PropertyTransform = struct {
     /// must be escaped.
     property: []const u8 = "",
     /// The transformation to apply to the property.
-    transform_type: ?TransformTypeOneof = null,
+    transform_type: ?_root.PropertyTransform.TransformTypeOneof = null,
 
     pub const TransformTypeOneof = union(enum) {
         /// Sets the property to the given server value.
@@ -784,7 +784,7 @@ pub const ReadOptions = struct {
     ///
     /// Explicitly setting `read_consistency`=`EVENTUAL` will result in eventually
     /// consistent lookups and queries.
-    consistency_type: ?ConsistencyTypeOneof = null,
+    consistency_type: ?_root.ReadOptions.ConsistencyTypeOneof = null,
 
     pub const ConsistencyTypeOneof = union(enum) {
         /// The non-transactional read consistency to use.
@@ -837,7 +837,7 @@ pub const ReadOptions = struct {
 pub const TransactionOptions = struct {
     /// The `mode` of the transaction, indicating whether write operations are
     /// supported.
-    mode: ?ModeOneof = null,
+    mode: ?_root.TransactionOptions.ModeOneof = null,
 
     pub const ModeOneof = union(enum) {
         /// The transaction should allow both reads and writes.
@@ -951,7 +951,7 @@ pub const Key = struct {
         /// bytes.
         kind: []const u8 = "",
         /// The type of ID.
-        id_type: ?IdTypeOneof = null,
+        id_type: ?_root.Key.PathElement.IdTypeOneof = null,
 
         pub const IdTypeOneof = union(enum) {
             /// The auto-allocated ID of the entity.
@@ -985,7 +985,7 @@ pub const ArrayValue = struct {
 /// metadata.
 pub const Value = struct {
     /// Must have a value set.
-    value_type: ?ValueTypeOneof = null,
+    value_type: ?_root.Value.ValueTypeOneof = null,
     /// The `meaning` field should only be populated for backwards compatibility.
     meaning: i32 = 0,
     /// If the value should be excluded from all indexes including those defined
@@ -1175,7 +1175,7 @@ pub const Query = struct {
 /// [Query][google.datastore.v1.Query].
 pub const AggregationQuery = struct {
     /// The base query to aggregate over.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.AggregationQuery.QueryTypeOneof = null,
     /// Optional. Series of aggregations to apply over the results of the
     /// `nested_query`.
     ///
@@ -1191,7 +1191,7 @@ pub const AggregationQuery = struct {
     /// Defines an aggregation that produces a single result.
     pub const Aggregation = struct {
         /// The type of aggregation to perform, required.
-        operator: ?OperatorOneof = null,
+        operator: ?_root.AggregationQuery.Aggregation.OperatorOneof = null,
         /// Optional. Optional name of the property to store the result of the
         /// aggregation.
         ///
@@ -1354,7 +1354,7 @@ pub const PropertyOrder = struct {
 /// A holder for any type of filter.
 pub const Filter = struct {
     /// The type of filter.
-    filter_type: ?FilterTypeOneof = null,
+    filter_type: ?_root.Filter.FilterTypeOneof = null,
 
     pub const FilterTypeOneof = union(enum) {
         /// A composite filter.
@@ -1540,7 +1540,7 @@ pub const GqlQuery = struct {
 /// A binding parameter for a GQL query.
 pub const GqlQueryParameter = struct {
     /// The type of parameter.
-    parameter_type: ?ParameterTypeOneof = null,
+    parameter_type: ?_root.GqlQueryParameter.ParameterTypeOneof = null,
 
     pub const ParameterTypeOneof = union(enum) {
         /// A value parameter.

@@ -6,52 +6,66 @@ const testing = std.testing;
 fn expectRejected(bindings: []const descriptor.Binding, expected: []const u8) !void {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
-    const files = [_]descriptor.File{ .{
-        .name = "google.proto",
-        .package = "google.protobuf",
-        .syntax = "proto3",
-        .messages = &.{
-            .{ .name = "Any", .fields = &.{.{ .name = "type_url", .number = 1, .type = .string }} },
-            .{ .name = "StringValue", .fields = &.{.{ .name = "value", .number = 1, .type = .string }} },
+    const files = [_]descriptor.File{
+        .{
+            .name = "google.proto",
+            .package = "google.protobuf",
+            .syntax = "proto3",
+            .messages = &.{
+                .{ .name = "Any", .fields = &.{.{ .name = "type_url", .number = 1, .type = .string }} },
+                .{ .name = "StringValue", .fields = &.{.{ .name = "value", .number = 1, .type = .string }} },
+            },
         },
-    }, .{
-        .name = "a.proto",
-        .package = "a",
-        .syntax = "proto3",
-        .messages = &.{
-            .{ .name = "M", .fields = &.{
-                .{ .name = "name", .number = 1, .type = .string },
-                .{ .name = "other", .number = 2, .type = .string, .optional = true },
-                .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.Child" },
-                .{ .name = "wrapped", .number = 4, .type = .message, .type_name = ".google.protobuf.StringValue" },
-                .{ .name = "id", .number = 5, .type = .int64 },
-                .{ .name = "wrapped_id", .number = 6, .type = .message, .type_name = ".google.protobuf.Int64Value" },
-                .{ .name = "names", .number = 7, .type = .string, .repeated = true },
-                .{ .name = "children", .number = 8, .type = .message, .type_name = ".a.M", .repeated = true },
-                .{ .name = "picked", .number = 9, .type = .string, .oneof_index = 0 },
-                .{ .name = "picked_child", .number = 10, .type = .message, .type_name = ".a.Child", .oneof_index = 0 },
-                .{ .name = "recursive", .number = 11, .type = .message, .type_name = ".a.M" },
-                .{ .name = "time", .number = 12, .type = .message, .type_name = ".google.protobuf.Timestamp" },
-                .{ .name = "any", .number = 13, .type = .message, .type_name = ".google.protobuf.Any" },
-                .{ .name = "object", .number = 14, .type = .message, .type_name = ".google.protobuf.Struct" },
-                .{ .name = "flag", .number = 15, .type = .bool },
-                .{ .name = "data", .number = 16, .type = .bytes },
-                .{ .name = "ratio", .number = 17, .type = .double },
-            }, .oneofs = &.{.{ .name = "choice" }} },
-            .{ .name = "Child", .fields = &.{
-                .{ .name = "name", .number = 1, .type = .string },
-                .{ .name = "id", .number = 2, .type = .int64 },
-                .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.Grandchild" },
-            } },
-            .{ .name = "Grandchild", .fields = &.{
-                .{ .name = "wrapped", .number = 1, .type = .message, .type_name = ".google.protobuf.StringValue" },
-            } },
+        .{
+            .name = "a.proto",
+            .package = "a",
+            .syntax = "proto3",
+            .messages = &.{
+                .{
+                    .name = "M",
+                    .fields = &.{
+                        .{ .name = "name", .number = 1, .type = .string },
+                        .{ .name = "other", .number = 2, .type = .string, .optional = true },
+                        .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.Child" },
+                        .{ .name = "wrapped", .number = 4, .type = .message, .type_name = ".google.protobuf.StringValue" },
+                        .{ .name = "id", .number = 5, .type = .int64 },
+                        .{ .name = "wrapped_id", .number = 6, .type = .message, .type_name = ".google.protobuf.Int64Value" },
+                        .{ .name = "names", .number = 7, .type = .string, .repeated = true },
+                        .{ .name = "children", .number = 8, .type = .message, .type_name = ".a.M", .repeated = true },
+                        .{ .name = "picked", .number = 9, .type = .string, .oneof_index = 0 },
+                        .{ .name = "picked_child", .number = 10, .type = .message, .type_name = ".a.Child", .oneof_index = 0 },
+                        .{ .name = "recursive", .number = 11, .type = .message, .type_name = ".a.M" },
+                        .{ .name = "time", .number = 12, .type = .message, .type_name = ".google.protobuf.Timestamp" },
+                        .{ .name = "any", .number = 13, .type = .message, .type_name = ".google.protobuf.Any" },
+                        .{ .name = "object", .number = 14, .type = .message, .type_name = ".google.protobuf.Struct" },
+                        .{ .name = "flag", .number = 15, .type = .bool },
+                        .{ .name = "data", .number = 16, .type = .bytes },
+                        .{ .name = "ratio", .number = 17, .type = .double },
+                        .{ .name = "kind", .number = 18, .type = .@"enum", .type_name = ".a.Kind" },
+                        // gax could not tell how to write its values.
+                        .{ .name = "mixed_kind", .number = 19, .type = .@"enum", .type_name = ".a.MixedKind" },
+                    },
+                    .oneofs = &.{.{ .name = "choice" }},
+                },
+                .{ .name = "Child", .fields = &.{
+                    .{ .name = "name", .number = 1, .type = .string },
+                    .{ .name = "id", .number = 2, .type = .int64 },
+                    .{ .name = "child", .number = 3, .type = .message, .type_name = ".a.Grandchild" },
+                } },
+                .{ .name = "Grandchild", .fields = &.{
+                    .{ .name = "wrapped", .number = 1, .type = .message, .type_name = ".google.protobuf.StringValue" },
+                } },
+            },
+            .enums = &.{
+                .{ .name = "Kind", .values = &.{ .{ .name = "KIND_UNSPECIFIED" }, .{ .name = "B_2", .number = 1 } } },
+                .{ .name = "MixedKind", .values = &.{ .{ .name = "ZERO" }, .{ .name = "One", .number = 1 } } },
+            },
+            .services = &.{.{
+                .name = "S",
+                .methods = &.{.{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = bindings }},
+            }},
         },
-        .services = &.{.{
-            .name = "S",
-            .methods = &.{.{ .name = "Get", .input = ".a.M", .output = ".a.M", .bindings = bindings }},
-        }},
-    } };
+    };
     var m: model.Model = try .init(arena.allocator(), &files);
     try testing.expectError(error.Rejected, m.addService(try m.findService("a.S")));
     try testing.expectEqualStrings(expected, m.problem);
@@ -59,10 +73,11 @@ fn expectRejected(bindings: []const descriptor.Binding, expected: []const u8) !v
 
 test "HTTP rules that gax.Method cannot express are rejected" {
     try expectRejected(&.{.{}}, "a.S.Get: custom HTTP verbs are not supported");
+    // Each binding can have a verb of its own.
     try expectRejected(&.{
         .{ .verb = "GET", .path = "/v1/a" },
         .{ .verb = "POST", .path = "/v1/b", .body = "*" },
-    }, "a.S.Get: bindings with different HTTP verbs are not supported");
+    }, accepted);
     for ([_][]const u8{ "/v1/{name=**/b}", "/v1/{name=a**}", "/v1/{name=a/***}", "/v1/**", "/v1/{name=a/**}/{other=**/c}" }) |path| {
         try expectRejected(&.{.{ .verb = "GET", .path = path }}, "a.S.Get: a ** that is not the last part of a variable is not supported");
     }
@@ -73,17 +88,18 @@ test "HTTP rules that gax.Method cannot express are rejected" {
 
 const accepted = "a.S: the service has no google.api.default_host option";
 
-test "a path variable must be a string or integer field" {
+test "a path variable must be a string, integer or enum field" {
     for ([_][]const u8{
         "name", "other", "wrapped", "child.name", "child.child.wrapped", "id", "wrapped_id", "child.id",
+        "kind",
     }) |field| try expectPathField(field, accepted);
     for ([_][]const u8{
         "names",          "picked",       "child",     "gone",          "children.name", "picked_child.name",
         "recursive.name", "any.type_url", "name.name", "wrapped.value", "flag",          "data",
-        "ratio",
+        "ratio",          "mixed_kind",
     }) |field| {
         var buffer: [128]u8 = undefined;
-        try expectPathField(field, try std.fmt.bufPrint(&buffer, "a.S.Get: the path variable {s} is not a string or integer field", .{field}));
+        try expectPathField(field, try std.fmt.bufPrint(&buffer, "a.S.Get: the path variable {s} is not a string, integer or enum field", .{field}));
     }
     for (std.enums.values(descriptor.Field.Type)) |field_type| {
         const usable = switch (field_type) {
@@ -254,7 +270,8 @@ test "operations without usable types are rejected" {
     try expectOperationRejected(.{ .response_type = "Gone", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info refers to a missing type: Gone");
     try expectOperationRejected(.{ .response_type = "Kind", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info refers to a missing type: Kind");
     // Rejected whether or not its file is imported.
-    try expectOperationRejected(.{ .response_type = "Result", .metadata_type = "google.protobuf.Any" }, "a.v1.S.Start: operation_info: google.protobuf.Any is not supported");
+    try expectOperationRejected(.{ .response_type = "google.protobuf.Any", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info: google.protobuf.Any is not supported");
+    try expectOperationRejected(.{ .response_type = "Result", .metadata_type = "google.protobuf.Value" }, "a.v1.S.Start: operation_info: google.protobuf.Value is not supported");
     try expectOperationRejected(.{ .response_type = "google.protobuf.Value", .metadata_type = "Progress" }, "a.v1.S.Start: operation_info: google.protobuf.Value is not supported");
 }
 
@@ -270,6 +287,9 @@ test "the types inside an operation are reachable, but the operation is not" {
     try m.addService(try m.findService("a.v1.S"));
     try testing.expect(m.types.get(".a.v1.Progress").?.reachable);
     try testing.expect(!m.types.get(".a.v1.Result").?.reachable);
+
+    m = try .init(arena.allocator(), &operationFiles(.{ .response_type = "Result", .metadata_type = "google.protobuf.Any" }));
+    try m.addService(try m.findService("a.v1.S"));
 }
 
 fn expectStreaming(method: descriptor.Method, problem: ?[]const u8) !void {
@@ -298,14 +318,14 @@ fn expectStreaming(method: descriptor.Method, problem: ?[]const u8) !void {
     } else try m.addService(service);
 }
 
-test "methods may be left out only if they stream or do not return JSON" {
+test "methods that stream, have no HTTP rule or do not return JSON are left out" {
     const bindings: []const descriptor.Binding = &.{.{ .verb = "GET", .path = "/v1/x" }};
     // These would be rejected if the client had them.
     try expectStreaming(.{ .output = ".a.M", .server_streaming = true }, null);
     try expectStreaming(.{ .output = ".a.M", .client_streaming = true }, null);
     try expectStreaming(.{ .output = ".google.api.HttpBody", .server_streaming = true, .bindings = bindings }, null);
     try expectStreaming(.{ .output = ".google.api.HttpBody", .bindings = bindings }, null);
-    try expectStreaming(.{ .output = ".a.M" }, "a.S.Watch: the method has no google.api.http rule");
+    try expectStreaming(.{ .output = ".a.M" }, null);
 }
 
 test "streamed responses must be JSON objects" {

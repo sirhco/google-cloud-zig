@@ -810,7 +810,7 @@ pub const ExecutionResult = struct {
 /// Command specifies the type of command to execute.
 pub const Command = struct {
     /// The type of command.
-    command_type: ?CommandTypeOneof = null,
+    command_type: ?_root.Command.CommandTypeOneof = null,
 
     pub const CommandTypeOneof = union(enum) {
         /// AgentCommand specifies a one-time executable program for the agent to

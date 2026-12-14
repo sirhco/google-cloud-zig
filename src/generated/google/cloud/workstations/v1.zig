@@ -794,7 +794,7 @@ pub const WorkstationConfig = struct {
     /// Runtime host for a workstation.
     pub const Host = struct {
         /// Type of host to be used for the workstation's runtime.
-        config: ?ConfigOneof = null,
+        config: ?_root.WorkstationConfig.Host.ConfigOneof = null,
 
         pub const ConfigOneof = union(enum) {
             /// Specifies a Compute Engine instance as the host.
@@ -1006,7 +1006,7 @@ pub const WorkstationConfig = struct {
     /// workstations.
     pub const PersistentDirectory = struct {
         /// How a persistent directory should be implemented.
-        directory_type: ?DirectoryTypeOneof = null,
+        directory_type: ?_root.WorkstationConfig.PersistentDirectory.DirectoryTypeOneof = null,
         /// Optional. Location of this directory in the running workstation.
         mount_path: []const u8 = "",
 
@@ -1140,7 +1140,7 @@ pub const WorkstationConfig = struct {
     /// is freshly created on every workstation start operation.
     pub const EphemeralDirectory = struct {
         /// How an ephemeral directory should be implemented.
-        directory_type: ?DirectoryTypeOneof = null,
+        directory_type: ?_root.WorkstationConfig.EphemeralDirectory.DirectoryTypeOneof = null,
         /// Required. Location of this directory in the running workstation.
         mount_path: []const u8 = "",
 
@@ -1339,7 +1339,7 @@ pub const Workstation = struct {
     /// Runtime host for the workstation.
     pub const RuntimeHost = struct {
         /// Type of host used by the workstation.
-        host_type: ?HostTypeOneof = null,
+        host_type: ?_root.Workstation.RuntimeHost.HostTypeOneof = null,
 
         pub const HostTypeOneof = union(enum) {
             /// Specifies a Compute Engine instance as the host.
@@ -1675,7 +1675,7 @@ pub const StopWorkstationRequest = struct {
 /// Request message for GenerateAccessToken.
 pub const GenerateAccessTokenRequest = struct {
     /// Desired expiration or lifetime of the access token.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.GenerateAccessTokenRequest.ExpirationOneof = null,
     /// Required. Name of the workstation for which the access token should be
     /// generated.
     workstation: []const u8 = "",

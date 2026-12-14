@@ -140,7 +140,7 @@ pub const FleetRouting = struct {
 pub const InputConfig = struct {
     /// The location of the input model in cloud storage.
     /// Required.
-    source: ?SourceOneof = null,
+    source: ?_root.InputConfig.SourceOneof = null,
     /// The input data format that used to store the model in Cloud Storage.
     data_format: _root.DataFormat = .data_format_unspecified,
 
@@ -155,7 +155,7 @@ pub const InputConfig = struct {
 pub const OutputConfig = struct {
     /// The location of the output result in cloud storage.
     /// Required.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
     /// The output data format that used to store the results in Cloud Storage.
     data_format: _root.DataFormat = .data_format_unspecified,
 
@@ -1622,7 +1622,7 @@ pub const TransitionAttributes = struct {
 /// VisitRequests, and start and end locations of Vehicles.
 pub const Waypoint = struct {
     /// Different ways to represent a location.
-    location_type: ?LocationTypeOneof = null,
+    location_type: ?_root.Waypoint.LocationTypeOneof = null,
     /// Indicates that the location of this waypoint is meant to have a preference
     /// for the vehicle to stop at a particular side of road. When you set this
     /// value, the route will pass through the location so that the vehicle can
@@ -2640,7 +2640,7 @@ pub const OptimizeToursValidationError = struct {
     pub const FieldReference = struct {
         /// Name of the field, e.g., "vehicles".
         name: []const u8 = "",
-        index_or_key: ?IndexOrKeyOneof = null,
+        index_or_key: ?_root.OptimizeToursValidationError.FieldReference.IndexOrKeyOneof = null,
         /// Recursively nested sub-field, if needed.
         sub_field: ?*const _root.OptimizeToursValidationError.FieldReference = null,
 

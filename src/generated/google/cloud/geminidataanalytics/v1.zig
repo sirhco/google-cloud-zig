@@ -653,7 +653,7 @@ pub const BigQueryRoutineReference = struct {
 pub const ExampleQuery = struct {
     /// The SQL or Looker query that should be generated to answer the natural
     /// language query.
-    query: ?QueryOneof = null,
+    query: ?_root.ExampleQuery.QueryOneof = null,
     /// Optional. A natural language question that a user might ask.
     /// For example: "How many orders were placed last month?"
     ///
@@ -878,7 +878,7 @@ pub const Citation = struct {
 /// The source of the citation.
 pub const CitationSource = struct {
     /// The source of the citation, which can be one of the supported types.
-    source_type: ?SourceTypeOneof = null,
+    source_type: ?_root.CitationSource.SourceTypeOneof = null,
     /// Output only. Unique identifier of the source. This ID is service-generated
     /// and is unique within the scope of a single `Citation` message.
     id: []const u8 = "",
@@ -898,7 +898,7 @@ pub const CitationSource = struct {
 /// The anchor of the citation.
 pub const CitationAnchor = struct {
     /// The anchor of the citation, which can be one of the supported types.
-    anchor_type: ?AnchorTypeOneof = null,
+    anchor_type: ?_root.CitationAnchor.AnchorTypeOneof = null,
 
     pub const AnchorTypeOneof = union(enum) {
         /// Output only. Only set if the citation is for a TextMessage.
@@ -1047,7 +1047,7 @@ pub const DeleteConversationRequest = struct {
 /// Represents different forms of credential specification.
 pub const Credentials = struct {
     /// The kind of credentials.
-    kind: ?KindOneof = null,
+    kind: ?_root.Credentials.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// OAuth credentials.
@@ -1058,7 +1058,7 @@ pub const Credentials = struct {
 /// Represents OAuth credentials.
 pub const OAuthCredentials = struct {
     /// The kind of OAuth credentials.
-    kind: ?KindOneof = null,
+    kind: ?_root.OAuthCredentials.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Secret-based OAuth credentials.
@@ -1088,7 +1088,7 @@ pub const DataAgent = struct {
     /// The type of the agent. Can be one of the following:
     /// * Data analytics agent.
     /// * Data engineering agent
-    type: ?TypeOneof = null,
+    type: ?_root.DataAgent.TypeOneof = null,
     /// Optional. Identifier. The unique resource name of a DataAgent.
     /// Format:
     /// `projects/{project}/locations/{location}/dataAgents/{data_agent_id}`
@@ -1541,10 +1541,10 @@ pub const ChatRequest = struct {
     /// data_agent, which is a reference to a data agent resource.
     /// conversation_reference, which is a reference to a persisted conversation
     /// and context using conversation_id and agent_id.
-    context_provider: ?ContextProviderOneof = null,
+    context_provider: ?_root.ChatRequest.ContextProviderOneof = null,
     /// Optional settings to customize request behavior, specific to the target
     /// datasource.
-    datasource_settings: ?DatasourceSettingsOneof = null,
+    datasource_settings: ?_root.ChatRequest.DatasourceSettingsOneof = null,
     /// Required. The parent value for chat request.
     /// Pattern: `projects/{project}/locations/{location}`
     parent: []const u8 = "",
@@ -1660,7 +1660,7 @@ pub const ClientManagedResourceContext = struct {
 /// A message from an interaction between the user and the system.
 pub const Message = struct {
     /// The kind of message.
-    kind: ?KindOneof = null,
+    kind: ?_root.Message.KindOneof = null,
     /// Output only. For user messages, this is the time at which the system
     /// received the message. For system messages, this is the time at which the
     /// system generated the message.
@@ -1690,7 +1690,7 @@ pub const LookerSettings = struct {
 /// A message from the user that is interacting with the system.
 pub const UserMessage = struct {
     /// The kind of content in the user message.
-    kind: ?KindOneof = null,
+    kind: ?_root.UserMessage.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Text should use this field instead of blob.
@@ -1703,7 +1703,7 @@ pub const UserMessage = struct {
 /// the system.
 pub const SystemMessage = struct {
     /// The kind of content in the system message.
-    kind: ?KindOneof = null,
+    kind: ?_root.SystemMessage.KindOneof = null,
     /// Identifies the group that the event belongs to. Similar events are deemed
     /// to be logically relevant to each other and should be shown together in
     /// the UI.
@@ -1769,7 +1769,7 @@ pub const TextMessage = struct {
 pub const SchemaMessage = struct {
     /// Whether this message contains the query or the result of the schema
     /// resolution.
-    kind: ?KindOneof = null,
+    kind: ?_root.SchemaMessage.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// A schema resolution query.
@@ -1795,7 +1795,7 @@ pub const SchemaResult = struct {
 pub const DataMessage = struct {
     /// Whether this message contains the query, the result, or generated SQL for
     /// the data retrieval.
-    kind: ?KindOneof = null,
+    kind: ?_root.DataMessage.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// A data retrieval query.
@@ -1814,7 +1814,7 @@ pub const DataMessage = struct {
 /// A query for retrieving data.
 pub const DataQuery = struct {
     /// The type of query to execute.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.DataQuery.QueryTypeOneof = null,
     /// Optional. A natural language question to answer.
     question: []const u8 = "",
     /// Optional. A snake-case name for the query that reflects its intent. It is
@@ -1891,7 +1891,7 @@ pub const BigQueryJob = struct {
 pub const AnalysisMessage = struct {
     /// Whether this message contains the query or one of the events from the
     /// analysis.
-    kind: ?KindOneof = null,
+    kind: ?_root.AnalysisMessage.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// An analysis query.
@@ -1912,7 +1912,7 @@ pub const AnalysisQuery = struct {
 /// An event indicating the progress of an analysis.
 pub const AnalysisEvent = struct {
     /// The kind of event that occurred during the analysis.
-    kind: ?KindOneof = null,
+    kind: ?_root.AnalysisEvent.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Python codegen planner's reasoning.
@@ -1942,7 +1942,7 @@ pub const AnalysisEvent = struct {
 pub const ChartMessage = struct {
     /// Whether this message contains the query or the result of the chart
     /// generation.
-    kind: ?KindOneof = null,
+    kind: ?_root.ChartMessage.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// A query for generating a chart.
@@ -2015,7 +2015,7 @@ pub const Blob = struct {
 /// A collection of references to datasources.
 pub const DatasourceReferences = struct {
     /// The datasources to use.
-    references: ?ReferencesOneof = null,
+    references: ?_root.DatasourceReferences.ReferencesOneof = null,
 
     pub const ReferencesOneof = union(enum) {
         /// References to BigQuery tables.
@@ -2111,7 +2111,7 @@ pub const LookerExploreReferences = struct {
 /// Message representing a reference to a single Looker explore.
 pub const LookerExploreReference = struct {
     /// The instance of the Looker explore.
-    instance: ?InstanceOneof = null,
+    instance: ?_root.LookerExploreReference.InstanceOneof = null,
     /// Required. Looker model, as outlined in
     /// [Major LookML
     /// structures](https://cloud.google.com/looker/docs/lookml-terms-and-concepts#major_lookml_structures).
@@ -2155,7 +2155,7 @@ pub const PrivateLookerInstanceInfo = struct {
 /// A datasource that can be used to answer questions.
 pub const Datasource = struct {
     /// The reference to the datasource.
-    reference: ?ReferenceOneof = null,
+    reference: ?_root.Datasource.ReferenceOneof = null,
     /// Optional. The schema of the datasource.
     schema: ?_root.Schema = null,
     /// Optional. A struct representation of the schema.

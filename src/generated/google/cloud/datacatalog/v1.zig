@@ -1401,7 +1401,7 @@ pub const PolicyTagManagerSerialization = struct {
 pub const BigQueryConnectionSpec = struct {
     /// The type of the BigQuery connection.
     connection_type: _root.BigQueryConnectionSpec.ConnectionType = .connection_type_unspecified,
-    connection_spec: ?ConnectionSpecOneof = null,
+    connection_spec: ?_root.BigQueryConnectionSpec.ConnectionSpecOneof = null,
     /// True if there are credentials attached to the BigQuery connection; false
     /// otherwise.
     has_credential: bool = false,
@@ -1501,7 +1501,7 @@ pub const DataSource = struct {
     resource: []const u8 = "",
     /// Output only. Data Catalog entry name, if applicable.
     source_entry: []const u8 = "",
-    properties: ?PropertiesOneof = null,
+    properties: ?_root.DataSource.PropertiesOneof = null,
 
     pub const PropertiesOneof = union(enum) {
         /// Detailed properties of the underlying storage.
@@ -1816,7 +1816,7 @@ pub const GetEntryRequest = struct {
 pub const LookupEntryRequest = struct {
     /// Required. A full name, SQL name, or a fully qualified name of a
     /// Google Cloud Platform resource.
-    target_name: ?TargetNameOneof = null,
+    target_name: ?_root.LookupEntryRequest.TargetNameOneof = null,
     /// Project where the lookup should be performed. Required to lookup
     /// entry that is not a part of `DPMS` or `DATAPLEX` `integrated_system`
     /// using its `fully_qualified_name`. Ignored in other cases.
@@ -1913,22 +1913,22 @@ pub const Entry = struct {
     /// be used for search and lookup of the entries.
     fully_qualified_name: []const u8 = "",
     /// Required. Entry type.
-    entry_type: ?EntryTypeOneof = null,
+    entry_type: ?_root.Entry.EntryTypeOneof = null,
     /// The source system of the entry.
-    system: ?SystemOneof = null,
+    system: ?_root.Entry.SystemOneof = null,
     /// System specification.
     /// Can be used as a complement for `spec`, when some metadata is relevant for
     /// all entries existing within given system
-    system_spec: ?SystemSpecOneof = null,
+    system_spec: ?_root.Entry.SystemSpecOneof = null,
     /// Type specification.
-    type_spec: ?TypeSpecOneof = null,
+    type_spec: ?_root.Entry.TypeSpecOneof = null,
     /// Type- and system-specific information. Specifications for types contain
     /// fields common to all entries of a given type, and sub-specifications with
     /// fields specific to a given source system.
     ///
     /// When extending the API with new types and systems, use this field instead
     /// of the legacy `type_spec`.
-    spec: ?SpecOneof = null,
+    spec: ?_root.Entry.SpecOneof = null,
     /// Display name of an entry.
     ///
     /// The maximum size is 500 bytes when encoded in UTF-8.
@@ -2072,7 +2072,7 @@ pub const DatabaseTableSpec = struct {
         /// Type of this view.
         view_type: _root.DatabaseTableSpec.DatabaseViewSpec.ViewType = .view_type_unspecified,
         /// Definition of the view.
-        source_definition: ?SourceDefinitionOneof = null,
+        source_definition: ?_root.DatabaseTableSpec.DatabaseViewSpec.SourceDefinitionOneof = null,
 
         pub const SourceDefinitionOneof = union(enum) {
             /// Name of a singular table this view reflects one to one.
@@ -2140,7 +2140,7 @@ pub const RoutineSpec = struct {
     /// The body of the routine.
     definition_body: []const u8 = "",
     /// Contains fields specific to the source system.
-    system_spec: ?SystemSpecOneof = null,
+    system_spec: ?_root.RoutineSpec.SystemSpecOneof = null,
 
     pub const SystemSpecOneof = union(enum) {
         /// Fields specific for BigQuery routines.
@@ -2186,7 +2186,7 @@ pub const RoutineSpec = struct {
 /// entries with the `DATASET` type.
 pub const DatasetSpec = struct {
     /// Fields specific to the source system.
-    system_spec: ?SystemSpecOneof = null,
+    system_spec: ?_root.DatasetSpec.SystemSpecOneof = null,
 
     pub const SystemSpecOneof = union(enum) {
         /// Vertex AI Dataset specific fields
@@ -2272,7 +2272,7 @@ pub const CloudBigtableInstanceSpec = struct {
 /// for entries with the `SERVICE` type.
 pub const ServiceSpec = struct {
     /// System spec
-    system_spec: ?SystemSpecOneof = null,
+    system_spec: ?_root.ServiceSpec.SystemSpecOneof = null,
 
     pub const SystemSpecOneof = union(enum) {
         /// Specification that applies to Instance entries of `CLOUD_BIGTABLE`
@@ -2374,7 +2374,7 @@ pub const VertexDatasetSpec = struct {
 /// entries with the `MODEL` type.
 pub const ModelSpec = struct {
     /// System spec
-    system_spec: ?SystemSpecOneof = null,
+    system_spec: ?_root.ModelSpec.SystemSpecOneof = null,
 
     pub const SystemSpecOneof = union(enum) {
         /// Specification for vertex model resources.
@@ -2764,7 +2764,7 @@ pub const ImportEntriesRequest = struct {
     /// Required. Target entry group for ingested entries.
     parent: []const u8 = "",
     /// Source of imported entries, e.g. dump stored in a Cloud Storage
-    source: ?SourceOneof = null,
+    source: ?_root.ImportEntriesRequest.SourceOneof = null,
     /// Optional. (Optional) Dataplex task job id, if specified will be used as
     /// part of ImportEntries LRO ID
     job_id: []const u8 = "",
@@ -2837,7 +2837,7 @@ pub const SetConfigRequest = struct {
     /// Required. The organization or project whose config is being specified.
     name: []const u8 = "",
     /// The configuration field to set.
-    configuration: ?ConfigurationOneof = null,
+    configuration: ?_root.SetConfigRequest.ConfigurationOneof = null,
 
     pub const ConfigurationOneof = union(enum) {
         /// Opt-in status for the migration of Tag Templates to Dataplex.
@@ -3081,7 +3081,7 @@ pub const GcsFileSpec = struct {
 /// Native schema used by a resource represented as an entry. Used by query
 /// engines for deserializing and parsing source data.
 pub const PhysicalSchema = struct {
-    schema: ?SchemaOneof = null,
+    schema: ?_root.PhysicalSchema.SchemaOneof = null,
 
     pub const SchemaOneof = union(enum) {
         /// Schema in Avro JSON format.
@@ -3421,7 +3421,7 @@ pub const ImportTaxonomiesRequest = struct {
     /// to.
     parent: []const u8 = "",
     /// Source taxonomies to import.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportTaxonomiesRequest.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Inline source taxonomy to import.
@@ -3460,7 +3460,7 @@ pub const ExportTaxonomiesRequest = struct {
     /// Required. Resource names of the taxonomies to export.
     taxonomies: []const []const u8 = &.{},
     /// Required. Export destination for taxonomies.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportTaxonomiesRequest.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Serialized export taxonomies that contain all the policy
@@ -3518,7 +3518,7 @@ pub const ColumnSchema = struct {
     /// sub-columns.
     subcolumns: []const _root.ColumnSchema = &.{},
     /// Information only applying for columns in Entries from a specific system.
-    system_spec: ?SystemSpecOneof = null,
+    system_spec: ?_root.ColumnSchema.SystemSpecOneof = null,
     /// Optional. The subtype of the RANGE, if the type of this field is RANGE. If
     /// the type is RANGE, this field is required. Possible values for the field
     /// element type of a RANGE include:
@@ -3615,7 +3615,7 @@ pub const SearchCatalogResult = struct {
     modify_time: ?wkt.Timestamp = null,
     /// The source system of the entry. Applicable only when the
     /// `search_result_type` is `ENTRY`.
-    system: ?SystemOneof = null,
+    system: ?_root.SearchCatalogResult.SystemOneof = null,
     /// Fully qualified name (FQN) of the resource.
     ///
     /// FQNs take two forms:
@@ -3665,7 +3665,7 @@ pub const BigQueryTableSpec = struct {
     /// Output only. The table source type.
     table_source_type: _root.TableSourceType = .table_source_type_unspecified,
     /// Output only.
-    type_spec: ?TypeSpecOneof = null,
+    type_spec: ?_root.BigQueryTableSpec.TypeSpecOneof = null,
 
     pub const TypeSpecOneof = union(enum) {
         /// Table view specification. Populated only if
@@ -3759,7 +3759,7 @@ pub const Tag = struct {
     /// to that scope.
     ///
     /// These fields cannot be updated after creation.
-    scope: ?ScopeOneof = null,
+    scope: ?_root.Tag.ScopeOneof = null,
     /// Required. Maps the ID of a tag field to its value and additional
     /// information about that field.
     ///
@@ -3785,7 +3785,7 @@ pub const TagField = struct {
     /// Output only. The display name of this field.
     display_name: []const u8 = "",
     /// Required. The value of this field.
-    kind: ?KindOneof = null,
+    kind: ?_root.TagField.KindOneof = null,
     /// Output only. The order of this field with respect to other fields in this
     /// tag. Can be set by
     /// [Tag][google.cloud.datacatalog.v1.TagTemplateField.order].
@@ -3920,7 +3920,7 @@ pub const TagTemplateField = struct {
 
 pub const FieldType = struct {
     /// Required.
-    type_decl: ?TypeDeclOneof = null,
+    type_decl: ?_root.FieldType.TypeDeclOneof = null,
 
     pub const TypeDeclOneof = union(enum) {
         /// Primitive types, such as string, boolean, etc.

@@ -2,10 +2,65 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
+//   google/logging/type/http_request.proto
 //   google/logging/type/log_severity.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
+
+/// A common proto for logging HTTP requests. Only contains semantics
+/// defined by the HTTP specification. Product-specific logging
+/// information MUST be defined in a separate message.
+pub const HttpRequest = struct {
+    /// The request method. Examples: `"GET"`, `"HEAD"`, `"PUT"`, `"POST"`.
+    request_method: []const u8 = "",
+    /// The scheme (http, https), the host name, the path and the query
+    /// portion of the URL that was requested.
+    /// Example: `"http://example.com/some/info?color=red"`.
+    request_url: []const u8 = "",
+    /// The size of the HTTP request message in bytes, including the request
+    /// headers and the request body.
+    request_size: i64 = 0,
+    /// The response code indicating the status of response.
+    /// Examples: 200, 404.
+    status: i32 = 0,
+    /// The size of the HTTP response message sent back to the client, in bytes,
+    /// including the response headers and the response body.
+    response_size: i64 = 0,
+    /// The user agent sent by the client. Example:
+    /// `"Mozilla/4.0 (compatible; MSIE 6.0; Windows 98; Q312461; .NET
+    /// CLR 1.0.3705)"`.
+    user_agent: []const u8 = "",
+    /// The IP address (IPv4 or IPv6) of the client that issued the HTTP
+    /// request. This field can include port information. Examples:
+    /// `"192.168.1.1"`, `"10.0.0.1:80"`, `"FE80::0202:B3FF:FE1E:8329"`.
+    remote_ip: []const u8 = "",
+    /// The IP address (IPv4 or IPv6) of the origin server that the request was
+    /// sent to. This field can include port information. Examples:
+    /// `"192.168.1.1"`, `"10.0.0.1:80"`, `"FE80::0202:B3FF:FE1E:8329"`.
+    server_ip: []const u8 = "",
+    /// The referer URL of the request, as defined in
+    /// [HTTP/1.1 Header Field
+    /// Definitions](https://datatracker.ietf.org/doc/html/rfc2616#section-14.36).
+    referer: []const u8 = "",
+    /// The request processing latency on the server, from the time the request was
+    /// received until the response was sent.
+    latency: ?wkt.Duration = null,
+    /// Whether or not a cache lookup was attempted.
+    cache_lookup: bool = false,
+    /// Whether or not an entity was served from cache
+    /// (with or without validation).
+    cache_hit: bool = false,
+    /// Whether or not the response was validated with the origin server before
+    /// being served from cache. This field is only meaningful if `cache_hit` is
+    /// True.
+    cache_validated_with_origin_server: bool = false,
+    /// The number of HTTP response bytes inserted into cache. Set only when a
+    /// cache fill was attempted.
+    cache_fill_bytes: i64 = 0,
+    /// Protocol used for the request. Examples: "HTTP/1.1", "HTTP/2", "websocket"
+    protocol: []const u8 = "",
+};
 
 /// The severity of the event described in a log entry, expressed as one of the
 /// standard severity levels listed below.  For your reference, the levels are

@@ -942,7 +942,7 @@ pub const ImportAdaptiveMtFileRequest = struct {
     /// `projects/{project-number-or-id}/locations/{location_id}/adaptiveMtDatasets/{dataset}`
     parent: []const u8 = "",
     /// The source for the document.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportAdaptiveMtFileRequest.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Inline file source.
@@ -1045,7 +1045,7 @@ pub const DatasetInputConfig = struct {
         /// Source of the file containing sentence pairs.
         /// Supported formats are tab-separated values (.tsv) and Translation Memory
         /// eXchange (.tmx) .
-        source: ?SourceOneof = null,
+        source: ?_root.DatasetInputConfig.InputFile.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// Google Cloud Storage file source.
@@ -1078,7 +1078,7 @@ pub const ExportDataRequest = struct {
 /// Output configuration for datasets.
 pub const DatasetOutputConfig = struct {
     /// Required. Specify the output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.DatasetOutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Google Cloud Storage destination to write the output.
@@ -1376,7 +1376,7 @@ pub const GlossaryEntry = struct {
     name: []const u8 = "",
     /// The different data for the glossary types (Unidirectional, Equivalent term
     /// sets).
-    data: ?DataOneof = null,
+    data: ?_root.GlossaryEntry.DataOneof = null,
     /// Describes the glossary entry.
     description: []const u8 = "",
 
@@ -1615,7 +1615,7 @@ pub const DetectLanguageRequest = struct {
     /// If not specified, the default model is used.
     model: []const u8 = "",
     /// Required. The source of the document from which to detect the language.
-    source: ?SourceOneof = null,
+    source: ?_root.DetectLanguageRequest.SourceOneof = null,
     /// Optional. The format of the source text, for example, "text/html",
     /// "text/plain". If left blank, the MIME type defaults to "text/html".
     mime_type: []const u8 = "",
@@ -1726,7 +1726,7 @@ pub const InputConfig = struct {
     /// For `.txt`, this field must be "text/plain" or empty.
     mime_type: []const u8 = "",
     /// Required. Specify the input.
-    source: ?SourceOneof = null,
+    source: ?_root.InputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Required. Google Cloud Storage location for the source input.
@@ -1764,7 +1764,7 @@ pub const GcsDestination = struct {
 /// Output configuration for BatchTranslateText request.
 pub const OutputConfig = struct {
     /// Required. The destination of output.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Google Cloud Storage destination for output content.
@@ -1851,7 +1851,7 @@ pub const DocumentInputConfig = struct {
     /// - application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
     /// The input file size should be <= 20MB and the maximum page limit is 20 for
     /// - application/pdf
-    source: ?SourceOneof = null,
+    source: ?_root.DocumentInputConfig.SourceOneof = null,
     /// Specifies the input document's mime_type.
     ///
     /// If not specified it will be determined using the file extension for
@@ -1887,7 +1887,7 @@ pub const DocumentOutputConfig = struct {
     /// Whether a destination is provided or not, the translated documents will be
     /// returned within TranslateDocumentResponse.document_translation and
     /// TranslateDocumentResponse.glossary_document_translation.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.DocumentOutputConfig.DestinationOneof = null,
     /// Optional. Specifies the translated document's mime_type.
     /// If not specified, the translated file's mime type will be the same as the
     /// input file's mime type.
@@ -2190,7 +2190,7 @@ pub const BatchTranslateResponse = struct {
 /// Input configuration for glossaries.
 pub const GlossaryInputConfig = struct {
     /// Required. Specify the input.
-    source: ?SourceOneof = null,
+    source: ?_root.GlossaryInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Required. Google Cloud Storage location of glossary data.
@@ -2224,7 +2224,7 @@ pub const Glossary = struct {
     /// `projects/{project-number-or-id}/locations/{location-id}/glossaries/{glossary-id}`.
     name: []const u8 = "",
     /// Languages supported by the glossary.
-    languages: ?LanguagesOneof = null,
+    languages: ?_root.Glossary.LanguagesOneof = null,
     /// Required. Provides examples to build the glossary from.
     /// Total glossary must not exceed 10M Unicode codepoints.
     input_config: ?_root.GlossaryInputConfig = null,
@@ -2560,7 +2560,7 @@ pub const BatchTranslateDocumentRequest = struct {
 /// Input configuration for BatchTranslateDocument request.
 pub const BatchDocumentInputConfig = struct {
     /// Specify the input.
-    source: ?SourceOneof = null,
+    source: ?_root.BatchDocumentInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Google Cloud Storage location for the source input.
@@ -2590,7 +2590,7 @@ pub const BatchDocumentInputConfig = struct {
 pub const BatchDocumentOutputConfig = struct {
     /// The destination of output. The destination directory provided must exist
     /// and be empty.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.BatchDocumentOutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Google Cloud Storage destination for output content.

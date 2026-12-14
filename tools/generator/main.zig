@@ -18,6 +18,9 @@ const Config = struct {
         dir: []const u8,
         /// The names of the services to generate. Null means every one.
         services: ?[]const []const u8 = null,
+        /// Where to check long-running operations, such as
+        /// "/v1/{name=operations/**}", if the API's own files do not say.
+        get_operation: ?[]const u8 = null,
     },
 };
 
@@ -74,6 +77,7 @@ fn run(init: std.process.Init, args: []const [:0]const u8, command: Command, pro
                 .services = entry.services,
                 .config = f.config,
                 .service_yaml = f.service_yaml,
+                .get_operation = entry.get_operation,
             };
             const files = try generate.generate(arena, descriptor_set, apis, problem);
 

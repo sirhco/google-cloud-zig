@@ -301,9 +301,9 @@ pub const CloudFunction = struct {
     /// User-provided description of a function.
     description: []const u8 = "",
     /// The location of the function source code.
-    source_code: ?SourceCodeOneof = null,
+    source_code: ?_root.CloudFunction.SourceCodeOneof = null,
     /// An event that triggers the function.
-    trigger: ?TriggerOneof = null,
+    trigger: ?_root.CloudFunction.TriggerOneof = null,
     /// Output only. Status of the function deployment.
     status: _root.CloudFunctionStatus = .cloud_function_status_unspecified,
     /// The name of the function (as defined in source code) that will be
@@ -453,7 +453,7 @@ pub const CloudFunction = struct {
     /// unspecified or set to `ARTIFACT_REGISTRY`.
     docker_registry: _root.CloudFunction.DockerRegistry = .docker_registry_unspecified,
     /// This controls when security patches are applied to the runtime environment.
-    runtime_update_policy: ?RuntimeUpdatePolicyOneof = null,
+    runtime_update_policy: ?_root.CloudFunction.RuntimeUpdatePolicyOneof = null,
     /// A service account the user provides for use with Cloud Build. The format of
     /// this field is
     /// `projects/{projectId}/serviceAccounts/{serviceAccountEmail}`.
@@ -649,7 +649,7 @@ pub const EventTrigger = struct {
 /// If empty, then defaults to ignoring failures (i.e. not retrying them).
 pub const FailurePolicy = struct {
     /// Defines the action taken in case of a function execution failure.
-    action: ?ActionOneof = null,
+    action: ?_root.FailurePolicy.ActionOneof = null,
 
     pub const ActionOneof = union(enum) {
         /// If specified, then the function will be retried in case of a failure.

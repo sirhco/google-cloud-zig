@@ -539,7 +539,7 @@ pub const ListDevicesRequest = struct {
 pub const GatewayListOptions = struct {
     /// If not set, all devices and gateways are returned. If set, the list is
     /// filtered based on gateway type and associations.
-    filter: ?FilterOneof = null,
+    filter: ?_root.GatewayListOptions.FilterOneof = null,
 
     pub const FilterOneof = union(enum) {
         /// If `GATEWAY` is specified, only gateways are returned. If `NON_GATEWAY`
@@ -871,7 +871,7 @@ pub const StateNotificationConfig = struct {
 /// A server-stored registry credential used to validate device credentials.
 pub const RegistryCredential = struct {
     /// The credential data. Reserved for expansion in the future.
-    credential: ?CredentialOneof = null,
+    credential: ?_root.RegistryCredential.CredentialOneof = null,
 
     pub const CredentialOneof = union(enum) {
         /// A public key certificate used to verify the device credentials.
@@ -908,7 +908,7 @@ pub const PublicKeyCertificate = struct {
 /// A server-stored device credential used for authentication.
 pub const DeviceCredential = struct {
     /// The credential data. Reserved for expansion in the future.
-    credential: ?CredentialOneof = null,
+    credential: ?_root.DeviceCredential.CredentialOneof = null,
     /// [Optional] The time at which this credential becomes invalid. This
     /// credential will be ignored for new client authentication requests after
     /// this timestamp; however, it will not be automatically deleted.

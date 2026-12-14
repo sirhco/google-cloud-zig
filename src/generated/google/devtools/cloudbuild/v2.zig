@@ -385,7 +385,7 @@ pub const Connection = struct {
     /// Output only. Server assigned timestamp for when the connection was updated.
     update_time: ?wkt.Timestamp = null,
     /// Configuration for the connection depending on the type of provider.
-    connection_config: ?ConnectionConfigOneof = null,
+    connection_config: ?_root.Connection.ConnectionConfigOneof = null,
     /// Output only. Installation state of the Connection.
     installation_state: ?_root.InstallationState = null,
     /// If disabled is set to true, functionality is disabled for this connection.

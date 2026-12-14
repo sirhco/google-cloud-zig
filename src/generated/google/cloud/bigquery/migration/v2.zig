@@ -234,7 +234,7 @@ pub const MigrationWorkflow = struct {
 /// the task.
 pub const MigrationTask = struct {
     /// The details of the task.
-    task_details: ?TaskDetailsOneof = null,
+    task_details: ?_root.MigrationTask.TaskDetailsOneof = null,
     /// Output only. Immutable. The unique identifier for the migration task. The
     /// ID is server-generated.
     id: []const u8 = "",
@@ -374,7 +374,7 @@ pub const MigrationSubtask = struct {
 /// The migration task result.
 pub const MigrationTaskResult = struct {
     /// Details specific to the task type.
-    details: ?DetailsOneof = null,
+    details: ?_root.MigrationTaskResult.DetailsOneof = null,
     /// The map of task output types to the task outputs, e.g. "LINEAGE".
     task_outputs: wkt.Map(_root.TaskOutput) = .{},
 
@@ -397,7 +397,7 @@ pub const TranslationTaskResult = struct {
 /// The task output for a task type including the status and any errors.
 pub const TaskOutput = struct {
     /// The detailed output of the task.
-    output: ?OutputOneof = null,
+    output: ?_root.TaskOutput.OutputOneof = null,
     /// Output only. The current state of the task output.
     state: _root.TaskOutput.State = .state_unspecified,
     /// An explanation that may be populated when the task output is in FAILED
@@ -613,7 +613,7 @@ pub const TimeInterval = struct {
 /// A single strongly-typed value.
 pub const TypedValue = struct {
     /// The typed value field.
-    value: ?ValueOneof = null,
+    value: ?_root.TypedValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// A Boolean value: `true` or `false`.
@@ -734,12 +734,12 @@ pub const ListMigrationSubtasksResponse = struct {
 /// and subtask.
 pub const TranslationConfigDetails = struct {
     /// The chosen path where the source for input files will be found.
-    source_location: ?SourceLocationOneof = null,
+    source_location: ?_root.TranslationConfigDetails.SourceLocationOneof = null,
     /// The chosen path where the destination for output files will be found.
-    target_location: ?TargetLocationOneof = null,
+    target_location: ?_root.TranslationConfigDetails.TargetLocationOneof = null,
     /// The mapping of full SQL object names from their current state to the
     /// desired output.
-    output_name_mapping: ?OutputNameMappingOneof = null,
+    output_name_mapping: ?_root.TranslationConfigDetails.OutputNameMappingOneof = null,
     /// The dialect of the input files.
     source_dialect: ?_root.Dialect = null,
     /// The target dialect for the engine to translate the input to.
@@ -773,7 +773,7 @@ pub const TranslationConfigDetails = struct {
 /// The possible dialect options for translation.
 pub const Dialect = struct {
     /// The possible dialect options that this message represents.
-    dialect_value: ?DialectValueOneof = null,
+    dialect_value: ?_root.Dialect.DialectValueOneof = null,
 
     pub const DialectValueOneof = union(enum) {
         /// The BigQuery dialect
@@ -1032,7 +1032,7 @@ pub const SourceTargetMapping = struct {
 /// Represents one path to the location that holds source data.
 pub const SourceSpec = struct {
     /// The specific source SQL.
-    source: ?SourceOneof = null,
+    source: ?_root.SourceSpec.SourceOneof = null,
     /// Optional. The optional field to specify the encoding of the sql bytes.
     encoding: []const u8 = "",
 
@@ -1057,7 +1057,7 @@ pub const TargetSpec = struct {
 /// Literal data.
 pub const Literal = struct {
     /// The literal SQL contents.
-    literal_data: ?LiteralDataOneof = null,
+    literal_data: ?_root.Literal.LiteralDataOneof = null,
     /// Required. The identifier of the literal entry.
     relative_path: []const u8 = "",
 

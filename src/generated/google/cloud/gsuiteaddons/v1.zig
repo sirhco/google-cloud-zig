@@ -540,7 +540,7 @@ pub const InteractiveFeatureConfig = struct {
 /// How the app receives events.
 pub const ConnectionConfig = struct {
     /// The type of connection.
-    config: ?ConfigOneof = null,
+    config: ?_root.ConnectionConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// HTTP endpoint configuration.
@@ -557,7 +557,7 @@ pub const ConnectionConfig = struct {
 /// HTTP endpoint configuration.
 pub const HttpEndpointConfig = struct {
     /// The HTTP endpoint URL configuration.
-    config: ?ConfigOneof = null,
+    config: ?_root.HttpEndpointConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// Optional. The HTTPS URL to which Google Chat sends all interactive

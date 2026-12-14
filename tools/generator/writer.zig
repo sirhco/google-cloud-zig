@@ -145,7 +145,10 @@ const Printer = struct {
                 if ((try oneofs_written.getOrPut(p.m.arena, index)).found_existing) continue;
                 const oneof = message.oneofs[index];
                 try p.writeComment(oneof.comment);
-                try p.w.print("{f}: ?{s} = null,\n", .{ std.zig.fmtIdPU(oneof.name), try p.oneofTypeName(oneof.name) });
+                try p.w.print("{f}: ?", .{std.zig.fmtIdPU(oneof.name)});
+                // A nested message can have a oneof of the same name.
+                try p.writePath("_root", t.local_name);
+                try p.w.print(".{s} = null,\n", .{try p.oneofTypeName(oneof.name)});
                 continue;
             }
             try p.writeComment(field.comment);
@@ -248,13 +251,14 @@ const Printer = struct {
     fn writeTypeReference(p: *Printer, type_name: []const u8) Error!void {
         if (model.wellKnown(type_name)) |name| return p.w.print("wkt.{s}", .{name});
         const t = p.m.types.get(type_name).?;
-        if (std.mem.eql(u8, t.file.package, p.package)) {
-            try p.w.writeAll("_root");
-        } else {
-            try p.imports.put(p.m.arena, t.file.package, {});
-            try p.w.writeAll(try moduleName(p.m.arena, t.file.package));
-        }
-        var parts = std.mem.splitScalar(u8, t.local_name, '.');
+        if (std.mem.eql(u8, t.file.package, p.package)) return p.writePath("_root", t.local_name);
+        try p.imports.put(p.m.arena, t.file.package, {});
+        try p.writePath(try moduleName(p.m.arena, t.file.package), t.local_name);
+    }
+
+    fn writePath(p: *Printer, module: []const u8, local_name: []const u8) Error!void {
+        try p.w.writeAll(module);
+        var parts = std.mem.splitScalar(u8, local_name, '.');
         while (parts.next()) |part| try p.w.print(".{f}", .{std.zig.fmtId(part)});
     }
 
@@ -337,7 +341,7 @@ const Printer = struct {
     fn writeOmissions(p: *Printer, service: *const descriptor.Service) Error!void {
         var follows_text = service.comment.len > 0;
         for ([_]struct { model.Omission, []const u8 }{
-            .{ .needs_grpc, "Left out, because they need gRPC:" },
+            .{ .needs_grpc, "Left out, because they are defined only for gRPC:" },
             .{ .raw_data, "Left out, because they send or return data that is not JSON:" },
         }) |entry| {
             const reason, const heading = entry;
@@ -435,7 +439,9 @@ const Printer = struct {
             std.zig.fmtId(try snake(p.m.arena, method.name)), method.name, method.bindings[0].verb,
         });
         for (method.bindings) |binding| {
-            try p.w.print(".{{ .path = \"{f}\"", .{std.zig.fmtString(binding.path)});
+            try p.w.writeAll(".{ ");
+            if (!std.mem.eql(u8, binding.verb, method.bindings[0].verb)) try p.w.print(".http_method = .{s}, ", .{binding.verb});
+            try p.w.print(".path = \"{f}\"", .{std.zig.fmtString(binding.path)});
             if (std.mem.eql(u8, binding.body, "*")) {
                 try p.w.writeAll(", .body = .all");
             } else if (binding.body.len > 0) {

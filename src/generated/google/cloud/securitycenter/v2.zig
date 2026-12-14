@@ -2193,7 +2193,7 @@ pub const Indicator = struct {
     /// Indicates what signature matched this process.
     pub const ProcessSignature = struct {
         /// The signature.
-        signature: ?SignatureOneof = null,
+        signature: ?_root.Indicator.ProcessSignature.SignatureOneof = null,
         /// Describes the type of resource associated with the signature.
         signature_type: _root.Indicator.ProcessSignature.SignatureType = .signature_type_unspecified,
 
@@ -2246,7 +2246,7 @@ pub const IpRules = struct {
     direction: _root.IpRules.Direction = .direction_unspecified,
     /// The list of allow rules specified by this firewall. Each rule specifies a
     /// protocol and port-range tuple that describes a permitted connection.
-    rules: ?RulesOneof = null,
+    rules: ?_root.IpRules.RulesOneof = null,
     /// If source IP ranges are specified, the firewall rule applies only to
     /// traffic that has a source IP address in these ranges. These ranges must be
     /// expressed in CIDR format. Only supports IPv4.
@@ -2548,7 +2548,7 @@ pub const LoadBalancer = struct {
 /// An individual entry in a log.
 pub const LogEntry = struct {
     /// The log entry.
-    log_entry: ?LogEntryOneof = null,
+    log_entry: ?_root.LogEntry.LogEntryOneof = null,
 
     pub const LogEntryOneof = union(enum) {
         /// An individual entry in a log stored in Cloud Logging.
@@ -3031,7 +3031,7 @@ pub const NotificationConfig = struct {
     /// permission to publish to the Pub/Sub topic.
     service_account: []const u8 = "",
     /// The config for triggering notifications.
-    notify_config: ?NotifyConfigOneof = null,
+    notify_config: ?_root.NotificationConfig.NotifyConfigOneof = null,
     /// Output only. The timestamp of when the notification config was last
     /// updated.
     update_time: ?wkt.Timestamp = null,
@@ -4032,7 +4032,7 @@ pub const ListFindingsResponse = struct {
             /// The region or location of the service (if applicable).
             location: []const u8 = "",
             /// The metadata associated with the cloud provider.
-            cloud_provider_metadata: ?CloudProviderMetadataOneof = null,
+            cloud_provider_metadata: ?_root.ListFindingsResponse.ListFindingsResult.Resource.CloudProviderMetadataOneof = null,
             /// Provides the path to the resource within the resource hierarchy.
             resource_path: ?_root.ResourcePath = null,
             /// A string representation of the resource path.

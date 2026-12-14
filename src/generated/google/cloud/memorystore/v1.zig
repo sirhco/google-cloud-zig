@@ -746,7 +746,7 @@ pub const Memorystore = struct {
 /// A Memorystore instance.
 pub const Instance = struct {
     /// The source to import from.
-    import_sources: ?ImportSourcesOneof = null,
+    import_sources: ?_root.Instance.ImportSourcesOneof = null,
     /// Identifier. Unique name of the instance.
     /// Format: projects/{project}/locations/{location}/instances/{instance}
     name: []const u8 = "",
@@ -872,7 +872,7 @@ pub const Instance = struct {
     };
     /// Additional information about the state of the instance.
     pub const StateInfo = struct {
-        info: ?InfoOneof = null,
+        info: ?_root.Instance.StateInfo.InfoOneof = null,
 
         pub const InfoOneof = union(enum) {
             /// Output only. Describes ongoing update when instance state is UPDATING.
@@ -923,7 +923,7 @@ pub const Instance = struct {
         /// A PSC connection to an instance could either be created through Service
         /// Connectivity Automation (auto connection) during the cluster creation,
         /// or it could be created by customer themeslves (user-created connection).
-        connection: ?ConnectionOneof = null,
+        connection: ?_root.Instance.ConnectionDetail.ConnectionOneof = null,
 
         pub const ConnectionOneof = union(enum) {
             /// Immutable. Detailed information of a PSC connection that is created
@@ -1060,7 +1060,7 @@ pub const AclPolicyInfo = struct {
 /// Request for `StartMigration`.
 pub const StartMigrationRequest = struct {
     /// Defines the source of the migration.
-    source: ?SourceOneof = null,
+    source: ?_root.StartMigrationRequest.SourceOneof = null,
     /// Required. The resource name of the instance to start migration on.
     /// Format: projects/{project}/locations/{location}/instances/{instance}
     name: []const u8 = "",
@@ -1109,7 +1109,7 @@ pub const SelfManagedSource = struct {
 /// Configuration for the migration of an instance.
 pub const MigrationConfig = struct {
     /// Details about the migration source.
-    source: ?SourceOneof = null,
+    source: ?_root.MigrationConfig.SourceOneof = null,
     /// Output only. Migration state of the instance.
     state: _root.MigrationConfig.State = .state_unspecified,
     /// Output only. Represents a boolean flag to force migration finalization
@@ -1249,7 +1249,7 @@ pub const AclRule = struct {
 /// The automated backup config for an instance.
 pub const AutomatedBackupConfig = struct {
     /// The schedule of automated backups.
-    schedule: ?ScheduleOneof = null,
+    schedule: ?_root.AutomatedBackupConfig.ScheduleOneof = null,
     /// Optional. The automated backup mode. If the mode is disabled, the other
     /// fields will be ignored.
     automated_backup_mode: _root.AutomatedBackupConfig.AutomatedBackupMode = .automated_backup_mode_unspecified,
@@ -1539,7 +1539,7 @@ pub const PscAttachmentDetail = struct {
 /// Details of consumer resources in a PSC connection.
 pub const PscAutoConnection = struct {
     /// Ports of the exposed endpoint.
-    ports: ?PortsOneof = null,
+    ports: ?_root.PscAutoConnection.PortsOneof = null,
     /// Output only. The PSC connection id of the forwarding rule connected to the
     /// service attachment.
     psc_connection_id: []const u8 = "",
@@ -1580,7 +1580,7 @@ pub const PscAutoConnection = struct {
 /// User created Psc connection configuration.
 pub const PscConnection = struct {
     /// Ports of the exposed endpoint.
-    ports: ?PortsOneof = null,
+    ports: ?_root.PscConnection.PortsOneof = null,
     /// Required. The PSC connection id of the forwarding rule connected to the
     /// service attachment.
     psc_connection_id: []const u8 = "",
@@ -2085,7 +2085,7 @@ pub const DeleteBackupRequest = struct {
 /// Request for `ExportBackup`.
 pub const ExportBackupRequest = struct {
     /// Required. Specify destination to export a backup.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportBackupRequest.DestinationOneof = null,
     /// Required. Instance backup resource name using the form:
     /// `projects/{project_id}/locations/{location_id}/backupCollections/{backup_collection_id}/backups/{backup_id}`
     name: []const u8 = "",
@@ -2256,7 +2256,7 @@ pub const DeleteAuthTokenRequest = struct {
 /// A certificate authority for an instance.
 pub const CertificateAuthority = struct {
     /// Information about the server certificate authority.
-    server_ca: ?ServerCaOneof = null,
+    server_ca: ?_root.CertificateAuthority.ServerCaOneof = null,
     /// Identifier. Unique name of the certificate authority.
     /// Format:
     /// projects/{project}/locations/{location}/instances/{instance}
@@ -2281,7 +2281,7 @@ pub const CertificateAuthority = struct {
 /// Shared regional certificate authority for an instance.
 pub const SharedRegionalCertificateAuthority = struct {
     /// Server ca information.
-    server_ca: ?ServerCaOneof = null,
+    server_ca: ?_root.SharedRegionalCertificateAuthority.ServerCaOneof = null,
     /// Identifier. Unique name of the resource in this scope including project and
     /// location using the form:
     ///     `projects/{project}/locations/{location}/sharedRegionalCertificateAuthority`

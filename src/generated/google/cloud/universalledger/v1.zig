@@ -307,9 +307,9 @@ pub const ContractValue = struct {
 ///   insertion order.
 pub const DictValue = struct {
     /// Each key can be exactly one kind.
-    keys: ?KeysOneof = null,
+    keys: ?_root.DictValue.KeysOneof = null,
     /// Each value can be exactly one kind.
-    values: ?ValuesOneof = null,
+    values: ?_root.DictValue.ValuesOneof = null,
 
     pub const KeysOneof = union(enum) {
         /// Optional. A list of boolean keys.
@@ -337,7 +337,7 @@ pub const DictValue = struct {
 /// A list of values.
 pub const ListValue = struct {
     /// Each value can be exactly one kind.
-    values: ?ValuesOneof = null,
+    values: ?_root.ListValue.ValuesOneof = null,
 
     pub const ValuesOneof = union(enum) {
         /// Optional. A list of boolean values.
@@ -360,7 +360,7 @@ pub const RepeatedValue = struct {
 /// A concrete value of some type.
 pub const Value = struct {
     /// The actual value.
-    value: ?ValueOneof = null,
+    value: ?_root.Value.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// Optional. Represents a None value.
@@ -396,7 +396,7 @@ pub const NoneValue = enum(i32) {
 /// Represents the state of an account on the ledger.
 pub const Account = struct {
     /// Specific details based on the type of account.
-    account_details: ?AccountDetailsOneof = null,
+    account_details: ?_root.Account.AccountDetailsOneof = null,
     /// Output only. The sequence number of this account. This number increments
     /// with each transaction sent by this account.
     sequence_number: i64 = 0,
@@ -611,7 +611,7 @@ pub const StatusEvent = struct {
 /// Represents additional details of a status event.
 pub const EventDetails = struct {
     /// The details of the event.
-    event_details: ?EventDetailsOneof = null,
+    event_details: ?_root.EventDetails.EventDetailsOneof = null,
 
     pub const EventDetailsOneof = union(enum) {
         /// Output only. Additional details for an execution event.
@@ -1035,7 +1035,7 @@ pub const QueryDataRequest = struct {
 /// Response message for QueryData.
 pub const QueryDataResponse = struct {
     /// The query-specific result.
-    kind: ?KindOneof = null,
+    kind: ?_root.QueryDataResponse.KindOneof = null,
     /// Indicates which fields have been redacted from the response due to
     /// permission restrictions.
     redacted_fields: []const _root.RedactedField = &.{},

@@ -3,12 +3,1077 @@
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
 //   google/cloud/agentregistry/v1/agent.proto
+//   google/cloud/agentregistry/v1/agentregistry_service.proto
+//   google/cloud/agentregistry/v1/ai_application.proto
+//   google/cloud/agentregistry/v1/binding.proto
 //   google/cloud/agentregistry/v1/endpoint.proto
+//   google/cloud/agentregistry/v1/finding.proto
 //   google/cloud/agentregistry/v1/mcp_server.proto
 //   google/cloud/agentregistry/v1/properties.proto
+//   google/cloud/agentregistry/v1/service.proto
+//   google/cloud/agentregistry/v1/skill.proto
+//   google/cloud/agentregistry/v1/skill_encryption_spec.proto
 
+const std = @import("std");
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
+const gax = @import("google_cloud_gax");
+const google_cloud_apphub_v1 = @import("google_cloud_apphub_v1");
+
+/// Service for managing Agent Registry resources.
+pub const AgentRegistry = struct {
+    transport: gax.Transport,
+
+    pub const default_endpoint = "https://agentregistry.googleapis.com";
+
+    /// The client must not move after its first call.
+    pub fn init(options: gax.ClientOptions) gax.InitError!AgentRegistry {
+        return .{ .transport = try .init(options, default_endpoint) };
+    }
+
+    pub fn deinit(client: *AgentRegistry) void {
+        client.transport.deinit();
+    }
+
+    /// Lists Agents in a given project and location.
+    pub fn listAgents(client: *AgentRegistry, request: _root.ListAgentsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListAgentsResponse) {
+        return client.transport.call(_root.ListAgentsResponse, methods.list_agents, request, options);
+    }
+
+    pub const ListAgentsPager = gax.Pager(_root.ListAgentsRequest, _root.ListAgentsResponse, methods.list_agents, "agents");
+
+    /// Like listAgents, but fetches every page as it is needed.
+    pub fn listAgentsPager(client: *AgentRegistry, request: _root.ListAgentsRequest, options: gax.CallOptions) ListAgentsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Searches Agents in a given project and location.
+    pub fn searchAgents(client: *AgentRegistry, request: _root.SearchAgentsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.SearchAgentsResponse) {
+        return client.transport.call(_root.SearchAgentsResponse, methods.search_agents, request, options);
+    }
+
+    pub const SearchAgentsPager = gax.Pager(_root.SearchAgentsRequest, _root.SearchAgentsResponse, methods.search_agents, "agents");
+
+    /// Like searchAgents, but fetches every page as it is needed.
+    pub fn searchAgentsPager(client: *AgentRegistry, request: _root.SearchAgentsRequest, options: gax.CallOptions) SearchAgentsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Agent.
+    pub fn getAgent(client: *AgentRegistry, request: _root.GetAgentRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Agent) {
+        return client.transport.call(_root.Agent, methods.get_agent, request, options);
+    }
+
+    /// Lists Endpoints in a given project and location.
+    pub fn listEndpoints(client: *AgentRegistry, request: _root.ListEndpointsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListEndpointsResponse) {
+        return client.transport.call(_root.ListEndpointsResponse, methods.list_endpoints, request, options);
+    }
+
+    pub const ListEndpointsPager = gax.Pager(_root.ListEndpointsRequest, _root.ListEndpointsResponse, methods.list_endpoints, "endpoints");
+
+    /// Like listEndpoints, but fetches every page as it is needed.
+    pub fn listEndpointsPager(client: *AgentRegistry, request: _root.ListEndpointsRequest, options: gax.CallOptions) ListEndpointsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Endpoint.
+    pub fn getEndpoint(client: *AgentRegistry, request: _root.GetEndpointRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Endpoint) {
+        return client.transport.call(_root.Endpoint, methods.get_endpoint, request, options);
+    }
+
+    /// Lists McpServers in a given project and location.
+    pub fn listMcpServers(client: *AgentRegistry, request: _root.ListMcpServersRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListMcpServersResponse) {
+        return client.transport.call(_root.ListMcpServersResponse, methods.list_mcp_servers, request, options);
+    }
+
+    pub const ListMcpServersPager = gax.Pager(_root.ListMcpServersRequest, _root.ListMcpServersResponse, methods.list_mcp_servers, "mcp_servers");
+
+    /// Like listMcpServers, but fetches every page as it is needed.
+    pub fn listMcpServersPager(client: *AgentRegistry, request: _root.ListMcpServersRequest, options: gax.CallOptions) ListMcpServersPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Searches McpServers in a given project and location.
+    pub fn searchMcpServers(client: *AgentRegistry, request: _root.SearchMcpServersRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.SearchMcpServersResponse) {
+        return client.transport.call(_root.SearchMcpServersResponse, methods.search_mcp_servers, request, options);
+    }
+
+    pub const SearchMcpServersPager = gax.Pager(_root.SearchMcpServersRequest, _root.SearchMcpServersResponse, methods.search_mcp_servers, "mcp_servers");
+
+    /// Like searchMcpServers, but fetches every page as it is needed.
+    pub fn searchMcpServersPager(client: *AgentRegistry, request: _root.SearchMcpServersRequest, options: gax.CallOptions) SearchMcpServersPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single McpServer.
+    pub fn getMcpServer(client: *AgentRegistry, request: _root.GetMcpServerRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.McpServer) {
+        return client.transport.call(_root.McpServer, methods.get_mcp_server, request, options);
+    }
+
+    /// Lists Services in a given project and location.
+    pub fn listServices(client: *AgentRegistry, request: _root.ListServicesRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListServicesResponse) {
+        return client.transport.call(_root.ListServicesResponse, methods.list_services, request, options);
+    }
+
+    pub const ListServicesPager = gax.Pager(_root.ListServicesRequest, _root.ListServicesResponse, methods.list_services, "services");
+
+    /// Like listServices, but fetches every page as it is needed.
+    pub fn listServicesPager(client: *AgentRegistry, request: _root.ListServicesRequest, options: gax.CallOptions) ListServicesPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Service.
+    pub fn getService(client: *AgentRegistry, request: _root.GetServiceRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Service) {
+        return client.transport.call(_root.Service, methods.get_service, request, options);
+    }
+
+    /// Creates a new Service in a given project and location.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn createService(client: *AgentRegistry, request: _root.CreateServiceRequest, options: gax.CallOptions) gax.Error!CreateServiceOperation {
+        return .start(&client.transport, methods.create_service, request, options);
+    }
+
+    pub const CreateServiceOperation = gax.Operation(_root.Service, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that createService started, from its name.
+    pub fn createServiceOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!CreateServiceOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Updates the parameters of a single Service.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn updateService(client: *AgentRegistry, request: _root.UpdateServiceRequest, options: gax.CallOptions) gax.Error!UpdateServiceOperation {
+        return .start(&client.transport, methods.update_service, request, options);
+    }
+
+    pub const UpdateServiceOperation = gax.Operation(_root.Service, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that updateService started, from its name.
+    pub fn updateServiceOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!UpdateServiceOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Deletes a single Service.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn deleteService(client: *AgentRegistry, request: _root.DeleteServiceRequest, options: gax.CallOptions) gax.Error!DeleteServiceOperation {
+        return .start(&client.transport, methods.delete_service, request, options);
+    }
+
+    pub const DeleteServiceOperation = gax.Operation(wkt.Empty, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that deleteService started, from its name.
+    pub fn deleteServiceOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!DeleteServiceOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Lists Bindings in a given project and location.
+    pub fn listBindings(client: *AgentRegistry, request: _root.ListBindingsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListBindingsResponse) {
+        return client.transport.call(_root.ListBindingsResponse, methods.list_bindings, request, options);
+    }
+
+    pub const ListBindingsPager = gax.Pager(_root.ListBindingsRequest, _root.ListBindingsResponse, methods.list_bindings, "bindings");
+
+    /// Like listBindings, but fetches every page as it is needed.
+    pub fn listBindingsPager(client: *AgentRegistry, request: _root.ListBindingsRequest, options: gax.CallOptions) ListBindingsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Binding.
+    pub fn getBinding(client: *AgentRegistry, request: _root.GetBindingRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Binding) {
+        return client.transport.call(_root.Binding, methods.get_binding, request, options);
+    }
+
+    /// Creates a new Binding in a given project and location.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn createBinding(client: *AgentRegistry, request: _root.CreateBindingRequest, options: gax.CallOptions) gax.Error!CreateBindingOperation {
+        return .start(&client.transport, methods.create_binding, request, options);
+    }
+
+    pub const CreateBindingOperation = gax.Operation(_root.Binding, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that createBinding started, from its name.
+    pub fn createBindingOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!CreateBindingOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Updates the parameters of a single Binding.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn updateBinding(client: *AgentRegistry, request: _root.UpdateBindingRequest, options: gax.CallOptions) gax.Error!UpdateBindingOperation {
+        return .start(&client.transport, methods.update_binding, request, options);
+    }
+
+    pub const UpdateBindingOperation = gax.Operation(_root.Binding, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that updateBinding started, from its name.
+    pub fn updateBindingOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!UpdateBindingOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Deletes a single Binding.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn deleteBinding(client: *AgentRegistry, request: _root.DeleteBindingRequest, options: gax.CallOptions) gax.Error!DeleteBindingOperation {
+        return .start(&client.transport, methods.delete_binding, request, options);
+    }
+
+    pub const DeleteBindingOperation = gax.Operation(wkt.Empty, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that deleteBinding started, from its name.
+    pub fn deleteBindingOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!DeleteBindingOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Fetches available Bindings.
+    pub fn fetchAvailableBindings(client: *AgentRegistry, request: _root.FetchAvailableBindingsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.FetchAvailableBindingsResponse) {
+        return client.transport.call(_root.FetchAvailableBindingsResponse, methods.fetch_available_bindings, request, options);
+    }
+
+    pub const FetchAvailableBindingsPager = gax.Pager(_root.FetchAvailableBindingsRequest, _root.FetchAvailableBindingsResponse, methods.fetch_available_bindings, "bindings");
+
+    /// Like fetchAvailableBindings, but fetches every page as it is needed.
+    pub fn fetchAvailableBindingsPager(client: *AgentRegistry, request: _root.FetchAvailableBindingsRequest, options: gax.CallOptions) FetchAvailableBindingsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// =========================================================================
+    /// # Skills Collection APIs
+    ///
+    /// Creates a Skill resource container, optionally publishing the initial
+    /// SkillRevision inline in a single, atomic CRUD roundtrip.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn createSkill(client: *AgentRegistry, request: _root.CreateSkillRequest, options: gax.CallOptions) gax.Error!CreateSkillOperation {
+        return .start(&client.transport, methods.create_skill, request, options);
+    }
+
+    pub const CreateSkillOperation = gax.Operation(_root.Skill, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that createSkill started, from its name.
+    pub fn createSkillOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!CreateSkillOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Fetches the active configuration and metadata of a Skill.
+    pub fn getSkill(client: *AgentRegistry, request: _root.GetSkillRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Skill) {
+        return client.transport.call(_root.Skill, methods.get_skill, request, options);
+    }
+
+    /// Updates Skill metadata or overrides active pointers/state using REST
+    /// standard PATCH.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn updateSkill(client: *AgentRegistry, request: _root.UpdateSkillRequest, options: gax.CallOptions) gax.Error!UpdateSkillOperation {
+        return .start(&client.transport, methods.update_skill, request, options);
+    }
+
+    pub const UpdateSkillOperation = gax.Operation(_root.Skill, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that updateSkill started, from its name.
+    pub fn updateSkillOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!UpdateSkillOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Deletes a Skill container along with all its revisions.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn deleteSkill(client: *AgentRegistry, request: _root.DeleteSkillRequest, options: gax.CallOptions) gax.Error!DeleteSkillOperation {
+        return .start(&client.transport, methods.delete_skill, request, options);
+    }
+
+    pub const DeleteSkillOperation = gax.Operation(wkt.Empty, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that deleteSkill started, from its name.
+    pub fn deleteSkillOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!DeleteSkillOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Lists logical Skills available in a project.
+    pub fn listSkills(client: *AgentRegistry, request: _root.ListSkillsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListSkillsResponse) {
+        return client.transport.call(_root.ListSkillsResponse, methods.list_skills, request, options);
+    }
+
+    pub const ListSkillsPager = gax.Pager(_root.ListSkillsRequest, _root.ListSkillsResponse, methods.list_skills, "skills");
+
+    /// Like listSkills, but fetches every page as it is needed.
+    pub fn listSkillsPager(client: *AgentRegistry, request: _root.ListSkillsRequest, options: gax.CallOptions) ListSkillsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Custom deep-search method to filter by frontmatter or query SKILL.md text
+    /// blobs.
+    pub fn searchSkills(client: *AgentRegistry, request: _root.SearchSkillsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.SearchSkillsResponse) {
+        return client.transport.call(_root.SearchSkillsResponse, methods.search_skills, request, options);
+    }
+
+    pub const SearchSkillsPager = gax.Pager(_root.SearchSkillsRequest, _root.SearchSkillsResponse, methods.search_skills, "skills");
+
+    /// Like searchSkills, but fetches every page as it is needed.
+    pub fn searchSkillsPager(client: *AgentRegistry, request: _root.SearchSkillsRequest, options: gax.CallOptions) SearchSkillsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Creates a new immutable revision and triggers validation pipelines.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn createSkillRevision(client: *AgentRegistry, request: _root.CreateSkillRevisionRequest, options: gax.CallOptions) gax.Error!CreateSkillRevisionOperation {
+        return .start(&client.transport, methods.create_skill_revision, request, options);
+    }
+
+    pub const CreateSkillRevisionOperation = gax.Operation(_root.SkillRevision, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that createSkillRevision started, from its name.
+    pub fn createSkillRevisionOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!CreateSkillRevisionOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Gets details of a single immutable Revision.
+    pub fn getSkillRevision(client: *AgentRegistry, request: _root.GetSkillRevisionRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.SkillRevision) {
+        return client.transport.call(_root.SkillRevision, methods.get_skill_revision, request, options);
+    }
+
+    /// Deletes a specific revision (restricted to admins to purge accidentally
+    /// committed secrets).
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn deleteSkillRevision(client: *AgentRegistry, request: _root.DeleteSkillRevisionRequest, options: gax.CallOptions) gax.Error!DeleteSkillRevisionOperation {
+        return .start(&client.transport, methods.delete_skill_revision, request, options);
+    }
+
+    pub const DeleteSkillRevisionOperation = gax.Operation(wkt.Empty, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that deleteSkillRevision started, from its name.
+    pub fn deleteSkillRevisionOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!DeleteSkillRevisionOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Lists all revisions belonging to a parent Skill.
+    pub fn listSkillRevisions(client: *AgentRegistry, request: _root.ListSkillRevisionsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListSkillRevisionsResponse) {
+        return client.transport.call(_root.ListSkillRevisionsResponse, methods.list_skill_revisions, request, options);
+    }
+
+    pub const ListSkillRevisionsPager = gax.Pager(_root.ListSkillRevisionsRequest, _root.ListSkillRevisionsResponse, methods.list_skill_revisions, "skill_revisions");
+
+    /// Like listSkillRevisions, but fetches every page as it is needed.
+    pub fn listSkillRevisionsPager(client: *AgentRegistry, request: _root.ListSkillRevisionsRequest, options: gax.CallOptions) ListSkillRevisionsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Fetches details of a specific Publisher.
+    pub fn getPublisher(client: *AgentRegistry, request: _root.GetPublisherRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Publisher) {
+        return client.transport.call(_root.Publisher, methods.get_publisher, request, options);
+    }
+
+    /// Lists all Publishers in a location.
+    pub fn listPublishers(client: *AgentRegistry, request: _root.ListPublishersRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListPublishersResponse) {
+        return client.transport.call(_root.ListPublishersResponse, methods.list_publishers, request, options);
+    }
+
+    pub const ListPublishersPager = gax.Pager(_root.ListPublishersRequest, _root.ListPublishersResponse, methods.list_publishers, "publishers");
+
+    /// Like listPublishers, but fetches every page as it is needed.
+    pub fn listPublishersPager(client: *AgentRegistry, request: _root.ListPublishersRequest, options: gax.CallOptions) ListPublishersPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single AI Application.
+    pub fn getAiApplication(client: *AgentRegistry, request: _root.GetAiApplicationRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.AiApplication) {
+        return client.transport.call(_root.AiApplication, methods.get_ai_application, request, options);
+    }
+
+    /// Lists AI Applications in a given project and location.
+    pub fn listAiApplications(client: *AgentRegistry, request: _root.ListAiApplicationsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListAiApplicationsResponse) {
+        return client.transport.call(_root.ListAiApplicationsResponse, methods.list_ai_applications, request, options);
+    }
+
+    pub const ListAiApplicationsPager = gax.Pager(_root.ListAiApplicationsRequest, _root.ListAiApplicationsResponse, methods.list_ai_applications, "ai_applications");
+
+    /// Like listAiApplications, but fetches every page as it is needed.
+    pub fn listAiApplicationsPager(client: *AgentRegistry, request: _root.ListAiApplicationsRequest, options: gax.CallOptions) ListAiApplicationsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Agent under an AI Application.
+    pub fn getAiApplicationAgent(client: *AgentRegistry, request: _root.GetAiApplicationAgentRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Agent) {
+        return client.transport.call(_root.Agent, methods.get_ai_application_agent, request, options);
+    }
+
+    /// Lists Agents under an AI Application.
+    pub fn listAiApplicationAgents(client: *AgentRegistry, request: _root.ListAiApplicationAgentsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListAiApplicationAgentsResponse) {
+        return client.transport.call(_root.ListAiApplicationAgentsResponse, methods.list_ai_application_agents, request, options);
+    }
+
+    pub const ListAiApplicationAgentsPager = gax.Pager(_root.ListAiApplicationAgentsRequest, _root.ListAiApplicationAgentsResponse, methods.list_ai_application_agents, "agents");
+
+    /// Like listAiApplicationAgents, but fetches every page as it is needed.
+    pub fn listAiApplicationAgentsPager(client: *AgentRegistry, request: _root.ListAiApplicationAgentsRequest, options: gax.CallOptions) ListAiApplicationAgentsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single McpServer under an AI Application.
+    pub fn getAiApplicationMcpServer(client: *AgentRegistry, request: _root.GetAiApplicationMcpServerRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.McpServer) {
+        return client.transport.call(_root.McpServer, methods.get_ai_application_mcp_server, request, options);
+    }
+
+    /// Lists McpServers under an AI Application.
+    pub fn listAiApplicationMcpServers(client: *AgentRegistry, request: _root.ListAiApplicationMcpServersRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListAiApplicationMcpServersResponse) {
+        return client.transport.call(_root.ListAiApplicationMcpServersResponse, methods.list_ai_application_mcp_servers, request, options);
+    }
+
+    pub const ListAiApplicationMcpServersPager = gax.Pager(_root.ListAiApplicationMcpServersRequest, _root.ListAiApplicationMcpServersResponse, methods.list_ai_application_mcp_servers, "mcp_servers");
+
+    /// Like listAiApplicationMcpServers, but fetches every page as it is needed.
+    pub fn listAiApplicationMcpServersPager(client: *AgentRegistry, request: _root.ListAiApplicationMcpServersRequest, options: gax.CallOptions) ListAiApplicationMcpServersPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Finding.
+    pub fn getFinding(client: *AgentRegistry, request: _root.GetFindingRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Finding) {
+        return client.transport.call(_root.Finding, methods.get_finding, request, options);
+    }
+
+    /// Lists Findings in a given project and location.
+    pub fn listFindings(client: *AgentRegistry, request: _root.ListFindingsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListFindingsResponse) {
+        return client.transport.call(_root.ListFindingsResponse, methods.list_findings, request, options);
+    }
+
+    pub const ListFindingsPager = gax.Pager(_root.ListFindingsRequest, _root.ListFindingsResponse, methods.list_findings, "findings");
+
+    /// Like listFindings, but fetches every page as it is needed.
+    pub fn listFindingsPager(client: *AgentRegistry, request: _root.ListFindingsRequest, options: gax.CallOptions) ListFindingsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// Gets details of a single Endpoint under an AI Application.
+    pub fn getAiApplicationEndpoint(client: *AgentRegistry, request: _root.GetAiApplicationEndpointRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Endpoint) {
+        return client.transport.call(_root.Endpoint, methods.get_ai_application_endpoint, request, options);
+    }
+
+    /// Lists Endpoints under an AI Application.
+    pub fn listAiApplicationEndpoints(client: *AgentRegistry, request: _root.ListAiApplicationEndpointsRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListAiApplicationEndpointsResponse) {
+        return client.transport.call(_root.ListAiApplicationEndpointsResponse, methods.list_ai_application_endpoints, request, options);
+    }
+
+    pub const ListAiApplicationEndpointsPager = gax.Pager(_root.ListAiApplicationEndpointsRequest, _root.ListAiApplicationEndpointsResponse, methods.list_ai_application_endpoints, "endpoints");
+
+    /// Like listAiApplicationEndpoints, but fetches every page as it is needed.
+    pub fn listAiApplicationEndpointsPager(client: *AgentRegistry, request: _root.ListAiApplicationEndpointsRequest, options: gax.CallOptions) ListAiApplicationEndpointsPager {
+        return .init(&client.transport, request, options);
+    }
+
+    /// =========================================================================
+    /// # Skill Encryption Spec Service Methods
+    ///
+    /// Gets the customer-managed encryption key (CMEK) configuration for Skills in
+    /// a specific project and location.
+    pub fn getSkillEncryptionSpec(client: *AgentRegistry, request: _root.GetSkillEncryptionSpecRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.SkillEncryptionSpec) {
+        return client.transport.call(_root.SkillEncryptionSpec, methods.get_skill_encryption_spec, request, options);
+    }
+
+    /// Updates the customer-managed encryption key (CMEK) configuration for Skills
+    /// in a specific project and location.
+    ///
+    /// This method is only allowed when no Skills exist in the target project and
+    /// location. If any Skill already exists in the location, the request fails
+    /// with `FAILED_PRECONDITION`.
+    ///
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn updateSkillEncryptionSpec(client: *AgentRegistry, request: _root.UpdateSkillEncryptionSpecRequest, options: gax.CallOptions) gax.Error!UpdateSkillEncryptionSpecOperation {
+        return .start(&client.transport, methods.update_skill_encryption_spec, request, options);
+    }
+
+    pub const UpdateSkillEncryptionSpecOperation = gax.Operation(_root.SkillEncryptionSpec, _root.OperationMetadata, methods.get_operation);
+
+    /// Continues an operation that updateSkillEncryptionSpec started, from its name.
+    pub fn updateSkillEncryptionSpecOperation(client: *AgentRegistry, name: []const u8) std.mem.Allocator.Error!UpdateSkillEncryptionSpecOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// The HTTP mapping and default settings of each method.
+    pub const methods = struct {
+        pub const list_agents: gax.Method = .{
+            .name = "ListAgents",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/agents" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const search_agents: gax.Method = .{
+            .name = "SearchAgents",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/agents:search", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_agent: gax.Method = .{
+            .name = "GetAgent",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/agents/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_endpoints: gax.Method = .{
+            .name = "ListEndpoints",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/endpoints" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_endpoint: gax.Method = .{
+            .name = "GetEndpoint",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/endpoints/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_mcp_servers: gax.Method = .{
+            .name = "ListMcpServers",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/mcpServers" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const search_mcp_servers: gax.Method = .{
+            .name = "SearchMcpServers",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/mcpServers:search", .body = .all },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_mcp_server: gax.Method = .{
+            .name = "GetMcpServer",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/mcpServers/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_services: gax.Method = .{
+            .name = "ListServices",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/services" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_service: gax.Method = .{
+            .name = "GetService",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/services/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const create_service: gax.Method = .{
+            .name = "CreateService",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/services", .body = .{ .field = "service" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const update_service: gax.Method = .{
+            .name = "UpdateService",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{service.name=projects/*/locations/*/services/*}", .body = .{ .field = "service" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const delete_service: gax.Method = .{
+            .name = "DeleteService",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/services/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const list_bindings: gax.Method = .{
+            .name = "ListBindings",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/bindings" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_binding: gax.Method = .{
+            .name = "GetBinding",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/bindings/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const create_binding: gax.Method = .{
+            .name = "CreateBinding",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/bindings", .body = .{ .field = "binding" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const update_binding: gax.Method = .{
+            .name = "UpdateBinding",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{binding.name=projects/*/locations/*/bindings/*}", .body = .{ .field = "binding" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const delete_binding: gax.Method = .{
+            .name = "DeleteBinding",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/bindings/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const fetch_available_bindings: gax.Method = .{
+            .name = "FetchAvailableBindings",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/bindings:fetchAvailable" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const create_skill: gax.Method = .{
+            .name = "CreateSkill",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/skills", .body = .{ .field = "skill" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const get_skill: gax.Method = .{
+            .name = "GetSkill",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/skills/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const update_skill: gax.Method = .{
+            .name = "UpdateSkill",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{skill.name=projects/*/locations/*/skills/*}", .body = .{ .field = "skill" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const delete_skill: gax.Method = .{
+            .name = "DeleteSkill",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/skills/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const list_skills: gax.Method = .{
+            .name = "ListSkills",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/skills" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const search_skills: gax.Method = .{
+            .name = "SearchSkills",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/skills:search", .body = .all },
+                .{ .http_method = .GET, .path = "/v1/{parent=projects/*/locations/*}/skills:search" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const create_skill_revision: gax.Method = .{
+            .name = "CreateSkillRevision",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/skills/*}/revisions", .body = .{ .field = "skill_revision" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const get_skill_revision: gax.Method = .{
+            .name = "GetSkillRevision",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/skills/*/revisions/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const delete_skill_revision: gax.Method = .{
+            .name = "DeleteSkillRevision",
+            .http_method = .DELETE,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/skills/*/revisions/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const list_skill_revisions: gax.Method = .{
+            .name = "ListSkillRevisions",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/skills/*}/revisions" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_publisher: gax.Method = .{
+            .name = "GetPublisher",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/publishers/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_publishers: gax.Method = .{
+            .name = "ListPublishers",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/publishers" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_ai_application: gax.Method = .{
+            .name = "GetAiApplication",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/aiApplications/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_ai_applications: gax.Method = .{
+            .name = "ListAiApplications",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/aiApplications" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_ai_application_agent: gax.Method = .{
+            .name = "GetAiApplicationAgent",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/aiApplications/*/agents/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_ai_application_agents: gax.Method = .{
+            .name = "ListAiApplicationAgents",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/aiApplications/*}/agents" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_ai_application_mcp_server: gax.Method = .{
+            .name = "GetAiApplicationMcpServer",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/aiApplications/*/mcpServers/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_ai_application_mcp_servers: gax.Method = .{
+            .name = "ListAiApplicationMcpServers",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/aiApplications/*}/mcpServers" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_finding: gax.Method = .{
+            .name = "GetFinding",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/findings/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_findings: gax.Method = .{
+            .name = "ListFindings",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*}/findings" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_ai_application_endpoint: gax.Method = .{
+            .name = "GetAiApplicationEndpoint",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/aiApplications/*/endpoints/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const list_ai_application_endpoints: gax.Method = .{
+            .name = "ListAiApplicationEndpoints",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{parent=projects/*/locations/*/aiApplications/*}/endpoints" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const get_skill_encryption_spec: gax.Method = .{
+            .name = "GetSkillEncryptionSpec",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/skillEncryptionSpec}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(1000),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 1.3,
+                .retryable = &.{.unavailable},
+            },
+        };
+        pub const update_skill_encryption_spec: gax.Method = .{
+            .name = "UpdateSkillEncryptionSpec",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/v1/{skill_encryption_spec.name=projects/*/locations/*/skillEncryptionSpec}", .body = .{ .field = "skill_encryption_spec" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+        };
+        pub const get_operation: gax.Method = .{
+            .name = "GetOperation",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/{name=projects/*/locations/*/operations/*}" },
+            },
+            .timeout = .fromMilliseconds(10000),
+            .retry = .{
+                .max_attempts = 5,
+                .initial_backoff = .fromMilliseconds(500),
+                .max_backoff = .fromMilliseconds(10000),
+                .multiplier = 2,
+                .retryable = &.{.unavailable},
+            },
+        };
+    };
+};
 
 /// Represents an Agent.
 /// "A2A" below refers to the Agent-to-Agent protocol.
@@ -108,6 +1173,1080 @@ pub const Agent = struct {
     };
 };
 
+/// Message for requesting list of Agents
+pub const ListAgentsRequest = struct {
+    /// Required. Parent value for ListAgentsRequest
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. Filtering results
+    filter: []const u8 = "",
+    /// Optional. Hint for how to order the results
+    order_by: []const u8 = "",
+};
+
+/// Message for response to listing Agents
+pub const ListAgentsResponse = struct {
+    /// The list of Agents.
+    agents: []const _root.Agent = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for searching Agents
+pub const SearchAgentsRequest = struct {
+    /// Required. Parent value for SearchAgentsRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Search criteria used to select the Agents to return. If no search
+    /// criteria is specified then all accessible Agents will be returned.
+    ///
+    /// Search expressions can be used to restrict results based upon searchable
+    /// fields, where the operators can be used along with the suffix wildcard
+    /// symbol `*`. See
+    /// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// Searchable fields:
+    ///
+    /// | Field              | `=` | `:` | `*` | Keyword Search |
+    /// |--------------------|-----|-----|-----|----------------|
+    /// | agentId            | Yes | Yes | Yes | Included       |
+    /// | name               | No  | Yes | Yes | Included       |
+    /// | displayName        | No  | Yes | Yes | Included       |
+    /// | description        | No  | Yes | No  | Included       |
+    /// | skills             | No  | Yes | No  | Included       |
+    /// | skills.id          | No  | Yes | No  | Included       |
+    /// | skills.name        | No  | Yes | No  | Included       |
+    /// | skills.description | No  | Yes | No  | Included       |
+    /// | skills.tags        | No  | Yes | No  | Included       |
+    /// | skills.examples    | No  | Yes | No  | Included       |
+    ///
+    /// Examples:
+    ///
+    /// * `agentId="urn:agent:projects-123:projects:123:locations:us-central1:aiplatform:reasoningEngines:1234"`
+    ///   to find the agent with the specified agent ID.
+    /// * `name:important` to find agents whose name contains `important` as a
+    ///   word.
+    /// * `displayName:works*` to find agents whose display name contains words
+    ///   that start with `works`.
+    /// * `skills.tags:test` to find agents whose skills tags contain `test`.
+    /// * `planner OR booking` to find agents whose metadata contains the words
+    ///   `planner` or `booking`.
+    search_string: []const u8 = "",
+    /// Optional. The maximum number of search results to return per page. The page
+    /// size is capped at `100`, even if a larger value is specified. A negative
+    /// value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+    /// `0`, a default value of `20` will be used. The server may return fewer
+    /// results than requested.
+    page_size: i32 = 0,
+    /// Optional. If present, retrieve the next batch of results from the preceding
+    /// call to this method. `page_token` must be the value of `next_page_token`
+    /// from the previous response. The values of all other method parameters, must
+    /// be identical to those in the previous call.
+    page_token: []const u8 = "",
+};
+
+/// Message for response to searching Agents
+pub const SearchAgentsResponse = struct {
+    /// A list of Agents that match the `search_string`.
+    agents: []const _root.Agent = &.{},
+    /// If there are more results than those appearing in this response, then
+    /// `next_page_token` is included. To get the next set of results, call this
+    /// method again using the value of `next_page_token` as `page_token`.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting a Agent
+pub const GetAgentRequest = struct {
+    /// Required. Name of the resource
+    name: []const u8 = "",
+};
+
+/// Message for getting an Agent under an AI Application.
+pub const GetAiApplicationAgentRequest = struct {
+    /// Required. Name of the resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}/agents/{agent}`
+    name: []const u8 = "",
+};
+
+/// Message for requesting list of Agents under an AI Application.
+pub const ListAiApplicationAgentsRequest = struct {
+    /// Required. Parent value (AI Application) for ListAiApplicationAgentsRequest.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+};
+
+/// Message for response to listing Agents under an AI Application.
+pub const ListAiApplicationAgentsResponse = struct {
+    /// The list of Agents.
+    agents: []const _root.Agent = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for requesting list of Endpoints
+pub const ListEndpointsRequest = struct {
+    /// Required. The project and location to list endpoints in.
+    /// Expected format: `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. A query string used to filter the list of endpoints returned.
+    /// The filter expression must follow AIP-160 syntax.
+    ///
+    /// Filtering is supported on the `name`, `display_name`, `description`,
+    /// `version`, and `interfaces` fields.
+    ///
+    /// Some examples:
+    ///
+    ///   * `name = "projects/p1/locations/l1/endpoints/e1"`
+    ///   * `display_name = "my-endpoint"`
+    ///   * `description = "my-endpoint-description"`
+    ///   * `version = "v1"`
+    ///   * `interfaces.transport = "HTTP_JSON"`
+    filter: []const u8 = "",
+};
+
+/// Message for response to listing Endpoints
+pub const ListEndpointsResponse = struct {
+    /// The list of Endpoint resources matching the parent and filter criteria in
+    /// the request. Each Endpoint resource follows the format:
+    /// `projects/{project}/locations/{location}/endpoints/{endpoint}`.
+    endpoints: []const _root.Endpoint = &.{},
+    /// A token identifying a page of results the server should return.
+    /// Used in
+    /// [page_token][google.cloud.agentregistry.v1main.ListEndpointsRequest.page_token].
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting a Endpoint
+pub const GetEndpointRequest = struct {
+    /// Required. The name of the endpoint to retrieve.
+    /// Format: `projects/{project}/locations/{location}/endpoints/{endpoint}`
+    name: []const u8 = "",
+};
+
+/// Message for getting an Endpoint under an AI Application.
+pub const GetAiApplicationEndpointRequest = struct {
+    /// Required. Name of the resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}/endpoints/{endpoint}`
+    name: []const u8 = "",
+};
+
+/// Message for requesting list of Endpoints under an AI Application.
+pub const ListAiApplicationEndpointsRequest = struct {
+    /// Required. Parent value (AI Application) for
+    /// ListAiApplicationEndpointsRequest.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+};
+
+/// Message for response to listing Endpoints under an AI Application.
+pub const ListAiApplicationEndpointsResponse = struct {
+    /// The list of Endpoints.
+    endpoints: []const _root.Endpoint = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for requesting list of McpServers
+pub const ListMcpServersRequest = struct {
+    /// Required. Parent value for ListMcpServersRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. Filtering results
+    filter: []const u8 = "",
+    /// Optional. Hint for how to order the results
+    order_by: []const u8 = "",
+};
+
+/// Message for response to listing McpServers
+pub const ListMcpServersResponse = struct {
+    /// The list of McpServers.
+    mcp_servers: []const _root.McpServer = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for searching MCP Servers
+pub const SearchMcpServersRequest = struct {
+    /// Required. Parent value for SearchMcpServersRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Search criteria used to select the MCP Servers to return. If no
+    /// search criteria is specified then all accessible MCP Servers will be
+    /// returned.
+    ///
+    /// Search expressions can be used to restrict results based upon searchable
+    /// fields, where the operators can be used along with the suffix wildcard
+    /// symbol `*`. See
+    /// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// Searchable fields:
+    ///
+    /// | Field              | `=` | `:` | `*` | Keyword Search |
+    /// |--------------------|-----|-----|-----|----------------|
+    /// | mcpServerId        | Yes | Yes | Yes | Included       |
+    /// | name               | No  | Yes | Yes | Included       |
+    /// | displayName        | No  | Yes | Yes | Included       |
+    ///
+    /// Examples:
+    ///
+    /// * `mcpServerId="urn:mcp:projects-123:projects:123:locations:us-central1:agentregistry:services:service-id"`
+    ///   to find the MCP Server with the specified MCP Server ID.
+    /// * `name:important` to find MCP Servers whose name contains `important` as a
+    ///   word.
+    /// * `displayName:works*` to find MCP Servers whose display name contains
+    ///   words that start with `works`.
+    /// * `planner OR booking` to find MCP Servers whose metadata contains the
+    ///   words `planner` or `booking`.
+    /// * `mcpServerId:service-id AND (displayName:planner OR
+    ///   displayName:booking)` to find MCP Servers whose MCP Server ID contains
+    ///   `service-id` and whose display name contains `planner` or
+    ///   `booking`.
+    search_string: []const u8 = "",
+    /// Optional. The maximum number of search results to return per page. The page
+    /// size is capped at `100`, even if a larger value is specified. A negative
+    /// value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+    /// `0`, a default value of `20` will be used. The server may return fewer
+    /// results than requested.
+    page_size: i32 = 0,
+    /// Optional. If present, retrieve the next batch of results from the preceding
+    /// call to this method. `page_token` must be the value of `next_page_token`
+    /// from the previous response. The values of all other method parameters, must
+    /// be identical to those in the previous call.
+    page_token: []const u8 = "",
+};
+
+/// Message for response to searching MCP Servers
+pub const SearchMcpServersResponse = struct {
+    /// A list of McpServers that match the `search_string`.
+    mcp_servers: []const _root.McpServer = &.{},
+    /// If there are more results than those appearing in this response, then
+    /// `next_page_token` is included. To get the next set of results, call this
+    /// method again using the value of `next_page_token` as `page_token`.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting a McpServer
+pub const GetMcpServerRequest = struct {
+    /// Required. Name of the resource
+    name: []const u8 = "",
+};
+
+/// Message for getting an McpServer under an AI Application.
+pub const GetAiApplicationMcpServerRequest = struct {
+    /// Required. Name of the resource.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}/mcpServers/{mcp_server}`
+    name: []const u8 = "",
+};
+
+/// Message for requesting list of McpServers under an AI Application.
+pub const ListAiApplicationMcpServersRequest = struct {
+    /// Required. Parent value (AI Application) for
+    /// ListAiApplicationMcpServersRequest.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+};
+
+/// Message for response to listing McpServers under an AI Application.
+pub const ListAiApplicationMcpServersResponse = struct {
+    /// The list of McpServers.
+    mcp_servers: []const _root.McpServer = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for requesting list of Services
+pub const ListServicesRequest = struct {
+    /// Required. The project and location to list services in.
+    /// Expected format: `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. A query string used to filter the list of services returned.
+    /// The filter expression must follow AIP-160 syntax.
+    ///
+    /// Filtering is supported on the `name`, `display_name`, `description`,
+    /// and `labels` fields.
+    ///
+    /// Some examples:
+    ///
+    ///   * `name = "projects/p1/locations/l1/services/s1"`
+    ///   * `display_name = "my-service"`
+    ///   * `description : "myservice description"`
+    ///   * `labels.env = "prod"`
+    filter: []const u8 = "",
+};
+
+/// Message for response to listing Services
+pub const ListServicesResponse = struct {
+    /// The list of Service resources matching the parent and filter criteria in
+    /// the request. Each Service resource follows the format:
+    /// `projects/{project}/locations/{location}/services/{service}`.
+    services: []const _root.Service = &.{},
+    /// A token identifying a page of results the server should return.
+    /// Used in
+    /// [page_token][google.cloud.agentregistry.v1main.ListServicesRequest.page_token].
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting a Service
+pub const GetServiceRequest = struct {
+    /// Required. The name of the Service.
+    /// Format: `projects/{project}/locations/{location}/services/{service}`.
+    name: []const u8 = "",
+};
+
+/// Message for creating a Service
+pub const CreateServiceRequest = struct {
+    /// Required. The project and location to create the Service in.
+    /// Expected format: `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Required. The ID to use for the service, which will become the final
+    /// component of the service's resource name.
+    ///
+    /// This value should be 4-63 characters, and valid characters
+    /// are `/[a-z][0-9]-/`.
+    service_id: []const u8 = "",
+    /// Required. The Service resource that is being created.
+    /// Format: `projects/{project}/locations/{location}/services/{service}`.
+    service: ?_root.Service = null,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes since the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and the
+    /// request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    request_id: []const u8 = "",
+};
+
+/// Message for fetching available Bindings.
+pub const FetchAvailableBindingsRequest = struct {
+    /// Required. The reference of the source Agent Registry resource.
+    source: ?_root.FetchAvailableBindingsRequest.SourceOneof = null,
+    /// The reference of the target Agent Registry resource.
+    target: ?_root.FetchAvailableBindingsRequest.TargetOneof = null,
+    /// Required. The parent, in the format
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. Page size is 500 if unspecified and is capped at `500` even if a
+    /// larger value is given.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+
+    pub const SourceOneof = union(enum) {
+        /// The identifier of the source Agent.
+        /// Format:
+        ///
+        /// * `urn:agent:{publisher}:{namespace}:{name}`
+        source_identifier: []const u8,
+    };
+
+    pub const TargetOneof = union(enum) {
+        /// Optional. The identifier of the target Agent, MCP Server, or Endpoint.
+        /// Format:
+        ///
+        /// * `urn:agent:{publisher}:{namespace}:{name}`
+        /// * `urn:mcp:{publisher}:{namespace}:{name}`
+        /// * `urn:endpoint:{publisher}:{namespace}:{name}`
+        target_identifier: []const u8,
+    };
+};
+
+/// Message for response to fetching available Bindings.
+pub const FetchAvailableBindingsResponse = struct {
+    /// The list of Bindings.
+    bindings: []const _root.Binding = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for updating a Service
+pub const UpdateServiceRequest = struct {
+    /// Optional. Field mask is used to specify the fields to be overwritten in the
+    /// Service resource by the update.
+    /// The fields specified in the update_mask are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask. If the
+    /// user does not provide a mask then all fields present in the request will be
+    /// overwritten.
+    update_mask: ?wkt.FieldMask = null,
+    /// Required. The Service resource that is being updated.
+    /// Format: `projects/{project}/locations/{location}/services/{service}`.
+    service: ?_root.Service = null,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes since the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and the
+    /// request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    request_id: []const u8 = "",
+};
+
+/// Message for deleting a Service
+pub const DeleteServiceRequest = struct {
+    /// Required. The name of the Service.
+    /// Format: `projects/{project}/locations/{location}/services/{service}`.
+    name: []const u8 = "",
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes after the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and the
+    /// request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    request_id: []const u8 = "",
+};
+
+/// Represents the metadata of the long-running operation.
+pub const OperationMetadata = struct {
+    /// Output only. The time the operation was created.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. The time the operation finished running.
+    end_time: ?wkt.Timestamp = null,
+    /// Output only. Server-defined resource path for the target of the operation.
+    target: []const u8 = "",
+    /// Output only. Name of the verb executed by the operation.
+    verb: []const u8 = "",
+    /// Output only. Human-readable status of the operation, if any.
+    status_message: []const u8 = "",
+    /// Output only. Identifies whether the user has requested cancellation
+    /// of the operation. Operations that have been cancelled successfully
+    /// have
+    /// [google.longrunning.Operation.error][google.longrunning.Operation.error]
+    /// value with a [google.rpc.Status.code][google.rpc.Status.code] of `1`,
+    /// corresponding to `Code.CANCELLED`.
+    requested_cancellation: bool = false,
+    /// Output only. API version used to start the operation.
+    api_version: []const u8 = "",
+};
+
+/// Message for requesting a list of Bindings.
+pub const ListBindingsRequest = struct {
+    /// Required. The project and location to list bindings in.
+    /// Expected format: `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. Page size is 500 if unspecified and is capped at `500` even if a
+    /// larger value is given.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. A query string used to filter the list of bindings returned.
+    /// The filter expression must follow AIP-160 syntax.
+    filter: []const u8 = "",
+    /// Optional. Hint for how to order the results
+    order_by: []const u8 = "",
+};
+
+/// Message for response to listing Bindings
+pub const ListBindingsResponse = struct {
+    /// The list of Binding resources matching the parent and filter criteria in
+    /// the request. Each Binding resource follows the format:
+    /// `projects/{project}/locations/{location}/bindings/{binding}`.
+    bindings: []const _root.Binding = &.{},
+    /// A token identifying a page of results the server should return.
+    /// Used in
+    /// [page_token][google.cloud.agentregistry.v1main.ListBindingsRequest.page_token].
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting a Binding
+pub const GetBindingRequest = struct {
+    /// Required. The name of the Binding.
+    /// Format: `projects/{project}/locations/{location}/bindings/{binding}`.
+    name: []const u8 = "",
+};
+
+/// Message for creating a Binding
+pub const CreateBindingRequest = struct {
+    /// Required. The project and location to create the Binding in.
+    /// Expected format: `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Required. The ID to use for the binding, which will become the final
+    /// component of the binding's resource name.
+    ///
+    /// This value should be 4-63 characters, and must conform to RFC-1034.
+    /// Specifically, it must match the regular expression
+    /// `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`.
+    binding_id: []const u8 = "",
+    /// Required. The Binding resource that is being created.
+    binding: ?_root.Binding = null,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes since the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and the
+    /// request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    request_id: []const u8 = "",
+};
+
+/// Message for updating a Binding
+pub const UpdateBindingRequest = struct {
+    /// Required. The Binding resource that is being updated.
+    binding: ?_root.Binding = null,
+    /// Optional. Field mask is used to specify the fields to be overwritten in the
+    /// Binding resource by the update.
+    /// The fields specified in the update_mask are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask. If the
+    /// user does not provide a mask then all fields present in the request will be
+    /// overwritten.
+    update_mask: ?wkt.FieldMask = null,
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes since the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and the
+    /// request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    request_id: []const u8 = "",
+};
+
+/// Message for deleting a Binding
+pub const DeleteBindingRequest = struct {
+    /// Required. The name of the Binding.
+    /// Format: `projects/{project}/locations/{location}/bindings/{binding}`.
+    name: []const u8 = "",
+    /// Optional. An optional request ID to identify requests. Specify a unique
+    /// request ID so that if you must retry your request, the server will know to
+    /// ignore the request if it has already been completed. The server will
+    /// guarantee that for at least 60 minutes after the first request.
+    ///
+    /// For example, consider a situation where you make an initial request and the
+    /// request times out. If you make the request again with the same request
+    /// ID, the server can check if original operation with the same request ID
+    /// was received, and if so, will ignore the second request. This prevents
+    /// clients from accidentally creating duplicate commitments.
+    ///
+    /// The request ID must be a valid UUID with the exception that zero UUID is
+    /// not supported (00000000-0000-0000-0000-000000000000).
+    request_id: []const u8 = "",
+};
+
+/// =========================================================================
+/// # Skills Messages
+///
+/// Message requesting creation of a logical Skill container.
+pub const CreateSkillRequest = struct {
+    /// Required. The project and location location to bootstrap.
+    parent: []const u8 = "",
+    /// Required. Custom, user-defined unique container identifier.
+    /// Must be unique within the parent project and location.
+    /// This value should be 4-64 characters, and valid characters
+    /// are `/[a-z][0-9]-/`.
+    skill_id: []const u8 = "",
+    /// Required. Skill container body config.
+    skill: ?_root.Skill = null,
+    /// Optional. Signed UUID request idempotency token.
+    request_id: []const u8 = "",
+};
+
+/// Message requesting details of a Skill.
+pub const GetSkillRequest = struct {
+    /// Required. Target resource container name.
+    name: []const u8 = "",
+};
+
+/// Message requesting a metadata update of a Skill.
+pub const UpdateSkillRequest = struct {
+    /// Required. Mutable Skill container config fields to write.
+    skill: ?_root.Skill = null,
+    /// Optional. Standard update target mask mapping relative fields.
+    update_mask: ?wkt.FieldMask = null,
+    /// Optional. Signed UUID request idempotency token.
+    request_id: []const u8 = "",
+};
+
+/// Message requesting deletion of a Skill.
+pub const DeleteSkillRequest = struct {
+    /// Required. Target Skill container name to remove.
+    name: []const u8 = "",
+    /// Optional. Signed UUID request idempotency token.
+    request_id: []const u8 = "",
+    /// Optional. If set to true, any child SkillRevisions under this Skill will
+    /// also be deleted. Otherwise, the request will only succeed if the Skill has
+    /// no child SkillRevisions.
+    force: bool = false,
+};
+
+/// Requesting a list of Skills inside a location.
+pub const ListSkillsRequest = struct {
+    /// Required. Parent value for ListSkillsRequest
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. Use this field to specify filter criteria on list results.
+    /// Filter expressions can be used to restrict results based upon filterable
+    /// fields, where equality operators can be used. See
+    /// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// | Field        | `=` | `<`, `>` |
+    /// |--------------|-----|----------|
+    /// | state        | Yes | No       |
+    /// | targetState  | Yes | No       |
+    /// | createTime   | Yes | Yes      |
+    /// | updateTime   | Yes | Yes      |
+    ///
+    /// Examples:
+    ///
+    /// * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+    filter: []const u8 = "",
+    /// Optional. Hint for how to order the results
+    order_by: []const u8 = "",
+};
+
+/// Response structure listing logical Skills.
+pub const ListSkillsResponse = struct {
+    /// Returned container list.
+    skills: []const _root.Skill = &.{},
+    /// Page continuation continuation token.
+    next_page_token: []const u8 = "",
+    /// Unreachable locations or failures.
+    @"unreachable": []const []const u8 = &.{},
+};
+
+/// Requesting a deep search of Skills.
+pub const SearchSkillsRequest = struct {
+    /// Required. Parent value for SearchSkillsRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. The type of search.
+    search_type: _root.SearchType = .search_type_unspecified,
+    /// Optional. Search criteria used to select the Skills to return. If no search
+    /// criteria is specified then all accessible Skills will be returned.
+    ///
+    /// Search expressions can be used to restrict results based upon searchable
+    /// fields, where the operators can be used along with the suffix wildcard
+    /// symbol `*`. See
+    /// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `:`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// Searchable fields:
+    ///
+    /// | Field                     | `=` | `:` | `*` | Keyword Search |
+    /// |---------------------------|-----|-----|-----|----------------|
+    /// | skillId                   | Yes | Yes | Yes | Included       |
+    /// | name                      | No  | Yes | Yes | Included       |
+    /// | displayName               | No  | Yes | Yes | Included       |
+    /// | description               | No  | Yes | No  | Included       |
+    /// | frontmatter.name          | No  | Yes | No  | Included       |
+    /// | frontmatter.description   | No  | Yes | No  | Included       |
+    /// | frontmatter.compatibility | No  | Yes | No  | Included       |
+    /// | frontmatter.license       | No  | Yes | No  | Included       |
+    ///
+    /// Examples:
+    ///
+    /// * `skillId="urn:skill:projects-1234:locations:global:private-important-skill"`
+    ///   to find the skill with the specified skill ID.
+    /// * `name:important` to find skills whose name contains `important` as a
+    ///   word.
+    /// * `displayName:works*` to find skills whose display name contains words
+    ///   that start with `works`.
+    search_string: []const u8 = "",
+    /// Optional. Use this field to specify additional filter criteria on search
+    /// results. Filter expressions can be used to restrict results based upon
+    /// filterable fields, where equality operators can be used. See
+    /// [instructions](https://docs.cloud.google.com/agent-registry/search-agents-and-tools)
+    /// for more details.
+    ///
+    /// Allowed operators: `=`, `<`, `>`, `NOT`, `AND`, `OR`, and `()`.
+    ///
+    /// | Field        | `=` | `<`, `>` |
+    /// |--------------|-----|----------|
+    /// | state        | Yes | No       |
+    /// | targetState  | Yes | No       |
+    /// | createTime   | Yes | Yes      |
+    /// | updateTime   | Yes | Yes      |
+    ///
+    /// Examples:
+    ///
+    /// * `state=ACTIVE` to restrict results to skills in the `ACTIVE` state.
+    filter: []const u8 = "",
+    /// Optional. The maximum number of search results to return per page. The page
+    /// size is capped at `100`, even if a larger value is specified. A negative
+    /// value will result in an `INVALID_ARGUMENT` error. If unspecified or set to
+    /// `0`, a default value of `20` will be used. The server may return fewer
+    /// results than requested.
+    page_size: i32 = 0,
+    /// Optional. If present, retrieve the next batch of results from the preceding
+    /// call to this method. `page_token` must be the value of `next_page_token`
+    /// from the previous response. The values of all other method parameters, must
+    /// be identical to those in the previous call.
+    page_token: []const u8 = "",
+};
+
+/// Response listing searched Skills.
+pub const SearchSkillsResponse = struct {
+    /// Matched Skills list.
+    skills: []const _root.Skill = &.{},
+    /// Query page offset continuation token.
+    next_page_token: []const u8 = "",
+};
+
+/// Requesting creation of a new SkillRevision snapshot.
+pub const CreateSkillRevisionRequest = struct {
+    /// Required. Parent logical container name.
+    parent: []const u8 = "",
+    /// Required. Immutable SkillRevision snapshot definition schema.
+    skill_revision: ?_root.SkillRevision = null,
+    /// Optional. Custom, user-defined unique revision identifier.
+    /// Format: 4-63 characters, matching regex `^[a-z]([a-z0-9-]{0,61}[a-z0-9])?$`
+    skill_revision_id: []const u8 = "",
+    /// Optional. Signed UUID request idempotency token.
+    request_id: []const u8 = "",
+};
+
+/// Requesting details of a Revision.
+pub const GetSkillRevisionRequest = struct {
+    /// Required. Target revision name.
+    name: []const u8 = "",
+};
+
+/// Requesting deletion of a specific Revision.
+pub const DeleteSkillRevisionRequest = struct {
+    /// Required. Target revision name to remove.
+    name: []const u8 = "",
+    /// Optional. Signed UUID request idempotency token.
+    request_id: []const u8 = "",
+};
+
+/// Requesting a list of Revisions under a Skill.
+pub const ListSkillRevisionsRequest = struct {
+    /// Required. Parent logical container name to query.
+    parent: []const u8 = "",
+    /// Optional. Page limit size.
+    page_size: i32 = 0,
+    /// Optional. Page offset token.
+    page_token: []const u8 = "",
+};
+
+/// Response listing Revisions.
+pub const ListSkillRevisionsResponse = struct {
+    /// Returned version snapshot list.
+    skill_revisions: []const _root.SkillRevision = &.{},
+    /// Page offset continuation token.
+    next_page_token: []const u8 = "",
+};
+
+/// Requesting details of a specific Publisher.
+pub const GetPublisherRequest = struct {
+    /// Required. Target publisher resource name.
+    /// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+    name: []const u8 = "",
+};
+
+/// Requesting a list of Publishers.
+pub const ListPublishersRequest = struct {
+    /// Required. Parent location to query.
+    /// Format: `projects/{project}/locations/{location}`
+    parent: []const u8 = "",
+    /// Optional. Page limit size.
+    page_size: i32 = 0,
+    /// Optional. Page offset token.
+    page_token: []const u8 = "",
+};
+
+/// Response listing Publishers.
+pub const ListPublishersResponse = struct {
+    /// The returned list of Publishers.
+    publishers: []const _root.Publisher = &.{},
+    /// Page offset continuation token.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting an AI Application.
+pub const GetAiApplicationRequest = struct {
+    /// Required. Target AI Application resource name.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    name: []const u8 = "",
+};
+
+/// Message for requesting a list of AiApplications.
+pub const ListAiApplicationsRequest = struct {
+    /// Required. Parent project and location to query.
+    /// Format: `projects/{project}/locations/{location}`
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. Filtering results.
+    filter: []const u8 = "",
+    /// Optional. Hint for how to order the results.
+    order_by: []const u8 = "",
+};
+
+/// Message for response to listing AiApplications.
+pub const ListAiApplicationsResponse = struct {
+    /// The list of AiApplications.
+    ai_applications: []const _root.AiApplication = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+    /// Unordered list. Locations that could not be reached.
+    @"unreachable": []const []const u8 = &.{},
+};
+
+/// Message for requesting list of Findings.
+pub const ListFindingsRequest = struct {
+    /// Required. Parent value for ListFindingsRequest. Format:
+    /// `projects/{project}/locations/{location}`.
+    parent: []const u8 = "",
+    /// Optional. Requested page size. Server may return fewer items than
+    /// requested. If unspecified, server will pick an appropriate default.
+    page_size: i32 = 0,
+    /// Optional. A token identifying a page of results the server should return.
+    page_token: []const u8 = "",
+    /// Optional. Filtering results
+    filter: []const u8 = "",
+    /// Optional. Hint for how to order the results
+    order_by: []const u8 = "",
+};
+
+/// Message for response to listing Findings.
+pub const ListFindingsResponse = struct {
+    /// The list of Findings.
+    findings: []const _root.Finding = &.{},
+    /// A token identifying a page of results the server should return.
+    next_page_token: []const u8 = "",
+};
+
+/// Message for getting a Finding.
+pub const GetFindingRequest = struct {
+    /// Required. The name of the Finding to retrieve.
+    /// Format: `projects/{project}/locations/{location}/findings/{finding}`.
+    name: []const u8 = "",
+};
+
+/// Message for requesting a SkillEncryptionSpec.
+pub const GetSkillEncryptionSpecRequest = struct {
+    /// Required. The name of the SkillEncryptionSpec to retrieve.
+    /// Format: `projects/{project}/locations/{location}/skillEncryptionSpec`.
+    name: []const u8 = "",
+};
+
+/// Message for updating a SkillEncryptionSpec.
+pub const UpdateSkillEncryptionSpecRequest = struct {
+    /// Required. The SkillEncryptionSpec to update.
+    skill_encryption_spec: ?_root.SkillEncryptionSpec = null,
+    /// Optional. Field mask is used to specify the fields to be overwritten in the
+    /// SkillEncryptionSpec resource by the update.
+    /// The fields specified in the update_mask are relative to the resource, not
+    /// the full request. A field will be overwritten if it is in the mask. If the
+    /// user does not provide a mask then all fields present in the request will be
+    /// overwritten.
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// The type of search to perform. Additional search types may be supported in
+/// the future.
+pub const SearchType = enum(i32) {
+    /// Invalid search type.
+    search_type_unspecified = 0,
+    /// Search for a keyword across all searchable fields.
+    keyword = 1,
+    /// Search based on the meaning and intent of a natural language query.
+    semantic = 2,
+    _,
+};
+
+/// Represents an AI Application.
+pub const AiApplication = struct {
+    /// Identifier. Resource name of the AI Application.
+    /// Format:
+    /// `projects/{project}/locations/{location}/aiApplications/{ai_application}`
+    name: []const u8 = "",
+    /// Optional. User-defined name for the AI Application.
+    display_name: []const u8 = "",
+    /// Optional. User-defined description of the AI Application.
+    description: []const u8 = "",
+    /// Output only. Universally unique identifier (UUID4) for the AI Application.
+    uid: []const u8 = "",
+    /// Output only. Creation time.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Last update time.
+    update_time: ?wkt.Timestamp = null,
+    /// Output only. The current state of the AI Application.
+    state: _root.AiApplication.State = .state_unspecified,
+    /// Optional. Consumer provided attributes.
+    attributes: ?google_cloud_apphub_v1.Attributes = null,
+    /// Output only. Properties of an underlying cloud resource that can comprise
+    /// an AI Application.
+    application_properties: ?google_cloud_apphub_v1.ApplicationProperties = null,
+    /// The lifecycle states of an AI Application.
+    pub const State = enum(i32) {
+        /// Default value. This value is unused.
+        state_unspecified = 0,
+        /// The resource is being provisioned or created.
+        creating = 1,
+        /// The resource is active and ready for use.
+        active = 2,
+        /// The resource is in the process of being deleted.
+        deleting = 3,
+        _,
+    };
+};
+
+/// Represents a user-defined Binding.
+pub const Binding = struct {
+    /// The configuration for the Binding.
+    binding: ?_root.Binding.BindingOneof = null,
+    /// Required. Identifier. The resource name of the Binding.
+    /// Format: `projects/{project}/locations/{location}/bindings/{binding}`.
+    name: []const u8 = "",
+    /// Optional. User-defined display name for the Binding.
+    /// Can have a maximum length of `63` characters.
+    display_name: []const u8 = "",
+    /// Optional. User-defined description of a Binding.
+    /// Can have a maximum length of `2048` characters.
+    description: []const u8 = "",
+    /// Optional. The source Agent of the Binding.
+    source: ?_root.Binding.Source = null,
+    /// Required. The target Agent Registry Resource of the Binding.
+    target: ?_root.Binding.Target = null,
+    /// Output only. Timestamp when this binding was created.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Timestamp when this binding was last updated.
+    update_time: ?wkt.Timestamp = null,
+
+    pub const BindingOneof = union(enum) {
+        /// The binding for AuthProvider.
+        auth_provider_binding: _root.Binding.AuthProviderBinding,
+    };
+    /// The source of the Binding.
+    pub const Source = struct {
+        /// The type of the source, currently only supports Agents.
+        /// Potential future fields include 'tag', etc.
+        source_type: ?_root.Binding.Source.SourceTypeOneof = null,
+
+        pub const SourceTypeOneof = union(enum) {
+            /// The identifier of the source Agent.
+            /// Format:
+            ///
+            /// * `urn:agent:{publisher}:{namespace}:{name}`
+            identifier: []const u8,
+        };
+    };
+
+    /// The target of the Binding.
+    pub const Target = struct {
+        /// The type of the target, currently only supports an AgentRegistry
+        /// Resource.
+        /// Potential future fields include 'tag', etc.
+        target_type: ?_root.Binding.Target.TargetTypeOneof = null,
+
+        pub const TargetTypeOneof = union(enum) {
+            /// The identifier of the target Agent, MCP Server, or Endpoint.
+            /// Format:
+            ///
+            /// * `urn:agent:{publisher}:{namespace}:{name}`
+            /// * `urn:mcp:{publisher}:{namespace}:{name}`
+            /// * `urn:endpoint:{publisher}:{namespace}:{name}`
+            identifier: []const u8,
+        };
+    };
+
+    /// The AuthProvider of the Binding.
+    pub const AuthProviderBinding = struct {
+        /// Required. The resource name of the target AuthProvider.
+        /// Format:
+        ///
+        /// * `projects/{project}/locations/{location}/authProviders/{auth_provider}`
+        auth_provider: []const u8 = "",
+        /// Optional. The list of OAuth2 scopes of the AuthProvider.
+        scopes: []const []const u8 = &.{},
+        /// Optional. The continue URI of the AuthProvider.
+        /// The URI is used to reauthenticate the user and finalize the managed OAuth
+        /// flow.
+        continue_uri: []const u8 = "",
+    };
+};
+
 /// Represents an Endpoint.
 pub const Endpoint = struct {
     /// Identifier. The resource name of the Endpoint.
@@ -133,6 +2272,67 @@ pub const Endpoint = struct {
     ///    {"uri": "//..."} - the URI of the underlying resource hosting the
     ///    Endpoint, for example, the GKE Deployment.
     attributes: wkt.Map(wkt.Struct) = .{},
+};
+
+/// Represents a security Finding.
+pub const Finding = struct {
+    /// Identifier. Resource name of the Finding.
+    /// Format: `projects/{project}/locations/{location}/findings/{finding}`.
+    name: []const u8 = "",
+    /// Output only. Universally unique identifier (UUID4) for the Finding.
+    uid: []const u8 = "",
+    /// Output only. Create time.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Update time.
+    update_time: ?wkt.Timestamp = null,
+    /// Optional. Severity of the finding.
+    severity: _root.Severity = .severity_unspecified,
+    /// Optional. Class of the finding.
+    finding_class: _root.Finding.FindingClass = .finding_class_unspecified,
+    /// Optional. File associated with the finding.
+    files: []const _root.Finding.File = &.{},
+    /// Optional. Detailed description of the finding.
+    detail: []const u8 = "",
+    /// Optional. The resource that the finding is associated with.
+    resource: []const u8 = "",
+    /// File location of the finding.
+    pub const File = struct {
+        /// Optional. Relative path of the file containing the finding.
+        path: []const u8 = "",
+        /// Optional. Line number (1-based), or 0 if whole File / unknown.
+        line_number: i64 = 0,
+    };
+
+    /// Represents what kind of Finding it is.
+    /// For more information on finding classes, see
+    /// https://cloud.google.com/security-command-center/docs/concepts-vulnerabilities-findings#classes.
+    pub const FindingClass = enum(i32) {
+        /// Unspecified finding class.
+        finding_class_unspecified = 0,
+        /// Describes a potential weakness in software that increases risk to
+        /// Confidentiality & Integrity & Availability.
+        vulnerability = 1,
+        /// Describes a potential security risk due to plaintext credentials,
+        /// keys, or tokens being exposed in an asset or workload.
+        secret = 3,
+        _,
+    };
+};
+
+/// The severity of the finding.
+pub const Severity = enum(i32) {
+    /// This value is used for findings when a source doesn't write a severity
+    /// value.
+    severity_unspecified = 0,
+    /// Critical severity.
+    severity_critical = 1,
+    /// High severity.
+    severity_high = 2,
+    /// Medium severity.
+    severity_medium = 3,
+    /// Low severity.
+    severity_low = 4,
+    _,
 };
 
 /// Represents an MCP (Model Context Protocol) Server.
@@ -225,4 +2425,412 @@ pub const Interface = struct {
         http_json = 3,
         _,
     };
+};
+
+/// Represents a user-defined Service.
+pub const Service = struct {
+    /// The spec of the service. At least one of the specs must be set.
+    spec: ?_root.Service.SpecOneof = null,
+    /// Identifier. The resource name of the Service.
+    /// Format: `projects/{project}/locations/{location}/services/{service}`.
+    name: []const u8 = "",
+    /// Optional. User-defined display name for the Service.
+    /// Can have a maximum length of `63` characters.
+    display_name: []const u8 = "",
+    /// Optional. User-defined description of an Service.
+    /// Can have a maximum length of `2048` characters.
+    description: []const u8 = "",
+    /// Optional. The connection details for the Service.
+    interfaces: []const _root.Interface = &.{},
+    /// Output only. The resource name of the resulting Agent, MCP Server, or
+    /// Endpoint. Format:
+    ///
+    /// * `projects/{project}/locations/{location}/mcpServers/{mcp_server}`
+    /// * `projects/{project}/locations/{location}/agents/{agent}`
+    /// * `projects/{project}/locations/{location}/endpoints/{endpoint}`
+    registry_resource: []const u8 = "",
+    /// Output only. Create time.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Update time.
+    update_time: ?wkt.Timestamp = null,
+
+    pub const SpecOneof = union(enum) {
+        /// Optional. The spec of the Agent. When `agent_spec` is set, the type of
+        /// the service is Agent.
+        agent_spec: _root.Service.AgentSpec,
+        /// Optional. The spec of the MCP Server. When `mcp_server_spec` is set, the
+        /// type of the service is MCP Server.
+        mcp_server_spec: _root.Service.McpServerSpec,
+        /// Optional. The spec of the Endpoint. When `endpoint_spec` is set, the type
+        /// of the service is Endpoint.
+        endpoint_spec: _root.Service.EndpointSpec,
+    };
+    /// The spec of the agent.
+    pub const AgentSpec = struct {
+        /// Required. Immutable. The type of the agent spec content.
+        type: _root.Service.AgentSpec.Type = .type_unspecified,
+        /// Optional. The content of the Agent spec in the JSON format.
+        /// This payload is validated against the schema for the specified type.
+        /// The content size is limited to `10KB`.
+        content: ?wkt.Struct = null,
+        /// The type of the agent spec.
+        pub const Type = enum(i32) {
+            /// Unspecified type.
+            type_unspecified = 0,
+            /// There is no spec for the Agent. The `content` field must be empty.
+            no_spec = 1,
+            /// The content is an A2A Agent Card following the A2A specification.
+            /// The `interfaces` field must be empty.
+            a2a_agent_card = 2,
+            _,
+        };
+    };
+
+    /// The spec of the MCP Server.
+    pub const McpServerSpec = struct {
+        /// Required. Immutable. The type of the MCP Server spec content.
+        type: _root.Service.McpServerSpec.Type = .type_unspecified,
+        /// Optional. The content of the MCP Server spec.
+        /// This payload is validated against the schema for the specified type.
+        /// The content size is limited to `10KB`.
+        content: ?wkt.Struct = null,
+        /// The type of the MCP Server spec. Additional values may be added in the
+        /// future.
+        pub const Type = enum(i32) {
+            /// Unspecified type.
+            type_unspecified = 0,
+            /// There is no spec for the MCP Server. The `content` field must be empty.
+            no_spec = 1,
+            /// The content is a MCP Tool Spec following the One MCP specification.
+            /// The payload is the same as the `tools/list` response.
+            tool_spec = 2,
+            _,
+        };
+    };
+
+    /// The spec of the endpoint.
+    pub const EndpointSpec = struct {
+        /// Required. Immutable. The type of the endpoint spec content.
+        type: _root.Service.EndpointSpec.Type = .type_unspecified,
+        /// Optional. The content of the endpoint spec.
+        /// Reserved for future use.
+        content: ?wkt.Struct = null,
+        /// The type of the endpoint spec. Additional values may be added in the
+        /// future.
+        pub const Type = enum(i32) {
+            /// Unspecified type.
+            type_unspecified = 0,
+            /// There is no spec for the Endpoint. The `content` field must be empty.
+            no_spec = 1,
+            _,
+        };
+    };
+};
+
+/// Represents an Executable Agent Skill or a Composite Tool Suite (Bundle).
+/// Sibling resource with Agent and McpServer under agentregistry.googleapis.com.
+pub const Skill = struct {
+    /// Identifier. Resource name of the Skill.
+    /// Format: `projects/{project}/locations/{location}/skills/{skill}`
+    /// The `{skill}` segment acts as the resource ID. If the skill is associated
+    /// with a Publisher, this segment typically uses a hyphenated namespace prefix
+    /// corresponding to the publisher (e.g., `google-workspace-create-docs`).
+    name: []const u8 = "",
+    /// Output only. Universally unique identifier (UUID4) for the logical
+    /// container.
+    uid: []const u8 = "",
+    /// Optional. Human-readable display name of the skill.
+    /// Maximum length is 128 characters.
+    display_name: []const u8 = "",
+    /// Optional. Brief summary describing the capabilities of the skill.
+    /// Maximum length is 2048 characters.
+    description: []const u8 = "",
+    /// Required. Structural deployment type (SIMPLE leaf vs COMPOSITE bundle).
+    type: _root.Skill.Type = .type_unspecified,
+    /// Output only. The system-managed state of the skill.
+    state: _root.Skill.State = .state_unspecified,
+    /// Required. User-managed target state of the skill.
+    target_state: _root.Skill.TargetState = .target_state_unspecified,
+    /// Optional. The full resource name of the revision currently served by
+    /// default (floating track).
+    /// Format:
+    /// `projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}`
+    default_revision: []const u8 = "",
+    /// Output only. Lightweight frontmatter metadata attributes copied from the
+    /// default revision.
+    frontmatter: ?_root.Frontmatter = null,
+    /// Output only. A stable, globally unique logical identifier for the skill.
+    /// It is securely constructed by the backend by combining the associated
+    /// `publisher`'s verified namespace and the skill's resource ID to enforce
+    /// strict ownership. For example, the prefix `google-` is reserved exclusively
+    /// for first-party Google publishers to prevent namespace squatting.
+    /// Example: `urn:skill:google-workspace:create-docs`
+    skill_id: []const u8 = "",
+    /// Output only. Create time.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Update time.
+    update_time: ?wkt.Timestamp = null,
+    /// Optional. The publisher resource associated with this skill.
+    /// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+    /// The publisher dictates the allowed namespace prefixes for the skill's name
+    /// and logical `skill_id` (e.g., Publisher `google` authorizes the `google-*`
+    /// prefix).
+    publisher: []const u8 = "",
+    /// Optional. Input only. Optional nested initial revision payload to support
+    /// standard one-shot creation. The server processes this field on input during
+    /// creation but must never return it in responses.
+    initial_revision: ?_root.SkillRevision = null,
+    /// Optional. Optional. Scanning configuration for the skill.
+    scanning_config: ?_root.ScanningConfig = null,
+    /// The structural type of the Skill.
+    pub const Type = enum(i32) {
+        /// Default value. This value is unused.
+        type_unspecified = 0,
+        /// A standard, leaf executable skill containing natural language and code.
+        simple = 1,
+        _,
+    };
+
+    /// System-managed state.
+    pub const State = enum(i32) {
+        /// Default value. This value is unused.
+        state_unspecified = 0,
+        /// The skill is being created. It is not served.
+        state_creating = 1,
+        /// The skill is in draft, or lacks a valid payload. It is not served.
+        state_draft = 2,
+        /// The skill is active and is served.
+        state_active = 3,
+        /// The skill is disabled and is not served.
+        state_disabled = 4,
+        /// The skill is deprecated. It is served, but emits warnings.
+        state_deprecated = 5,
+        /// The skill is decommissioned and is not served.
+        state_decommissioned = 6,
+        /// The skill is being deleted. It is not served.
+        state_deleting = 7,
+        _,
+    };
+
+    /// User-configurable target state.
+    pub const TargetState = enum(i32) {
+        /// Default value. This value is unused.
+        target_state_unspecified = 0,
+        /// The skill is in draft and cannot be served.
+        target_state_draft = 1,
+        /// The skill is active and can be served.
+        target_state_active = 2,
+        /// The skill is disabled and cannot be served.
+        target_state_disabled = 3,
+        /// The skill is deprecated. It can still be served, but emits warnings.
+        target_state_deprecated = 4,
+        /// The skill is decommissioned and cannot be served.
+        target_state_decommissioned = 5,
+        _,
+    };
+};
+
+/// Configuration for scanning of the skill.
+pub const ScanningConfig = struct {
+    /// Optional. The security scanning policy.
+    policy: _root.ScanningConfig.Policy = .policy_unspecified,
+    /// Defines the policy for security scanning.
+    ///
+    /// This enum is not frozen; new values may be added in the future.
+    pub const Policy = enum(i32) {
+        /// Default value. Inherits system default (ENABLED_BLOCKING).
+        policy_unspecified = 0,
+        /// Bypasses scanning.
+        disabled = 1,
+        /// Scans the skill package and blocks download if security or safety issues
+        /// are found.
+        enabled_blocking = 2,
+        /// Scans the skill package in audit mode without blocking downloads.
+        enabled_nonblocking = 3,
+        _,
+    };
+};
+
+/// Structured metadata attributes extracted from the package's local SKILL.md
+/// frontmatter.
+pub const Frontmatter = struct {
+    /// Required. The name of the skill.
+    name: []const u8 = "",
+    /// Required. Functional description.
+    description: []const u8 = "",
+    /// Optional. License.
+    license: []const u8 = "",
+    /// Optional. Environmental dependencies or companion services.
+    compatibility: []const u8 = "",
+    /// Optional. Extensible flattened map mapping custom tags, authors, and
+    /// version parameters.
+    metadata: wkt.Map([]const u8) = .{},
+};
+
+/// Direct write-only raw archive payload upload.
+pub const ArchiveUploadSource = struct {
+    /// Required. Input only. Write-only raw ZIP/TAR archive payload bytes
+    /// containing the skill package.
+    archive_content: []const u8 = "",
+
+    pub const proto_meta: wkt.Meta = .{
+        .bytes = &.{
+            "archive_content",
+        },
+    };
+};
+
+/// Represents an immutable, versioned snapshot of a Skill package.
+pub const SkillRevision = struct {
+    /// Output only. The storage location pointer.
+    /// In standard listing, the raw zip bytes are completely excluded.
+    /// They are streamed separately via a dedicated GetSkillRevision request with
+    /// `?alt=media`.
+    /// The physical source pointing to the executable payload.
+    /// Exactly one source must be provided during creation; otherwise, the
+    /// server will return an `INVALID_ARGUMENT` error.
+    ///
+    /// Size constraints:
+    /// - Maximum compressed ZIP size: 500 KB
+    /// - Maximum total uncompressed size: 10 MB
+    /// - Maximum individual uncompressed file size: 1 MB
+    source: ?_root.SkillRevision.SourceOneof = null,
+    /// Identifier. Resource name of the SkillRevision.
+    /// Format:
+    /// `projects/{project}/locations/{location}/skills/{skill}/revisions/{revision}`
+    name: []const u8 = "",
+    /// Output only. The system-managed lifecycle state of this revision.
+    state: _root.SkillRevision.State = .state_unspecified,
+    /// Output only. Cryptographic SHA-256 integrity and deduplication digest of
+    /// the payload zip.
+    sha256_hash: []const u8 = "",
+    /// Output only. Extracted YAML frontmatter configuration snapshot.
+    frontmatter: ?_root.Frontmatter = null,
+    /// Output only. Revision creation timestamp.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Size of the compiled zip payload in bytes (assists client
+    /// download progress).
+    size_bytes: i64 = 0,
+    /// Output only. Universally unique identifier (UUID4) for the skill revision.
+    uid: []const u8 = "",
+    /// Output only. Scan result of the skill revision.
+    scan_result: ?_root.SkillRevision.ScanResult = null,
+
+    pub const SourceOneof = union(enum) {
+        /// Optional. Immutable. Cloud Storage object generation URI.
+        gcs_source: _root.GcsSource,
+        /// Optional. Immutable. Direct write-only raw archive upload source.
+        archive_upload_source: _root.ArchiveUploadSource,
+    };
+    /// Scan result of the skill revision.
+    pub const ScanResult = struct {
+        /// Output only. The state of the vulnerability check.
+        scan_state: _root.SkillRevision.ScanResult.ScanState = .scan_state_unspecified,
+        /// Output only. The time when the scan was completed.
+        scan_time: ?wkt.Timestamp = null,
+        /// Output only. The error message if the scan failed.
+        error_message: []const u8 = "",
+        /// Output only. The finding resource names for the skill revision.
+        findings: []const []const u8 = &.{},
+        /// Represents the lifecycle state of the vulnerability scan.
+        pub const ScanState = enum(i32) {
+            /// Should not be used.
+            scan_state_unspecified = 0,
+            /// The underlying scanning system failed to execute the scan.
+            failed = 1,
+            /// The uploaded artifact format is unsupported by the scanning system.
+            unsupported_format = 2,
+            /// The scan has completed successfully.
+            succeeded = 3,
+            /// The scan was disabled.
+            disabled = 4,
+            /// The scan is running.
+            running = 5,
+            _,
+        };
+    };
+
+    /// System-managed computed state.
+    pub const State = enum(i32) {
+        /// Default value. This value is unused.
+        state_unspecified = 0,
+        /// The revision is being created.
+        creating = 1,
+        /// The revision is active.
+        active = 2,
+        /// The revision failed to compile or ingest.
+        failed = 3,
+        /// The revision is being deleted.
+        deleting = 4,
+        _,
+    };
+};
+
+/// Specifications for Cloud Storage objects.
+pub const GcsSource = struct {
+    /// Required. Cloud Storage object URI.
+    /// Format:
+    /// `gs://{bucket_name}/{object_name}`
+    uri: []const u8 = "",
+    /// Optional. Cloud Storage object generation ID. If not specified, the latest
+    /// generation is used.
+    generation: i64 = 0,
+};
+
+/// Represents a verified Publisher of Skills.
+/// Prepopulated publishers include `publishers/cloud.google.com` and
+/// `publishers/workspace.google.com`.
+pub const Publisher = struct {
+    /// Identifier. Resource name of the publisher.
+    /// Format: `projects/{project}/locations/{location}/publishers/{publisher}`
+    name: []const u8 = "",
+    /// Required. The verified prefix (e.g. "snowflake-", "google-") associated
+    /// with this publisher. The system uses this prefix to enforce name-squatting
+    /// rules during Skill registration. Must be globally unique across all
+    /// publishers.
+    verified_prefix: []const u8 = "",
+    /// Optional. Human readable display name of the publisher.
+    display_name: []const u8 = "",
+    /// Output only. The curation tier of the publisher.
+    publisher_tier: _root.Publisher.PublisherTier = .publisher_tier_unspecified,
+    /// Optional. URI pointing to official publisher documentation.
+    documentation_uri: []const u8 = "",
+    /// Optional. URI pointing to the support portal or email.
+    support_uri: []const u8 = "",
+    /// Curation tier representing the publisher's level of verification.
+    pub const PublisherTier = enum(i32) {
+        /// Default value. Unspecified.
+        publisher_tier_unspecified = 0,
+        /// First-party Google-curated and verified global publishers.
+        first_party = 1,
+        /// Third-party verified enterprise partner publishers.
+        third_party = 2,
+        /// Private publishers within the developer's workspace/project.
+        private = 3,
+        _,
+    };
+};
+
+/// Once the SkillEncryptionSpec is configured, new Skill payloads are protected
+/// using the provided customer-managed encryption key instead of a
+/// Google-managed encryption key.
+///
+/// SkillEncryptionSpec cannot be set if any Skills have already been created
+/// in the project and location.
+pub const SkillEncryptionSpec = struct {
+    /// Identifier. Resource name of the SkillEncryptionSpec.
+    /// Format: `projects/{project}/locations/{location}/skillEncryptionSpec`
+    name: []const u8 = "",
+    /// Required. The Cloud KMS CryptoKey resource name used to protect Skill
+    /// payloads in this project and location.
+    /// This field can be set or updated only when no Skills exist in the target
+    /// project and location. Once any Skill exists in the location, updating this
+    /// field is rejected with `FAILED_PRECONDITION`.
+    /// Format:
+    /// `projects/{project}/locations/{location}/keyRings/{keyRing}/cryptoKeys/{cryptoKey}`
+    crypto_key_name: []const u8 = "",
+    /// Output only. Creation timestamp.
+    create_time: ?wkt.Timestamp = null,
+    /// Output only. Most recent update timestamp.
+    update_time: ?wkt.Timestamp = null,
 };

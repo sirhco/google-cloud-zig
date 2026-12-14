@@ -1046,7 +1046,7 @@ pub const GenerateSshScriptRequest = struct {
     /// Required. Bastion VM Instance name to use or to create.
     vm: []const u8 = "",
     /// The VM configuration
-    vm_config: ?VmConfigOneof = null,
+    vm_config: ?_root.GenerateSshScriptRequest.VmConfigOneof = null,
     /// The port that will be open on the bastion host.
     vm_port: i32 = 0,
 
@@ -1448,7 +1448,7 @@ pub const ApplyConversionWorkspaceRequest = struct {
     /// automatically after the apply.
     auto_commit: bool = false,
     /// Which destination to use when applying the conversion workspace.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ApplyConversionWorkspaceRequest.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Optional. Fully qualified (Uri) name of the destination connection
@@ -1507,7 +1507,7 @@ pub const SeedConversionWorkspaceRequest = struct {
     /// The input to be used for seeding the conversion workspace. The input can
     /// either be from the source or destination databases and it can be provided
     /// through a connection profile or a DDL file.
-    seed_from: ?SeedFromOneof = null,
+    seed_from: ?_root.SeedConversionWorkspaceRequest.SeedFromOneof = null,
 
     pub const SeedFromOneof = union(enum) {
         /// Optional. Fully qualified (Uri) name of the source connection profile.
@@ -1803,7 +1803,7 @@ pub const PostgreSqlConnectionProfile = struct {
     /// the network architecture it's associated with.
     network_architecture: _root.NetworkArchitecture = .network_architecture_unspecified,
     /// Connectivity options used to establish a connection to the database server.
-    connectivity: ?ConnectivityOneof = null,
+    connectivity: ?_root.PostgreSqlConnectionProfile.ConnectivityOneof = null,
 
     pub const ConnectivityOneof = union(enum) {
         /// Static ip connectivity data (default, no additional details needed).
@@ -1839,7 +1839,7 @@ pub const OracleConnectionProfile = struct {
     ///  * SSL is supported for Oracle versions 12 and above.
     ssl: ?_root.SslConfig = null,
     /// Connectivity options used to establish a connection to the database server.
-    connectivity: ?ConnectivityOneof = null,
+    connectivity: ?_root.OracleConnectionProfile.ConnectivityOneof = null,
 
     pub const ConnectivityOneof = union(enum) {
         /// Static Service IP connectivity.
@@ -1884,7 +1884,7 @@ pub const SqlAclEntry = struct {
     /// The allowlisted value for the access control list.
     value: []const u8 = "",
     /// The access control entry entry expiration.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.SqlAclEntry.ExpirationOneof = null,
     /// A label to identify this entry.
     label: []const u8 = "",
 
@@ -2189,7 +2189,7 @@ pub const ForwardSshTunnelConnectivity = struct {
     username: []const u8 = "",
     /// Port for the SSH tunnel, default value is 22.
     port: i32 = 0,
-    authentication_method: ?AuthenticationMethodOneof = null,
+    authentication_method: ?_root.ForwardSshTunnelConnectivity.AuthenticationMethodOneof = null,
 
     pub const AuthenticationMethodOneof = union(enum) {
         /// Input only. SSH password.
@@ -2255,7 +2255,7 @@ pub const MigrationJob = struct {
     /// Required. The resource name (URI) of the destination connection profile.
     destination: []const u8 = "",
     /// The connectivity method.
-    connectivity: ?ConnectivityOneof = null,
+    connectivity: ?_root.MigrationJob.ConnectivityOneof = null,
     /// Output only. The duration of the migration job (in seconds). A duration in
     /// seconds with up to nine fractional digits, terminated by 's'. Example:
     /// "3.5s".
@@ -2432,7 +2432,7 @@ pub const ConnectionProfile = struct {
     /// The connection profile display name.
     display_name: []const u8 = "",
     /// The connection profile definition.
-    connection_profile: ?ConnectionProfileOneof = null,
+    connection_profile: ?_root.ConnectionProfile.ConnectionProfileOneof = null,
     /// Output only. The error details in case of state FAILED.
     @"error": ?google_rpc.Status = null,
     /// The database provider.
@@ -2493,7 +2493,7 @@ pub const PrivateConnection = struct {
     state: _root.PrivateConnection.State = .state_unspecified,
     /// Output only. The error details in case of state FAILED.
     @"error": ?google_rpc.Status = null,
-    connectivity: ?ConnectivityOneof = null,
+    connectivity: ?_root.PrivateConnection.ConnectivityOneof = null,
 
     pub const ConnectivityOneof = union(enum) {
         /// VPC peering configuration.
@@ -2622,7 +2622,7 @@ pub const BackgroundJobLogEntry = struct {
     /// Output only. Whether the client requested the conversion workspace to be
     /// committed after a successful completion of the job.
     request_autocommit: bool = false,
-    job_details: ?JobDetailsOneof = null,
+    job_details: ?_root.BackgroundJobLogEntry.JobDetailsOneof = null,
 
     pub const JobDetailsOneof = union(enum) {
         /// Output only. Seed job details.
@@ -2725,7 +2725,7 @@ pub const MappingRule = struct {
     /// Output only. The timestamp that the revision was created.
     revision_create_time: ?wkt.Timestamp = null,
     /// The rule specific details.
-    details: ?DetailsOneof = null,
+    details: ?_root.MappingRule.DetailsOneof = null,
 
     pub const DetailsOneof = union(enum) {
         /// Optional. Rule to specify how a single entity should be renamed.
@@ -2879,7 +2879,7 @@ pub const MultiColumnDatatypeChange = struct {
     /// Required. Filter on source data type.
     source_data_type_filter: []const u8 = "",
     /// Filter on source column parameters.
-    source_filter: ?SourceFilterOneof = null,
+    source_filter: ?_root.MultiColumnDatatypeChange.SourceFilterOneof = null,
     /// Required. New data type.
     new_data_type: []const u8 = "",
     /// Optional. Column length - e.g. varchar (50) - if not specified and relevant
@@ -2943,7 +2943,7 @@ pub const SourceNumericFilter = struct {
 ///
 /// The rule scope can be one of: Column.
 pub const ConditionalColumnSetValue = struct {
-    source_filter: ?SourceFilterOneof = null,
+    source_filter: ?_root.ConditionalColumnSetValue.SourceFilterOneof = null,
     /// Required. Description of data transformation during migration.
     value_transformation: ?_root.ValueTransformation = null,
     /// Optional. Custom engine specific features.
@@ -2962,8 +2962,8 @@ pub const ConditionalColumnSetValue = struct {
 /// Description of data transformation during migration as part of the
 /// ConditionalColumnSetValue.
 pub const ValueTransformation = struct {
-    filter: ?FilterOneof = null,
-    action: ?ActionOneof = null,
+    filter: ?_root.ValueTransformation.FilterOneof = null,
+    action: ?_root.ValueTransformation.ActionOneof = null,
 
     pub const FilterOneof = union(enum) {
         /// Optional. Value is null
@@ -3105,7 +3105,7 @@ pub const AssignSpecificValue = struct {
 
 /// Apply a hash function on the value.
 pub const ApplyHash = struct {
-    hash_function: ?HashFunctionOneof = null,
+    hash_function: ?_root.ApplyHash.HashFunctionOneof = null,
 
     pub const HashFunctionOneof = union(enum) {
         /// Optional. Generate UUID from the data's byte array
@@ -3147,7 +3147,7 @@ pub const DatabaseEntity = struct {
     /// Details about the various issues found for the entity.
     issues: []const _root.EntityIssue = &.{},
     /// The specific body for each entity type.
-    entity_body: ?EntityBodyOneof = null,
+    entity_body: ?_root.DatabaseEntity.EntityBodyOneof = null,
 
     pub const EntityBodyOneof = union(enum) {
         /// Database.

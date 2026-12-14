@@ -177,7 +177,7 @@ pub const Document = struct {
     type: _root.Document.Type = .type_unspecified,
     /// The source of the document: a string containing the content or a
     /// Google Cloud Storage URI.
-    source: ?SourceOneof = null,
+    source: ?_root.Document.SourceOneof = null,
     /// The language of the document (if not specified, the language is
     /// automatically detected). Both ISO and BCP-47 language codes are
     /// accepted.<br>
@@ -833,7 +833,7 @@ pub const ClassificationCategory = struct {
 /// Model options available for classification requests.
 pub const ClassificationModelOptions = struct {
     /// If this field is not set, then the `v1_model` will be used by default.
-    model_type: ?ModelTypeOneof = null,
+    model_type: ?_root.ClassificationModelOptions.ModelTypeOneof = null,
 
     pub const ModelTypeOneof = union(enum) {
         /// Setting this field will use the V1 model and V1 content categories

@@ -678,7 +678,7 @@ pub const DataObject = struct {
 /// A vector which can be either dense or sparse.
 pub const Vector = struct {
     /// The type of the vector.
-    vector_type: ?VectorTypeOneof = null,
+    vector_type: ?_root.Vector.VectorTypeOneof = null,
 
     pub const VectorTypeOneof = union(enum) {
         /// A dense vector.
@@ -727,7 +727,7 @@ pub const OutputFields = struct {
 /// Represents a hint to the search index engine.
 pub const SearchHint = struct {
     /// The type of index to use.
-    index_type: ?IndexTypeOneof = null,
+    index_type: ?_root.SearchHint.IndexTypeOneof = null,
 
     pub const IndexTypeOneof = union(enum) {
         /// Optional. If set, the search will use the system's default
@@ -739,7 +739,7 @@ pub const SearchHint = struct {
     /// Message to specify the index to use for the search.
     pub const IndexHint = struct {
         /// The parameters for the index.
-        params: ?ParamsOneof = null,
+        params: ?_root.SearchHint.IndexHint.ParamsOneof = null,
         /// Required. The resource name of the index to use for the search.
         /// The index must be in the same project, location, and collection.
         /// Format:
@@ -767,7 +767,7 @@ pub const SearchHint = struct {
 /// A single search request within a batch operation.
 pub const Search = struct {
     /// The type of search to perform.
-    search_type: ?SearchTypeOneof = null,
+    search_type: ?_root.Search.SearchTypeOneof = null,
 
     pub const SearchTypeOneof = union(enum) {
         /// A vector-based search.
@@ -782,7 +782,7 @@ pub const Search = struct {
 /// Defines a search operation using a query vector.
 pub const VectorSearch = struct {
     /// Specifies the type of vector to use for the query.
-    vector_type: ?VectorTypeOneof = null,
+    vector_type: ?_root.VectorSearch.VectorTypeOneof = null,
     /// Required. The vector field to search.
     search_field: []const u8 = "",
     /// Optional. A JSON filter expression, e.g. `{"genre": {"$eq": "sci-fi"}}`,
@@ -928,7 +928,7 @@ pub const TextSearch = struct {
 /// queries combined via boolean operators, with optional per-node boosting.
 pub const StructuredQuery = struct {
     /// The type of query to execute.
-    query_type: ?QueryTypeOneof = null,
+    query_type: ?_root.StructuredQuery.QueryTypeOneof = null,
     /// Optional. Optional multiplier applied to this query node's contribution to
     /// the final relevance score. Must be non-negative; if unset or 0, defaults
     /// to 1.0. Values greater than 1.0 increase its influence on ranking, values
@@ -1023,7 +1023,7 @@ pub const CombinedQuery = struct {
 /// Request for performing a single search.
 pub const SearchDataObjectsRequest = struct {
     /// The query to search for.
-    search_type: ?SearchTypeOneof = null,
+    search_type: ?_root.SearchDataObjectsRequest.SearchTypeOneof = null,
     /// Required. The resource name of the Collection for which to search.
     /// Format: `projects/{project}/locations/{location}/collections/{collection}`
     parent: []const u8 = "",
@@ -1174,10 +1174,10 @@ pub const BatchSearchDataObjectsRequest = struct {
 /// Defines a ranker to combine results from multiple searches.
 pub const Ranker = struct {
     /// The ranking method to use.
-    ranker: ?RankerOneof = null,
+    ranker: ?_root.Ranker.RankerOneof = null,
     /// The reranker to use for final ranking of the results combined by the
     /// ranker.
-    reranker: ?RerankerOneof = null,
+    reranker: ?_root.Ranker.RerankerOneof = null,
 
     pub const RankerOneof = union(enum) {
         /// Reciprocal Rank Fusion ranking.
@@ -1202,7 +1202,7 @@ pub const ReciprocalRankFusion = struct {
 pub const VertexRanker = struct {
     /// The record specification for ranking. At least one record spec must be
     /// set.
-    record_spec: ?RecordSpecOneof = null,
+    record_spec: ?_root.VertexRanker.RecordSpecOneof = null,
     /// Required. The model used for ranking documents. The list of available
     /// models is described in
     /// <https://docs.cloud.google.com/generative-ai-app-builder/docs/ranking#models>.
@@ -1426,7 +1426,7 @@ pub const Collection = struct {
 /// Message describing a vector field.
 pub const VectorField = struct {
     /// Vector type configuration.
-    vector_type_config: ?VectorTypeConfigOneof = null,
+    vector_type_config: ?_root.VectorField.VectorTypeConfigOneof = null,
 
     pub const VectorTypeConfigOneof = union(enum) {
         /// Dense vector field.
@@ -1572,9 +1572,9 @@ pub const DeleteCollectionRequest = struct {
 /// Message describing Index object
 pub const Index = struct {
     /// The infrastructure type of the index.
-    infra_type: ?InfraTypeOneof = null,
+    infra_type: ?_root.Index.InfraTypeOneof = null,
     /// The type of the index.
-    index_type: ?IndexTypeOneof = null,
+    index_type: ?_root.Index.IndexTypeOneof = null,
     /// Identifier. name of resource
     name: []const u8 = "",
     /// Optional. User-specified display name of the index
@@ -1754,7 +1754,7 @@ pub const OperationMetadata = struct {
 /// [VectorSearchService.ImportDataObjects][google.cloud.vectorsearch.v1.VectorSearchService.ImportDataObjects].
 pub const ImportDataObjectsRequest = struct {
     /// The configuration for the import data and error results.
-    config: ?ConfigOneof = null,
+    config: ?_root.ImportDataObjectsRequest.ConfigOneof = null,
     /// Required. The resource name of the Collection to import DataObjects into.
     /// Format: `projects/{project}/locations/{location}/collections/{collection}`.
     name: []const u8 = "",
@@ -1802,7 +1802,7 @@ pub const ImportDataObjectsResponse = struct {
 /// [VectorSearchService.ExportDataObjects][google.cloud.vectorsearch.v1.VectorSearchService.ExportDataObjects].
 pub const ExportDataObjectsRequest = struct {
     /// The configuration for the export data.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportDataObjectsRequest.DestinationOneof = null,
     /// Required. The resource name of the Collection from which we want to export
     /// Data Objects. Format:
     /// `projects/{project}/locations/{location}/collections/{collection}`.
@@ -1840,7 +1840,7 @@ pub const ExportDataObjectsRequest = struct {
     /// Selects which top-level Data Object fields are emitted at export time.
     pub const FieldFilter = struct {
         /// Exactly one of `included_fields` or `excluded_fields` must be set.
-        selector: ?SelectorOneof = null,
+        selector: ?_root.ExportDataObjectsRequest.FieldFilter.SelectorOneof = null,
 
         pub const SelectorOneof = union(enum) {
             /// Optional. Only these top-level fields will appear in each exported

@@ -143,9 +143,9 @@ pub const CreateChallengeRequest = struct {
 pub const VerifyAttestationRequest = struct {
     /// An optional tee attestation report, used to populate hardware rooted
     /// claims.
-    tee_attestation: ?TeeAttestationOneof = null,
+    tee_attestation: ?_root.VerifyAttestationRequest.TeeAttestationOneof = null,
     /// An optional device attestation report.
-    device_attestation: ?DeviceAttestationOneof = null,
+    device_attestation: ?_root.VerifyAttestationRequest.DeviceAttestationOneof = null,
     /// Required. The name of the Challenge whose nonce was used to generate the
     /// attestation, in the format `projects/*/locations/*/challenges/*`. The
     /// provided Challenge will be consumed, and cannot be used again.
@@ -187,7 +187,7 @@ pub const VerifyAttestationRequest = struct {
 /// verification.
 pub const NvidiaAttestation = struct {
     /// The Confidential Computing feature that the attestation is for.
-    cc_feature: ?CcFeatureOneof = null,
+    cc_feature: ?_root.NvidiaAttestation.CcFeatureOneof = null,
 
     pub const CcFeatureOneof = union(enum) {
         /// Single GPU Passthrough (SPT) attestation.
@@ -342,7 +342,7 @@ pub const GcpCredentials = struct {
 /// Options to modify claims in the token to generate custom-purpose tokens.
 pub const TokenOptions = struct {
     /// An optional additional configuration per token type.
-    token_type_options: ?TokenTypeOptionsOneof = null,
+    token_type_options: ?_root.TokenOptions.TokenTypeOptionsOneof = null,
     /// Optional. Optional string to issue the token with a custom audience claim.
     /// Required if one or more nonces are specified.
     audience: []const u8 = "",
@@ -479,7 +479,7 @@ pub const ContainerImageSignature = struct {
 pub const VerifyConfidentialSpaceRequest = struct {
     /// Required. A tee attestation report, used to populate hardware rooted
     /// claims.
-    tee_attestation: ?TeeAttestationOneof = null,
+    tee_attestation: ?_root.VerifyConfidentialSpaceRequest.TeeAttestationOneof = null,
     /// Required. The name of the Challenge whose nonce was used to generate the
     /// attestation, in the format `projects/*/locations/*/challenges/*`. The
     /// provided Challenge will be consumed, and cannot be used again.
@@ -510,7 +510,7 @@ pub const VerifyConfidentialSpaceRequest = struct {
     /// Token options for Confidential Space attestation.
     pub const ConfidentialSpaceOptions = struct {
         /// An optional additional configuration per token type.
-        token_profile_options: ?TokenProfileOptionsOneof = null,
+        token_profile_options: ?_root.VerifyConfidentialSpaceRequest.ConfidentialSpaceOptions.TokenProfileOptionsOneof = null,
         /// Optional. Optional string to issue the token with a custom audience
         /// claim. Required if custom nonces are specified.
         audience: []const u8 = "",
@@ -570,7 +570,7 @@ pub const VerifyConfidentialSpaceResponse = struct {
 pub const VerifyConfidentialGkeRequest = struct {
     /// Required. A tee attestation report, used to populate hardware rooted
     /// claims.
-    tee_attestation: ?TeeAttestationOneof = null,
+    tee_attestation: ?_root.VerifyConfidentialGkeRequest.TeeAttestationOneof = null,
     /// Required. The name of the Challenge whose nonce was used to generate the
     /// attestation, in the format projects/*/locations/*/challenges/*. The
     /// provided Challenge will be consumed, and cannot be used again.

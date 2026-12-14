@@ -180,7 +180,7 @@ pub const Adaptation = struct {
 
 /// Service that implements Google Cloud Speech API.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingRecognize
 pub const Speech = struct {
     transport: gax.Transport,
@@ -287,7 +287,7 @@ pub const LongRunningRecognizeRequest = struct {
 
 /// Specifies an optional destination for the recognition results.
 pub const TranscriptOutputConfig = struct {
-    output_type: ?OutputTypeOneof = null,
+    output_type: ?_root.TranscriptOutputConfig.OutputTypeOneof = null,
 
     pub const OutputTypeOneof = union(enum) {
         /// Specifies a Cloud Storage URI for the recognition results. Must be
@@ -708,7 +708,7 @@ pub const SpeechContext = struct {
 pub const RecognitionAudio = struct {
     /// The audio source, which is either inline content or a Google Cloud
     /// Storage uri.
-    audio_source: ?AudioSourceOneof = null,
+    audio_source: ?_root.RecognitionAudio.AudioSourceOneof = null,
 
     pub const AudioSourceOneof = union(enum) {
         /// The audio data bytes encoded as specified in

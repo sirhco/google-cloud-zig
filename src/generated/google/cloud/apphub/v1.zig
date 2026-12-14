@@ -1524,7 +1524,7 @@ pub const ContactInfo = struct {
 /// Application management boundary.
 pub const Boundary = struct {
     /// The scope defining the boundary.
-    scope: ?ScopeOneof = null,
+    scope: ?_root.Boundary.ScopeOneof = null,
     /// Identifier. The resource name of the boundary.
     /// Format: "projects/{project}/locations/{location}/boundary"
     name: []const u8 = "",

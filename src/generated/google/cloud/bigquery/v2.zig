@@ -3177,7 +3177,7 @@ pub const QueryRequest = struct {
     /// `STRUCT_ENCODING`.
     ///
     /// This feature is not yet available.
-    results_format_serialization_options: ?ResultsFormatSerializationOptionsOneof = null,
+    results_format_serialization_options: ?_root.QueryRequest.ResultsFormatSerializationOptionsOneof = null,
 
     pub const ResultsFormatSerializationOptionsOneof = union(enum) {
         /// Optional. Options specific to the Apache Arrow output format.
@@ -3301,12 +3301,12 @@ pub const QueryResponse = struct {
     /// than default `STRUCT_ENCODING`.
     ///
     /// This feature is not yet available.
-    results_schema: ?ResultsSchemaOneof = null,
+    results_schema: ?_root.QueryResponse.ResultsSchemaOneof = null,
     /// Row data is returned in format when `query_results_format` has been
     /// specified with value other than default `STRUCT_ENCODING`.
     ///
     /// This feature is not yet available.
-    results: ?ResultsOneof = null,
+    results: ?_root.QueryResponse.ResultsOneof = null,
     /// Output only. The number of rows out of `total_rows` returned in this
     /// response.
     ///
@@ -4098,7 +4098,7 @@ pub const JobConfigurationTableCopy = struct {
 /// table into Google Cloud Storage.
 pub const JobConfigurationExtract = struct {
     /// Required. Source reference for the export.
-    source: ?SourceOneof = null,
+    source: ?_root.JobConfigurationExtract.SourceOneof = null,
     /// [Pick one] A list of fully-qualified Google Cloud Storage URIs where the
     /// extracted table should be written.
     destination_uris: []const []const u8 = &.{},
@@ -5633,7 +5633,7 @@ pub const RemoteModelInfo = struct {
     /// Remote services are services outside of BigQuery used by remote models for
     /// predictions. A remote service is backed by either an arbitrary endpoint or
     /// a selected remote service type, but not both.
-    remote_service: ?RemoteServiceOneof = null,
+    remote_service: ?_root.RemoteModelInfo.RemoteServiceOneof = null,
     /// Output only. Fully qualified name of the user-provided connection object of
     /// the remote model. Format:
     /// ```"projects/{project_id}/locations/{location_id}/connections/{connection_id}"```
@@ -6036,7 +6036,7 @@ pub const Model = struct {
                 /// The feature column name.
                 feature_column: []const u8 = "",
                 /// Value.
-                value: ?ValueOneof = null,
+                value: ?_root.Model.ClusteringMetrics.Cluster.FeatureValue.ValueOneof = null,
 
                 pub const ValueOneof = union(enum) {
                     /// The numerical feature value. This is the centroid value for this
@@ -6135,7 +6135,7 @@ pub const Model = struct {
     /// training. These are not present for imported models.
     pub const EvaluationMetrics = struct {
         /// Metrics.
-        metrics: ?MetricsOneof = null,
+        metrics: ?_root.Model.EvaluationMetrics.MetricsOneof = null,
 
         pub const MetricsOneof = union(enum) {
             /// Populated for regression models and explicit feedback type matrix
@@ -6543,7 +6543,7 @@ pub const Model = struct {
             /// The apriori support minimum. Applies to contribution analysis models.
             min_apriori_support: ?f64 = null,
             /// The id that uniquely identifies an external model.
-            external_model_id: ?ExternalModelIdOneof = null,
+            external_model_id: ?_root.Model.TrainingRun.TrainingOptions.ExternalModelIdOneof = null,
             /// The idle TTL of the endpoint before the resources get destroyed. The
             /// default value is 6.5 hours.
             endpoint_idle_ttl: ?wkt.Duration = null,
@@ -6698,7 +6698,7 @@ pub const Model = struct {
     /// Search space for a double hyperparameter.
     pub const DoubleHparamSearchSpace = struct {
         /// Search space.
-        search_space: ?SearchSpaceOneof = null,
+        search_space: ?_root.Model.DoubleHparamSearchSpace.SearchSpaceOneof = null,
 
         pub const SearchSpaceOneof = union(enum) {
             /// Range of the double hyperparameter.
@@ -6724,7 +6724,7 @@ pub const Model = struct {
     /// Search space for an int hyperparameter.
     pub const IntHparamSearchSpace = struct {
         /// Search space.
-        search_space: ?SearchSpaceOneof = null,
+        search_space: ?_root.Model.IntHparamSearchSpace.SearchSpaceOneof = null,
 
         pub const SearchSpaceOneof = union(enum) {
             /// Range of the int hyperparameter.
@@ -7382,7 +7382,7 @@ pub const JoinRestrictionPolicy = struct {
 pub const PrivacyPolicy = struct {
     /// Privacy policy associated with this requirement specification. Only one of
     /// the privacy methods is allowed per data source object.
-    privacy_policy: ?PrivacyPolicyOneof = null,
+    privacy_policy: ?_root.PrivacyPolicy.PrivacyPolicyOneof = null,
     /// Optional. Join restriction policy is outside of the one of policies, since
     /// this policy can be set along with other policies. This policy gives data
     /// providers the ability to enforce joins on the 'join_allowed_columns' when
@@ -8203,7 +8203,7 @@ pub const StandardSqlDataType = struct {
     /// Can be any GoogleSQL data type (e.g., "INT64", "DATE", "ARRAY").
     type_kind: _root.StandardSqlDataType.TypeKind = .type_kind_unspecified,
     /// For complex types, the sub type information.
-    sub_type: ?SubTypeOneof = null,
+    sub_type: ?_root.StandardSqlDataType.SubTypeOneof = null,
 
     pub const SubTypeOneof = union(enum) {
         /// The type of the array's elements, if type_kind = "ARRAY".
@@ -9039,7 +9039,7 @@ pub const TableFieldSchema = struct {
         /// field.
         generated_mode: ?_root.TableFieldSchema.GeneratedColumn.GeneratedMode = null,
         /// Captures the metadata for the generated column.
-        definition: ?DefinitionOneof = null,
+        definition: ?_root.TableFieldSchema.GeneratedColumn.DefinitionOneof = null,
 
         pub const DefinitionOneof = union(enum) {
             /// Definition of the expression used to generate the field.

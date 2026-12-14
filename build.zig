@@ -16,9 +16,9 @@ const RejectCase = struct { name: []const u8, message: []const u8 };
 const reject_cases = [_]RejectCase{
     .{ .name = "reject_streaming", .message = "golden.reject.v1.Service: the client would leave out every method" },
     .{ .name = "reject_operation", .message = "golden.reject.v1.Service.Start: the method has no google.longrunning.operation_info" },
-    .{ .name = "reject_no_http", .message = "golden.reject.v1.Service.Get: the method has no google.api.http rule" },
+    .{ .name = "reject_no_http", .message = "golden.reject.v1.Service: the client would leave out every method" },
     .{ .name = "reject_map_key", .message = "golden.reject.v1.Request.by_flag: only maps with string or integer keys are supported" },
-    .{ .name = "reject_well_known", .message = "golden.reject.v1.Request.extra: google.protobuf.SourceContext is not supported" },
+    .{ .name = "reject_well_known", .message = "golden.reject.v1.Request.extra: google.protobuf.DescriptorProto is not supported" },
     .{ .name = "reject_proto2", .message = "reject_proto2.proto: only proto3 files are supported" },
     .{ .name = "reject_proto2_message", .message = "legacy.proto: only proto3 files are supported" },
 };
@@ -30,6 +30,7 @@ const failure_cases = [_]FailureCase{
     .{ .config = "malformed.zon", .message = "malformed.zon:3:13: error: unexpected field 'dri'" },
     .{ .config = "missing_folder.zon", .message = "no_such_folder: FileNotFound" },
     .{ .config = "missing_service.zon", .message = ".: the folder has no service Missing" },
+    .{ .config = "needless_operation.zon", .root = "library", .message = "golden.library.v1.Library: the service YAML says where operations are, so get_operation must not" },
     .{ .root = "two_configs", .message = ".: the folder has more than one gRPC service config" },
     .{ .root = "no_yaml", .message = "golden.library.v1.Library: long-running operations need a service YAML file in the folder of the API" },
     .{

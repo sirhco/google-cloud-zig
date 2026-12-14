@@ -784,7 +784,7 @@ pub const FleetPackage = struct {
     pub const ResourceBundleSelector = struct {
         /// source can be a directly pushed `ResourceBundle` or
         /// `CloudBuildRepository` containing the kubernetes configuration.
-        source: ?SourceOneof = null,
+        source: ?_root.FleetPackage.ResourceBundleSelector.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// Information specifying `ResourceBundle`.
@@ -810,7 +810,7 @@ pub const FleetPackage = struct {
     pub const CloudBuildRepository = struct {
         /// variants_pattern is the configuration for how to read the repository
         /// to find variants.
-        variants: ?VariantsOneof = null,
+        variants: ?_root.FleetPackage.CloudBuildRepository.VariantsOneof = null,
         /// Required. Name of the cloud build repository.
         /// Format is projects/{p}/locations/{l}/connections/{c}/repositories/{r}.
         name: []const u8 = "",
@@ -835,7 +835,7 @@ pub const FleetPackage = struct {
     /// The target defines different ways to target set of kubernetes clusters.
     pub const Target = struct {
         /// target for the fleet package.
-        target: ?TargetOneof = null,
+        target: ?_root.FleetPackage.Target.TargetOneof = null,
 
         pub const TargetOneof = union(enum) {
             /// The GKE fleet information.
@@ -847,7 +847,7 @@ pub const FleetPackage = struct {
     /// `ResourceBundle` to deploy to a target cluster.
     pub const VariantSelector = struct {
         /// strategy for selecting a variant.
-        strategy: ?StrategyOneof = null,
+        strategy: ?_root.FleetPackage.VariantSelector.StrategyOneof = null,
 
         pub const StrategyOneof = union(enum) {
             /// Required. variant_name_template is a template that can refer to
@@ -1036,7 +1036,7 @@ pub const RollingStrategy = struct {
 pub const RolloutStrategy = struct {
     /// strategy defines how updates to a resource bundle should be rolled out
     /// across clusters.
-    strategy: ?StrategyOneof = null,
+    strategy: ?_root.RolloutStrategy.StrategyOneof = null,
 
     pub const StrategyOneof = union(enum) {
         /// AllAtOnceStrategy causes all clusters to be updated concurrently.
@@ -1052,7 +1052,7 @@ pub const RolloutStrategy = struct {
 /// specified at the rollout resource will be populated.
 pub const RolloutStrategyInfo = struct {
     /// strategy represents result of applying one of the rollout strategies.
-    strategy: ?StrategyOneof = null,
+    strategy: ?_root.RolloutStrategyInfo.StrategyOneof = null,
 
     pub const StrategyOneof = union(enum) {
         /// AllAtOnceStrategyInfo represents the status of AllAtOnce rollout strategy

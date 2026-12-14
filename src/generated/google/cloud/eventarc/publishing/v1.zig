@@ -117,7 +117,7 @@ pub const CloudEvent = struct {
     /// specified by the 'datacontenttype' attribute (e.g. application/json), and
     /// adheres to the dataschema format when those respective attributes are
     /// present.
-    data: ?DataOneof = null,
+    data: ?_root.CloudEvent.DataOneof = null,
 
     pub const DataOneof = union(enum) {
         /// Optional. Binary data.
@@ -142,7 +142,7 @@ pub const CloudEvent = struct {
     /// The following abstract data types are available for use in attributes.
     pub const CloudEventAttributeValue = struct {
         /// The value of the attribute.
-        attr: ?AttrOneof = null,
+        attr: ?_root.CloudEvent.CloudEventAttributeValue.AttrOneof = null,
 
         pub const AttrOneof = union(enum) {
             /// Boolean value.
@@ -212,7 +212,7 @@ pub const PublishRequest = struct {
     /// Required. The full name of the message bus to publish events to. Format:
     /// `projects/{project}/locations/{location}/messageBuses/{messageBus}`.
     message_bus: []const u8 = "",
-    format: ?FormatOneof = null,
+    format: ?_root.PublishRequest.FormatOneof = null,
 
     pub const FormatOneof = union(enum) {
         /// The Protobuf format of the CloudEvent being published. Specification can

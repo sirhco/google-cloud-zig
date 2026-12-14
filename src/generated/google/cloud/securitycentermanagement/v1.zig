@@ -1134,7 +1134,7 @@ pub const SimulateSecurityHealthAnalyticsCustomModuleResponse = struct {
     /// Possible test result.
     pub const SimulatedResult = struct {
         /// The result of the simulation.
-        result: ?ResultOneof = null,
+        result: ?_root.SimulateSecurityHealthAnalyticsCustomModuleResponse.SimulatedResult.ResultOneof = null,
 
         pub const ResultOneof = union(enum) {
             /// Finding that would be published for the test case if a violation is

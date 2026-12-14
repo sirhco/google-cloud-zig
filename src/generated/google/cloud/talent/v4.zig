@@ -859,7 +859,7 @@ pub const CompensationInfo = struct {
         /// [CompensationUnit.COMPENSATION_UNIT_UNSPECIFIED][google.cloud.talent.v4.CompensationInfo.CompensationUnit.COMPENSATION_UNIT_UNSPECIFIED].
         unit: _root.CompensationInfo.CompensationUnit = .compensation_unit_unspecified,
         /// Compensation amount. It could be a fixed amount or a floating range.
-        compensation_amount: ?CompensationAmountOneof = null,
+        compensation_amount: ?_root.CompensationInfo.CompensationEntry.CompensationAmountOneof = null,
         /// Compensation description.  For example, could
         /// indicate equity terms or provide additional context to an estimated
         /// bonus.
@@ -1613,7 +1613,7 @@ pub const ClientEvent = struct {
     /// Required.
     ///
     /// The detail information of a specific event type.
-    event: ?EventOneof = null,
+    event: ?_root.ClientEvent.EventOneof = null,
     /// Notes about the event provided by recruiters or other users, for example,
     /// feedback on why a job was bookmarked.
     event_notes: []const u8 = "",
@@ -2039,7 +2039,7 @@ pub const CommuteFilter = struct {
     /// street level addresses will be returned by commute search.
     allow_imprecise_addresses: bool = false,
     /// Traffic factor to take into account while searching by commute.
-    traffic_option: ?TrafficOptionOneof = null,
+    traffic_option: ?_root.CommuteFilter.TrafficOptionOneof = null,
 
     pub const TrafficOptionOneof = union(enum) {
         /// Specifies the traffic density to use when calculating commute time.

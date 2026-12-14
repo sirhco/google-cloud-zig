@@ -310,7 +310,7 @@ pub const LookupEntityRequest = struct {
 /// Response message for LookupEntity.
 pub const LookupEntityResponse = struct {
     /// Matched entity.
-    entity: ?EntityOneof = null,
+    entity: ?_root.LookupEntityResponse.EntityOneof = null,
 
     pub const EntityOneof = union(enum) {
         /// Matched LogicalProduct.

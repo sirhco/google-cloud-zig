@@ -1979,7 +1979,7 @@ pub const Backup = struct {
     /// SQL Server instance has a different time zone from the backup's time zone,
     /// then the restore to the instance doesn't happen.
     time_zone: []const u8 = "",
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.Backup.ExpirationOneof = null,
     /// Output only. The database version of the instance of at the time this
     /// backup was made.
     database_version: _root.SqlDatabaseVersion = .sql_database_version_unspecified,
@@ -2588,7 +2588,7 @@ pub const Flag = struct {
     /// Scope of flag.
     flag_scope: _root.SqlFlagScope = .sql_flag_scope_unspecified,
     /// Recommended flag value for UI display.
-    recommended_value: ?RecommendedValueOneof = null,
+    recommended_value: ?_root.Flag.RecommendedValueOneof = null,
 
     pub const RecommendedValueOneof = union(enum) {
         /// Recommended string value in string format for UI display.
@@ -2680,7 +2680,7 @@ pub const SqlInstancesDeleteRequest = struct {
     project: []const u8 = "",
     /// Flag to opt-in for final backup. By default, it is turned off.
     enable_final_backup: ?bool = null,
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.SqlInstancesDeleteRequest.ExpirationOneof = null,
     /// Optional. The description of the final backup.
     final_backup_description: []const u8 = "",
     /// Optional. Region of the Cloud SQL instance.
@@ -3108,7 +3108,7 @@ pub const SqlInstancesVerifyExternalSyncSettingsRequest = struct {
     sync_mode: _root.SqlInstancesVerifyExternalSyncSettingsRequest.ExternalSyncMode = .external_sync_mode_unspecified,
     /// Optional. Flag to verify settings required by replication setup only
     verify_replication_only: bool = false,
-    sync_config: ?SyncConfigOneof = null,
+    sync_config: ?_root.SqlInstancesVerifyExternalSyncSettingsRequest.SyncConfigOneof = null,
     /// Optional. MigrationType configures the migration to use physical files or
     /// logical dump files. If not set, then the logical dump file configuration is
     /// used. Valid values are `LOGICAL` or `PHYSICAL`. Only applicable to MySQL.
@@ -3161,7 +3161,7 @@ pub const SqlInstancesStartExternalSyncRequest = struct {
     sync_mode: _root.SqlInstancesVerifyExternalSyncSettingsRequest.ExternalSyncMode = .external_sync_mode_unspecified,
     /// Whether to skip the verification step (VESS).
     skip_verification: bool = false,
-    sync_config: ?SyncConfigOneof = null,
+    sync_config: ?_root.SqlInstancesStartExternalSyncRequest.SyncConfigOneof = null,
     /// Optional. Parallel level for initial data sync. Currently only applicable
     /// for MySQL.
     sync_parallel_level: _root.ExternalSyncParallelLevel = .external_sync_parallel_level_unspecified,
@@ -3840,7 +3840,7 @@ pub const BlueGreenDeploymentInfo = struct {
     /// Output only. The resource ID of the blue-green deployment.
     deployment_id: ?[]const u8 = null,
     /// The role of the instance in the blue-green deployment.
-    role_details: ?RoleDetailsOneof = null,
+    role_details: ?_root.BlueGreenDeploymentInfo.RoleDetailsOneof = null,
     /// Output only. The current state of blue-green-deployment for UI tags
     state: ?_root.BlueGreenDeploymentInfo.State = null,
 
@@ -4428,7 +4428,7 @@ pub const ExecuteSqlReadOnlyPayload = struct {
     /// For Postgres and SQL Server it's required, for MySQL it's optional.
     database: []const u8 = "",
     /// Credentials for the database connection.
-    user_password: ?UserPasswordOneof = null,
+    user_password: ?_root.ExecuteSqlReadOnlyPayload.UserPasswordOneof = null,
     /// Optional. The maximum number of rows returned per SQL statement.
     row_limit: i64 = 0,
 
@@ -4462,7 +4462,7 @@ pub const ExecuteSqlPayload = struct {
     /// For Postgres and SQL Server it's required, for MySQL it's optional.
     database: []const u8 = "",
     /// Credentials for the database connection.
-    user_password: ?UserPasswordOneof = null,
+    user_password: ?_root.ExecuteSqlPayload.UserPasswordOneof = null,
     /// Optional. The maximum number of rows returned per SQL statement.
     row_limit: i64 = 0,
     /// Optional. Controls how the API should respond when the SQL execution result
@@ -4654,7 +4654,7 @@ pub const SqlInstancesReconcileNetworkingRequest = struct {
     /// Required. Project ID of the project that contains the instance.
     project: []const u8 = "",
     /// Specific networking reconciliation task.
-    reconcile_data: ?ReconcileDataOneof = null,
+    reconcile_data: ?_root.SqlInstancesReconcileNetworkingRequest.ReconcileDataOneof = null,
     /// Optional. Region of the Cloud SQL instance.
     location: []const u8 = "",
 
@@ -4984,7 +4984,7 @@ pub const Database = struct {
     /// The project ID of the project containing the Cloud SQL database. The Google
     /// apps domain is prefixed if applicable.
     project: []const u8 = "",
-    database_details: ?DatabaseDetailsOneof = null,
+    database_details: ?_root.Database.DatabaseDetailsOneof = null,
 
     pub const DatabaseDetailsOneof = union(enum) {
         sqlserver_database_details: _root.SqlServerDatabaseDetails,
@@ -5708,7 +5708,7 @@ pub const IpMapping = struct {
 /// The sub operation type based on the operation type.
 pub const SqlSubOperationType = struct {
     /// Sub operation details corresponding to the operation type.
-    sub_operation_details: ?SubOperationDetailsOneof = null,
+    sub_operation_details: ?_root.SqlSubOperationType.SubOperationDetailsOneof = null,
 
     pub const SubOperationDetailsOneof = union(enum) {
         /// The type of maintenance to be performed on the instance.
@@ -7266,7 +7266,7 @@ pub const User = struct {
     /// login. The default is the database's built-in user type.
     type: _root.User.SqlUserType = .built_in,
     /// User details for specific database type
-    user_details: ?UserDetailsOneof = null,
+    user_details: ?_root.User.UserDetailsOneof = null,
     /// Optional. The full email for an IAM user. For normal database users, this
     /// will not be filled. Only applicable to MySQL database users.
     iam_email: []const u8 = "",

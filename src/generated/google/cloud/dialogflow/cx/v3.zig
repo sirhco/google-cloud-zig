@@ -2727,7 +2727,7 @@ pub const SessionEntityTypes = struct {
 /// [DetectIntent][google.cloud.dialogflow.cx.v3.Sessions.DetectIntent] method to
 /// determine user intent and respond.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingDetectIntent
 pub const Sessions = struct {
     transport: gax.Transport,
@@ -4115,7 +4115,7 @@ pub const Agent = struct {
     /// Speech recognition related settings.
     speech_to_text_settings: ?_root.SpeechToTextSettings = null,
     /// The resource to start the conversations with for the agent.
-    session_entry_resource: ?SessionEntryResourceOneof = null,
+    session_entry_resource: ?_root.Agent.SessionEntryResourceOneof = null,
     /// Name of the
     /// [SecuritySettings][google.cloud.dialogflow.cx.v3.SecuritySettings]
     /// reference for the agent. Format:
@@ -4180,7 +4180,7 @@ pub const Agent = struct {
     /// Settings for connecting to Git repository for an agent.
     pub const GitIntegrationSettings = struct {
         /// The git settings to specific systems.
-        git_settings: ?GitSettingsOneof = null,
+        git_settings: ?_root.Agent.GitIntegrationSettings.GitSettingsOneof = null,
 
         pub const GitSettingsOneof = union(enum) {
             /// GitHub settings.
@@ -4361,7 +4361,7 @@ pub const ExportAgentRequest = struct {
 /// [Agents.ExportAgent][google.cloud.dialogflow.cx.v3.Agents.ExportAgent].
 pub const ExportAgentResponse = struct {
     /// The exported agent.
-    agent: ?AgentOneof = null,
+    agent: ?_root.ExportAgentResponse.AgentOneof = null,
 
     pub const AgentOneof = union(enum) {
         /// The URI to a file containing the exported agent. This field is populated
@@ -4392,7 +4392,7 @@ pub const RestoreAgentRequest = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     name: []const u8 = "",
     /// Required. The agent to restore.
-    agent: ?AgentOneof = null,
+    agent: ?_root.RestoreAgentRequest.AgentOneof = null,
     /// Agent restore mode. If not specified, `KEEP` is assumed.
     restore_option: _root.RestoreAgentRequest.RestoreOption = .restore_option_unspecified,
 
@@ -5265,7 +5265,7 @@ pub const ExportEntityTypesRequest = struct {
     /// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/entityTypes/<EntityTypeID>`.
     entity_types: []const []const u8 = &.{},
     /// The destination to export.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportEntityTypesRequest.DestinationOneof = null,
     /// Optional. The data format of the exported entity types. If not specified,
     /// `BLOB` is assumed.
     data_format: _root.ExportEntityTypesRequest.DataFormat = .data_format_unspecified,
@@ -5314,7 +5314,7 @@ pub const ExportEntityTypesRequest = struct {
 /// [EntityTypes.ExportEntityTypes][google.cloud.dialogflow.cx.v3.EntityTypes.ExportEntityTypes].
 pub const ExportEntityTypesResponse = struct {
     /// Exported entity types can be either in cloud storage or local download.
-    exported_entity_types: ?ExportedEntityTypesOneof = null,
+    exported_entity_types: ?_root.ExportEntityTypesResponse.ExportedEntityTypesOneof = null,
 
     pub const ExportedEntityTypesOneof = union(enum) {
         /// The URI to a file containing the exported entity types. This field is
@@ -5340,7 +5340,7 @@ pub const ImportEntityTypesRequest = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     parent: []const u8 = "",
     /// Required. The entity types to import.
-    entity_types: ?EntityTypesOneof = null,
+    entity_types: ?_root.ImportEntityTypesRequest.EntityTypesOneof = null,
     /// Required. Merge option for importing entity types.
     merge_option: _root.ImportEntityTypesRequest.MergeOption = .merge_option_unspecified,
     /// Optional. The target entity type to import into.
@@ -5965,7 +5965,7 @@ pub const Experiment = struct {
         condition: []const u8 = "",
         /// The variants of the experiment. We currently only support single variant
         /// experiment.
-        variants: ?VariantsOneof = null,
+        variants: ?_root.Experiment.Definition.VariantsOneof = null,
 
         pub const VariantsOneof = union(enum) {
             /// The flow versions as the variants of this experiment.
@@ -6005,7 +6005,7 @@ pub const Experiment = struct {
             /// each Metric.
             count_type: _root.Experiment.Result.CountType = .count_type_unspecified,
             /// The actual value of the metric.
-            value: ?ValueOneof = null,
+            value: ?_root.Experiment.Result.Metric.ValueOneof = null,
             /// The probability that the treatment is better than all other treatments
             /// in the experiment
             confidence_interval: ?_root.Experiment.Result.ConfidenceInterval = null,
@@ -6101,7 +6101,7 @@ pub const VersionVariants = struct {
 pub const VariantsHistory = struct {
     /// The variants updated. We currently only support single variant
     /// experiment.
-    variants: ?VariantsOneof = null,
+    variants: ?_root.VariantsHistory.VariantsOneof = null,
     /// Update time of the variants.
     update_time: ?wkt.Timestamp = null,
 
@@ -6554,7 +6554,7 @@ pub const ImportFlowRequest = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     parent: []const u8 = "",
     /// Required. The flow to import.
-    flow: ?FlowOneof = null,
+    flow: ?_root.ImportFlowRequest.FlowOneof = null,
     /// Flow import mode. If not specified, `KEEP` is assumed.
     import_option: _root.ImportFlowRequest.ImportOption = .import_option_unspecified,
     /// Optional. Specifies the import strategy used when resolving resource
@@ -6642,7 +6642,7 @@ pub const ExportFlowRequest = struct {
 /// [Flows.ExportFlow][google.cloud.dialogflow.cx.v3.Flows.ExportFlow].
 pub const ExportFlowResponse = struct {
     /// The exported flow.
-    flow: ?FlowOneof = null,
+    flow: ?_root.ExportFlowResponse.FlowOneof = null,
 
     pub const FlowOneof = union(enum) {
         /// The URI to a file containing the exported flow. This field is populated
@@ -6748,7 +6748,7 @@ pub const Fulfillment = struct {
             /// The list of messages or conditional cases to activate for this case.
             pub const CaseContent = struct {
                 /// Either a message is returned or additional cases to be evaluated.
-                cases_or_message: ?CasesOrMessageOneof = null,
+                cases_or_message: ?_root.Fulfillment.ConditionalCases.Case.CaseContent.CasesOrMessageOneof = null,
 
                 pub const CasesOrMessageOneof = union(enum) {
                     /// Returned message.
@@ -7288,7 +7288,7 @@ pub const ImportIntentsRequest = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     parent: []const u8 = "",
     /// Required. The intents to import.
-    intents: ?IntentsOneof = null,
+    intents: ?_root.ImportIntentsRequest.IntentsOneof = null,
     /// Merge option for importing intents. If not specified, `REJECT` is assumed.
     merge_option: _root.ImportIntentsRequest.MergeOption = .merge_option_unspecified,
 
@@ -7372,7 +7372,7 @@ pub const ExportIntentsRequest = struct {
     /// `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>/intents/<IntentID>`.
     intents: []const []const u8 = &.{},
     /// The destination to export.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportIntentsRequest.DestinationOneof = null,
     /// Optional. The data format of the exported intents. If not specified, `BLOB`
     /// is assumed.
     data_format: _root.ExportIntentsRequest.DataFormat = .data_format_unspecified,
@@ -7410,7 +7410,7 @@ pub const ExportIntentsRequest = struct {
 /// [Intents.ExportIntents][google.cloud.dialogflow.cx.v3.Intents.ExportIntents].
 pub const ExportIntentsResponse = struct {
     /// The exported intents.
-    intents: ?IntentsOneof = null,
+    intents: ?_root.ExportIntentsResponse.IntentsOneof = null,
 
     pub const IntentsOneof = union(enum) {
         /// The URI to a file containing the exported intents. This field is
@@ -7643,7 +7643,7 @@ pub const EventHandler = struct {
     /// that owns this
     /// [TransitionRoute][google.cloud.dialogflow.cx.v3.TransitionRoute]), or
     /// another flow in the same agent.
-    target: ?TargetOneof = null,
+    target: ?_root.EventHandler.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// The target page to transition to.
@@ -7710,7 +7710,7 @@ pub const TransitionRoute = struct {
     /// that owns this
     /// [TransitionRoute][google.cloud.dialogflow.cx.v3.TransitionRoute]), or
     /// another flow in the same agent.
-    target: ?TargetOneof = null,
+    target: ?_root.TransitionRoute.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// The target page to transition to.
@@ -7903,7 +7903,7 @@ pub const KnowledgeConnectorSettings = struct {
     /// that owns this
     /// [KnowledgeConnectorSettings][google.cloud.dialogflow.cx.v3.KnowledgeConnectorSettings]),
     /// or another flow in the same agent.
-    target: ?TargetOneof = null,
+    target: ?_root.KnowledgeConnectorSettings.TargetOneof = null,
     /// Optional. List of related data store connections.
     data_store_connections: []const _root.DataStoreConnection = &.{},
 
@@ -7957,7 +7957,7 @@ pub const ParameterDefinition = struct {
 /// a schema that's already defined by a tool, or an inline definition.
 pub const TypeSchema = struct {
     /// The encapsulated schema.
-    schema: ?SchemaOneof = null,
+    schema: ?_root.TypeSchema.SchemaOneof = null,
 
     pub const SchemaOneof = union(enum) {
         /// Set if this is an inline schema definition.
@@ -8122,7 +8122,7 @@ pub const Playbook = struct {
     /// Message of single step execution.
     pub const Step = struct {
         /// Instruction on how to execute current step.
-        instruction: ?InstructionOneof = null,
+        instruction: ?_root.Playbook.Step.InstructionOneof = null,
         /// Sub-processing needed to execute the current step.
         steps: []const _root.Playbook.Step = &.{},
 
@@ -8289,7 +8289,7 @@ pub const ImportPlaybookRequest = struct {
     /// Dialogflow performs a read operation for the Cloud Storage object
     /// on the caller's behalf, so your request authentication must
     /// have read permissions for the object. For more information, see
-    playbook: ?PlaybookOneof = null,
+    playbook: ?_root.ImportPlaybookRequest.PlaybookOneof = null,
     /// Optional. Specifies the import strategy used when resolving resource
     /// conflicts.
     import_strategy: ?_root.PlaybookImportStrategy = null,
@@ -8356,7 +8356,7 @@ pub const ImportPlaybookResponse = struct {
 /// [Playbooks.ExportPlaybook][google.cloud.dialogflow.cx.v3.Playbooks.ExportPlaybook].
 pub const ExportPlaybookResponse = struct {
     /// The exported playbook.
-    playbook: ?PlaybookOneof = null,
+    playbook: ?_root.ExportPlaybookResponse.PlaybookOneof = null,
 
     pub const PlaybookOneof = union(enum) {
         /// The URI to a file containing the exported playbook. This field is
@@ -8378,7 +8378,7 @@ pub const ExportPlaybookResponse = struct {
 /// user-specified triggers.
 pub const Handler = struct {
     /// Specifies the type of handler to invoke.
-    handler: ?HandlerOneof = null,
+    handler: ?_root.Handler.HandlerOneof = null,
 
     pub const HandlerOneof = union(enum) {
         /// A handler triggered by event.
@@ -8433,7 +8433,7 @@ pub const Handler = struct {
 /// the text displayed to the user may differ from what is heard.
 pub const ResponseMessage = struct {
     /// Required. The rich response message.
-    message: ?MessageOneof = null,
+    message: ?_root.ResponseMessage.MessageOneof = null,
     /// Response type.
     response_type: _root.ResponseMessage.ResponseType = .response_type_unspecified,
     /// The channel which the response is associated with. Clients can specify the
@@ -8539,7 +8539,7 @@ pub const ResponseMessage = struct {
     /// synthesis, as described in the comment on the ResponseMessage message.
     pub const OutputAudioText = struct {
         /// The source, which is either plain text or SSML.
-        source: ?SourceOneof = null,
+        source: ?_root.ResponseMessage.OutputAudioText.SourceOneof = null,
         /// Output only. Whether the playback of this message can be interrupted by
         /// the end user's speech and the client can then starts the next Dialogflow
         /// request.
@@ -8583,7 +8583,7 @@ pub const ResponseMessage = struct {
         /// Represents one segment of audio.
         pub const Segment = struct {
             /// Content of the segment.
-            content: ?ContentOneof = null,
+            content: ?_root.ResponseMessage.MixedAudio.Segment.ContentOneof = null,
             /// Output only. Whether the playback of this segment can be interrupted by
             /// the end user's speech and the client should then start the next
             /// Dialogflow request.
@@ -8610,7 +8610,7 @@ pub const ResponseMessage = struct {
     /// connected to the agent to a third-party endpoint.
     pub const TelephonyTransferCall = struct {
         /// Endpoint to transfer the call to.
-        endpoint: ?EndpointOneof = null,
+        endpoint: ?_root.ResponseMessage.TelephonyTransferCall.EndpointOneof = null,
 
         pub const EndpointOneof = union(enum) {
             /// Transfer the call to a phone number
@@ -8851,7 +8851,7 @@ pub const SecuritySettings = struct {
     /// Specifies how data is retained. Note that even if the data is
     /// purged due to retention policy, we may still hold it in backup storage for
     /// a few days without allowing direct readings.
-    data_retention: ?DataRetentionOneof = null,
+    data_retention: ?_root.SecuritySettings.DataRetentionOneof = null,
     /// List of types of data to remove when retention settings triggers purge.
     purge_data_types: []const _root.SecuritySettings.PurgeDataType = &.{},
     /// Controls audio export settings for post-conversation analytics when
@@ -9426,7 +9426,7 @@ pub const FilterSpecs = struct {
 /// 6. The results of a tool executed by the client.
 pub const QueryInput = struct {
     /// Required. The input specification.
-    input: ?InputOneof = null,
+    input: ?_root.QueryInput.InputOneof = null,
     /// Required. The language of the input. See [Language
     /// Support](https://cloud.google.com/dialogflow/cx/docs/reference/language)
     /// for a list of the currently supported language codes. Note that queries in
@@ -9452,7 +9452,7 @@ pub const QueryInput = struct {
 /// Represents the result of a conversational query.
 pub const QueryResult = struct {
     /// The original conversational query.
-    query: ?QueryOneof = null,
+    query: ?_root.QueryResult.QueryOneof = null,
     /// The language that was triggered during intent detection.
     /// See [Language
     /// Support](https://cloud.google.com/dialogflow/cx/docs/reference/language)
@@ -9719,7 +9719,7 @@ pub const MatchIntentRequest = struct {
 /// Response of [MatchIntent][].
 pub const MatchIntentResponse = struct {
     /// The original conversational query.
-    query: ?QueryOneof = null,
+    query: ?_root.MatchIntentResponse.QueryOneof = null,
     /// Match results, if more than one, ordered descendingly by the confidence
     /// we have that the particular intent matches the query.
     matches: []const _root.Match = &.{},
@@ -10110,7 +10110,7 @@ pub const TransitionCoverage = struct {
     /// The source or target of a transition.
     pub const TransitionNode = struct {
         /// A TransitionNode can be either a page or a flow.
-        kind: ?KindOneof = null,
+        kind: ?_root.TransitionCoverage.TransitionNode.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// Indicates a transition to a [Page][google.cloud.dialogflow.cx.v3.Page].
@@ -10134,7 +10134,7 @@ pub const TransitionCoverage = struct {
         /// agent's test cases.
         covered: bool = false,
         /// The detailed transition.
-        detail: ?DetailOneof = null,
+        detail: ?_root.TransitionCoverage.Transition.DetailOneof = null,
 
         pub const DetailOneof = union(enum) {
             /// Intent route or condition route.
@@ -10220,7 +10220,7 @@ pub const CalculateCoverageResponse = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     agent: []const u8 = "",
     /// The type of coverage requested.
-    coverage_type: ?CoverageTypeOneof = null,
+    coverage_type: ?_root.CalculateCoverageResponse.CoverageTypeOneof = null,
 
     pub const CoverageTypeOneof = union(enum) {
         /// Intent coverage.
@@ -10386,7 +10386,7 @@ pub const ImportTestCasesRequest = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     parent: []const u8 = "",
     /// Required. The source to import.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportTestCasesRequest.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The [Google Cloud Storage](https://cloud.google.com/storage/docs/) URI
@@ -10442,7 +10442,7 @@ pub const ExportTestCasesRequest = struct {
     /// Format: `projects/<ProjectID>/locations/<LocationID>/agents/<AgentID>`.
     parent: []const u8 = "",
     /// The destination to export.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportTestCasesRequest.DestinationOneof = null,
     /// The data format of the exported test cases. If not specified, `BLOB` is
     /// assumed.
     data_format: _root.ExportTestCasesRequest.DataFormat = .data_format_unspecified,
@@ -10487,7 +10487,7 @@ pub const ExportTestCasesRequest = struct {
 /// [TestCases.ExportTestCases][google.cloud.dialogflow.cx.v3.TestCases.ExportTestCases].
 pub const ExportTestCasesResponse = struct {
     /// The exported test cases.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportTestCasesResponse.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// The URI to a file containing the exported test cases. This field is
@@ -10665,7 +10665,7 @@ pub const Tool = struct {
     /// Required. High level description of the Tool and its usage.
     description: []const u8 = "",
     /// Specification of the Tool.
-    specification: ?SpecificationOneof = null,
+    specification: ?_root.Tool.SpecificationOneof = null,
     /// Output only. The tool type.
     tool_type: _root.Tool.ToolType = .tool_type_unspecified,
 
@@ -10681,7 +10681,7 @@ pub const Tool = struct {
     /// schema format.
     pub const OpenApiTool = struct {
         /// Schema representation.
-        schema: ?SchemaOneof = null,
+        schema: ?_root.Tool.OpenApiTool.SchemaOneof = null,
         /// Optional. Authentication information required by the API.
         authentication: ?_root.Tool.Authentication = null,
         /// Optional. TLS configuration for the HTTPS verification.
@@ -10724,7 +10724,7 @@ pub const Tool = struct {
     /// Authentication information required for API calls
     pub const Authentication = struct {
         /// The auth configuration.
-        auth_config: ?AuthConfigOneof = null,
+        auth_config: ?_root.Tool.Authentication.AuthConfigOneof = null,
 
         pub const AuthConfigOneof = union(enum) {
             /// Config for API key auth.
@@ -11034,7 +11034,7 @@ pub const ToolCallResult = struct {
     /// Required. The name of the tool's action associated with this call.
     action: []const u8 = "",
     /// The tool call's result.
-    result: ?ResultOneof = null,
+    result: ?_root.ToolCallResult.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// The tool call's error.
@@ -11053,7 +11053,7 @@ pub const ToolCallResult = struct {
 /// a playbook.
 pub const TraceBlock = struct {
     /// Metadata of the trace.
-    trace_metadata: ?TraceMetadataOneof = null,
+    trace_metadata: ?_root.TraceBlock.TraceMetadataOneof = null,
     /// The actions performed by the agent and the user during this session.
     actions: []const _root.Action = &.{},
     /// Output only. Timestamp of the start of the trace block.
@@ -11119,7 +11119,7 @@ pub const PlaybookOutput = struct {
 /// Action performed by end user or Dialogflow agent in the conversation.
 pub const Action = struct {
     /// Action details.
-    action: ?ActionOneof = null,
+    action: ?_root.Action.ActionOneof = null,
 
     pub const ActionOneof = union(enum) {
         /// Optional. Agent obtained a message from the customer.
@@ -11630,7 +11630,7 @@ pub const Webhook = struct {
     /// Required. The human-readable name of the webhook, unique within the agent.
     display_name: []const u8 = "",
     /// Required. The webhook configuration.
-    webhook: ?WebhookOneof = null,
+    webhook: ?_root.Webhook.WebhookOneof = null,
     /// Webhook execution timeout. Execution is considered failed if Dialogflow
     /// doesn't receive a response from webhook at the end of the timeout period.
     /// Defaults to 5 seconds, maximum allowed timeout is 30 seconds.

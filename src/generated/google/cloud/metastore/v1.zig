@@ -642,7 +642,7 @@ pub const DataprocMetastoreFederation = struct {
 pub const Service = struct {
     /// Configuration properties specific to the underlying metastore service
     /// technology (the software that serves metastore queries).
-    metastore_config: ?MetastoreConfigOneof = null,
+    metastore_config: ?_root.Service.MetastoreConfigOneof = null,
     /// Immutable. The relative resource name of the metastore service, in the
     /// following format:
     ///
@@ -837,7 +837,7 @@ pub const KerberosConfig = struct {
 
 /// A securely stored value.
 pub const Secret = struct {
-    value: ?ValueOneof = null,
+    value: ?_root.Secret.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// The relative resource name of a Secret Manager secret version, in the
@@ -884,7 +884,7 @@ pub const NetworkConfig = struct {
     ///
     /// Next available ID: 5
     pub const Consumer = struct {
-        vpc_resource: ?VpcResourceOneof = null,
+        vpc_resource: ?_root.NetworkConfig.Consumer.VpcResourceOneof = null,
         /// Output only. The URI of the endpoint used to access the metastore
         /// service.
         endpoint_uri: []const u8 = "",
@@ -932,7 +932,7 @@ pub const MetadataManagementActivity = struct {
 /// A metastore resource that imports metadata.
 pub const MetadataImport = struct {
     /// The metadata to be imported.
-    metadata: ?MetadataOneof = null,
+    metadata: ?_root.MetadataImport.MetadataOneof = null,
     /// Immutable. The relative resource name of the metadata import, of the form:
     ///
     /// `projects/{project_number}/locations/{location_id}/services/{service_id}/metadataImports/{metadata_import_id}`.
@@ -994,7 +994,7 @@ pub const MetadataImport = struct {
 
 /// The details of a metadata export operation.
 pub const MetadataExport = struct {
-    destination: ?DestinationOneof = null,
+    destination: ?_root.MetadataExport.DestinationOneof = null,
     /// Output only. The time when the export started.
     start_time: ?wkt.Timestamp = null,
     /// Output only. The time when the export ended.
@@ -1112,7 +1112,7 @@ pub const Restore = struct {
 pub const ScalingConfig = struct {
     /// Represents either a predetermined instance size or a numeric
     /// scaling factor.
-    scaling_model: ?ScalingModelOneof = null,
+    scaling_model: ?_root.ScalingConfig.ScalingModelOneof = null,
 
     pub const ScalingModelOneof = union(enum) {
         /// An enum of readable instance sizes, with each instance size mapping to a
@@ -1506,7 +1506,7 @@ pub const DeleteBackupRequest = struct {
 /// [DataprocMetastore.ExportMetadata][google.cloud.metastore.v1.DataprocMetastore.ExportMetadata].
 pub const ExportMetadataRequest = struct {
     /// Required. Destination that metadata is exported to.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportMetadataRequest.DestinationOneof = null,
     /// Required. The relative resource name of the metastore service to run
     /// export, in the following form:
     ///

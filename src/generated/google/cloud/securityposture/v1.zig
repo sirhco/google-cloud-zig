@@ -458,7 +458,7 @@ pub const SecurityPosture = struct {
 
 /// A rule used to express this policy.
 pub const PolicyRule = struct {
-    kind: ?KindOneof = null,
+    kind: ?_root.PolicyRule.KindOneof = null,
     /// A condition which determines whether this rule is used
     /// in the evaluation of the policy. When set, the `expression` field in
     /// the `Expr' must include from 1 to 10 subexpressions, joined by the "||"
@@ -714,7 +714,7 @@ pub const Policy = struct {
 
 /// Representation of a Constraint.
 pub const Constraint = struct {
-    implementation: ?ImplementationOneof = null,
+    implementation: ?_root.Constraint.ImplementationOneof = null,
 
     pub const ImplementationOneof = union(enum) {
         /// Optional. SHA built-in detector.

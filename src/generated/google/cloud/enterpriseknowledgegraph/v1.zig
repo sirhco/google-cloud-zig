@@ -248,7 +248,7 @@ pub const OutputConfig = struct {
 /// Recon configs
 pub const ReconConfig = struct {
     /// Choice of clustering algorithm. Default is ConnectedComponentsConfig.
-    clustering_config: ?ClusteringConfigOneof = null,
+    clustering_config: ?_root.ReconConfig.ClusteringConfigOneof = null,
     /// Extra options that affect entity clustering behavior.
     options: ?_root.ReconConfig.Options = null,
     /// Model Configs

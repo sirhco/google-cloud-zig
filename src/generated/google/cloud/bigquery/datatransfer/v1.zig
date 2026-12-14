@@ -857,7 +857,7 @@ pub const StartManualTransferRunsRequest = struct {
     parent: []const u8 = "",
     /// The requested time specification - this can be a time range or a specific
     /// run_time.
-    time: ?TimeOneof = null,
+    time: ?_root.StartManualTransferRunsRequest.TimeOneof = null,
 
     pub const TimeOneof = union(enum) {
         /// A time_range start and end timestamp for historical data files or reports
@@ -948,7 +948,7 @@ pub const ScheduleOptions = struct {
 /// together with ScheduleOptions/Schedule.
 pub const ScheduleOptionsV2 = struct {
     /// Data transfer schedules.
-    schedule: ?ScheduleOneof = null,
+    schedule: ?_root.ScheduleOptionsV2.ScheduleOneof = null,
 
     pub const ScheduleOneof = union(enum) {
         /// Time based transfer schedule options. This is the default schedule
@@ -1026,7 +1026,7 @@ pub const TransferConfig = struct {
     /// config.
     name: []const u8 = "",
     /// The desination of the transfer config.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.TransferConfig.DestinationOneof = null,
     /// User specified display name for the data transfer.
     display_name: []const u8 = "",
     /// Data source ID. This cannot be changed once data transfer is created. The
@@ -1142,7 +1142,7 @@ pub const TransferRun = struct {
     /// https://cloud.google.com/bigquery-transfer/docs/cloud-storage-transfer#bq
     params: ?wkt.Struct = null,
     /// Data transfer destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.TransferRun.DestinationOneof = null,
     /// Output only. Data source id.
     data_source_id: []const u8 = "",
     /// Data transfer run state. Ignored for input requests.

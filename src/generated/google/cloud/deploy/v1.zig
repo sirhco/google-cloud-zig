@@ -1018,7 +1018,7 @@ pub const DeliveryPipeline = struct {
     /// Output only. Most recent time at which the pipeline was updated.
     update_time: ?wkt.Timestamp = null,
     /// The ordering configuration of the `DeliveryPipeline`.
-    pipeline: ?PipelineOneof = null,
+    pipeline: ?_root.DeliveryPipeline.PipelineOneof = null,
     /// Output only. Information around the state of the Delivery Pipeline.
     condition: ?_root.PipelineCondition = null,
     /// This checksum is computed by the server based on the value of other
@@ -1074,7 +1074,7 @@ pub const DeployParameters = struct {
 /// Strategy contains deployment strategy information.
 pub const Strategy = struct {
     /// Deployment strategy details.
-    deployment_strategy: ?DeploymentStrategyOneof = null,
+    deployment_strategy: ?_root.Strategy.DeploymentStrategyOneof = null,
 
     pub const DeploymentStrategyOneof = union(enum) {
         /// Optional. Standard deployment strategy executes a single deploy and
@@ -1119,7 +1119,7 @@ pub const Canary = struct {
     /// traffic to enable a progressive deployment.
     runtime_config: ?_root.RuntimeConfig = null,
     /// The mode to use for the canary deployment strategy.
-    mode: ?ModeOneof = null,
+    mode: ?_root.Canary.ModeOneof = null,
 
     pub const ModeOneof = union(enum) {
         /// Optional. Configures the progressive based deployment for a Target.
@@ -1186,7 +1186,7 @@ pub const CustomCanaryDeployment = struct {
 /// KubernetesConfig contains the Kubernetes runtime configuration.
 pub const KubernetesConfig = struct {
     /// The service definition configuration.
-    service_definition: ?ServiceDefinitionOneof = null,
+    service_definition: ?_root.KubernetesConfig.ServiceDefinitionOneof = null,
 
     pub const ServiceDefinitionOneof = union(enum) {
         /// Optional. Kubernetes Gateway API service mesh configuration.
@@ -1277,7 +1277,7 @@ pub const CloudRunConfig = struct {
 /// strategy.
 pub const RuntimeConfig = struct {
     /// The runtime configuration details.
-    runtime_config: ?RuntimeConfigOneof = null,
+    runtime_config: ?_root.RuntimeConfig.RuntimeConfigOneof = null,
 
     pub const RuntimeConfigOneof = union(enum) {
         /// Optional. Kubernetes runtime configuration.
@@ -1551,7 +1551,7 @@ pub const Target = struct {
     update_time: ?wkt.Timestamp = null,
     /// Destination to which the Skaffold configuration is applied during a
     /// rollout.
-    deployment_target: ?DeploymentTargetOneof = null,
+    deployment_target: ?_root.Target.DeploymentTargetOneof = null,
     /// Optional. Map of entity IDs to their associated entities. Associated
     /// entities allows specifying places other than the deployment target for
     /// specific features. For example, the Gateway API canary can be configured to
@@ -1595,7 +1595,7 @@ pub const ExecutionConfig = struct {
     /// Required. Usages when this configuration should be applied.
     usages: []const _root.ExecutionConfig.ExecutionEnvironmentUsage = &.{},
     /// Details of the environment.
-    execution_environment: ?ExecutionEnvironmentOneof = null,
+    execution_environment: ?_root.ExecutionConfig.ExecutionEnvironmentOneof = null,
     /// Optional. The resource name of the `WorkerPool`, with the format
     /// `projects/{project}/locations/{location}/workerPools/{worker_pool}`.
     /// If this optional field is unspecified, the default Cloud Build pool will be
@@ -1909,7 +1909,7 @@ pub const CustomTargetType = struct {
     /// client has an up-to-date value before proceeding.
     etag: []const u8 = "",
     /// Defines the `CustomTargetType` renderer and deployer.
-    definition: ?DefinitionOneof = null,
+    definition: ?_root.CustomTargetType.DefinitionOneof = null,
 
     pub const DefinitionOneof = union(enum) {
         /// Optional. Configures render and deploy for the `CustomTargetType` using
@@ -1937,7 +1937,7 @@ pub const SkaffoldModules = struct {
     /// Optional. The Skaffold Config modules to use from the specified source.
     configs: []const []const u8 = &.{},
     /// The source that contains the Skaffold Config modules.
-    source: ?SourceOneof = null,
+    source: ?_root.SkaffoldModules.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Optional. Remote git repository containing the Skaffold Config modules.
@@ -2230,7 +2230,7 @@ pub const TargetAttribute = struct {
 
 /// Deploy Policy rule.
 pub const PolicyRule = struct {
-    rule: ?RuleOneof = null,
+    rule: ?_root.PolicyRule.RuleOneof = null,
 
     pub const RuleOneof = union(enum) {
         /// Optional. Rollout restrictions.
@@ -2666,7 +2666,7 @@ pub const BuildArtifact = struct {
 
 /// The artifacts produced by a target render operation.
 pub const TargetArtifact = struct {
-    uri: ?UriOneof = null,
+    uri: ?_root.TargetArtifact.UriOneof = null,
     /// Output only. File path of the resolved Skaffold configuration for the
     /// stable phase, relative to the URI.
     skaffold_config_path: []const u8 = "",
@@ -3020,7 +3020,7 @@ pub const Phase = struct {
     /// available.
     skip_message: []const u8 = "",
     /// The job composition of this Phase.
-    jobs: ?JobsOneof = null,
+    jobs: ?_root.Phase.JobsOneof = null,
 
     pub const JobsOneof = union(enum) {
         /// Output only. Deployment job composition.
@@ -3081,7 +3081,7 @@ pub const Job = struct {
     /// invocation of this Job.
     job_run: []const u8 = "",
     /// The type of Job.
-    job_type: ?JobTypeOneof = null,
+    job_type: ?_root.Job.JobTypeOneof = null,
 
     pub const JobTypeOneof = union(enum) {
         /// Output only. A deploy Job.
@@ -3353,7 +3353,7 @@ pub const JobRun = struct {
     /// Output only. The current state of the `JobRun`.
     state: _root.JobRun.State = .state_unspecified,
     /// The `JobRun` type and the information for that type.
-    job_run: ?JobRunOneof = null,
+    job_run: ?_root.JobRun.JobRunOneof = null,
     /// Output only. This checksum is computed by the server based on the value of
     /// other fields, and may be sent on update and delete requests to ensure the
     /// client has an up-to-date value before proceeding.
@@ -3715,7 +3715,7 @@ pub const AutomationResourceSelector = struct {
 /// `AutomationRule` defines the automation activities.
 pub const AutomationRule = struct {
     /// The configuration of the Automation rule.
-    rule: ?RuleOneof = null,
+    rule: ?_root.AutomationRule.RuleOneof = null,
 
     pub const RuleOneof = union(enum) {
         /// Optional. `PromoteReleaseRule` will automatically promote a release from
@@ -3835,7 +3835,7 @@ pub const RepairRolloutRule = struct {
 /// Configuration of the repair phase.
 pub const RepairPhaseConfig = struct {
     /// The repair phase to perform.
-    repair_phase: ?RepairPhaseOneof = null,
+    repair_phase: ?_root.RepairPhaseConfig.RepairPhaseOneof = null,
 
     pub const RepairPhaseOneof = union(enum) {
         /// Optional. Retries a failed job.
@@ -3874,7 +3874,7 @@ pub const AutomationRuleCondition = struct {
     /// Optional. Details around targets enumerated in the rule.
     targets_present_condition: ?_root.TargetsPresentCondition = null,
     /// Details specific to the automation rule type.
-    rule_type_condition: ?RuleTypeConditionOneof = null,
+    rule_type_condition: ?_root.AutomationRuleCondition.RuleTypeConditionOneof = null,
 
     pub const RuleTypeConditionOneof = union(enum) {
         /// Optional. TimedPromoteReleaseCondition contains rule conditions specific
@@ -4077,7 +4077,7 @@ pub const AutomationRun = struct {
     /// Output only. The ID of the automation that initiated the operation.
     automation_id: []const u8 = "",
     /// The operation that the `AutomationRun` will perform.
-    operation: ?OperationOneof = null,
+    operation: ?_root.AutomationRun.OperationOneof = null,
     /// Output only. Earliest time the `AutomationRun` will attempt to resume.
     /// Wait-time is configured by `wait` in automation rule.
     wait_until_time: ?wkt.Timestamp = null,
@@ -4171,7 +4171,7 @@ pub const TimedPromoteReleaseOperation = struct {
 /// each `RepairPhaseConfig` specified in the `Automation` resource.
 pub const RepairPhase = struct {
     /// The `RepairPhase` type and the information for that type.
-    repair_phase: ?RepairPhaseOneof = null,
+    repair_phase: ?_root.RepairPhase.RepairPhaseOneof = null,
 
     pub const RepairPhaseOneof = union(enum) {
         /// Output only. Records of the retry attempts for retry repair mode.

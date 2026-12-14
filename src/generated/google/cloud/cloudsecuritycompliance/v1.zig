@@ -833,7 +833,7 @@ pub const GenerateFrameworkAuditScopeReportRequest = struct {
 /// The response message for [GenerateFrameworkAuditScopeReport][].
 pub const GenerateFrameworkAuditScopeReportResponse = struct {
     /// The set of options that the audit scope report is exported in.
-    audit_report: ?AuditReportOneof = null,
+    audit_report: ?_root.GenerateFrameworkAuditScopeReportResponse.AuditReportOneof = null,
     /// Identifier. The name of the audit report, in the format that was
     /// given in the request.
     name: []const u8 = "",
@@ -890,7 +890,7 @@ pub const CreateFrameworkAuditRequest = struct {
 /// A destination for the framework audit.
 pub const FrameworkAuditDestination = struct {
     /// The type of destination.
-    destination_type: ?DestinationTypeOneof = null,
+    destination_type: ?_root.FrameworkAuditDestination.DestinationTypeOneof = null,
 
     pub const DestinationTypeOneof = union(enum) {
         /// The Cloud Storage bucket destination.
@@ -1157,7 +1157,7 @@ pub const AuditConfig = struct {
     /// uploaded.
     pub const CmEligibleDestination = struct {
         /// Set of options for the report destination location.
-        cm_eligible_destinations: ?CmEligibleDestinationsOneof = null,
+        cm_eligible_destinations: ?_root.AuditConfig.CmEligibleDestination.CmEligibleDestinationsOneof = null,
 
         pub const CmEligibleDestinationsOneof = union(enum) {
             /// The Cloud Storage bucket where audit reports and evidences can be
@@ -1359,7 +1359,7 @@ pub const ParameterSpec = struct {
 /// The validation of the parameter.
 pub const Validation = struct {
     /// Defines validators for parameter values.
-    constraint: ?ConstraintOneof = null,
+    constraint: ?_root.Validation.ConstraintOneof = null,
 
     pub const ConstraintOneof = union(enum) {
         /// The permitted set of values for the parameter.
@@ -1402,7 +1402,7 @@ pub const StringList = struct {
 /// The possible parameter value types.
 pub const ParamValue = struct {
     /// The list of possible parameter value types.
-    kind: ?KindOneof = null,
+    kind: ?_root.ParamValue.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Optional. A string value.
@@ -1421,7 +1421,7 @@ pub const ParamValue = struct {
 /// The parameter substitution rules.
 pub const ParameterSubstitutionRule = struct {
     /// The type of substitution.
-    substitution_type: ?SubstitutionTypeOneof = null,
+    substitution_type: ?_root.ParameterSubstitutionRule.SubstitutionTypeOneof = null,
 
     pub const SubstitutionTypeOneof = union(enum) {
         /// The placeholder substitution rule.
@@ -1447,7 +1447,7 @@ pub const PlaceholderSubstitutionRule = struct {
 /// A rule in the cloud control.
 pub const Rule = struct {
     /// The rule implementation.
-    implementation: ?ImplementationOneof = null,
+    implementation: ?_root.Rule.ImplementationOneof = null,
     /// Optional. The rule description. The maximum length is 2000 characters.
     description: []const u8 = "",
     /// Required. The functionality that's enabled by the rule.
@@ -1462,7 +1462,7 @@ pub const Rule = struct {
 /// A Common Expression Language (CEL) expression that's used to create a rule.
 pub const CELExpression = struct {
     /// The criteria of the CEL expression.
-    criteria: ?CriteriaOneof = null,
+    criteria: ?_root.CELExpression.CriteriaOneof = null,
     /// Required. The logical expression in CEL. The maximum length of the
     /// condition is 1000 characters. For more information, see [CEL
     /// expression](https://cloud.google.com/security-command-center/docs/compliance-manager-write-cel-expressions).
@@ -1978,7 +1978,7 @@ pub const CloudControlDeployment = struct {
 /// create a new target resource.
 pub const TargetResourceConfig = struct {
     /// The resource configuration for the target resource.
-    resource_config: ?ResourceConfigOneof = null,
+    resource_config: ?_root.TargetResourceConfig.ResourceConfigOneof = null,
 
     pub const ResourceConfigOneof = union(enum) {
         /// Optional. The resource hierarchy node, in one of the following formats:
@@ -1996,7 +1996,7 @@ pub const TargetResourceConfig = struct {
 /// The configuration that's required to create a target resource.
 pub const TargetResourceCreationConfig = struct {
     /// The configuration that's required to create the target resource.
-    resource_creation_config: ?ResourceCreationConfigOneof = null,
+    resource_creation_config: ?_root.TargetResourceCreationConfig.ResourceCreationConfigOneof = null,
 
     pub const ResourceCreationConfigOneof = union(enum) {
         /// Optional. The configuration that's required to create a folder.
@@ -2453,7 +2453,7 @@ pub const ControlComplianceSummary = struct {
 /// The cloud control report.
 pub const CloudControlReport = struct {
     /// The assessment details of the cloud control.
-    assessment_details: ?AssessmentDetailsOneof = null,
+    assessment_details: ?_root.CloudControlReport.AssessmentDetailsOneof = null,
     /// The name of the cloud control.
     cloud_control: []const u8 = "",
     /// The display name of the cloud control.

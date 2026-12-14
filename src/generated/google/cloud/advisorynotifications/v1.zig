@@ -159,7 +159,7 @@ pub const Message = struct {
 /// Attachment with specific information about the issue.
 pub const Attachment = struct {
     /// Data type of the attachment.
-    data: ?DataOneof = null,
+    data: ?_root.Attachment.DataOneof = null,
     /// The title of the attachment.
     display_name: []const u8 = "",
 

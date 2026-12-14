@@ -1019,7 +1019,7 @@ pub const Config = struct {
 /// Infra Manager.
 pub const Deployment = struct {
     /// Blueprint to deploy.
-    blueprint: ?BlueprintOneof = null,
+    blueprint: ?_root.Deployment.BlueprintOneof = null,
     /// Identifier. Resource name of the deployment.
     /// Format: `projects/{project}/locations/{location}/deployments/{deployment}`
     name: []const u8 = "",
@@ -1178,7 +1178,7 @@ pub const Deployment = struct {
 pub const TerraformBlueprint = struct {
     /// Location of the source configs.
     /// Required.
-    source: ?SourceOneof = null,
+    source: ?_root.TerraformBlueprint.SourceOneof = null,
     /// Optional. Input variable values for the Terraform blueprint.
     input_values: wkt.Map(_root.TerraformVariable) = .{},
     /// Optional. Map of input variable names in this blueprint to configurations
@@ -1206,7 +1206,7 @@ pub const TerraformVariable = struct {
 /// Configuration for a source of an external value.
 pub const ExternalValueSource = struct {
     /// The source of the external value.
-    source: ?SourceOneof = null,
+    source: ?_root.ExternalValueSource.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// A source from a Deployment.
@@ -1564,7 +1564,7 @@ pub const DeleteDeploymentRequest = struct {
 pub const OperationMetadata = struct {
     /// Ephemeral metadata about the state of an operation for a particular
     /// resource.
-    resource_metadata: ?ResourceMetadataOneof = null,
+    resource_metadata: ?_root.OperationMetadata.ResourceMetadataOneof = null,
     /// Output only. Time when the operation was created.
     create_time: ?wkt.Timestamp = null,
     /// Output only. Time when the operation finished running.
@@ -1599,7 +1599,7 @@ pub const OperationMetadata = struct {
 /// snapshot of a particular Deployment.
 pub const Revision = struct {
     /// Blueprint that was deployed.
-    blueprint: ?BlueprintOneof = null,
+    blueprint: ?_root.Revision.BlueprintOneof = null,
     /// Revision name. Format:
     /// `projects/{project}/locations/{location}/deployments/{deployment}/
     /// revisions/{revision}`
@@ -2006,7 +2006,7 @@ pub const LockInfo = struct {
 /// configuration.
 pub const Preview = struct {
     /// Blueprint to preview.
-    blueprint: ?BlueprintOneof = null,
+    blueprint: ?_root.Preview.BlueprintOneof = null,
     /// Identifier. Resource name of the preview. Resource name can be user
     /// provided or server generated ID if unspecified. Format:
     /// `projects/{project}/locations/{location}/previews/{preview}`

@@ -19,7 +19,7 @@ const gax = @import("google_cloud_gax");
 /// You can register today on behalf of you and your team at
 /// https://developer.android.com/studio/preview/android-device-streaming
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - AdbConnect
 pub const DirectAccessService = struct {
     transport: gax.Transport,
@@ -214,7 +214,7 @@ pub const DeviceSession = struct {
     /// including the current session state.
     state_histories: []const _root.DeviceSession.SessionStateEvent = &.{},
     /// The amount of time that a device will be initially allocated for.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.DeviceSession.ExpirationOneof = null,
     /// Output only. The interval of time that this device must be interacted with
     /// before it transitions from ACTIVE to TIMEOUT_INACTIVITY.
     inactivity_timeout: ?wkt.Duration = null,

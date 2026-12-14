@@ -3,7 +3,7 @@ syntax = "proto3";
 package golden.reject.v1;
 
 import "google/api/annotations.proto";
-import "google/protobuf/source_context.proto";
+import "google/protobuf/descriptor.proto";
 
 service Service {
   rpc Get(Request) returns (Reply) {
@@ -15,7 +15,7 @@ service Service {
 
 message Request {
   string name = 1;
-  google.protobuf.SourceContext extra = 2;
+  google.protobuf.DescriptorProto extra = 2;
 }
 
 message Reply {}

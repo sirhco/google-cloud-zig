@@ -753,7 +753,7 @@ pub const Secret = struct {
     /// Conditions](https://cloud.google.com/secret-manager/docs/access-control#conditions)
     /// is recommended for granting time-based permissions because the operation
     /// can be reversed.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.Secret.ExpirationOneof = null,
     /// Optional. Etag of the currently stored
     /// [Secret][google.cloud.secretmanager.v1.Secret].
     etag: []const u8 = "",
@@ -938,7 +938,7 @@ pub const SecretVersion = struct {
 /// A policy that defines the replication and encryption configuration of data.
 pub const Replication = struct {
     /// The replication policy for this secret.
-    replication: ?ReplicationOneof = null,
+    replication: ?_root.Replication.ReplicationOneof = null,
 
     pub const ReplicationOneof = union(enum) {
         /// The [Secret][google.cloud.secretmanager.v1.Secret] will automatically be
@@ -1018,7 +1018,7 @@ pub const CustomerManagedEncryption = struct {
 pub const ReplicationStatus = struct {
     /// The replication status of the
     /// [SecretVersion][google.cloud.secretmanager.v1.SecretVersion].
-    replication_status: ?ReplicationStatusOneof = null,
+    replication_status: ?_root.ReplicationStatus.ReplicationStatusOneof = null,
 
     pub const ReplicationStatusOneof = union(enum) {
         /// Describes the replication status of a
@@ -1274,7 +1274,7 @@ pub const EnableManagedRotationRequest = struct {
     parent: []const u8 = "",
     /// The credential required for Managed Rotation.
     /// Right now, only Cloud SQL Single User credentials are supported.
-    credential: ?CredentialOneof = null,
+    credential: ?_root.EnableManagedRotationRequest.CredentialOneof = null,
 
     pub const CredentialOneof = union(enum) {
         /// Credentials required for Cloud SQL DB for Single user Managed Rotation.

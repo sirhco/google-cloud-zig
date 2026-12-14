@@ -1101,7 +1101,7 @@ pub const Action = struct {
     /// populated in later methods or post-processing. A generic "untyped" action
     /// can be created by not setting any of these fields. An untyped action will
     /// be untyped for the lifetime of the invocation.
-    action_type: ?ActionTypeOneof = null,
+    action_type: ?_root.Action.ActionTypeOneof = null,
     /// General attributes of the action.
     action_attributes: ?_root.ActionAttributes = null,
     /// A list of resources that this action depended upon. May be used to provide
@@ -1290,7 +1290,7 @@ pub const RemoteTestTiming = struct {
 /// locally, on the machine running the build, or remotely.
 pub const TestTiming = struct {
     /// Test timing for either a local or remote execution.
-    location: ?LocationOneof = null,
+    location: ?_root.TestTiming.LocationOneof = null,
     /// The amount of CPU time spent by the test process executing system calls
     /// within the kernel, as opposed to library code. Time the test process spent
     /// blocked does not count towards this figure.
@@ -1381,7 +1381,7 @@ pub const Timing = struct {
 pub const Dependency = struct {
     /// The resource depended upon. It may be a Target, ConfiguredTarget, or
     /// Action.
-    resource: ?ResourceOneof = null,
+    resource: ?_root.Dependency.ResourceOneof = null,
     /// The ID of the resource depended upon, matching resource name above.
     id: ?_root.Dependency.Id = null,
     /// A label describing this dependency.
@@ -2064,7 +2064,7 @@ pub const SearchInvocationsRequest = struct {
     /// the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.SearchInvocationsRequest.PageStartOneof = null,
     /// A filtering query string.
     ///
     /// Only a limited number of fields and operators are supported. Not every
@@ -2127,7 +2127,7 @@ pub const ExportInvocationRequest = struct {
     /// the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.ExportInvocationRequest.PageStartOneof = null,
     /// Filters Targets, ConfiguredTargets, and Actions returned
     ///
     /// Only id.target_id field with single equals ("=") restriction supported
@@ -2200,7 +2200,7 @@ pub const ListConfigurationsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.ListConfigurationsRequest.PageStartOneof = null,
     /// A filter to return only resources that match it.
     /// Any fields used in the filter must be also specified in the field mask.
     /// May cause pages with 0 results and a next_page_token to be returned.
@@ -2240,7 +2240,7 @@ pub const ListTargetsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.ListTargetsRequest.PageStartOneof = null,
     /// A filter to return only resources that match it.
     /// Any fields used in the filter must be also specified in the field mask.
     /// May cause pages with 0 results and a next_page_token to be returned.
@@ -2283,7 +2283,7 @@ pub const ListConfiguredTargetsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.ListConfiguredTargetsRequest.PageStartOneof = null,
     /// A filter to return only resources that match it.
     /// Any fields used in the filter must be also specified in the field mask.
     /// May cause pages with 0 results and a next_page_token to be returned.
@@ -2316,7 +2316,7 @@ pub const SearchConfiguredTargetsRequest = struct {
     /// the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.SearchConfiguredTargetsRequest.PageStartOneof = null,
     /// A filtering query string.
     ///
     /// Only a limited number of fields and operators are supported. Not every
@@ -2401,7 +2401,7 @@ pub const ListActionsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.ListActionsRequest.PageStartOneof = null,
     /// A filter to return only resources that match it.
     /// Any fields used in the filter must be also specified in the field mask.
     /// May cause pages with 0 results and a next_page_token to be returned.
@@ -2438,7 +2438,7 @@ pub const BatchListActionsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.BatchListActionsRequest.PageStartOneof = null,
     /// A filter to return only resources that match it.
     /// Any fields used in the filter must be also specified in the field mask.
     /// May cause pages with 0 results and a next_page_token to be returned.
@@ -2486,7 +2486,7 @@ pub const ListFileSetsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.ListFileSetsRequest.PageStartOneof = null,
     /// A filter to return only resources that match it.
     /// Any fields used in the filter must be also specified in the field mask.
     /// May cause pages with 0 results and a next_page_token to be returned.
@@ -2528,7 +2528,7 @@ pub const TraverseFileSetsRequest = struct {
     /// Zero means all, but may be capped by the server.
     page_size: i32 = 0,
     /// Options for pagination.
-    page_start: ?PageStartOneof = null,
+    page_start: ?_root.TraverseFileSetsRequest.PageStartOneof = null,
 
     pub const PageStartOneof = union(enum) {
         /// The next_page_token value returned from a previous List request, if any.
@@ -3194,7 +3194,7 @@ pub const UploadRequest = struct {
     /// the resource is NOT_FOUND. Not supported for Invocation resource.
     create_if_not_found: bool = false,
     /// The proto of the resource being uploaded.
-    resource: ?ResourceOneof = null,
+    resource: ?_root.UploadRequest.ResourceOneof = null,
 
     pub const ResourceOneof = union(enum) {
         /// The Invocation Resource
@@ -3392,7 +3392,7 @@ pub const TestSuite = struct {
 /// represented as a TestSuite with a single test.
 pub const Test = struct {
     /// Either a TestCase of a TestSuite
-    test_type: ?TestTypeOneof = null,
+    test_type: ?_root.Test.TestTypeOneof = null,
 
     pub const TestTypeOneof = union(enum) {
         /// When this contains just a single TestCase

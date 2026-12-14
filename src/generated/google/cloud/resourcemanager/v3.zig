@@ -1816,7 +1816,7 @@ pub const Organization = struct {
     /// The lifetime of the organization and all of its descendants are bound to
     /// the owner. If the owner is deleted, the organization and all its
     /// descendants will be deleted.
-    owner: ?OwnerOneof = null,
+    owner: ?_root.Organization.OwnerOneof = null,
     /// Output only. The organization's current lifecycle state.
     state: _root.Organization.State = .state_unspecified,
     /// Output only. Timestamp when the Organization was created.

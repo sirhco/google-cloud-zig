@@ -1164,11 +1164,11 @@ pub const SubmitBuildRequest = struct {
     /// `projects/{project}/locations/{location}`
     parent: []const u8 = "",
     /// Location of source.
-    source: ?SourceOneof = null,
+    source: ?_root.SubmitBuildRequest.SourceOneof = null,
     /// Required. Artifact Registry URI to store the built image.
     image_uri: []const u8 = "",
     /// Build type must be one of the following.
-    build_type: ?BuildTypeOneof = null,
+    build_type: ?_root.SubmitBuildRequest.BuildTypeOneof = null,
     /// Optional. The service account to use for the build. If not set, the default
     /// Cloud Build service account for the project will be used.
     service_account: []const u8 = "",
@@ -1278,7 +1278,7 @@ pub const Condition = struct {
     /// The reason for this condition. Depending on the condition type,
     /// it will populate one of these fields.
     /// Successful conditions cannot have a reason.
-    reasons: ?ReasonsOneof = null,
+    reasons: ?_root.Condition.ReasonsOneof = null,
 
     pub const ReasonsOneof = union(enum) {
         /// Output only. A common (service-level) reason for this condition.
@@ -2173,7 +2173,7 @@ pub const Job = struct {
     reconciling: bool = false,
     /// Output only. Reserved for future use.
     satisfies_pzs: bool = false,
-    create_execution: ?CreateExecutionOneof = null,
+    create_execution: ?_root.Job.CreateExecutionOneof = null,
     /// Optional. The functional type of the Job.
     functional_type: _root.FunctionalType = .functional_type_unspecified,
     /// Optional. A system-generated fingerprint for this version of the
@@ -2311,7 +2311,7 @@ pub const EnvVar = struct {
     /// Required. Name of the environment variable. Must not exceed 32768
     /// characters.
     name: []const u8 = "",
-    values: ?ValuesOneof = null,
+    values: ?_root.EnvVar.ValuesOneof = null,
 
     pub const ValuesOneof = union(enum) {
         /// Literal value of the environment variable.
@@ -2373,7 +2373,7 @@ pub const VolumeMount = struct {
 pub const Volume = struct {
     /// Required. Volume's name.
     name: []const u8 = "",
-    volume_type: ?VolumeTypeOneof = null,
+    volume_type: ?_root.Volume.VolumeTypeOneof = null,
 
     pub const VolumeTypeOneof = union(enum) {
         /// Secret represents a secret that should populate this volume.
@@ -2550,7 +2550,7 @@ pub const Probe = struct {
     /// Optional. Minimum consecutive failures for the probe to be considered
     /// failed after having succeeded. Defaults to 3. Minimum value is 1.
     failure_threshold: i32 = 0,
-    probe_type: ?ProbeTypeOneof = null,
+    probe_type: ?_root.Probe.ProbeTypeOneof = null,
 
     pub const ProbeTypeOneof = union(enum) {
         /// Optional. HTTPGet specifies the http request to perform.
@@ -2619,7 +2619,7 @@ pub const BuildInfo = struct {
 /// Source type for the container.
 pub const SourceCode = struct {
     /// The source type.
-    source_type: ?SourceTypeOneof = null,
+    source_type: ?_root.SourceCode.SourceTypeOneof = null,
 
     pub const SourceTypeOneof = union(enum) {
         /// The source is a Cloud Storage bucket.
@@ -3231,7 +3231,7 @@ pub const UploadSourceRequest = struct {
     /// uploaded to, specified in the format `projects/*/locations/*`.
     parent: []const u8 = "",
     /// The Cloud Run resource the upload source archive will be used for.
-    target: ?TargetOneof = null,
+    target: ?_root.UploadSourceRequest.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// The name of Cloud Run Service upload source archive will be used for.
@@ -3426,7 +3426,7 @@ pub const TaskTemplate = struct {
     sandboxes: ?_root.SandboxConfiguration = null,
     /// Optional. A list of Volumes to make available to containers.
     volumes: []const _root.Volume = &.{},
-    retries: ?RetriesOneof = null,
+    retries: ?_root.TaskTemplate.RetriesOneof = null,
     /// Optional. Max allowed time duration the Task may be active before the
     /// system will actively try to mark it failed and kill associated containers.
     /// This applies per attempt of a task, meaning each retry can run for the full
@@ -3549,7 +3549,7 @@ pub const VpcAccess = struct {
 
 /// Settings for Binary Authorization feature.
 pub const BinaryAuthorization = struct {
-    binauthz_method: ?BinauthzMethodOneof = null,
+    binauthz_method: ?_root.BinaryAuthorization.BinauthzMethodOneof = null,
     /// Optional. If present, indicates to use Breakglass using this justification.
     /// If use_default is False, then it must be empty.
     /// For more information on breakglass, see

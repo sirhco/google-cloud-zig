@@ -328,7 +328,7 @@ pub const SignatureInfo = struct {
     /// The digital signature.
     signature: []const u8 = "",
     /// How this signature may be verified.
-    verification_info: ?VerificationInfoOneof = null,
+    verification_info: ?_root.SignatureInfo.VerificationInfoOneof = null,
 
     pub const VerificationInfoOneof = union(enum) {
         /// The public key for the Google default signing, encoded in PEM format. The
@@ -402,7 +402,7 @@ pub const ApprovalRequest = struct {
     /// access will be granted from the time of approval until the expiration time.
     requested_expiration: ?wkt.Timestamp = null,
     /// The current decision on the approval request.
-    decision: ?DecisionOneof = null,
+    decision: ?_root.ApprovalRequest.DecisionOneof = null,
 
     pub const DecisionOneof = union(enum) {
         /// Access was approved.

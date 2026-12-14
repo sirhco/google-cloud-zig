@@ -11,7 +11,7 @@ const google_type = @import("google_type");
 
 /// Service describing handlers for resources
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamSanitizeUserPrompt
 /// - StreamSanitizeModelResponse
 pub const ModelArmor = struct {
@@ -202,7 +202,7 @@ pub const ModelArmor = struct {
 pub const FilterVersionSelector = struct {
     /// Specifies whether to use a specific version or an alias.
     /// The 'oneof' ensures that only one of these fields can be set.
-    version_spec: ?VersionSpecOneof = null,
+    version_spec: ?_root.FilterVersionSelector.VersionSpecOneof = null,
 
     pub const VersionSpecOneof = union(enum) {
         /// Allows customers to pin to a specific, immutable Filter Version.
@@ -338,7 +338,7 @@ pub const FloorSetting = struct {
 /// Message describing MCP Server Floor Setting.
 pub const McpServerFloorSetting = struct {
     /// enforcement type for Model Armor filters.
-    enforcement_type: ?EnforcementTypeOneof = null,
+    enforcement_type: ?_root.McpServerFloorSetting.EnforcementTypeOneof = null,
     /// Optional. If true, log Model Armor filter results to Cloud Logging.
     enable_cloud_logging: bool = false,
 
@@ -355,7 +355,7 @@ pub const McpServerFloorSetting = struct {
 /// message describing AiPlatformFloorSetting
 pub const AiPlatformFloorSetting = struct {
     /// enforcement type for Model Armor filters.
-    enforcement_type: ?EnforcementTypeOneof = null,
+    enforcement_type: ?_root.AiPlatformFloorSetting.EnforcementTypeOneof = null,
     /// Optional. If true, log Model Armor filter results to Cloud Logging.
     enable_cloud_logging: bool = false,
 
@@ -593,7 +593,7 @@ pub const RaiFilterSettings = struct {
 /// Sensitive Data Protection settings.
 pub const SdpFilterSettings = struct {
     /// Either of Sensitive Data Protection basic or advanced configuration.
-    sdp_configuration: ?SdpConfigurationOneof = null,
+    sdp_configuration: ?_root.SdpFilterSettings.SdpConfigurationOneof = null,
 
     pub const SdpConfigurationOneof = union(enum) {
         /// Optional. Basic Sensitive Data Protection configuration inspects the
@@ -774,7 +774,7 @@ pub const FilterResult = struct {
     /// Encapsulates one of responsible AI, Sensitive Data Protection, Prompt
     /// Injection and Jailbreak, Malicious URI, CSAM, Virus Scan related filter
     /// results.
-    filter_result: ?FilterResultOneof = null,
+    filter_result: ?_root.FilterResult.FilterResultOneof = null,
 
     pub const FilterResultOneof = union(enum) {
         /// Responsible AI filter results.
@@ -824,7 +824,7 @@ pub const RaiFilterResult = struct {
 /// Sensitive Data Protection filter result.
 pub const SdpFilterResult = struct {
     /// Either of Sensitive Data Protection Inspect result or Deidentify result.
-    result: ?ResultOneof = null,
+    result: ?_root.SdpFilterResult.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Sensitive Data Protection Inspection result if inspection is performed.
@@ -867,7 +867,7 @@ pub const SdpInspectResult = struct {
 /// Represents Data item
 pub const DataItem = struct {
     /// Either of text or bytes data.
-    data_item: ?DataItemOneof = null,
+    data_item: ?_root.DataItem.DataItemOneof = null,
 
     pub const DataItemOneof = union(enum) {
         /// Plaintext string data for sanitization.
@@ -960,7 +960,7 @@ pub const SdpContentLocation = struct {
     /// Type of the container within the file with location of the finding. This
     /// may be extended to include other container types like audio, video, etc in
     /// future.
-    location: ?LocationOneof = null,
+    location: ?_root.SdpContentLocation.LocationOneof = null,
     /// Name of the container where the finding is located.
     /// The top level name is the source file name or table name.
     ///
@@ -1065,7 +1065,7 @@ pub const WordList = struct {
 /// limits](https://docs.cloud.google.com/model-armor/quotas).
 pub const Dictionary = struct {
     /// Source of the dictionary.
-    source: ?SourceOneof = null,
+    source: ?_root.Dictionary.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Message defining a list of words or phrases.
@@ -1083,7 +1083,7 @@ pub const Regex = struct {
 /// results.
 pub const ExclusionRule = struct {
     /// Exclusion rule types.
-    type: ?TypeOneof = null,
+    type: ?_root.ExclusionRule.TypeOneof = null,
     /// Optional. Specifies the scope of the input that should be matched against
     /// the exclusion rule. If unspecified, defaults to
     /// MATCHING_SCOPE_PARTIAL_MATCH.
@@ -1100,7 +1100,7 @@ pub const ExclusionRule = struct {
 /// A single rule to be applied to filters, specified in `FilterRuleSet`.
 pub const FilterRule = struct {
     /// Rule types.
-    type: ?TypeOneof = null,
+    type: ?_root.FilterRule.TypeOneof = null,
 
     pub const TypeOneof = union(enum) {
         /// Exclusion rule.

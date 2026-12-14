@@ -804,7 +804,7 @@ pub const ElementaryStream = struct {
     /// of case) or a number, but can contain dashes or underscores in between.
     key: []const u8 = "",
     /// Required. Encoding of an audio, video, or text track.
-    elementary_stream: ?ElementaryStreamOneof = null,
+    elementary_stream: ?_root.ElementaryStream.ElementaryStreamOneof = null,
 
     pub const ElementaryStreamOneof = union(enum) {
         /// Encoding of a video stream.
@@ -942,7 +942,7 @@ pub const Distribution = struct {
     /// error state of the distribution.
     @"error": ?google_rpc.Status = null,
     /// Configurations for the output endpoint by streaming protocols.
-    endpoint: ?EndpointOneof = null,
+    endpoint: ?_root.Distribution.EndpointOneof = null,
 
     pub const EndpointOneof = union(enum) {
         /// Output endpoint using SRT_PUSH.
@@ -974,7 +974,7 @@ pub const SrtPushOutputEndpoint = struct {
     /// Required. The full URI of the remote SRT server.
     uri: []const u8 = "",
     /// Defines where SRT encryption passphrase are stored.
-    passphrase_source: ?PassphraseSourceOneof = null,
+    passphrase_source: ?_root.SrtPushOutputEndpoint.PassphraseSourceOneof = null,
 
     pub const PassphraseSourceOneof = union(enum) {
         /// The name of the Secret Version containing the SRT encryption passphrase,
@@ -1083,7 +1083,7 @@ pub const PreprocessingConfig = struct {
 /// Video stream resource.
 pub const VideoStream = struct {
     /// Codec settings.
-    codec_settings: ?CodecSettingsOneof = null,
+    codec_settings: ?_root.VideoStream.CodecSettingsOneof = null,
 
     pub const CodecSettingsOneof = union(enum) {
         /// H264 codec settings.
@@ -1117,7 +1117,7 @@ pub const VideoStream = struct {
         /// allowed or not. The default is `false`.
         allow_open_gop: bool = false,
         /// GOP mode can be either by frame count or duration.
-        gop_mode: ?GopModeOneof = null,
+        gop_mode: ?_root.VideoStream.H264CodecSettings.GopModeOneof = null,
         /// Size of the Video Buffering Verifier (VBV) buffer in bits. Must be
         /// greater than zero. The default is equal to
         /// [bitrate_bps][google.cloud.video.livestream.v1.VideoStream.H264CodecSettings.bitrate_bps].
@@ -1214,7 +1214,7 @@ pub const VideoStream = struct {
         /// - For UHD resolution (<= 2160p), must be <= 25,000,000 (25 Mbps).
         bitrate_bps: i32 = 0,
         /// GOP mode can be either by frame count or duration.
-        gop_mode: ?GopModeOneof = null,
+        gop_mode: ?_root.VideoStream.H265CodecSettings.GopModeOneof = null,
         /// Optional. Size of the Video Buffering Verifier (VBV) buffer in bits. Must
         /// be greater than zero. The default is equal to
         /// [bitrate_bps][google.cloud.video.livestream.v1.VideoStream.H265CodecSettings.bitrate_bps].
@@ -1389,7 +1389,7 @@ pub const TimecodeConfig = struct {
     /// For EMBEDDED_TIMECODE source only.
     /// Used to interpret the embedded timecode (which contains only the time part
     /// and no date). We assume all inputs are live.
-    time_offset: ?TimeOffsetOneof = null,
+    time_offset: ?_root.TimecodeConfig.TimeOffsetOneof = null,
 
     pub const TimeOffsetOneof = union(enum) {
         /// UTC offset. Must be whole seconds, between -18 hours and +18 hours.
@@ -1821,7 +1821,7 @@ pub const Event = struct {
     /// User-defined key/value metadata.
     labels: wkt.Map([]const u8) = .{},
     /// Required. Operation to be executed by this event.
-    task: ?TaskOneof = null,
+    task: ?_root.Event.TaskOneof = null,
     /// When this field is set to true, the event will be executed at the earliest
     /// time that the server can schedule the event and
     /// [execution_time][google.cloud.video.livestream.v1.Event.execution_time]
@@ -1980,7 +1980,7 @@ pub const Clip = struct {
     /// Slice represents a slice of the requested clip.
     pub const Slice = struct {
         /// The allowlist forms of a slice.
-        kind: ?KindOneof = null,
+        kind: ?_root.Clip.Slice.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// A slice in form of a tuple of Unix epoch time.
@@ -2086,7 +2086,7 @@ pub const DvrSession = struct {
     /// DvrWindow represents a DVR window.
     pub const DvrWindow = struct {
         /// The allowlist forms of a DVR window.
-        kind: ?KindOneof = null,
+        kind: ?_root.DvrSession.DvrWindow.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// A time interval in the form of a tuple of Unix epoch time.
@@ -2146,7 +2146,7 @@ pub const Asset = struct {
     labels: wkt.Map([]const u8) = .{},
     /// The reference to the asset.
     /// The maximum size of the resource is 250 MB.
-    resource: ?ResourceOneof = null,
+    resource: ?_root.Asset.ResourceOneof = null,
     /// Based64-encoded CRC32c checksum of the asset file. For more information,
     /// see the crc32c checksum of the [Cloud Storage Objects
     /// resource](https://cloud.google.com/storage/docs/json_api/v1/objects).
@@ -2209,11 +2209,11 @@ pub const Encryption = struct {
     /// between.
     id: []const u8 = "",
     /// Defines where content keys are stored.
-    secret_source: ?SecretSourceOneof = null,
+    secret_source: ?_root.Encryption.SecretSourceOneof = null,
     /// Required. Configuration for DRM systems.
     drm_systems: ?_root.Encryption.DrmSystems = null,
     /// Encryption modes for HLS and MPEG-Dash.
-    encryption_mode: ?EncryptionModeOneof = null,
+    encryption_mode: ?_root.Encryption.EncryptionModeOneof = null,
 
     pub const SecretSourceOneof = union(enum) {
         /// For keys stored in Google Secret Manager.
@@ -2280,7 +2280,7 @@ pub const EncryptionUpdate = struct {
     /// Required. Identifier for the encryption option to be updated.
     id: []const u8 = "",
     /// Defines where new content keys are stored.
-    secret_source: ?SecretSourceOneof = null,
+    secret_source: ?_root.EncryptionUpdate.SecretSourceOneof = null,
 
     pub const SecretSourceOneof = union(enum) {
         /// For keys stored in Google Secret Manager.

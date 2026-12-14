@@ -2281,7 +2281,7 @@ pub const EnvironmentFilter = struct {
 /// This is used to specify configs for different gateways.
 pub const GatewayPluginConfig = struct {
     /// The config of the gateway plugin.
-    config: ?ConfigOneof = null,
+    config: ?_root.GatewayPluginConfig.ConfigOneof = null,
     /// Required. The name of the gateway plugin instance for which the config is
     /// to be specified. Format:
     /// projects/{project}/locations/{location}/plugins/{plugin}/instances/{instance}
@@ -2351,7 +2351,7 @@ pub const AddonConfig = struct {
     /// Addon configuration, which varies based on the data_source. Keeping this as
     /// a oneof in case we want to add configuration for other data sources in the
     /// future.
-    config: ?ConfigOneof = null,
+    config: ?_root.AddonConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// Configuration for gateway plugin addons.
@@ -3498,7 +3498,7 @@ pub const SearchResourcesRequest = struct {
 /// ApiHubResource is one of the resources such as Api, Operation, Deployment,
 /// Definition, Spec and Version resources stored in API-Hub.
 pub const ApiHubResource = struct {
-    resource: ?ResourceOneof = null,
+    resource: ?_root.ApiHubResource.ResourceOneof = null,
 
     pub const ResourceOneof = union(enum) {
         /// This represents Api resource in search results. Only name, display_name,
@@ -3764,7 +3764,7 @@ pub const RetrieveApiViewsRequest = struct {
 /// The view of an API.
 pub const ApiView = struct {
     /// API view.
-    view: ?ViewOneof = null,
+    view: ?_root.ApiView.ViewOneof = null,
 
     pub const ViewOneof = union(enum) {
         /// MCP server view.
@@ -3812,7 +3812,7 @@ pub const RetrieveApiViewsResponse = struct {
 /// [ApiHub.ConfigureAndDeployServer][google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer].
 pub const ConfigureAndDeployServerRequest = struct {
     /// Protocol-specific server configuration.
-    server_config: ?ServerConfigOneof = null,
+    server_config: ?_root.ConfigureAndDeployServerRequest.ServerConfigOneof = null,
     /// Required. Format: `projects/{project}/locations/{location}`
     parent: []const u8 = "",
 
@@ -3826,7 +3826,7 @@ pub const ConfigureAndDeployServerRequest = struct {
 pub const McpServerConfig = struct {
     /// The target runtime where the MCP server will be deployed.
     /// Currently only Apigee X is supported.
-    target: ?TargetOneof = null,
+    target: ?_root.McpServerConfig.TargetOneof = null,
     /// Required. The tools to expose on the MCP server.
     tools: []const _root.McpServerConfig.McpToolConfig = &.{},
 
@@ -3885,7 +3885,7 @@ pub const ApigeeXTargetDetails = struct {
 /// API hub Operation config.
 pub const OperationConfig = struct {
     /// The operation identifier.
-    identifier: ?IdentifierOneof = null,
+    identifier: ?_root.OperationConfig.IdentifierOneof = null,
 
     pub const IdentifierOneof = union(enum) {
         /// Full API Hub operation resource name:
@@ -3914,7 +3914,7 @@ pub const OperationConfig = struct {
 /// [ApiHub.ConfigureAndDeployServer][google.cloud.apihub.v1.ApiHub.ConfigureAndDeployServer].
 pub const ConfigureAndDeployServerResponse = struct {
     /// The result of the server configuration and deployment.
-    server_details: ?ServerDetailsOneof = null,
+    server_details: ?_root.ConfigureAndDeployServerResponse.ServerDetailsOneof = null,
 
     pub const ServerDetailsOneof = union(enum) {
         /// MCP server result.
@@ -3927,7 +3927,7 @@ pub const ConfigureAndDeployServerResponse = struct {
 /// method for MCP servers.
 pub const McpServerDetails = struct {
     /// Runtime-deployment details.
-    details: ?DetailsOneof = null,
+    details: ?_root.McpServerDetails.DetailsOneof = null,
 
     pub const DetailsOneof = union(enum) {
         /// Details of the Apigee X deployment.
@@ -3969,7 +3969,7 @@ pub const CollectApiDataRequest = struct {
 /// The API data to be collected.
 pub const ApiData = struct {
     /// The data to be collected.
-    Data: ?DataOneof = null,
+    Data: ?_root.ApiData.DataOneof = null,
 
     pub const DataOneof = union(enum) {
         /// Optional. The list of API metadata.
@@ -4529,7 +4529,7 @@ pub const ApiOperation = struct {
 /// supported for OpenAPI spec. Also, within OpenAPI spec, only `schema` object
 /// is supported.
 pub const Definition = struct {
-    value: ?ValueOneof = null,
+    value: ?_root.Definition.ValueOneof = null,
     /// Identifier. The name of the definition.
     ///
     /// Format:
@@ -4700,7 +4700,7 @@ pub const SpecContents = struct {
 /// SpecDetails contains the details parsed from supported
 /// spec types.
 pub const SpecDetails = struct {
-    details: ?DetailsOneof = null,
+    details: ?_root.SpecDetails.DetailsOneof = null,
     /// Output only. The description of the spec.
     description: []const u8 = "",
 
@@ -4742,7 +4742,7 @@ pub const OpenApiSpecDetails = struct {
 
 /// The operation details parsed from the spec.
 pub const OperationDetails = struct {
-    operation: ?OperationOneof = null,
+    operation: ?_root.OperationDetails.OperationOneof = null,
     /// Optional. Description of the operation behavior.
     /// For OpenAPI spec, this will map to `operation.description` in the
     /// spec, in case description is empty, `operation.summary` will be used.
@@ -4765,7 +4765,7 @@ pub const OperationDetails = struct {
 /// The operation schema needed for an operation.
 pub const OperationSchema = struct {
     /// The value of the schema.
-    value: ?ValueOneof = null,
+    value: ?_root.OperationSchema.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// The JSON schema. Only valid JSON is accepted but semantic validation of
@@ -4895,7 +4895,7 @@ pub const Documentation = struct {
 /// The attribute values associated with resource.
 pub const AttributeValues = struct {
     /// The attribute values associated with the resource.
-    Value: ?ValueOneof = null,
+    Value: ?_root.AttributeValues.ValueOneof = null,
     /// Output only. The name of the attribute.
     /// Format: projects/{project}/locations/{location}/attributes/{attribute}
     attribute: []const u8 = "",
@@ -4986,7 +4986,7 @@ pub const Dependency = struct {
 /// Reference to an entity participating in a dependency.
 pub const DependencyEntityReference = struct {
     /// Required. Unique identifier for the participating entity.
-    identifier: ?IdentifierOneof = null,
+    identifier: ?_root.DependencyEntityReference.IdentifierOneof = null,
     /// Output only. Display name of the entity.
     display_name: []const u8 = "",
 
@@ -5277,7 +5277,7 @@ pub const ConfigVariableTemplate = struct {
 /// PluginInstance Config or AuthConfig, based on a ConfigVariableTemplate.
 pub const ConfigVariable = struct {
     /// The values associated with the config variable.
-    value: ?ValueOneof = null,
+    value: ?_root.ConfigVariable.ValueOneof = null,
     /// Output only. Key will be the
     /// [id][google.cloud.apihub.v1.ConfigVariableTemplate.id] to uniquely identify
     /// the config variable.
@@ -5340,7 +5340,7 @@ pub const GoogleServiceAccountConfig = struct {
 /// AuthConfig represents the authentication information.
 pub const AuthConfig = struct {
     /// Supported auth types.
-    config: ?ConfigOneof = null,
+    config: ?_root.AuthConfig.ConfigOneof = null,
     /// Required. The authentication type.
     auth_type: _root.AuthType = .auth_type_unspecified,
 
@@ -5412,7 +5412,7 @@ pub const AuthConfig = struct {
 /// SourceMetadata represents the metadata for a resource at the source.
 pub const SourceMetadata = struct {
     /// The source of the resource.
-    source: ?SourceOneof = null,
+    source: ?_root.SourceMetadata.SourceOneof = null,
     /// Output only. The type of the source.
     source_type: _root.SourceMetadata.SourceType = .source_type_unspecified,
     /// Output only. The unique identifier of the resource at the source.
@@ -5512,7 +5512,7 @@ pub const DiscoveredApiObservation = struct {
 /// sources.
 pub const DiscoveredApiOperation = struct {
     /// ApiOperation protocol style
-    operation: ?OperationOneof = null,
+    operation: ?_root.DiscoveredApiOperation.OperationOneof = null,
     /// Identifier. The name of the discovered API Operation.
     ///
     /// Format:
@@ -5918,7 +5918,7 @@ pub const Curation = struct {
 /// [ApiMetadata][google.cloud.apihub.v1.ApiHub.ApiMetadata].
 pub const Endpoint = struct {
     /// The details of the endpoint to be triggered for curation.
-    endpoint_details: ?EndpointDetailsOneof = null,
+    endpoint_details: ?_root.Endpoint.EndpointDetailsOneof = null,
 
     pub const EndpointDetailsOneof = union(enum) {
         /// Required. The details of the Application Integration endpoint to be
@@ -6368,7 +6368,7 @@ pub const DisablePluginRequest = struct {
 /// instance.
 pub const PluginInstanceAction = struct {
     /// The status of the plugin action.
-    action_status: ?ActionStatusOneof = null,
+    action_status: ?_root.PluginInstanceAction.ActionStatusOneof = null,
     /// Required. This should map to one of the [action
     /// id][google.cloud.apihub.v1.PluginActionConfig.id] specified in
     /// [actions_config][google.cloud.apihub.v1.Plugin.actions_config] in the
@@ -6531,7 +6531,7 @@ pub const SourceEnvironment = struct {
 /// The curation information for this plugin instance.
 pub const CurationConfig = struct {
     /// The curation information for this plugin instance.
-    curation_config: ?CurationConfigOneof = null,
+    curation_config: ?_root.CurationConfig.CurationConfigOneof = null,
     /// Required. The curation type for this plugin instance.
     curation_type: _root.CurationType = .curation_type_unspecified,
 

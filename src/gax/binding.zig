@@ -9,7 +9,7 @@ const Writer = std.Io.Writer;
 /// Asks the service to send enums as integers: "$alt=json;enum-encoding=int".
 const system_parameters = "%24alt=json%3Benum-encoding%3Dint";
 
-pub const Bound = struct { url: []const u8, body: ?[]u8 };
+pub const Bound = struct { http_method: std.http.Method, url: []const u8, body: ?[]u8 };
 
 pub const Result = union(enum) {
     bound: Bound,
@@ -26,7 +26,7 @@ pub fn bind(arena: Allocator, comptime method: Method, endpoint: []const u8, req
     inline for (method.bindings) |binding| {
         const segments = comptime parsePath(binding.path);
         if (pathMatches(segments, request)) {
-            return bindTo(arena, binding, segments, endpoint, request) catch |err| switch (err) {
+            return bindTo(arena, binding, binding.http_method orelse method.http_method, segments, endpoint, request) catch |err| switch (err) {
                 error.WriteFailed => error.OutOfMemory,
                 error.UnsupportedQueryField => .{ .invalid = "a repeated message, map, Any or free-form field cannot be sent as a query parameter" },
             };
@@ -101,15 +101,33 @@ fn pathMatches(comptime segments: []const Segment, request: anytype) bool {
 /// Enough for every i64 and u64.
 const max_integer_len = 20;
 
-/// Returns the text of a dotted string or integer field, or null if it or a
-/// message on the way is unset. An integer is written to "buffer".
+/// Returns the text of a dotted string, integer or enum field, or null if it or
+/// a message on the way is unset. An integer is written to "buffer".
 fn pathValue(buffer: *[max_integer_len]u8, message: anytype, comptime path: []const u8) ?[]const u8 {
     const dot = comptime std.mem.findScalar(u8, path, '.');
     const field = @field(message, path[0 .. dot orelse path.len]);
     if (dot) |i| return pathValue(buffer, field orelse return null, path[i + 1 ..]);
     const value = if (@typeInfo(@TypeOf(field)) == .optional) field orelse return null else field;
-    if (@typeInfo(@TypeOf(value)) == .int) return std.fmt.bufPrint(buffer, "{d}", .{value}) catch unreachable;
+    switch (@typeInfo(@TypeOf(value))) {
+        .int => return std.fmt.bufPrint(buffer, "{d}", .{value}) catch unreachable,
+        .@"enum" => |info| {
+            const number = @backingInt(value);
+            if (number == 0) return null;
+            inline for (info.field_names) |name| {
+                // Zig code has the proto names in lower case.
+                if (value == @field(@TypeOf(value), name)) return comptime upper(name);
+            }
+            return std.fmt.bufPrint(buffer, "{d}", .{number}) catch unreachable;
+        },
+        else => {},
+    }
     return value;
+}
+
+fn upper(comptime text: []const u8) []const u8 {
+    var out: [text.len]u8 = undefined;
+    const final = std.ascii.upperString(&out, text)[0..text.len].*;
+    return &final;
 }
 
 /// In "pattern", "*" matches one segment. A final "**" matches all the remaining
@@ -140,6 +158,7 @@ const BindError = Writer.Error || error{UnsupportedQueryField};
 fn bindTo(
     arena: Allocator,
     comptime binding: Method.Binding,
+    http_method: std.http.Method,
     comptime segments: []const Segment,
     endpoint: []const u8,
     request: anytype,
@@ -180,7 +199,7 @@ fn bindTo(
         },
     };
     try w.writeAll(system_parameters);
-    return .{ .bound = .{ .url = url.written(), .body = body } };
+    return .{ .bound = .{ .http_method = http_method, .url = url.written(), .body = body } };
 }
 
 /// The query parameter name of a dotted proto field path.

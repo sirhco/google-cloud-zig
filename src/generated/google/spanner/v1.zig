@@ -526,7 +526,7 @@ pub const CommitResponse = struct {
     /// [CommitRequest.return_commit_stats][google.spanner.v1.CommitRequest.return_commit_stats].
     commit_stats: ?_root.CommitResponse.CommitStats = null,
     /// You must examine and retry the commit if the following is populated.
-    MultiplexedSessionRetry: ?MultiplexedSessionRetryOneof = null,
+    MultiplexedSessionRetry: ?_root.CommitResponse.MultiplexedSessionRetryOneof = null,
     /// If `TransactionOptions.isolation_level` is set to
     /// `IsolationLevel.REPEATABLE_READ`, then the snapshot timestamp is the
     /// timestamp at which all reads in the transaction ran. This timestamp is
@@ -652,9 +652,9 @@ pub const CommitResponse = struct {
 /// because `Key` is a descending column in the schema.
 pub const KeyRange = struct {
     /// The start key must be provided. It can be either closed or open.
-    start_key_type: ?StartKeyTypeOneof = null,
+    start_key_type: ?_root.KeyRange.StartKeyTypeOneof = null,
     /// The end key must be provided. It can be either closed or open.
-    end_key_type: ?EndKeyTypeOneof = null,
+    end_key_type: ?_root.KeyRange.EndKeyTypeOneof = null,
 
     pub const StartKeyTypeOneof = union(enum) {
         /// If the start is closed, then the range includes all rows whose
@@ -855,7 +855,7 @@ pub const KeyRecipe = struct {
     /// A recipe can be associated with a table, index, or query. Tables recipes
     /// are used to encode read and write keys; index recipes are used for index
     /// reads, and query recipes are used only for SQL queries.
-    target: ?TargetOneof = null,
+    target: ?_root.KeyRecipe.TargetOneof = null,
     /// Parts are in the order they should appear in the encoded key.
     part: []const _root.KeyRecipe.Part = &.{},
 
@@ -882,7 +882,7 @@ pub const KeyRecipe = struct {
         /// The type of the key part. Only present if `tag` is zero.
         type: ?_root.Type = null,
         /// Only present if `tag` is zero.
-        value_type: ?ValueTypeOneof = null,
+        value_type: ?_root.KeyRecipe.Part.ValueTypeOneof = null,
         /// It is a repeated field to support fetching key columns from nested
         /// structs, such as `STRUCT` query parameters.
         struct_identifiers: []const i32 = &.{},
@@ -1061,7 +1061,7 @@ pub const RoutingHint = struct {
 /// [Commit][google.spanner.v1.Spanner.Commit] call.
 pub const Mutation = struct {
     /// Required. The operation to perform.
-    operation: ?OperationOneof = null,
+    operation: ?_root.Mutation.OperationOneof = null,
 
     pub const OperationOneof = union(enum) {
         /// Insert new rows in a table. If any of the rows already exist,
@@ -1489,7 +1489,7 @@ pub const ResultSetStats = struct {
     ///     }
     query_stats: ?wkt.Struct = null,
     /// The number of rows modified by the DML statement.
-    row_count: ?RowCountOneof = null,
+    row_count: ?_root.ResultSetStats.RowCountOneof = null,
 
     pub const RowCountOneof = union(enum) {
         /// Standard DML returns an exact count of rows that were modified.
@@ -1685,7 +1685,7 @@ pub const RequestOptions = struct {
 pub const DirectedReadOptions = struct {
     /// Required. At most one of either `include_replicas` or `exclude_replicas`
     /// should be present in the message.
-    replicas: ?ReplicasOneof = null,
+    replicas: ?_root.DirectedReadOptions.ReplicasOneof = null,
 
     pub const ReplicasOneof = union(enum) {
         /// `Include_replicas` indicates the order of replicas (as they appear in
@@ -2368,7 +2368,7 @@ pub const CommitRequest = struct {
     /// Required. The session in which the transaction to be committed is running.
     session: []const u8 = "",
     /// Required. The transaction in which to commit.
-    transaction: ?TransactionOneof = null,
+    transaction: ?_root.CommitRequest.TransactionOneof = null,
     /// The mutations to be executed when this transaction commits. All
     /// mutations are applied atomically, in the order they appear in
     /// this list.
@@ -2488,7 +2488,7 @@ pub const FetchCacheUpdateRequest = struct {
 /// Options to use for transactions.
 pub const TransactionOptions = struct {
     /// Required. The type of transaction.
-    mode: ?ModeOneof = null,
+    mode: ?_root.TransactionOptions.ModeOneof = null,
     /// When `exclude_txn_from_change_streams` is set to `true`, it prevents read
     /// or write transactions from being tracked in change streams.
     ///
@@ -2601,7 +2601,7 @@ pub const TransactionOptions = struct {
     /// Message type to initiate a read-only transaction.
     pub const ReadOnly = struct {
         /// How to choose the timestamp for the read-only transaction.
-        timestamp_bound: ?TimestampBoundOneof = null,
+        timestamp_bound: ?_root.TransactionOptions.ReadOnly.TimestampBoundOneof = null,
         /// If true, the Cloud Spanner-selected read timestamp is included in
         /// the [Transaction][google.spanner.v1.Transaction] message that describes
         /// the transaction.
@@ -2749,7 +2749,7 @@ pub const Transaction = struct {
 pub const TransactionSelector = struct {
     /// If no fields are set, the default is a single use transaction
     /// with strong concurrency.
-    selector: ?SelectorOneof = null,
+    selector: ?_root.TransactionSelector.SelectorOneof = null,
 
     pub const SelectorOneof = union(enum) {
         /// Execute the read or SQL query in a temporary transaction.

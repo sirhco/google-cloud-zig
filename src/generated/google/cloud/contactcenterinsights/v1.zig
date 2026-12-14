@@ -1970,9 +1970,9 @@ pub const DeleteConversationRequest = struct {
 pub const IngestConversationsRequest = struct {
     /// Configuration for an external data store containing objects that will
     /// be converted to conversations.
-    source: ?SourceOneof = null,
+    source: ?_root.IngestConversationsRequest.SourceOneof = null,
     /// Configuration for converting individual `source` objects to conversations.
-    object_config: ?ObjectConfigOneof = null,
+    object_config: ?_root.IngestConversationsRequest.ObjectConfigOneof = null,
     /// Required. The parent resource for new conversations.
     parent: []const u8 = "",
     /// Configuration that applies to all conversations.
@@ -2209,7 +2209,7 @@ pub const BulkDeleteConversationsResponse = struct {};
 /// The request to export insights.
 pub const ExportInsightsDataRequest = struct {
     /// Exporter destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportInsightsDataRequest.DestinationOneof = null,
     /// Required. The parent resource to export data from.
     parent: []const u8 = "",
     /// A filter to reduce results to a specific subset. Useful for exporting
@@ -2371,7 +2371,7 @@ pub const UndeployIssueModelMetadata = struct {
 
 /// Request to export an issue model.
 pub const ExportIssueModelRequest = struct {
-    Destination: ?DestinationOneof = null,
+    Destination: ?_root.ExportIssueModelRequest.DestinationOneof = null,
     /// Required. The issue model to export.
     name: []const u8 = "",
 
@@ -2401,7 +2401,7 @@ pub const ExportIssueModelMetadata = struct {
 
 /// Request to import an issue model.
 pub const ImportIssueModelRequest = struct {
-    Source: ?SourceOneof = null,
+    Source: ?_root.ImportIssueModelRequest.SourceOneof = null,
     /// Required. The parent resource of the issue model.
     parent: []const u8 = "",
     /// Optional. If set to true, will create an issue model from the imported file
@@ -2698,7 +2698,7 @@ pub const DeleteViewRequest = struct {
 /// would be part of both the "SELECT" and "GROUP BY" clauses.
 pub const Dimension = struct {
     /// Output-only metadata about the dimension.
-    dimension_metadata: ?DimensionMetadataOneof = null,
+    dimension_metadata: ?_root.Dimension.DimensionMetadataOneof = null,
     /// The key of the dimension.
     dimension_key: _root.Dimension.DimensionKey = .dimension_key_unspecified,
 
@@ -2876,7 +2876,7 @@ pub const QueryMetricsResponse = struct {
         /// A data point contains the metric values mapped to an interval.
         pub const DataPoint = struct {
             /// The measure included in this data point.
-            measure: ?MeasureOneof = null,
+            measure: ?_root.QueryMetricsResponse.Slice.DataPoint.MeasureOneof = null,
             /// The interval that this data point represents.
             ///
             /// * If this is the total data point, the interval is
@@ -3322,7 +3322,7 @@ pub const ListAllFeedbackLabelsResponse = struct {
 pub const BulkUploadFeedbackLabelsRequest = struct {
     /// Configuration for an external data store containing objects that will
     /// be converted to FeedbackLabels.
-    source: ?SourceOneof = null,
+    source: ?_root.BulkUploadFeedbackLabelsRequest.SourceOneof = null,
     /// Required. The parent resource for new feedback labels.
     parent: []const u8 = "",
     /// Optional. If set, upload will not happen and the labels will be validated.
@@ -3385,7 +3385,7 @@ pub const BulkUploadFeedbackLabelsMetadata = struct {
 pub const BulkDownloadFeedbackLabelsRequest = struct {
     /// Configuration for an external data store to which the feedback labels
     /// will be written to.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.BulkDownloadFeedbackLabelsRequest.DestinationOneof = null,
     /// Required. The parent resource for new feedback labels.
     parent: []const u8 = "",
     /// Optional. A filter to reduce results to a specific subset. Supports
@@ -3519,12 +3519,12 @@ pub const ConversationView = enum(i32) {
 /// The conversation resource.
 pub const Conversation = struct {
     /// Metadata that applies to the conversation.
-    metadata: ?MetadataOneof = null,
+    metadata: ?_root.Conversation.MetadataOneof = null,
     /// A time to live expiration setting, can be either a specified timestamp or a
     /// duration from the time that the conversation creation request was received.
     /// Conversations with an expiration set will be removed up to 24 hours after
     /// the specified time.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.Conversation.ExpirationOneof = null,
     /// Immutable. The resource name of the conversation.
     /// Format:
     /// projects/{project}/locations/{location}/conversations/{conversation}
@@ -3727,7 +3727,7 @@ pub const Analysis = struct {
 /// The conversation source, which is a combination of transcript and audio.
 pub const ConversationDataSource = struct {
     /// The source of the conversation.
-    source: ?SourceOneof = null,
+    source: ?_root.ConversationDataSource.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// A Cloud Storage location specification for the audio and transcript.
@@ -3761,7 +3761,7 @@ pub const DialogflowSource = struct {
 /// The result of an analysis.
 pub const AnalysisResult = struct {
     /// Metadata discovered during analysis.
-    metadata: ?MetadataOneof = null,
+    metadata: ?_root.AnalysisResult.MetadataOneof = null,
     /// The time at which the analysis ended.
     end_time: ?wkt.Timestamp = null,
 
@@ -3802,7 +3802,7 @@ pub const IssueModelResult = struct {
 /// Represents a conversation, resource, and label provided by the user.
 pub const FeedbackLabel = struct {
     /// Label type.
-    label_type: ?LabelTypeOneof = null,
+    label_type: ?_root.FeedbackLabel.LabelTypeOneof = null,
     /// Immutable. Resource name of the FeedbackLabel.
     /// Format:
     /// projects/{project}/locations/{location}/conversations/{conversation}/feedbackLabels/{feedback_label}
@@ -3853,7 +3853,7 @@ pub const IssueAssignment = struct {
 /// A piece of metadata that applies to a window of a call.
 pub const CallAnnotation = struct {
     /// The data in the annotation.
-    data: ?DataOneof = null,
+    data: ?_root.CallAnnotation.DataOneof = null,
     /// The channel of the audio where the annotation occurs. For single-channel
     /// audio, this field is not populated.
     channel_tag: i32 = 0,
@@ -3885,7 +3885,7 @@ pub const CallAnnotation = struct {
 /// A point in a conversation that marks the start or the end of an annotation.
 pub const AnnotationBoundary = struct {
     /// A detailed boundary, which describes a more specific point.
-    detailed_boundary: ?DetailedBoundaryOneof = null,
+    detailed_boundary: ?_root.AnnotationBoundary.DetailedBoundaryOneof = null,
     /// The index in the sequence of transcribed pieces of the conversation where
     /// the boundary is located. This index starts at zero.
     transcript_index: i32 = 0,
@@ -4260,7 +4260,7 @@ pub const PhraseMatchRule = struct {
 /// Configuration information of a phrase match rule.
 pub const PhraseMatchRuleConfig = struct {
     /// The configuration of the phrase match rule.
-    config: ?ConfigOneof = null,
+    config: ?_root.PhraseMatchRuleConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// The configuration for the exact match rule.
@@ -4426,7 +4426,7 @@ pub const SpeechConfig = struct {
 /// An annotation that was generated during the customer and agent interaction.
 pub const RuntimeAnnotation = struct {
     /// The data in the annotation.
-    data: ?DataOneof = null,
+    data: ?_root.RuntimeAnnotation.DataOneof = null,
     /// The unique identifier of the annotation.
     /// Format:
     /// projects/{project}/locations/{location}/conversationDatasets/{dataset}/conversationDataItems/{data_item}/conversationAnnotations/{annotation}
@@ -4619,7 +4619,7 @@ pub const ConversationSummarizationSuggestionData = struct {
 
 /// The call participant speaking for a given utterance.
 pub const ConversationParticipant = struct {
-    participant: ?ParticipantOneof = null,
+    participant: ?_root.ConversationParticipant.ParticipantOneof = null,
     /// Deprecated. Use `dialogflow_participant_name` instead.
     /// The name of the Dialogflow participant. Format:
     /// projects/{project}/locations/{location}/conversations/{conversation}/participants/{participant}
@@ -4709,7 +4709,7 @@ pub const AnnotatorSelector = struct {
     pub const SummarizationConfig = struct {
         /// Summarization must use either a preexisting conversation profile or one
         /// of the supported default models.
-        model_source: ?ModelSourceOneof = null,
+        model_source: ?_root.AnnotatorSelector.SummarizationConfig.ModelSourceOneof = null,
 
         pub const ModelSourceOneof = union(enum) {
             /// Resource name of the Dialogflow conversation profile.
@@ -4734,7 +4734,7 @@ pub const AnnotatorSelector = struct {
     /// Configuration for the QA feature.
     pub const QaConfig = struct {
         /// Which scorecards should be scored.
-        scorecard_source: ?ScorecardSourceOneof = null,
+        scorecard_source: ?_root.AnnotatorSelector.QaConfig.ScorecardSourceOneof = null,
 
         pub const ScorecardSourceOneof = union(enum) {
             /// A manual list of scorecards to score.
@@ -4784,7 +4784,7 @@ pub const QaQuestion = struct {
     /// Message representing a possible answer to the question.
     pub const AnswerChoice = struct {
         /// The answer value may be one of a few different types.
-        value: ?ValueOneof = null,
+        value: ?_root.QaQuestion.AnswerChoice.ValueOneof = null,
         /// A short string used as an identifier.
         key: []const u8 = "",
         /// Numerical score of the answer, used for generating the overall score of
@@ -4908,7 +4908,7 @@ pub const QaAnswer = struct {
     /// defines the possible answer values for a question.
     pub const AnswerValue = struct {
         /// The answer value may be one of a few different types.
-        value: ?ValueOneof = null,
+        value: ?_root.QaAnswer.AnswerValue.ValueOneof = null,
         /// A short string used as an identifier. Matches the value used in
         /// QaQuestion.AnswerChoice.key.
         key: []const u8 = "",

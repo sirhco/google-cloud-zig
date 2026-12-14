@@ -139,7 +139,7 @@ pub const BigQueryRead = struct {
 /// For supplementary information about the Write API, see:
 /// https://cloud.google.com/bigquery/docs/write-api
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - AppendRows
 pub const BigQueryWrite = struct {
     transport: gax.Transport,
@@ -448,7 +448,7 @@ pub const ReadRowsRequest = struct {
     /// supported.
     ///
     /// This feature is not yet available.
-    output_format_serialization_options: ?OutputFormatSerializationOptionsOneof = null,
+    output_format_serialization_options: ?_root.ReadRowsRequest.OutputFormatSerializationOptionsOneof = null,
 
     pub const OutputFormatSerializationOptionsOneof = union(enum) {
         /// Optional. Options specific to the Apache Arrow output format.
@@ -493,7 +493,7 @@ pub const StreamStats = struct {
 /// throttling information.
 pub const ReadRowsResponse = struct {
     /// Row data is returned in format specified during session creation.
-    rows: ?RowsOneof = null,
+    rows: ?_root.ReadRowsResponse.RowsOneof = null,
     /// Number of serialized rows in the rows block.
     row_count: i64 = 0,
     /// Statistics for the stream.
@@ -506,7 +506,7 @@ pub const ReadRowsResponse = struct {
     /// the selected fields. This schema is equivalent to the one returned by
     /// CreateSession. This field is only populated in the first ReadRowsResponse
     /// RPC.
-    schema: ?SchemaOneof = null,
+    schema: ?_root.ReadRowsResponse.SchemaOneof = null,
     /// Optional. If the row data in this ReadRowsResponse is compressed, then
     /// uncompressed byte size is the original size of the uncompressed row data.
     /// If it is set to a value greater than 0, then decompress into a buffer of
@@ -707,7 +707,7 @@ pub const ReadSession = struct {
     /// The schema for the read. If read_options.selected_fields is set, the
     /// schema may be different from the table schema as it will only contain
     /// the selected fields.
-    schema: ?SchemaOneof = null,
+    schema: ?_root.ReadSession.SchemaOneof = null,
     /// Immutable. Table that this ReadSession is reading from, in the form
     /// `projects/{project_id}/datasets/{dataset_id}/tables/{table_id}`
     table: []const u8 = "",
@@ -818,7 +818,7 @@ pub const ReadSession = struct {
         ///
         /// Restricted to a maximum length for 1 MB.
         row_restriction: []const u8 = "",
-        output_format_serialization_options: ?OutputFormatSerializationOptionsOneof = null,
+        output_format_serialization_options: ?_root.ReadSession.TableReadOptions.OutputFormatSerializationOptionsOneof = null,
         /// Optional. Specifies a table sampling percentage. Specifically, the query
         /// planner will use TABLESAMPLE SYSTEM (sample_percentage PERCENT). The
         /// sampling percentage is applied at the data block granularity. It will

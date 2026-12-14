@@ -742,7 +742,7 @@ pub const Inventory = struct {
         /// The specific type of inventory, correlating to its specific details.
         type: _root.Inventory.Item.Type = .type_unspecified,
         /// Specific details of this inventory item based on its type.
-        details: ?DetailsOneof = null,
+        details: ?_root.Inventory.Item.DetailsOneof = null,
 
         pub const DetailsOneof = union(enum) {
             /// Software package present on the VM instance.
@@ -775,7 +775,7 @@ pub const Inventory = struct {
     /// Software package information of the operating system.
     pub const SoftwarePackage = struct {
         /// Information about the different types of software packages.
-        details: ?DetailsOneof = null,
+        details: ?_root.Inventory.SoftwarePackage.DetailsOneof = null,
 
         pub const DetailsOneof = union(enum) {
             /// Yum package info.
@@ -1026,7 +1026,7 @@ pub const OSPolicy = struct {
         /// * Must be unique within the OS policy.
         id: []const u8 = "",
         /// Resource type.
-        resource_type: ?ResourceTypeOneof = null,
+        resource_type: ?_root.OSPolicy.Resource.ResourceTypeOneof = null,
 
         pub const ResourceTypeOneof = union(enum) {
             /// Package resource
@@ -1041,7 +1041,7 @@ pub const OSPolicy = struct {
         /// A remote or local file.
         pub const File = struct {
             /// A specific type of file.
-            type: ?TypeOneof = null,
+            type: ?_root.OSPolicy.Resource.File.TypeOneof = null,
             /// Defaults to false. When false, files are subject to validations
             /// based on the file type:
             ///
@@ -1082,7 +1082,7 @@ pub const OSPolicy = struct {
             /// Required. The desired state the agent should maintain for this package.
             desired_state: _root.OSPolicy.Resource.PackageResource.DesiredState = .desired_state_unspecified,
             /// A system package.
-            system_package: ?SystemPackageOneof = null,
+            system_package: ?_root.OSPolicy.Resource.PackageResource.SystemPackageOneof = null,
 
             pub const SystemPackageOneof = union(enum) {
                 /// A package managed by Apt.
@@ -1181,7 +1181,7 @@ pub const OSPolicy = struct {
         /// A resource that manages a package repository.
         pub const RepositoryResource = struct {
             /// A specific type of repository.
-            repository: ?RepositoryOneof = null,
+            repository: ?_root.OSPolicy.Resource.RepositoryResource.RepositoryOneof = null,
 
             pub const RepositoryOneof = union(enum) {
                 /// An Apt Repository.
@@ -1305,7 +1305,7 @@ pub const OSPolicy = struct {
             /// A file or script to execute.
             pub const Exec = struct {
                 /// What to execute.
-                source: ?SourceOneof = null,
+                source: ?_root.OSPolicy.Resource.ExecResource.Exec.SourceOneof = null,
                 /// Optional arguments to pass to the source during execution.
                 args: []const []const u8 = &.{},
                 /// Required. The script interpreter to use.
@@ -1348,7 +1348,7 @@ pub const OSPolicy = struct {
         /// A resource that manages the state of a file.
         pub const FileResource = struct {
             /// The source for the contents of the file.
-            source: ?SourceOneof = null,
+            source: ?_root.OSPolicy.Resource.FileResource.SourceOneof = null,
             /// Required. The absolute path of the file within the VM.
             path: []const u8 = "",
             /// Required. Desired state of the file.
@@ -1575,7 +1575,7 @@ pub const OSPolicyAssignmentReport = struct {
             /// determined.
             compliance_state_reason: []const u8 = "",
             /// Resource specific output.
-            output: ?OutputOneof = null,
+            output: ?_root.OSPolicyAssignmentReport.OSPolicyCompliance.OSPolicyResourceCompliance.OutputOneof = null,
 
             pub const OutputOneof = union(enum) {
                 /// ExecResource specific output.
@@ -1940,7 +1940,7 @@ pub const DeleteOSPolicyAssignmentRequest = struct {
 /// relative ("percent") to a value.
 pub const FixedOrPercent = struct {
     /// Type of the value.
-    mode: ?ModeOneof = null,
+    mode: ?_root.FixedOrPercent.ModeOneof = null,
 
     pub const ModeOneof = union(enum) {
         /// Specifies a fixed value.
@@ -1973,7 +1973,7 @@ pub const PatchDeployment = struct {
     /// out.
     duration: ?wkt.Duration = null,
     /// Schedule for the patch.
-    schedule: ?ScheduleOneof = null,
+    schedule: ?_root.PatchDeployment.ScheduleOneof = null,
     /// Output only. Time the patch deployment was created. Timestamp is in
     /// [RFC3339](https://www.ietf.org/rfc/rfc3339.txt) text format.
     create_time: ?wkt.Timestamp = null,
@@ -2032,7 +2032,7 @@ pub const RecurringSchedule = struct {
     frequency: _root.RecurringSchedule.Frequency = .frequency_unspecified,
     /// Configurations for this recurring schedule.
     /// Configurations must match frequency.
-    schedule_config: ?ScheduleConfigOneof = null,
+    schedule_config: ?_root.RecurringSchedule.ScheduleConfigOneof = null,
     /// Output only. The time the last patch job ran successfully.
     last_execute_time: ?wkt.Timestamp = null,
     /// Output only. The time the next patch job is scheduled to run.
@@ -2071,7 +2071,7 @@ pub const WeeklySchedule = struct {
 /// "on the third Tuesday of the month" or "on the 15th of the month".
 pub const MonthlySchedule = struct {
     /// One day in a month.
-    day_of_month: ?DayOfMonthOneof = null,
+    day_of_month: ?_root.MonthlySchedule.DayOfMonthOneof = null,
 
     pub const DayOfMonthOneof = union(enum) {
         /// Required. Week day in a month.
@@ -2608,7 +2608,7 @@ pub const ExecStep = struct {
 /// Common configurations for an ExecStep.
 pub const ExecStepConfig = struct {
     /// Location of the executable.
-    executable: ?ExecutableOneof = null,
+    executable: ?_root.ExecStepConfig.ExecutableOneof = null,
     /// Defaults to [0]. A list of possible return values that the
     /// execution can return to indicate a success.
     allowed_success_codes: []const i32 = &.{},
