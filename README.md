@@ -362,6 +362,7 @@ by default; set `.retry` if you want them to.
 | `zig build test-live-gemini -Dproject=<id>` | Tests Gemini on Vertex AI against the real API |
 | `zig build test-live-pubsub -Dproject=<id>` | Tests Pub/Sub against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
+| `zig build test-live-storage -Dproject=<id>` | Tests Cloud Storage against the real API |
 | `zig build test-live-tasks -Dproject=<id>` | Tests Cloud Tasks against the real API |
 | `zig build test-live-workflows -Dproject=<id>` | Tests Cloud Workflows against the real API |
 

@@ -55,6 +55,7 @@ const live_tests = [_]LiveTest{
     .{ .name = "live_gemini", .step = "test-live-gemini", .service = "Vertex AI", .location = "global", .model = "gemini-3.5-flash-lite" },
     .{ .name = "live_pubsub", .step = "test-live-pubsub", .service = "Pub/Sub", .location = null },
     .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
+    .{ .name = "live_storage", .step = "test-live-storage", .service = "Cloud Storage", .location = null },
     .{ .name = "live_tasks", .step = "test-live-tasks", .service = "Cloud Tasks" },
     .{ .name = "live_workflows", .step = "test-live-workflows", .service = "Cloud Workflows" },
 };
