@@ -9,6 +9,9 @@ const wkt = @import("google_cloud_wkt");
 const gax = @import("google_cloud_gax");
 
 /// Manages animals.
+///
+/// Left out, because they send or return data that is not JSON:
+/// - AnimalsDraw
 pub const Zoo = struct {
     transport: gax.Transport,
 
@@ -41,6 +44,22 @@ pub const Zoo = struct {
 
     pub fn animalsDelete(client: *Zoo, request: _root.AnimalsDeleteRequest, options: gax.CallOptions) gax.Error!void {
         return client.transport.callEmpty(methods.animals_delete, request, options);
+    }
+
+    pub fn animalsUpdate(client: *Zoo, request: _root.AnimalsUpdateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Animal) {
+        return client.transport.call(_root.Animal, methods.animals_update, request, options);
+    }
+
+    pub fn animalsRelease(client: *Zoo, request: _root.AnimalsReleaseRequest, options: gax.CallOptions) gax.Error!void {
+        return client.transport.callEmpty(methods.animals_release, request, options);
+    }
+
+    pub fn animalsWake(client: *Zoo, request: _root.AnimalsWakeRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Animal) {
+        return client.transport.call(_root.Animal, methods.animals_wake, request, options);
+    }
+
+    pub fn animalsAsk(client: *Zoo, request: _root.AnimalsAskRequest, options: gax.CallOptions) gax.Error!gax.Response(wkt.Struct) {
+        return client.transport.call(wkt.Struct, methods.animals_ask, request, options);
     }
 
     pub fn animalsVetVisitsGet(client: *Zoo, request: _root.AnimalsVetVisitsGetRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Animal) {
@@ -78,7 +97,43 @@ pub const Zoo = struct {
             .name = "AnimalsDelete",
             .http_method = .DELETE,
             .bindings = &.{
-                .{ .path = "/zoo/v1/{name=**}" },
+                .{ .path = "/zoo/v1/{name=cages/*/animals/*}" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+        };
+        pub const animals_update: gax.Method = .{
+            .name = "AnimalsUpdate",
+            .http_method = .PATCH,
+            .bindings = &.{
+                .{ .path = "/zoo/v1/{name=cages/*/animals/*}", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+        };
+        pub const animals_release: gax.Method = .{
+            .name = "AnimalsRelease",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/zoo/v1/{name=cages/**}:release" },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+        };
+        pub const animals_wake: gax.Method = .{
+            .name = "AnimalsWake",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/zoo/v1/{name=**}:wake", .body = .{ .field = "body" } },
+            },
+            .timeout = .fromMilliseconds(60000),
+            .style = .discovery,
+        };
+        pub const animals_ask: gax.Method = .{
+            .name = "AnimalsAsk",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/zoo/v1/{name=*}:ask", .body = .{ .field = "body" } },
             },
             .timeout = .fromMilliseconds(60000),
             .style = .discovery,
@@ -132,6 +187,7 @@ pub const Animal = struct {
     notes: ?wkt.Struct = null,
     anything: ?wkt.Value = null,
     extras: []const wkt.Struct = &.{},
+    scores: []const wkt.ListValue = &.{},
     /// What it eats.
     pub const Diet = struct {
         meals: []const _root.Animal.Diet.Meals = &.{},
@@ -161,6 +217,9 @@ pub const Animals = struct {
     next_page_token: []const u8 = "",
 };
 
+/// Has no fields yet.
+pub const WakeAnimalRequest = struct {};
+
 pub const AnimalsListRequest = struct {
     /// Required. The cage.
     cage: []const u8 = "",
@@ -185,6 +244,30 @@ pub const AnimalsPatchRequest = struct {
 pub const AnimalsDeleteRequest = struct {
     /// Required.
     name: []const u8 = "",
+};
+
+pub const AnimalsUpdateRequest = struct {
+    /// Required.
+    name: []const u8 = "",
+    update_mask: ?wkt.FieldMask = null,
+    body: ?_root.Animal = null,
+};
+
+pub const AnimalsReleaseRequest = struct {
+    /// Required.
+    name: []const u8 = "",
+};
+
+pub const AnimalsWakeRequest = struct {
+    /// Required.
+    name: []const u8 = "",
+    body: ?_root.WakeAnimalRequest = null,
+};
+
+pub const AnimalsAskRequest = struct {
+    /// Required.
+    name: []const u8 = "",
+    body: ?wkt.Struct = null,
 };
 
 pub const AnimalsVetVisitsGetRequest = struct {

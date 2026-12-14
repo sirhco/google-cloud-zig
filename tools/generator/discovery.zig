@@ -51,11 +51,9 @@ const Method = struct {
     httpMethod: []const u8,
     path: []const u8,
     parameters: std.json.ArrayHashMap(Schema) = .{},
-    request: ?Reference = null,
-    response: ?Reference = null,
+    request: ?Schema = null,
+    response: ?Schema = null,
 };
-
-const Reference = struct { @"$ref": []const u8 };
 
 /// A type, or a parameter of a method.
 const Schema = struct {
@@ -70,6 +68,8 @@ const Schema = struct {
     enumDescriptions: []const []const u8 = &.{},
     // Only parameters have these.
     location: ?[]const u8 = null,
+    /// A regular expression.
+    pattern: []const u8 = "",
     repeated: bool = false,
     required: bool = false,
 };
@@ -89,7 +89,8 @@ const Reader = struct {
         const document = r.document;
         var messages: std.ArrayList(descriptor.Message) = .empty;
         for (document.schemas.map.keys(), document.schemas.map.values()) |name, *schema| {
-            if (!isObject(schema) or schema.properties.map.count() == 0) return r.reject("{s}: only types with properties are supported", .{name});
+            const has_fields = schema.properties.map.count() > 0;
+            if (!isObject(schema) or (!has_fields and schema.additionalProperties != null)) return r.reject("{s}: only types with properties are supported", .{name});
             const full_name = try std.fmt.allocPrint(r.arena, ".{s}.{s}", .{ r.package, name });
             try messages.append(r.arena, try r.readMessage(full_name, name, schema));
         }
@@ -144,20 +145,23 @@ const Reader = struct {
             } else return r.reject("{s}: the HTTP verb {s} is not supported", .{ name, method.httpMethod });
 
             var request: descriptor.Message = .{ .name = request_name };
+            var has_mask = false;
             var fields: std.ArrayList(Field) = .empty;
             var nested: std.ArrayList(descriptor.Message) = .empty;
             for (method.parameters.map.keys(), method.parameters.map.values()) |parameter, *schema| {
                 var field = try r.readField(request_type, parameter, schema, &nested);
                 if (field.type == .message and !isWellKnown(field.type_name)) return r.reject("{s}: the parameter {s} is not a simple value", .{ name, parameter });
+                if (std.mem.eql(u8, field.type_name, ".google.protobuf.FieldMask")) has_mask = true;
                 field.repeated = schema.repeated;
                 if (schema.repeated) field.optional = false;
                 if (schema.required) field.comment = try std.fmt.allocPrint(r.arena, "Required.{s}{s}", .{ if (field.comment.len > 0) " " else "", field.comment });
                 field.comment = try wrap(r.arena, field.comment);
                 try fields.append(r.arena, field);
             }
-            if (method.request) |body| {
-                try fields.append(r.arena, .{ .name = "body", .json_name = "body", .type = .message, .type_name = try r.resolve(name, body.@"$ref") });
-                if (std.mem.eql(u8, verb, "PATCH")) try fields.append(r.arena, .{
+            if (method.request) |*body| {
+                try fields.append(r.arena, .{ .name = "body", .json_name = "body", .type = .message, .type_name = try r.bodyType(name, body) });
+                // A mask names the fields to change, so an unset one is removed.
+                if (std.mem.eql(u8, verb, "PATCH") and !has_mask) try fields.append(r.arena, .{
                     .name = "clear",
                     .json_name = "clear",
                     .type = .string,
@@ -171,7 +175,7 @@ const Reader = struct {
                 .name = name,
                 .comment = try wrap(r.arena, method.description),
                 .input = request_type,
-                .output = if (method.response) |response| try r.resolve(name, response.@"$ref") else ".google.protobuf.Empty",
+                .output = if (method.response) |*response| try r.bodyType(name, response) else ".google.protobuf.Empty",
                 .is_discovery = true,
                 .bindings = try r.arena.dupe(descriptor.Binding, &.{.{
                     .verb = verb,
@@ -180,6 +184,15 @@ const Reader = struct {
                 }}),
             });
         }
+    }
+
+    /// Returns the type of a request or response body.
+    fn bodyType(r: *Reader, method_name: []const u8, schema: *const Schema) Error![]const u8 {
+        if (schema.@"$ref") |name| return r.resolve(method_name, name);
+        const is_free_form = isObject(schema) and schema.properties.map.count() == 0 and
+            (schema.additionalProperties == null or isAny(schema.additionalProperties.?));
+        if (is_free_form) return ".google.protobuf.Struct";
+        return r.reject("{s}: only types with a name and free-form objects can be sent or returned", .{method_name});
     }
 
     /// Returns the path as a google.api.http template: "{+name}" may hold
@@ -197,7 +210,11 @@ const Reader = struct {
             if (!std.mem.eql(u8, parameter.location orelse "", "path")) return r.reject("{s}: the path variable {s} is not a path parameter", .{ method_name, variable });
             try out.appendSlice(r.arena, rest[0 .. open + 1]);
             try out.appendSlice(r.arena, try snake(r.arena, variable));
-            try out.appendSlice(r.arena, if (reserved) "=**}" else "}");
+            if (reserved) {
+                try out.append(r.arena, '=');
+                try out.appendSlice(r.arena, try template(r.arena, parameter.pattern) orelse "**");
+            }
+            try out.append(r.arena, '}');
             rest = rest[close + 1 ..];
         }
         try out.appendSlice(r.arena, rest);
@@ -205,7 +222,12 @@ const Reader = struct {
     }
 
     fn resolve(r: *Reader, used_by: []const u8, name: []const u8) Error![]const u8 {
-        if (!r.document.schemas.map.contains(name)) return r.reject("{s}: there is no type {s}", .{ used_by, name });
+        const schema = r.document.schemas.map.get(name) orelse return r.reject("{s}: there is no type {s}", .{ used_by, name });
+        // The model leaves out the methods that use it.
+        if (std.mem.eql(u8, name, "HttpBody")) return ".google.api.HttpBody";
+        if (schema.properties.map.count() == 0) {
+            for ([_][]const u8{ "Empty", "GoogleProtobufEmpty" }) |empty| if (std.mem.eql(u8, name, empty)) return ".google.protobuf.Empty";
+        }
         return std.fmt.allocPrint(r.arena, ".{s}.{s}", .{ r.package, name });
     }
 
@@ -283,6 +305,9 @@ const Reader = struct {
             try nested.append(r.arena, try r.readMessage(full_name, type_name, schema));
             return .{ .type = .message, .type_name = full_name };
         }
+        if (std.mem.eql(u8, kind, "array")) if (schema.items) |items| if (isAny(items)) {
+            return .{ .type = .message, .type_name = ".google.protobuf.ListValue" };
+        };
         const format = schema.format orelse "";
         for (simple_types) |simple| {
             if (!std.mem.eql(u8, kind, simple.kind) or !std.mem.eql(u8, format, simple.format)) continue;
@@ -331,6 +356,34 @@ const simple_types = [_]SimpleType{
     .{ .kind = "string", .format = "int64", .type = .int64, .optional = true },
     .{ .kind = "string", .format = "uint64", .type = .uint64, .optional = true },
 };
+
+/// Turns "^projects/[^/]+/keys/.*$" into "projects/*/keys/**". Returns null for an
+/// expression that has no such form.
+fn template(arena: Allocator, pattern: []const u8) Allocator.Error!?[]const u8 {
+    if (pattern.len < 2 or pattern[0] != '^' or pattern[pattern.len - 1] != '$') return null;
+    var out: std.ArrayList(u8) = .empty;
+    var rest = pattern[1 .. pattern.len - 1];
+    while (true) {
+        if (std.mem.eql(u8, rest, ".*")) {
+            try out.appendSlice(arena, "**");
+            return out.items;
+        }
+        if (std.mem.cutPrefix(u8, rest, "[^/]+")) |after| {
+            try out.append(arena, '*');
+            rest = after;
+        } else {
+            const end = for (rest, 0..) |c, i| {
+                if (!std.ascii.isAlphanumeric(c) and c != '-' and c != '_') break i;
+            } else rest.len;
+            if (end == 0) return null;
+            try out.appendSlice(arena, rest[0..end]);
+            rest = rest[end..];
+        }
+        if (rest.len == 0) return out.items;
+        rest = std.mem.cutPrefix(u8, rest, "/") orelse return null;
+        try out.append(arena, '/');
+    }
+}
 
 fn isObject(schema: *const Schema) bool {
     return schema.type != null and std.mem.eql(u8, schema.type.?, "object");

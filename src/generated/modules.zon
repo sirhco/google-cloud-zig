@@ -140,6 +140,11 @@
         .imports = .{},
     },
     .{
+        .module = "google_cloud_apigee_v1",
+        .path = "google/cloud/apigee/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_apigeeconnect_v1",
         .path = "google/cloud/apigeeconnect/v1.zig",
         .imports = .{},
@@ -204,6 +209,11 @@
     .{
         .module = "google_cloud_batch_v1",
         .path = "google/cloud/batch/v1.zig",
+        .imports = .{},
+    },
+    .{
+        .module = "google_cloud_beyondcorp_v1",
+        .path = "google/cloud/beyondcorp/v1.zig",
         .imports = .{},
     },
     .{
@@ -315,6 +325,11 @@
         },
     },
     .{
+        .module = "google_cloud_cloudcommerceprocurement_v1",
+        .path = "google/cloud/cloudcommerceprocurement/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_cloudcontrolspartner_v1",
         .path = "google/cloud/cloudcontrolspartner/v1.zig",
         .imports = .{"google_type"},
@@ -323,6 +338,11 @@
         .module = "google_cloud_clouddms_v1",
         .path = "google/cloud/clouddms/v1.zig",
         .imports = .{"google_rpc"},
+    },
+    .{
+        .module = "google_cloud_cloudidentity_v1",
+        .path = "google/cloud/cloudidentity/v1.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_cloudsecuritycompliance_v1",
@@ -365,6 +385,11 @@
         .imports = .{},
     },
     .{
+        .module = "google_cloud_connectors_v2",
+        .path = "google/cloud/connectors/v2.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_contactcenterinsights_v1",
         .path = "google/cloud/contactcenterinsights/v1.zig",
         .imports = .{ "google_rpc", "google_type" },
@@ -396,6 +421,11 @@
         .imports = .{ "google_iam_v1", "google_rpc" },
     },
     .{
+        .module = "google_cloud_dataflow_v1b3",
+        .path = "google/cloud/dataflow/v1b3.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_dataform_v1",
         .path = "google/cloud/dataform/v1.zig",
         .imports = .{
@@ -407,6 +437,11 @@
     .{
         .module = "google_cloud_datafusion_v1",
         .path = "google/cloud/datafusion/v1.zig",
+        .imports = .{},
+    },
+    .{
+        .module = "google_cloud_datapipelines_v1",
+        .path = "google/cloud/datapipelines/v1.zig",
         .imports = .{},
     },
     .{
@@ -440,6 +475,11 @@
         .imports = .{"google_rpc"},
     },
     .{
+        .module = "google_cloud_devicerun_v1",
+        .path = "google/cloud/devicerun/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_devicestreaming_v1",
         .path = "google/cloud/devicestreaming/v1.zig",
         .imports = .{},
@@ -462,6 +502,11 @@
             "google_rpc",
             "google_type",
         },
+    },
+    .{
+        .module = "google_cloud_dns_v1",
+        .path = "google/cloud/dns/v1.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_documentai_v1",
@@ -572,9 +617,19 @@
         },
     },
     .{
+        .module = "google_cloud_gkehub_v2",
+        .path = "google/cloud/gkehub/v2.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_gkemulticloud_v1",
         .path = "google/cloud/gkemulticloud/v1.zig",
         .imports = .{"google_type"},
+    },
+    .{
+        .module = "google_cloud_gkeonprem_v1",
+        .path = "google/cloud/gkeonprem/v1.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_gkerecommender_v1",
@@ -595,6 +650,11 @@
         },
     },
     .{
+        .module = "google_cloud_healthcare_v1",
+        .path = "google/cloud/healthcare/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_hypercomputecluster_v1",
         .path = "google/cloud/hypercomputecluster/v1.zig",
         .imports = .{},
@@ -605,6 +665,11 @@
         .imports = .{"google_iam_v1"},
     },
     .{
+        .module = "google_cloud_identitytoolkit_v1",
+        .path = "google/cloud/identitytoolkit/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_identitytoolkit_v2",
         .path = "google/cloud/identitytoolkit/v2.zig",
         .imports = .{},
@@ -612,6 +677,16 @@
     .{
         .module = "google_cloud_ids_v1",
         .path = "google/cloud/ids/v1.zig",
+        .imports = .{},
+    },
+    .{
+        .module = "google_cloud_integrations_v1",
+        .path = "google/cloud/integrations/v1.zig",
+        .imports = .{},
+    },
+    .{
+        .module = "google_cloud_integrations_v2",
+        .path = "google/cloud/integrations/v2.zig",
         .imports = .{},
     },
     .{
@@ -647,6 +722,11 @@
     .{
         .module = "google_cloud_locationfinder_v1",
         .path = "google/cloud/locationfinder/v1.zig",
+        .imports = .{},
+    },
+    .{
+        .module = "google_cloud_looker_v1",
+        .path = "google/cloud/looker/v1.zig",
         .imports = .{},
     },
     .{
@@ -740,6 +820,11 @@
         .imports = .{},
     },
     .{
+        .module = "google_cloud_ondemandscanning_v1",
+        .path = "google/cloud/ondemandscanning/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_optimization_v1",
         .path = "google/cloud/optimization/v1.zig",
         .imports = .{"google_type"},
@@ -770,6 +855,11 @@
         .imports = .{"google_type"},
     },
     .{
+        .module = "google_cloud_osconfig_v2",
+        .path = "google/cloud/osconfig/v2.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_oslogin_common",
         .path = "google/cloud/oslogin/common.zig",
         .imports = .{},
@@ -788,6 +878,11 @@
         .module = "google_cloud_parametermanager_v1",
         .path = "google/cloud/parametermanager/v1.zig",
         .imports = .{"google_iam_v1"},
+    },
+    .{
+        .module = "google_cloud_policyanalyzer_v1",
+        .path = "google/cloud/policyanalyzer/v1.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_policysimulator_v1",
@@ -859,6 +954,11 @@
         .imports = .{"google_type"},
     },
     .{
+        .module = "google_cloud_resourcemanager_v1",
+        .path = "google/cloud/resourcemanager/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_resourcemanager_v2",
         .path = "google/cloud/resourcemanager/v2.zig",
         .imports = .{"google_iam_v1"},
@@ -872,6 +972,11 @@
         .module = "google_cloud_retail_v2",
         .path = "google/cloud/retail/v2.zig",
         .imports = .{ "google_rpc", "google_type" },
+    },
+    .{
+        .module = "google_cloud_run_v1",
+        .path = "google/cloud/run/v1.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_run_v2",
@@ -942,6 +1047,11 @@
         .imports = .{"google_type"},
     },
     .{
+        .module = "google_cloud_serviceconsumermanagement_v1",
+        .path = "google/cloud/serviceconsumermanagement/v1.zig",
+        .imports = .{},
+    },
+    .{
         .module = "google_cloud_servicedirectory_v1",
         .path = "google/cloud/servicedirectory/v1.zig",
         .imports = .{"google_iam_v1"},
@@ -949,6 +1059,11 @@
     .{
         .module = "google_cloud_servicehealth_v1",
         .path = "google/cloud/servicehealth/v1.zig",
+        .imports = .{},
+    },
+    .{
+        .module = "google_cloud_servicenetworking_v1",
+        .path = "google/cloud/servicenetworking/v1.zig",
         .imports = .{},
     },
     .{
@@ -980,6 +1095,11 @@
         .module = "google_cloud_storageinsights_v1",
         .path = "google/cloud/storageinsights/v1.zig",
         .imports = .{ "google_rpc", "google_type" },
+    },
+    .{
+        .module = "google_cloud_sts_v1",
+        .path = "google/cloud/sts/v1.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_support_v2",
@@ -1015,6 +1135,11 @@
         .module = "google_cloud_tpu_v2",
         .path = "google/cloud/tpu/v2.zig",
         .imports = .{ "google_rpc", "google_type" },
+    },
+    .{
+        .module = "google_cloud_trafficdirector_v3",
+        .path = "google/cloud/trafficdirector/v3.zig",
+        .imports = .{},
     },
     .{
         .module = "google_cloud_translation_v3",

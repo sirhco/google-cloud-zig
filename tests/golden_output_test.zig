@@ -82,3 +82,26 @@ test "the golden client can be created" {
     try std.testing.expectEqualStrings("https://library.example.com", client.transport.endpoint);
     try std.testing.expectEqual(gax.Method, @TypeOf(library.Library.methods.list_books));
 }
+
+test "a discovery document's patterns, masks, empty types and free-form bodies" {
+    const methods = zoo.Zoo.methods;
+    // A name of another kind must not reach the service: one URL often serves several.
+    try std.testing.expectEqualStrings("/zoo/v1/{name=cages/*/animals/*}", methods.animals_delete.bindings[0].path);
+    try std.testing.expectEqualStrings("/zoo/v1/{name=cages/**}:release", methods.animals_release.bindings[0].path);
+    // Other patterns are left for the service to check.
+    try std.testing.expectEqualStrings("/zoo/v1/{name=**}:wake", methods.animals_wake.bindings[0].path);
+
+    // With a mask, a field that is named but unset is removed. Without one, "clear" does that.
+    try std.testing.expect(!@hasField(zoo.AnimalsUpdateRequest, "clear"));
+    try std.testing.expect(@hasField(zoo.AnimalsUpdateRequest, "update_mask"));
+    try std.testing.expect(@hasField(zoo.AnimalsPatchRequest, "clear"));
+
+    try std.testing.expectEqual(?zoo.WakeAnimalRequest, @FieldType(zoo.AnimalsWakeRequest, "body"));
+    try std.testing.expectEqual(?wkt.Struct, @FieldType(zoo.AnimalsAskRequest, "body"));
+    try std.testing.expectEqual([]const wkt.ListValue, @FieldType(zoo.Animal, "scores"));
+    try std.testing.expectEqual(gax.Error!void, @typeInfo(@TypeOf(zoo.Zoo.animalsRelease)).@"fn".return_type.?);
+    try std.testing.expect(!@hasDecl(zoo, "Empty"));
+
+    // It returns data that is not JSON.
+    try std.testing.expect(!@hasDecl(zoo.Zoo, "animalsDraw"));
+}

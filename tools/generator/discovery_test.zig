@@ -28,6 +28,7 @@ test "what the generator cannot express is rejected" {
     try expectRejected("[]", "x.json: not a discovery document");
     try expectRejected("{\"name\":\"a\",\"rootUrl\":\"http://a/\",\"servicePath\":\"\"}", "x.json: rootUrl: not an https address");
     try expectRejected(document("\"T\":{\"type\":\"string\"}", ""), "x.json: T: only types with properties are supported");
+    try expectRejected(document("\"T\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}", ""), "x.json: T: only types with properties are supported");
     try expectRejected(property("{}"), "x.json: a.v1.T.somePart: the type is missing");
     try expectRejected(property("{\"type\":\"string\",\"format\":\"new\"}"), "x.json: a.v1.T.somePart: the type string with the format \"new\" is not supported");
     try expectRejected(property("{\"$ref\":\"Gone\"}"), "x.json: a.v1.T.somePart: there is no type Gone");
@@ -35,6 +36,7 @@ test "what the generator cannot express is rejected" {
     try expectRejected(property("{\"type\":\"array\",\"items\":{\"type\":\"array\",\"items\":{\"type\":\"string\"}}}"), "x.json: a.v1.T.somePart: the type array with the format \"\" is not supported");
     try expectRejected(property("{\"type\":\"array\",\"items\":{\"type\":\"object\",\"additionalProperties\":{\"type\":\"string\"}}}"), "x.json: a.v1.T.somePart: a map in a list or map is not supported");
 
+    try expectRejected(method(",\"response\":{\"type\":\"string\"}"), "x.json: ThingsGet: only types with a name and free-form objects can be sent or returned");
     try expectRejected(method(""), "x.json: ThingsGet: the path variable thingId is not a parameter");
     try expectRejected(method(",\"parameters\":{\"thingId\":{\"type\":\"string\",\"location\":\"query\"}}"), "x.json: ThingsGet: the path variable thingId is not a path parameter");
     try expectRejected(method(",\"parameters\":{\"thingId\":{\"type\":\"object\",\"properties\":{\"a\":{\"type\":\"string\"}}}}"), "x.json: ThingsGet: the parameter thingId is not a simple value");

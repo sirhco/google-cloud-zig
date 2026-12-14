@@ -7,11 +7,12 @@ JSON over `std.http`, and depend only on the Zig standard library.
 This is an early version, and its API may change. It is not an official Google
 product.
 
-It covers 225 Google Cloud APIs: Cloud Storage, and nearly every stable API in
-Google's [googleapis](https://github.com/googleapis/googleapis) repository. Some
-that are not there, such as Cloud DNS and the Cloud Healthcare API, are still
-missing. A module is named after its API's package and version, so
-`google.cloud.kms.v1` is `google_cloud_kms_v1`.
+It covers 250 Google Cloud APIs: nearly every stable API in Google's
+[googleapis](https://github.com/googleapis/googleapis) repository, and 26 that
+Google describes only in
+[discovery documents](https://github.com/googleapis/discovery-artifact-manager),
+such as Cloud Storage, Cloud DNS, Dataflow and Apigee. A module is named after its
+API's package and version, so `google.cloud.kms.v1` is `google_cloud_kms_v1`.
 [`modules.zon`](src/generated/modules.zon) lists them all.
 
 These have been tested against the real APIs. The others compile, but have not
@@ -343,8 +344,14 @@ by default; set `.retry` if you want them to.
 - Long-running operations cannot be cancelled or listed.
 - Compute Engine has its own kind of operation, without this library's `wait`. Use
   the clients `ZoneOperations`, `RegionOperations` and `GlobalOperations` instead.
-- Cloud Storage's long-running operations have no `wait` either. Use
-  `operationsGet`.
+- Nor do the operations of the APIs that come from discovery documents, such as
+  Cloud Storage and Cloud Healthcare. Use the client's method for getting an
+  operation, such as `operationsGet` or `projectsLocationsOperationsGet`.
+- The Cloud Healthcare client manages datasets and stores, but cannot read or write
+  FHIR resources or DICOM images: those methods use data other than plain JSON
+  messages.
+- Sign-in always asks for the `cloud-platform` scope. Some methods of Cloud
+  Identity, such as those for devices, need another one and will be refused.
 - [`services.zon`](tools/generator/services.zon) names the few APIs that are
   missing because their proto files describe only a gRPC API.
 - Google does not publish where to check the long-running operations of Analytics
