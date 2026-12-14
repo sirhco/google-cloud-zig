@@ -9,6 +9,7 @@ pub const Diagnostics = credentials.Diagnostics;
 pub const Error = credentials.Error;
 pub const ExternalAccount = @import("ExternalAccount.zig");
 pub const MetadataServer = @import("MetadataServer.zig");
+pub const ServiceAccount = @import("ServiceAccount.zig");
 pub const TokenCache = @import("TokenCache.zig");
 pub const anonymous = credentials.anonymous;
 

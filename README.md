@@ -65,8 +65,12 @@ Outside Google Cloud, such as in GitHub Actions, GitLab or Azure, use
 Point `GOOGLE_APPLICATION_CREDENTIALS` at the credential file that `gcloud` or the
 `google-github-actions/auth` action writes; your code stays the same. The identity
 token can come from a file or a URL. Identities from AWS, tokens from a program,
-and client certificates are not supported yet, and neither are service account
-key files.
+and client certificates are not supported yet.
+
+Where neither is possible, point `GOOGLE_APPLICATION_CREDENTIALS` at a
+[service account key file](https://docs.cloud.google.com/iam/docs/keys-create-delete).
+Prefer the other ways: anyone who gets a copy of the file can use it until the key
+is deleted. Keep it out of your repository.
 
 ## Read a secret
 

@@ -9,6 +9,7 @@ const AuthorizedUser = @import("AuthorizedUser.zig");
 const ExternalAccount = @import("ExternalAccount.zig");
 const external_account_file = @import("external_account_file.zig");
 const MetadataServer = @import("MetadataServer.zig");
+const ServiceAccount = @import("ServiceAccount.zig");
 const ApplicationDefault = @This();
 
 gpa: Allocator,
@@ -19,6 +20,7 @@ pub const Source = union(enum) {
     authorized_user: *AuthorizedUser,
     external_account: *ExternalAccount,
     metadata_server: *MetadataServer,
+    service_account: *ServiceAccount,
 };
 
 pub const Options = struct {
@@ -120,12 +122,16 @@ fn fromFile(
         client_secret: ?[]const u8 = null,
         refresh_token: ?[]const u8 = null,
         quota_project_id: ?[]const u8 = null,
+        client_email: ?[]const u8 = null,
+        private_key_id: ?[]const u8 = null,
+        private_key: ?[]const u8 = null,
+        universe_domain: ?[]const u8 = null,
     };
     const file = std.json.parseFromSliceLeaky(File, arena, text, .{ .ignore_unknown_fields = true }) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         else => return invalidFile(options.diagnostics, path, "it is not a credential file"),
     };
-    const Type = enum { authorized_user, external_account };
+    const Type = enum { authorized_user, external_account, service_account };
     const file_type = std.meta.stringToEnum(Type, file.type) orelse {
         auth.report(options.diagnostics, "credentials of type \"{s}\" in {s} are not supported yet", .{ file.type, path });
         return error.UnsupportedCredentialType;
@@ -154,6 +160,27 @@ fn fromFile(
         errdefer gpa.destroy(account);
         account.* = try .init(gpa, io, account_options);
         return .{ .gpa = gpa, .source = .{ .external_account = account } };
+    }
+    if (file_type == .service_account) {
+        const universe = file.universe_domain orelse "";
+        if (universe.len > 0 and !std.mem.eql(u8, universe, "googleapis.com")) {
+            auth.report(options.diagnostics, "cannot use credentials from {s}: a universe_domain other than googleapis.com is not supported", .{path});
+            return error.UnsupportedCredentialType;
+        }
+        const account = try gpa.create(ServiceAccount);
+        errdefer gpa.destroy(account);
+        var problem: auth.Diagnostics = .{};
+        account.* = ServiceAccount.init(gpa, io, .{
+            .client_email = file.client_email orelse "",
+            .private_key_id = file.private_key_id orelse "",
+            .private_key = file.private_key orelse "",
+            .quota_project = effective_quota_project,
+            .diagnostics = &problem,
+        }) catch |err| switch (err) {
+            error.InvalidCredentials => return invalidFile(options.diagnostics, path, problem.message()),
+            else => |e| return e,
+        };
+        return .{ .gpa = gpa, .source = .{ .service_account = account } };
     }
     const user = try gpa.create(AuthorizedUser);
     errdefer gpa.destroy(user);

@@ -101,7 +101,8 @@ test "ADC uses the well-known file, treating an empty variable as unset" {
     var f = try Fixture.init();
     defer f.deinit();
     try f.env.put("GOOGLE_APPLICATION_CREDENTIALS", "");
-    try f.writeFile(well_known, user_file);
+    // A null counts as absent, also in members of other types of files.
+    try f.writeFile(well_known, "{\"client_email\":null,\"private_key_id\":null,\"private_key\":null,\"universe_domain\":null," ++ user_file[1..]);
     var adc = try f.lookup("http://127.0.0.1:1/token");
     defer adc.deinit();
     try testing.expect(adc.source == .authorized_user);
@@ -136,9 +137,9 @@ test "ADC never falls through from a bad file" {
     try f.selectFile("incomplete.json");
     try f.expectFailure(error.InvalidCredentials, "refresh_token is missing");
 
-    try f.writeFile("key.json", "{\"type\":\"service_account\",\"private_key\":\"SECRET\"}");
+    try f.writeFile("key.json", "{\"type\":\"gdch_service_account\",\"private_key\":\"SECRET\"}");
     try f.selectFile("key.json");
-    try f.expectFailure(error.UnsupportedCredentialType, "service_account");
+    try f.expectFailure(error.UnsupportedCredentialType, "gdch_service_account");
     try testing.expect(std.mem.find(u8, f.diagnostics.message(), "SECRET") == null);
 
     try f.env.put("GOOGLE_APPLICATION_CREDENTIALS", "");
@@ -304,9 +305,9 @@ test "ADC does not repeat a GOOGLE_APPLICATION_CREDENTIALS value that is not a p
         try testing.expect(std.mem.find(u8, f.diagnostics.message(), "SECRET") == null);
     }
     // A file with such a name still works, and its problems are still reported.
-    try f.writeFile("{SECRET}.json", "{\"type\":\"service_account\"}");
+    try f.writeFile("{SECRET}.json", "{\"type\":\"gdch_service_account\"}");
     try f.selectFile("{SECRET}.json");
-    try f.expectFailure(error.UnsupportedCredentialType, "service_account");
+    try f.expectFailure(error.UnsupportedCredentialType, "gdch_service_account");
     try testing.expect(std.mem.find(u8, f.diagnostics.message(), "SECRET") == null);
 }
 
