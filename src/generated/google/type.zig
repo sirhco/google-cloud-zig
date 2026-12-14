@@ -2,24 +2,12 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
-//   google/type/latlng.proto
 //   google/type/date.proto
 //   google/type/expr.proto
+//   google/type/latlng.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
-
-/// An object that represents a latitude/longitude pair. This is expressed as a
-/// pair of doubles to represent degrees latitude and degrees longitude. Unless
-/// specified otherwise, this object must conform to the
-/// <a href="https://en.wikipedia.org/wiki/World_Geodetic_System#1984_version">
-/// WGS84 standard</a>. Values must be within normalized ranges.
-pub const LatLng = struct {
-    /// The latitude in degrees. It must be in the range [-90.0, +90.0].
-    latitude: f64 = 0,
-    /// The longitude in degrees. It must be in the range [-180.0, +180.0].
-    longitude: f64 = 0,
-};
 
 /// Represents a whole or partial calendar date, such as a birthday. The time of
 /// day and time zone are either specified elsewhere or are insignificant. The
@@ -95,4 +83,16 @@ pub const Expr = struct {
     /// Optional. String indicating the location of the expression for error
     /// reporting, e.g. a file name and a position in the file.
     location: []const u8 = "",
+};
+
+/// An object that represents a latitude/longitude pair. This is expressed as a
+/// pair of doubles to represent degrees latitude and degrees longitude. Unless
+/// specified otherwise, this object must conform to the
+/// <a href="https://en.wikipedia.org/wiki/World_Geodetic_System#1984_version">
+/// WGS84 standard</a>. Values must be within normalized ranges.
+pub const LatLng = struct {
+    /// The latitude in degrees. It must be in the range [-90.0, +90.0].
+    latitude: f64 = 0,
+    /// The longitude in degrees. It must be in the range [-180.0, +180.0].
+    longitude: f64 = 0,
 };

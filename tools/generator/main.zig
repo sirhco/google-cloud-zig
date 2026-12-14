@@ -1,92 +1,114 @@
-//! Usage: generator <descriptor set> <services.zon> <service config root> <output directory> [<module file>...]
+//! Usage: generator protos <services.zon> <googleapis>
+//!        generator code <services.zon> <googleapis> <descriptor set> <output directory>
 //!
-//! The module files, such as "google/rpc.zig", are the outputs build.zig knows
-//! about. Any other output is an error, because nothing would use it.
+//! "protos" prints the proto files that the descriptor set must hold, for protoc.
+//! "code" replaces the output directory with a Zig file for each module, and
+//! modules.zon, which lists them for build.zig.
 
 const std = @import("std");
+const folder = @import("folder.zig");
 const generate = @import("generate.zig");
+const Allocator = std.mem.Allocator;
 const Io = std.Io;
 
 /// The contents of services.zon.
 const Config = struct {
-    services: []const struct {
-        /// Must be in the descriptor set, which build.zig makes from its own list.
-        proto_files: []const []const u8,
-        service: []const u8,
-        /// Relative to the service config root.
-        service_config: []const u8,
-        /// Also relative to it. Needed only for long-running operations.
-        service_yaml: ?[]const u8 = null,
-        module: []const u8,
+    apis: []const struct {
+        /// A folder of googleapis, such as "google/cloud/secretmanager/v1".
+        dir: []const u8,
+        /// The names of the services to generate. Null means every one.
+        services: ?[]const []const u8 = null,
     },
 };
 
+const Command = enum { protos, code };
+
 pub fn main(init: std.process.Init) !u8 {
-    const arena = init.arena.allocator();
-    const io = init.io;
-    const args = try init.minimal.args.toSlice(arena);
-    if (args.len < 5) {
-        std.debug.print("usage: generator <descriptor set> <services.zon> <service config root> <output directory> [<module file>...]\n", .{});
-        return 2;
-    }
-    const cwd = Io.Dir.cwd();
-    const descriptor_set = cwd.readFileAlloc(io, args[1], arena, .unlimited) catch |err| return cannotRead(args[1], err);
-    const config_text = cwd.readFileAllocOptions(io, args[2], arena, .unlimited, .of(u8), 0) catch |err| return cannotRead(args[2], err);
-    var diagnostics: std.zon.parse.Diagnostics = undefined;
-    const config = std.zon.parse.fromSlice(Config, .{
-        .gpa = init.gpa,
-        .arena = arena,
-        .source = config_text,
-        .diagnostics = &diagnostics,
-    }) catch |err| switch (err) {
-        error.OutOfMemory => |e| return e,
-        error.ParseZon => {
-            std.debug.print("{f}\n", .{diagnostics.fmt(args[2])});
-            return 1;
-        },
+    const args = try init.minimal.args.toSlice(init.arena.allocator());
+    const command = (if (args.len > 1) std.meta.stringToEnum(Command, args[1]) else null) orelse return usage();
+    const expected_args: usize = switch (command) {
+        .protos => 4,
+        .code => 6,
     };
-
-    const services = try arena.alloc(generate.Service, config.services.len);
-    for (services, config.services) |*service, entry| {
-        const path = try std.fs.path.join(arena, &.{ args[3], entry.service_config });
-        service.* = .{
-            .name = entry.service,
-            .module = entry.module,
-            .config = cwd.readFileAlloc(io, path, arena, .unlimited) catch |err| return cannotRead(path, err),
-            .service_yaml = if (entry.service_yaml) |name| yaml: {
-                const yaml_path = try std.fs.path.join(arena, &.{ args[3], name });
-                break :yaml cwd.readFileAlloc(io, yaml_path, arena, .unlimited) catch |err| return cannotRead(yaml_path, err);
-            } else null,
-            .proto_files = entry.proto_files,
-        };
-    }
-
+    if (args.len != expected_args) return usage();
     var problem: []const u8 = "";
-    const files = generate.generate(arena, descriptor_set, services, &problem) catch |err| switch (err) {
-        error.OutOfMemory => |e| return e,
+    run(init, args, command, &problem) catch |err| switch (err) {
         error.Rejected => {
             std.debug.print("error: {s}\n", .{problem});
             return 1;
         },
+        else => |e| return e,
     };
-    const modules = args[5..];
-    for (files) |file| {
-        for (modules) |module| {
-            if (std.mem.eql(u8, module, file.path)) break;
-        } else {
-            std.debug.print("error: {s}: add this module to generated_modules in build.zig\n", .{file.path});
-            return 1;
-        }
-    }
-    for (files) |file| {
-        const path = try std.fs.path.join(arena, &.{ args[4], file.path });
-        try cwd.createDirPath(io, std.fs.path.dirname(path).?);
-        try cwd.writeFile(io, .{ .sub_path = path, .data = file.source });
-    }
     return 0;
 }
 
-fn cannotRead(path: []const u8, err: anyerror) u8 {
-    std.debug.print("error: cannot read {s}: {t}\n", .{ path, err });
-    return 1;
+fn usage() u8 {
+    std.debug.print(
+        \\usage: generator protos <services.zon> <googleapis>
+        \\       generator code <services.zon> <googleapis> <descriptor set> <output directory>
+        \\
+    , .{});
+    return 2;
+}
+
+fn run(init: std.process.Init, args: []const [:0]const u8, command: Command, problem: *[]const u8) !void {
+    const arena = init.arena.allocator();
+    const io = init.io;
+    const config = try readConfig(init, args[2], problem);
+    const folders = try arena.alloc(folder.Folder, config.apis.len);
+    for (folders, config.apis) |*f, api| f.* = try folder.read(arena, io, args[3], api.dir, problem);
+
+    switch (command) {
+        .protos => {
+            var buffer: [4096]u8 = undefined;
+            var stdout = Io.File.stdout().writer(io, &buffer);
+            for (folders) |f| for (f.protos) |name| try stdout.interface.print("{s}\n", .{name});
+            try stdout.interface.flush();
+        },
+        .code => {
+            const cwd = Io.Dir.cwd();
+            const descriptor_set = cwd.readFileAlloc(io, args[4], arena, .unlimited) catch |err| return cannotRead(arena, args[4], err, problem);
+            const apis = try arena.alloc(generate.Api, folders.len);
+            for (apis, config.apis, folders) |*api, entry, f| api.* = .{
+                .dir = entry.dir,
+                .services = entry.services,
+                .config = f.config,
+                .service_yaml = f.service_yaml,
+            };
+            const files = try generate.generate(arena, descriptor_set, apis, problem);
+
+            try cwd.deleteTree(io, args[5]);
+            for (files) |file| try writeFile(arena, io, args[5], file.path, file.source);
+            try writeFile(arena, io, args[5], "modules.zon", try generate.writeModules(arena, files));
+        },
+    }
+}
+
+fn readConfig(init: std.process.Init, path: []const u8, problem: *[]const u8) !Config {
+    const arena = init.arena.allocator();
+    const text = Io.Dir.cwd().readFileAllocOptions(init.io, path, arena, .unlimited, .of(u8), 0) catch |err| return cannotRead(arena, path, err, problem);
+    var diagnostics: std.zon.parse.Diagnostics = undefined;
+    return std.zon.parse.fromSlice(Config, .{
+        .gpa = init.gpa,
+        .arena = arena,
+        .source = text,
+        .diagnostics = &diagnostics,
+    }) catch |err| switch (err) {
+        error.OutOfMemory => |e| return e,
+        error.ParseZon => {
+            problem.* = try std.fmt.allocPrint(arena, "the list of APIs is malformed\n{f}", .{diagnostics.fmt(path)});
+            return error.Rejected;
+        },
+    };
+}
+
+fn writeFile(arena: Allocator, io: Io, dir: []const u8, name: []const u8, data: []const u8) !void {
+    const path = try std.fs.path.join(arena, &.{ dir, name });
+    try Io.Dir.cwd().createDirPath(io, std.fs.path.dirname(path).?);
+    try Io.Dir.cwd().writeFile(io, .{ .sub_path = path, .data = data });
+}
+
+fn cannotRead(arena: Allocator, path: []const u8, err: anyerror, problem: *[]const u8) error{ Rejected, OutOfMemory } {
+    problem.* = try std.fmt.allocPrint(arena, "cannot read {s}: {t}", .{ path, err });
+    return error.Rejected;
 }

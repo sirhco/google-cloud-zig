@@ -5,17 +5,17 @@
 //   google/devtools/artifactregistry/v1/apt_artifact.proto
 //   google/devtools/artifactregistry/v1/artifact.proto
 //   google/devtools/artifactregistry/v1/attachment.proto
-//   google/devtools/artifactregistry/v1/file.proto
-//   google/devtools/artifactregistry/v1/tag.proto
-//   google/devtools/artifactregistry/v1/version.proto
 //   google/devtools/artifactregistry/v1/export.proto
+//   google/devtools/artifactregistry/v1/file.proto
 //   google/devtools/artifactregistry/v1/package.proto
 //   google/devtools/artifactregistry/v1/repository.proto
 //   google/devtools/artifactregistry/v1/rule.proto
+//   google/devtools/artifactregistry/v1/service.proto
 //   google/devtools/artifactregistry/v1/settings.proto
+//   google/devtools/artifactregistry/v1/tag.proto
+//   google/devtools/artifactregistry/v1/version.proto
 //   google/devtools/artifactregistry/v1/vpcsc_config.proto
 //   google/devtools/artifactregistry/v1/yum_artifact.proto
-//   google/devtools/artifactregistry/v1/service.proto
 
 const std = @import("std");
 const _root = @This();
@@ -1342,6 +1342,64 @@ pub const DeleteAttachmentRequest = struct {
     name: []const u8 = "",
 };
 
+/// The request for exporting an artifact to a destination.
+pub const ExportArtifactRequest = struct {
+    /// The artifact to be exported.
+    source_artifact: ?SourceArtifactOneof = null,
+    /// The destination to export the artifact to.
+    destination: ?DestinationOneof = null,
+    /// Required. The repository of the artifact to export.
+    /// Format: projects/{project}/locations/{location}/repositories/{repository}
+    repository: []const u8 = "",
+
+    pub const SourceArtifactOneof = union(enum) {
+        /// The artifact version to export.
+        /// Format:
+        /// projects/{project}/locations/{location}/repositories/{repository}/packages/{package}/versions/{version}
+        source_version: []const u8,
+        /// The artifact tag to export.
+        /// Format:projects/{project}/locations/{location}/repositories/{repository}/packages/{package}/tags/{tag}
+        source_tag: []const u8,
+    };
+
+    pub const DestinationOneof = union(enum) {
+        /// The Cloud Storage path to export the artifact to. Should start with the
+        /// bucket name, and optionally have a directory path. Examples:
+        /// `dst_bucket`, `dst_bucket/sub_dir`.
+        /// Existing objects with the same path will be overwritten.
+        gcs_path: []const u8,
+    };
+};
+
+/// The response for exporting an artifact to a destination.
+pub const ExportArtifactResponse = struct {
+    /// The exported version. Should be the same as the request version with
+    /// fingerprint resource name.
+    exported_version: ?_root.Version = null,
+};
+
+/// The LRO metadata for exporting an artifact.
+pub const ExportArtifactMetadata = struct {
+    /// The exported artifact files.
+    exported_files: []const _root.ExportArtifactMetadata.ExportedFile = &.{},
+    /// The exported artifact file.
+    pub const ExportedFile = struct {
+        /// The destination the file was exported to.
+        destination: ?DestinationOneof = null,
+        /// Name of the exported artifact file.
+        /// Format: `projects/p1/locations/us/repositories/repo1/files/file1`
+        name: []const u8 = "",
+        /// The hashes of the file content.
+        hashes: []const _root.Hash = &.{},
+
+        pub const DestinationOneof = union(enum) {
+            /// Cloud Storage Object path of the exported file. Examples:
+            /// `dst_bucket/file1`, `dst_bucket/sub_dir/file1`
+            gcs_object_path: []const u8,
+        };
+    };
+};
+
 /// A hash of file content.
 pub const Hash = struct {
     /// The algorithm used to compute the hash value.
@@ -1484,320 +1542,6 @@ pub const UpdateFileRequest = struct {
     /// definition, see
     /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask
     update_mask: ?wkt.FieldMask = null,
-};
-
-/// Tags point to a version and represent an alternative name that can be used
-/// to access the version.
-pub const Tag = struct {
-    /// The name of the tag, for example:
-    /// "projects/p1/locations/us-central1/repositories/repo1/packages/pkg1/tags/tag1".
-    /// If the package part contains slashes, the slashes are escaped.
-    /// The tag part can only have characters in [a-zA-Z0-9\-._~:@], anything else
-    /// must be URL encoded.
-    name: []const u8 = "",
-    /// The name of the version the tag refers to, for example:
-    /// `projects/p1/locations/us-central1/repositories/repo1/packages/pkg1/versions/sha256:5243811`
-    /// If the package or version ID parts contain slashes, the slashes are
-    /// escaped.
-    version: []const u8 = "",
-};
-
-/// The request to list tags.
-pub const ListTagsRequest = struct {
-    /// The name of the parent package whose tags will be listed.
-    /// For example:
-    /// `projects/p1/locations/us-central1/repositories/repo1/packages/pkg1`.
-    parent: []const u8 = "",
-    /// An expression for filtering the results of the request. Filter rules are
-    /// case insensitive. The fields eligible for filtering are:
-    ///
-    ///   * `name`
-    ///   * `version`
-    ///
-    ///  Examples of using a filter:
-    ///
-    ///  To filter the results of your request to tags with the name `my-tag` in
-    ///  package `my-package` in repository `my-repo` in project "`y-project` in
-    ///  the us-central region, append the following filter expression to your
-    ///  request:
-    ///
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my-tag"`
-    ///
-    ///  You can also use wildcards to match any number of characters before or
-    ///  after the value:
-    ///
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my*"`
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag"`
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag*"`
-    ///
-    ///  To filter the results of your request to tags applied to the version
-    ///  `1.0` in package `my-package`, append the following filter expression to
-    ///  your request:
-    ///
-    ///   * `version="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/1.0"`
-    filter: []const u8 = "",
-    /// The maximum number of tags to return. Maximum page size is 1,000.
-    page_size: i32 = 0,
-    /// The next_page_token value returned from a previous list request, if any.
-    page_token: []const u8 = "",
-};
-
-/// The response from listing tags.
-pub const ListTagsResponse = struct {
-    /// The tags returned.
-    tags: []const _root.Tag = &.{},
-    /// The token to retrieve the next page of tags, or empty if there are no
-    /// more tags to return.
-    next_page_token: []const u8 = "",
-};
-
-/// The request to retrieve a tag.
-pub const GetTagRequest = struct {
-    /// The name of the tag to retrieve.
-    name: []const u8 = "",
-};
-
-/// The request to create a new tag.
-pub const CreateTagRequest = struct {
-    /// The name of the parent resource where the tag will be created.
-    parent: []const u8 = "",
-    /// The tag id to use for this repository.
-    tag_id: []const u8 = "",
-    /// The tag to be created.
-    tag: ?_root.Tag = null,
-};
-
-/// The request to create or update a tag.
-pub const UpdateTagRequest = struct {
-    /// The tag that replaces the resource on the server.
-    tag: ?_root.Tag = null,
-    /// The update mask applies to the resource. For the `FieldMask` definition,
-    /// see
-    /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask
-    update_mask: ?wkt.FieldMask = null,
-};
-
-/// The request to delete a tag.
-pub const DeleteTagRequest = struct {
-    /// The name of the tag to delete.
-    name: []const u8 = "",
-};
-
-/// The body of a version resource. A version resource represents a
-/// collection of components, such as files and other data. This may correspond
-/// to a version in many package management schemes.
-pub const Version = struct {
-    /// The name of the version, for example:
-    /// `projects/p1/locations/us-central1/repositories/repo1/packages/pkg1/versions/art1`.
-    /// If the package or version ID parts contain slashes, the slashes are
-    /// escaped.
-    name: []const u8 = "",
-    /// Optional. Description of the version, as specified in its metadata.
-    description: []const u8 = "",
-    /// The time when the version was created.
-    create_time: ?wkt.Timestamp = null,
-    /// The time when the version was last updated.
-    update_time: ?wkt.Timestamp = null,
-    /// Output only. A list of related tags. Will contain up to 100 tags that
-    /// reference this version.
-    related_tags: []const _root.Tag = &.{},
-    /// Output only. Repository-specific Metadata stored against this version.
-    /// The fields returned are defined by the underlying repository-specific
-    /// resource. Currently, the resources could be:
-    /// [DockerImage][google.devtools.artifactregistry.v1.DockerImage]
-    /// [MavenArtifact][google.devtools.artifactregistry.v1.MavenArtifact]
-    metadata: ?wkt.Struct = null,
-    /// Optional. Client specified annotations.
-    annotations: wkt.Map([]const u8) = .{},
-    /// Output only. Immutable reference for the version, calculated based on the
-    /// version's content. Currently we only support dirsum_sha256 hash algorithm.
-    /// Additional hash algorithms may be added in the future.
-    fingerprints: []const _root.Hash = &.{},
-};
-
-/// The request to list versions.
-pub const ListVersionsRequest = struct {
-    /// The name of the parent resource whose versions will be listed.
-    parent: []const u8 = "",
-    /// The maximum number of versions to return. Maximum page size is 1,000.
-    page_size: i32 = 0,
-    /// The next_page_token value returned from a previous list request, if any.
-    page_token: []const u8 = "",
-    /// The view that should be returned in the response.
-    view: _root.VersionView = .version_view_unspecified,
-    /// Optional. The field to order the results by.
-    order_by: []const u8 = "",
-    /// Optional. An expression for filtering the results of the request. Filter
-    /// rules are case insensitive. The fields eligible for filtering are:
-    ///
-    ///   * `name`
-    ///   * `annotations`
-    ///
-    ///  Examples of using a filter:
-    ///
-    ///  To filter the results of your request to versions with the name
-    ///  `my-version` in project `my-project` in the `us-central` region, in
-    ///  repository `my-repo`, append the following filter expression to your
-    ///  request:
-    ///
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/my-version"`
-    ///
-    ///  You can also use wildcards to match any number of characters before or
-    ///  after the value:
-    ///
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/*version"`
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/my*"`
-    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/*version*"`
-    ///
-    ///  To filter the results of your request to versions with the annotation
-    ///  key-value pair [`external_link`: `external_link_value`], append the
-    ///  following filter expression to your request:
-    ///
-    ///   * `"annotations.external_link:external_link_value"`
-    ///
-    ///  To filter just for a specific annotation key `external_link`, append the
-    ///  following filter expression to your request:
-    ///
-    ///   * `"annotations.external_link"`
-    ///
-    ///  If the annotation key or value contains special characters, you can escape
-    ///  them by surrounding the value with backticks. For example, to filter the
-    ///  results of your request to versions with the annotation key-value pair
-    ///  [`external.link`:`https://example.com/my-version`], append the following
-    ///  filter expression to your request:
-    ///
-    ///   * `` "annotations.`external.link`:`https://example.com/my-version`" ``
-    ///
-    ///  You can also filter with annotations with a wildcard to
-    ///  match any number of characters before or after the value:
-    ///
-    ///   * `` "annotations.*_link:`*example.com*`" ``
-    filter: []const u8 = "",
-};
-
-/// The response from listing versions.
-pub const ListVersionsResponse = struct {
-    /// The versions returned.
-    versions: []const _root.Version = &.{},
-    /// The token to retrieve the next page of versions, or empty if there are no
-    /// more versions to return.
-    next_page_token: []const u8 = "",
-};
-
-/// The request to retrieve a version.
-pub const GetVersionRequest = struct {
-    /// The name of the version to retrieve.
-    name: []const u8 = "",
-    /// The view that should be returned in the response.
-    view: _root.VersionView = .version_view_unspecified,
-};
-
-/// The request to delete a version.
-pub const DeleteVersionRequest = struct {
-    /// The name of the version to delete.
-    name: []const u8 = "",
-    /// By default, a version that is tagged may not be deleted. If force=true, the
-    /// version and any tags pointing to the version are deleted.
-    force: bool = false,
-};
-
-/// The request to delete multiple versions across a repository.
-pub const BatchDeleteVersionsRequest = struct {
-    /// The name of the repository holding all requested versions.
-    parent: []const u8 = "",
-    /// Required. The names of the versions to delete.
-    /// The maximum number of versions deleted per batch is determined by the
-    /// service and is dependent on the available resources in the region.
-    names: []const []const u8 = &.{},
-    /// If true, the request is performed without deleting data, following AIP-163.
-    validate_only: bool = false,
-};
-
-/// The metadata of an LRO from deleting multiple versions.
-pub const BatchDeleteVersionsMetadata = struct {
-    /// The versions the operation failed to delete.
-    failed_versions: []const []const u8 = &.{},
-};
-
-/// The request to update a version.
-pub const UpdateVersionRequest = struct {
-    /// Required. The Version that replaces the resource on the server.
-    version: ?_root.Version = null,
-    /// The update mask applies to the resource. For the `FieldMask` definition,
-    /// see
-    /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask
-    update_mask: ?wkt.FieldMask = null,
-};
-
-/// The view, which determines what version information is returned in a
-/// response.
-pub const VersionView = enum(i32) {
-    /// The default / unset value.
-    /// The API will default to the BASIC view.
-    version_view_unspecified = 0,
-    /// Includes basic information about the version, but not any related tags.
-    basic = 1,
-    /// Include everything.
-    full = 2,
-    _,
-};
-
-/// The request for exporting an artifact to a destination.
-pub const ExportArtifactRequest = struct {
-    /// The artifact to be exported.
-    source_artifact: ?SourceArtifactOneof = null,
-    /// The destination to export the artifact to.
-    destination: ?DestinationOneof = null,
-    /// Required. The repository of the artifact to export.
-    /// Format: projects/{project}/locations/{location}/repositories/{repository}
-    repository: []const u8 = "",
-
-    pub const SourceArtifactOneof = union(enum) {
-        /// The artifact version to export.
-        /// Format:
-        /// projects/{project}/locations/{location}/repositories/{repository}/packages/{package}/versions/{version}
-        source_version: []const u8,
-        /// The artifact tag to export.
-        /// Format:projects/{project}/locations/{location}/repositories/{repository}/packages/{package}/tags/{tag}
-        source_tag: []const u8,
-    };
-
-    pub const DestinationOneof = union(enum) {
-        /// The Cloud Storage path to export the artifact to. Should start with the
-        /// bucket name, and optionally have a directory path. Examples:
-        /// `dst_bucket`, `dst_bucket/sub_dir`.
-        /// Existing objects with the same path will be overwritten.
-        gcs_path: []const u8,
-    };
-};
-
-/// The response for exporting an artifact to a destination.
-pub const ExportArtifactResponse = struct {
-    /// The exported version. Should be the same as the request version with
-    /// fingerprint resource name.
-    exported_version: ?_root.Version = null,
-};
-
-/// The LRO metadata for exporting an artifact.
-pub const ExportArtifactMetadata = struct {
-    /// The exported artifact files.
-    exported_files: []const _root.ExportArtifactMetadata.ExportedFile = &.{},
-    /// The exported artifact file.
-    pub const ExportedFile = struct {
-        /// The destination the file was exported to.
-        destination: ?DestinationOneof = null,
-        /// Name of the exported artifact file.
-        /// Format: `projects/p1/locations/us/repositories/repo1/files/file1`
-        name: []const u8 = "",
-        /// The hashes of the file content.
-        hashes: []const _root.Hash = &.{},
-
-        pub const DestinationOneof = union(enum) {
-            /// Cloud Storage Object path of the exported file. Examples:
-            /// `dst_bucket/file1`, `dst_bucket/sub_dir/file1`
-            gcs_object_path: []const u8,
-        };
-    };
 };
 
 /// Packages are named collections of versions.
@@ -2605,6 +2349,9 @@ pub const DeleteRuleRequest = struct {
     name: []const u8 = "",
 };
 
+/// Metadata type for longrunning-operations, currently empty.
+pub const OperationMetadata = struct {};
+
 /// The Artifact Registry settings that apply to a Project.
 pub const ProjectSettings = struct {
     /// The name of the project's settings.
@@ -2650,6 +2397,262 @@ pub const UpdateProjectSettingsRequest = struct {
     project_settings: ?_root.ProjectSettings = null,
     /// Field mask to support partial updates.
     update_mask: ?wkt.FieldMask = null,
+};
+
+/// Tags point to a version and represent an alternative name that can be used
+/// to access the version.
+pub const Tag = struct {
+    /// The name of the tag, for example:
+    /// "projects/p1/locations/us-central1/repositories/repo1/packages/pkg1/tags/tag1".
+    /// If the package part contains slashes, the slashes are escaped.
+    /// The tag part can only have characters in [a-zA-Z0-9\-._~:@], anything else
+    /// must be URL encoded.
+    name: []const u8 = "",
+    /// The name of the version the tag refers to, for example:
+    /// `projects/p1/locations/us-central1/repositories/repo1/packages/pkg1/versions/sha256:5243811`
+    /// If the package or version ID parts contain slashes, the slashes are
+    /// escaped.
+    version: []const u8 = "",
+};
+
+/// The request to list tags.
+pub const ListTagsRequest = struct {
+    /// The name of the parent package whose tags will be listed.
+    /// For example:
+    /// `projects/p1/locations/us-central1/repositories/repo1/packages/pkg1`.
+    parent: []const u8 = "",
+    /// An expression for filtering the results of the request. Filter rules are
+    /// case insensitive. The fields eligible for filtering are:
+    ///
+    ///   * `name`
+    ///   * `version`
+    ///
+    ///  Examples of using a filter:
+    ///
+    ///  To filter the results of your request to tags with the name `my-tag` in
+    ///  package `my-package` in repository `my-repo` in project "`y-project` in
+    ///  the us-central region, append the following filter expression to your
+    ///  request:
+    ///
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my-tag"`
+    ///
+    ///  You can also use wildcards to match any number of characters before or
+    ///  after the value:
+    ///
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/my*"`
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag"`
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/tags/*tag*"`
+    ///
+    ///  To filter the results of your request to tags applied to the version
+    ///  `1.0` in package `my-package`, append the following filter expression to
+    ///  your request:
+    ///
+    ///   * `version="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/1.0"`
+    filter: []const u8 = "",
+    /// The maximum number of tags to return. Maximum page size is 1,000.
+    page_size: i32 = 0,
+    /// The next_page_token value returned from a previous list request, if any.
+    page_token: []const u8 = "",
+};
+
+/// The response from listing tags.
+pub const ListTagsResponse = struct {
+    /// The tags returned.
+    tags: []const _root.Tag = &.{},
+    /// The token to retrieve the next page of tags, or empty if there are no
+    /// more tags to return.
+    next_page_token: []const u8 = "",
+};
+
+/// The request to retrieve a tag.
+pub const GetTagRequest = struct {
+    /// The name of the tag to retrieve.
+    name: []const u8 = "",
+};
+
+/// The request to create a new tag.
+pub const CreateTagRequest = struct {
+    /// The name of the parent resource where the tag will be created.
+    parent: []const u8 = "",
+    /// The tag id to use for this repository.
+    tag_id: []const u8 = "",
+    /// The tag to be created.
+    tag: ?_root.Tag = null,
+};
+
+/// The request to create or update a tag.
+pub const UpdateTagRequest = struct {
+    /// The tag that replaces the resource on the server.
+    tag: ?_root.Tag = null,
+    /// The update mask applies to the resource. For the `FieldMask` definition,
+    /// see
+    /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// The request to delete a tag.
+pub const DeleteTagRequest = struct {
+    /// The name of the tag to delete.
+    name: []const u8 = "",
+};
+
+/// The body of a version resource. A version resource represents a
+/// collection of components, such as files and other data. This may correspond
+/// to a version in many package management schemes.
+pub const Version = struct {
+    /// The name of the version, for example:
+    /// `projects/p1/locations/us-central1/repositories/repo1/packages/pkg1/versions/art1`.
+    /// If the package or version ID parts contain slashes, the slashes are
+    /// escaped.
+    name: []const u8 = "",
+    /// Optional. Description of the version, as specified in its metadata.
+    description: []const u8 = "",
+    /// The time when the version was created.
+    create_time: ?wkt.Timestamp = null,
+    /// The time when the version was last updated.
+    update_time: ?wkt.Timestamp = null,
+    /// Output only. A list of related tags. Will contain up to 100 tags that
+    /// reference this version.
+    related_tags: []const _root.Tag = &.{},
+    /// Output only. Repository-specific Metadata stored against this version.
+    /// The fields returned are defined by the underlying repository-specific
+    /// resource. Currently, the resources could be:
+    /// [DockerImage][google.devtools.artifactregistry.v1.DockerImage]
+    /// [MavenArtifact][google.devtools.artifactregistry.v1.MavenArtifact]
+    metadata: ?wkt.Struct = null,
+    /// Optional. Client specified annotations.
+    annotations: wkt.Map([]const u8) = .{},
+    /// Output only. Immutable reference for the version, calculated based on the
+    /// version's content. Currently we only support dirsum_sha256 hash algorithm.
+    /// Additional hash algorithms may be added in the future.
+    fingerprints: []const _root.Hash = &.{},
+};
+
+/// The request to list versions.
+pub const ListVersionsRequest = struct {
+    /// The name of the parent resource whose versions will be listed.
+    parent: []const u8 = "",
+    /// The maximum number of versions to return. Maximum page size is 1,000.
+    page_size: i32 = 0,
+    /// The next_page_token value returned from a previous list request, if any.
+    page_token: []const u8 = "",
+    /// The view that should be returned in the response.
+    view: _root.VersionView = .version_view_unspecified,
+    /// Optional. The field to order the results by.
+    order_by: []const u8 = "",
+    /// Optional. An expression for filtering the results of the request. Filter
+    /// rules are case insensitive. The fields eligible for filtering are:
+    ///
+    ///   * `name`
+    ///   * `annotations`
+    ///
+    ///  Examples of using a filter:
+    ///
+    ///  To filter the results of your request to versions with the name
+    ///  `my-version` in project `my-project` in the `us-central` region, in
+    ///  repository `my-repo`, append the following filter expression to your
+    ///  request:
+    ///
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/my-version"`
+    ///
+    ///  You can also use wildcards to match any number of characters before or
+    ///  after the value:
+    ///
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/*version"`
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/my*"`
+    ///   * `name="projects/my-project/locations/us-central1/repositories/my-repo/packages/my-package/versions/*version*"`
+    ///
+    ///  To filter the results of your request to versions with the annotation
+    ///  key-value pair [`external_link`: `external_link_value`], append the
+    ///  following filter expression to your request:
+    ///
+    ///   * `"annotations.external_link:external_link_value"`
+    ///
+    ///  To filter just for a specific annotation key `external_link`, append the
+    ///  following filter expression to your request:
+    ///
+    ///   * `"annotations.external_link"`
+    ///
+    ///  If the annotation key or value contains special characters, you can escape
+    ///  them by surrounding the value with backticks. For example, to filter the
+    ///  results of your request to versions with the annotation key-value pair
+    ///  [`external.link`:`https://example.com/my-version`], append the following
+    ///  filter expression to your request:
+    ///
+    ///   * `` "annotations.`external.link`:`https://example.com/my-version`" ``
+    ///
+    ///  You can also filter with annotations with a wildcard to
+    ///  match any number of characters before or after the value:
+    ///
+    ///   * `` "annotations.*_link:`*example.com*`" ``
+    filter: []const u8 = "",
+};
+
+/// The response from listing versions.
+pub const ListVersionsResponse = struct {
+    /// The versions returned.
+    versions: []const _root.Version = &.{},
+    /// The token to retrieve the next page of versions, or empty if there are no
+    /// more versions to return.
+    next_page_token: []const u8 = "",
+};
+
+/// The request to retrieve a version.
+pub const GetVersionRequest = struct {
+    /// The name of the version to retrieve.
+    name: []const u8 = "",
+    /// The view that should be returned in the response.
+    view: _root.VersionView = .version_view_unspecified,
+};
+
+/// The request to delete a version.
+pub const DeleteVersionRequest = struct {
+    /// The name of the version to delete.
+    name: []const u8 = "",
+    /// By default, a version that is tagged may not be deleted. If force=true, the
+    /// version and any tags pointing to the version are deleted.
+    force: bool = false,
+};
+
+/// The request to delete multiple versions across a repository.
+pub const BatchDeleteVersionsRequest = struct {
+    /// The name of the repository holding all requested versions.
+    parent: []const u8 = "",
+    /// Required. The names of the versions to delete.
+    /// The maximum number of versions deleted per batch is determined by the
+    /// service and is dependent on the available resources in the region.
+    names: []const []const u8 = &.{},
+    /// If true, the request is performed without deleting data, following AIP-163.
+    validate_only: bool = false,
+};
+
+/// The metadata of an LRO from deleting multiple versions.
+pub const BatchDeleteVersionsMetadata = struct {
+    /// The versions the operation failed to delete.
+    failed_versions: []const []const u8 = &.{},
+};
+
+/// The request to update a version.
+pub const UpdateVersionRequest = struct {
+    /// Required. The Version that replaces the resource on the server.
+    version: ?_root.Version = null,
+    /// The update mask applies to the resource. For the `FieldMask` definition,
+    /// see
+    /// https://developers.google.com/protocol-buffers/docs/reference/google.protobuf#fieldmask
+    update_mask: ?wkt.FieldMask = null,
+};
+
+/// The view, which determines what version information is returned in a
+/// response.
+pub const VersionView = enum(i32) {
+    /// The default / unset value.
+    /// The API will default to the BASIC view.
+    version_view_unspecified = 0,
+    /// Includes basic information about the version, but not any related tags.
+    basic = 1,
+    /// Include everything.
+    full = 2,
+    _,
 };
 
 /// The Artifact Registry VPC SC config that apply to a Project.
@@ -2761,6 +2764,3 @@ pub const ImportYumArtifactsResponse = struct {
 
 /// The operation metadata for importing artifacts.
 pub const ImportYumArtifactsMetadata = struct {};
-
-/// Metadata type for longrunning-operations, currently empty.
-pub const OperationMetadata = struct {};

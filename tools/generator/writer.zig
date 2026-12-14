@@ -36,9 +36,15 @@ pub fn moduleName(arena: Allocator, package: []const u8) Allocator.Error![]const
     return name;
 }
 
+pub const Module = struct {
+    source: []const u8,
+    /// The other generated modules it imports, sorted.
+    imports: []const []const u8,
+};
+
 /// Returns formatted Zig source for "package". Rejects the package if names
 /// clash in that source.
-pub fn writePackage(m: *model.Model, package: []const u8, services: []const ServiceInput) model.Error![]const u8 {
+pub fn writePackage(m: *model.Model, package: []const u8, services: []const ServiceInput) model.Error!Module {
     var body: Writer.Allocating = .init(m.arena);
     var p: Printer = .{ .m = m, .package = package, .w = &body.writer };
     p.writeBody(services) catch return error.OutOfMemory;
@@ -62,7 +68,9 @@ pub fn writePackage(m: *model.Model, package: []const u8, services: []const Serv
             bundle.nullTerminatedString(first.msg),
         }));
     }
-    return tree.renderAlloc(m.arena);
+    const imports = try m.arena.alloc([]const u8, p.imports.count());
+    for (imports, p.imports.keys()) |*import, name| import.* = try moduleName(m.arena, name);
+    return .{ .source = try tree.renderAlloc(m.arena), .imports = imports };
 }
 
 const Printer = struct {

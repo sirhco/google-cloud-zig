@@ -18,7 +18,7 @@ test "a comment line starting with a slash is still a doc comment" {
     }};
     var m: model.Model = try .init(arena.allocator(), &files);
     m.types.get(".a.E").?.reachable = true;
-    const source = try writer.writePackage(&m, "a", &.{});
+    const source = (try writer.writePackage(&m, "a", &.{})).source;
     // Zig reads "////" as an ordinary comment.
     try testing.expect(std.mem.find(u8, source, "\n/// / First.\n/// /second/\npub const E = ") != null);
 }
@@ -36,7 +36,7 @@ fn write(m: *model.Model) ![]const u8 {
     try m.addService(service);
     const settings = try m.arena.alloc(Settings, service.descriptor.methods.len);
     @memset(settings, .{});
-    return writer.writePackage(m, "a", &.{.{ .service = service, .settings = settings }});
+    return (try writer.writePackage(m, "a", &.{.{ .service = service, .settings = settings }})).source;
 }
 
 fn expectClash(methods: []const Method, messages: []const descriptor.Message, expected: []const u8) !void {
@@ -80,7 +80,7 @@ fn writeValues(arena: Allocator, m: *model.Model, values: []const descriptor.Enu
     files[0] = .{ .name = "a.proto", .package = "a", .syntax = "proto3", .enums = enums };
     m.* = try .init(arena, files);
     m.types.get(".a.E").?.reachable = true;
-    return writer.writePackage(m, "a", &.{});
+    return (try writer.writePackage(m, "a", &.{})).source;
 }
 
 test "an alias whose name only differs in case is left out" {

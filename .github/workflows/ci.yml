@@ -63,7 +63,9 @@ jobs:
         run: |
           export ZIG_GLOBAL_CACHE_DIR="$HOME/.cache/zig-regenerate"
           for run in 1 2; do
-            rm -rf src/generated .zig-cache
+            # build.zig needs modules.zon, so only the Zig files can go.
+            find src/generated -name '*.zig' -delete
+            rm -rf .zig-cache
             zig build generate -Dregenerate
             git status --porcelain -- src/generated
             test -z "$(git status --porcelain -- src/generated)"
