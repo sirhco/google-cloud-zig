@@ -937,7 +937,7 @@ pub const CertificateIssuanceConfig = struct {
     /// authentication to CA service, etc.
     pub const CertificateAuthorityConfig = struct {
         /// The kind of CA config.
-        kind: ?KindOneof = null,
+        kind: ?_root.CertificateIssuanceConfig.CertificateAuthorityConfig.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// Defines a CertificateAuthorityServiceConfig.
@@ -1272,7 +1272,7 @@ pub const Certificate = struct {
     /// Optional. Set of labels associated with a Certificate.
     labels: wkt.Map([]const u8) = .{},
     /// Type of the certificate. Required.
-    type: ?TypeOneof = null,
+    type: ?_root.Certificate.TypeOneof = null,
     /// Output only. The list of Subject Alternative Names of dnsName type defined
     /// in the certificate (see RFC 5280 4.2.1.6). Managed certificates that
     /// haven't been provisioned yet have this field populated with a value of the
@@ -1569,7 +1569,7 @@ pub const CertificateMap = struct {
     /// Describes a Target Proxy that uses this Certificate Map.
     pub const GclbTarget = struct {
         /// A Target Proxy to which this map is attached to.
-        target_proxy: ?TargetProxyOneof = null,
+        target_proxy: ?_root.CertificateMap.GclbTarget.TargetProxyOneof = null,
         /// Output only. IP configurations for this Target Proxy where the
         /// Certificate Map is serving.
         ip_configs: []const _root.CertificateMap.GclbTarget.IpConfig = &.{},
@@ -1610,7 +1610,7 @@ pub const CertificateMapEntry = struct {
     /// Optional. Set of labels associated with a Certificate Map Entry.
     labels: wkt.Map([]const u8) = .{},
     /// The matcher for this certificate map entry. Required.
-    match: ?MatchOneof = null,
+    match: ?_root.CertificateMapEntry.MatchOneof = null,
     /// Optional. A set of Certificates defines for the given `hostname`. There can
     /// be defined up to four certificates in each Certificate Map Entry. Each
     /// certificate must match pattern `projects/*/locations/*/certificates/*`.
@@ -1822,7 +1822,7 @@ pub const TrustConfig = struct {
     /// Defines a trust anchor.
     pub const TrustAnchor = struct {
         /// Kind of the trust anchor. Required.
-        kind: ?KindOneof = null,
+        kind: ?_root.TrustConfig.TrustAnchor.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// PEM root certificate of the PKI used for validation.
@@ -1835,7 +1835,7 @@ pub const TrustConfig = struct {
     /// Defines an intermediate CA.
     pub const IntermediateCA = struct {
         /// Kind of the intermediate CA. Required.
-        kind: ?KindOneof = null,
+        kind: ?_root.TrustConfig.IntermediateCA.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// PEM intermediate certificate used for building up paths

@@ -1347,7 +1347,7 @@ pub const ReplicationCycle = struct {
 
 /// CycleStep holds information about a step progress.
 pub const CycleStep = struct {
-    step: ?StepOneof = null,
+    step: ?_root.CycleStep.StepOneof = null,
     /// The time the cycle step has started.
     start_time: ?wkt.Timestamp = null,
     /// The time the cycle step has ended.
@@ -1395,9 +1395,9 @@ pub const ReplicationSync = struct {
 pub const MigratingVm = struct {
     /// The default configuration of the target VM that will be created in Google
     /// Cloud as a result of the migration.
-    target_vm_defaults: ?TargetVmDefaultsOneof = null,
+    target_vm_defaults: ?_root.MigratingVm.TargetVmDefaultsOneof = null,
     /// Details about the source VM.
-    source_vm_details: ?SourceVmDetailsOneof = null,
+    source_vm_details: ?_root.MigratingVm.SourceVmDetailsOneof = null,
     /// Output only. The identifier of the MigratingVm.
     name: []const u8 = "",
     /// The unique ID of the VM in the source.
@@ -1542,7 +1542,7 @@ pub const CutoverForecast = struct {
 /// CloneJob being cancelled or upon failure to clone.
 pub const CloneJob = struct {
     /// Details of the VM to create as the target of this clone job.
-    target_vm_details: ?TargetVmDetailsOneof = null,
+    target_vm_details: ?_root.CloneJob.TargetVmDetailsOneof = null,
     /// Output only. The time the clone job was created (as an API call, not when
     /// it was actually created in the target).
     create_time: ?wkt.Timestamp = null,
@@ -1591,7 +1591,7 @@ pub const CloneJob = struct {
 
 /// CloneStep holds information about the clone step progress.
 pub const CloneStep = struct {
-    step: ?StepOneof = null,
+    step: ?_root.CloneStep.StepOneof = null,
     /// The time the step has started.
     start_time: ?wkt.Timestamp = null,
     /// The time the step has ended.
@@ -1621,7 +1621,7 @@ pub const InstantiatingMigratedVMStep = struct {};
 /// cloning the VM using the replicated snapshot.
 pub const CutoverJob = struct {
     /// Details of the VM to create as the target of this cutover job.
-    target_vm_details: ?TargetVmDetailsOneof = null,
+    target_vm_details: ?_root.CutoverJob.TargetVmDetailsOneof = null,
     /// Output only. The time the cutover job was created (as an API call, not when
     /// it was actually created in the target).
     create_time: ?wkt.Timestamp = null,
@@ -1675,7 +1675,7 @@ pub const CutoverJob = struct {
 
 /// CutoverStep holds information about the cutover step progress.
 pub const CutoverStep = struct {
-    step: ?StepOneof = null,
+    step: ?_root.CutoverStep.StepOneof = null,
     /// The time the step has started.
     start_time: ?wkt.Timestamp = null,
     /// The time the step has ended.
@@ -1772,7 +1772,7 @@ pub const GetCloneJobRequest = struct {
 /// Source message describes a specific vm migration Source resource. It contains
 /// the source environment information.
 pub const Source = struct {
-    source_details: ?SourceDetailsOneof = null,
+    source_details: ?_root.Source.SourceDetailsOneof = null,
     /// Output only. The Source name.
     name: []const u8 = "",
     /// Output only. The create time timestamp.
@@ -1823,7 +1823,7 @@ pub const VmwareSourceDetails = struct {
 /// AwsSourceDetails message describes a specific source details for the
 /// AWS source type.
 pub const AwsSourceDetails = struct {
-    credentials_type: ?CredentialsTypeOneof = null,
+    credentials_type: ?_root.AwsSourceDetails.CredentialsTypeOneof = null,
     /// Immutable. The AWS region that the source VMs will be migrated from.
     aws_region: []const u8 = "",
     /// Output only. State of the source as determined by the health check.
@@ -1889,7 +1889,7 @@ pub const AwsSourceDetails = struct {
 /// AzureSourceDetails message describes a specific source details for the
 /// Azure source type.
 pub const AzureSourceDetails = struct {
-    credentials_type: ?CredentialsTypeOneof = null,
+    credentials_type: ?_root.AzureSourceDetails.CredentialsTypeOneof = null,
     /// Immutable. Azure subscription ID.
     subscription_id: []const u8 = "",
     /// Immutable. The Azure location (region) that the source VMs will be migrated
@@ -2471,7 +2471,7 @@ pub const AzureVmsDetails = struct {
 /// Response message for
 /// [fetchInventory][google.cloud.vmmigration.v1.VmMigration.FetchInventory].
 pub const FetchInventoryResponse = struct {
-    SourceVms: ?SourceVmsOneof = null,
+    SourceVms: ?_root.FetchInventoryResponse.SourceVmsOneof = null,
     /// Output only. The timestamp when the source was last queried (if the result
     /// is from the cache).
     update_time: ?wkt.Timestamp = null,
@@ -2532,7 +2532,7 @@ pub const FetchStorageInventoryResponse = struct {
 /// SourceStorageResource describes a storage resource in the source.
 pub const SourceStorageResource = struct {
     /// Source storage resource details.
-    StorageResource: ?StorageResourceOneof = null,
+    StorageResource: ?_root.SourceStorageResource.StorageResourceOneof = null,
 
     pub const StorageResourceOneof = union(enum) {
         /// Source AWS volume details.
@@ -2600,7 +2600,7 @@ pub const UtilizationReport = struct {
 
 /// Utilization information of a single VM.
 pub const VmUtilizationInfo = struct {
-    VmDetails: ?VmDetailsOneof = null,
+    VmDetails: ?_root.VmUtilizationInfo.VmDetailsOneof = null,
     /// The VM's ID in the source.
     vm_id: []const u8 = "",
     /// Utilization metrics for this VM.
@@ -3105,9 +3105,9 @@ pub const ComputeScheduling = struct {
 /// ComputeEngineDisksTargetDefaults is a collection of details for creating
 /// Persistent Disks in a target Compute Engine project.
 pub const ComputeEngineDisksTargetDefaults = struct {
-    location: ?LocationOneof = null,
+    location: ?_root.ComputeEngineDisksTargetDefaults.LocationOneof = null,
     /// Details of the VM to attach the disks to as the target of this migration.
-    vm_target: ?VmTargetOneof = null,
+    vm_target: ?_root.ComputeEngineDisksTargetDefaults.VmTargetOneof = null,
     /// The full path of the resource of type TargetProject which represents the
     /// Compute Engine project in which to create the Persistent Disks.
     target_project: []const u8 = "",
@@ -3199,7 +3199,7 @@ pub const DisksMigrationVmTargetDefaults = struct {
 
 /// BootDiskDefaults hold information about the boot disk of a VM.
 pub const BootDiskDefaults = struct {
-    source: ?SourceOneof = null,
+    source: ?_root.BootDiskDefaults.SourceOneof = null,
     /// Optional. The name of the disk.
     disk_name: []const u8 = "",
     /// Optional. The type of disk provisioning to use for the VM.
@@ -3229,7 +3229,7 @@ pub const BootDiskDefaults = struct {
 /// details.
 pub const ComputeEngineDisksTargetDetails = struct {
     /// Details of the VM the disks are attached to.
-    vm_target: ?VmTargetOneof = null,
+    vm_target: ?_root.ComputeEngineDisksTargetDetails.VmTargetOneof = null,
     /// The details of each created Persistent Disk.
     disks: []const _root.PersistentDisk = &.{},
 
@@ -3965,10 +3965,10 @@ pub const VmCapabilities = struct {
 
 /// ImageImport describes the configuration of the image import to run.
 pub const ImageImport = struct {
-    source: ?SourceOneof = null,
+    source: ?_root.ImageImport.SourceOneof = null,
     /// The configuration of the resources that will be created in GCP as a result
     /// of the ImageImport.
-    target_defaults: ?TargetDefaultsOneof = null,
+    target_defaults: ?_root.ImageImport.TargetDefaultsOneof = null,
     /// Output only. The resource path of the ImageImport.
     name: []const u8 = "",
     /// Output only. The time the image import was created.
@@ -3998,10 +3998,10 @@ pub const ImageImport = struct {
 
 /// ImageImportJob describes the progress and result of an image import.
 pub const ImageImportJob = struct {
-    source: ?SourceOneof = null,
+    source: ?_root.ImageImportJob.SourceOneof = null,
     /// The configuration of the resources that were created in GCP as a result of
     /// the image import.
-    target_details: ?TargetDetailsOneof = null,
+    target_details: ?_root.ImageImportJob.TargetDetailsOneof = null,
     /// Output only. The resource path of the ImageImportJob.
     name: []const u8 = "",
     /// Output only. The resource paths of the resources created by the image
@@ -4056,7 +4056,7 @@ pub const ImageImportJob = struct {
 
 /// ImageImportStep holds information about the image import step progress.
 pub const ImageImportStep = struct {
-    step: ?StepOneof = null,
+    step: ?_root.ImageImportStep.StepOneof = null,
     /// Output only. The time the step has started.
     start_time: ?wkt.Timestamp = null,
     /// Output only. The time the step has ended.
@@ -4086,7 +4086,7 @@ pub const CreatingImageStep = struct {};
 /// The target details of the image resource that will be created by the import
 /// job.
 pub const DiskImageTargetDetails = struct {
-    os_adaptation_config: ?OsAdaptationConfigOneof = null,
+    os_adaptation_config: ?_root.DiskImageTargetDetails.OsAdaptationConfigOneof = null,
     /// Required. The name of the image to be created.
     image_name: []const u8 = "",
     /// Required. Reference to the TargetProject resource that represents the
@@ -4122,7 +4122,7 @@ pub const DiskImageTargetDetails = struct {
 /// The target details of the machine image resource that will be created by the
 /// image import job.
 pub const MachineImageTargetDetails = struct {
-    os_adaptation_config: ?OsAdaptationConfigOneof = null,
+    os_adaptation_config: ?_root.MachineImageTargetDetails.OsAdaptationConfigOneof = null,
     /// Required. The name of the machine image to be created.
     machine_image_name: []const u8 = "",
     /// Required. Reference to the TargetProject resource that represents the
@@ -4396,7 +4396,7 @@ pub const CancelImageImportJobResponse = struct {};
 /// The source disk has to be unattached.
 pub const DiskMigrationJob = struct {
     /// Unattached source disk details.
-    source_disk_details: ?SourceDiskDetailsOneof = null,
+    source_disk_details: ?_root.DiskMigrationJob.SourceDiskDetailsOneof = null,
     /// Output only. Identifier. The identifier of the DiskMigrationJob.
     name: []const u8 = "",
     /// Required. Details of the target Disk in Compute Engine.
@@ -4441,7 +4441,7 @@ pub const DiskMigrationJob = struct {
 /// Details of the target disk in Compute Engine.
 pub const DiskMigrationJobTargetDetails = struct {
     /// The target storage.
-    target_storage: ?TargetStorageOneof = null,
+    target_storage: ?_root.DiskMigrationJobTargetDetails.TargetStorageOneof = null,
     /// Required. The name of the resource of type TargetProject which represents
     /// the Compute Engine project in which to create the disk. Should be of the
     /// form: projects/{project}/locations/global/targetProjects/{target-project}
@@ -4462,7 +4462,7 @@ pub const DiskMigrationJobTargetDetails = struct {
 /// DiskMigrationStep holds information about the disk migration step progress.
 pub const DiskMigrationStep = struct {
     /// The step details.
-    step: ?StepOneof = null,
+    step: ?_root.DiskMigrationStep.StepOneof = null,
     /// Output only. The time the step has started.
     start_time: ?wkt.Timestamp = null,
     /// Output only. The time the step has ended.

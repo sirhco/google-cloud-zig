@@ -1550,7 +1550,7 @@ pub const LintPolicyRequest = struct {
     /// request object.
     full_resource_name: []const u8 = "",
     /// Required. The Cloud IAM object to be linted.
-    lint_object: ?LintObjectOneof = null,
+    lint_object: ?_root.LintPolicyRequest.LintObjectOneof = null,
 
     pub const LintObjectOneof = union(enum) {
         /// [google.iam.v1.Binding.condition] [google.iam.v1.Binding.condition] object to be linted.

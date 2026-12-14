@@ -12,7 +12,7 @@ const gax = @import("google_cloud_gax");
 
 /// Service that implements Google Cloud Text-to-Speech API.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingSynthesize
 pub const TextToSpeech = struct {
     transport: gax.Transport,
@@ -332,7 +332,7 @@ pub const MultiSpeakerVoiceConfig = struct {
 /// input size is limited to 5000 bytes.
 pub const SynthesisInput = struct {
     /// The input source, which is either plain text or SSML.
-    input_source: ?InputSourceOneof = null,
+    input_source: ?_root.SynthesisInput.InputSourceOneof = null,
     /// This system instruction is supported only for controllable/promptable voice
     /// models. If this system instruction is used, we pass the unedited text to
     /// Gemini-TTS. Otherwise, a default system instruction is used. AI Studio

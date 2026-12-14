@@ -173,7 +173,7 @@ pub fn execute(
     while (true) : (attempt += 1) {
         if (options.diagnostics) |d| d.attempts = attempt;
         const outcome = auth.internal.callWithTimeout(io, .{ .deadline = deadline }, Attempt(@TypeOf(receiver)).send, .{
-            t, arena, receiver, method.http_method, bound.url, bound.body,
+            t, arena, receiver, bound.http_method, bound.url, bound.body,
         }) catch |err| switch (err) {
             error.Timeout => {
                 report.record(.{ .code = .deadline_exceeded, .message = "the call exceeded its time limit" });

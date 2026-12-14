@@ -95,8 +95,7 @@ pub const Model = struct {
     /// Returns null if the client should have the method. Methods that cannot be
     /// used for any other reason are not left out, so their service is rejected.
     pub fn omission(m: *const Model, method: descriptor.Method) ?Omission {
-        if (method.client_streaming) return .needs_grpc;
-        if (method.server_streaming and method.bindings.len == 0) return .needs_grpc;
+        if (method.client_streaming or method.bindings.len == 0) return .needs_grpc;
         if (isRaw(method.input) or isRaw(method.output)) return .raw_data;
         // Services take the HTTP body as it is for such a field, whatever the
         // google.api.http rule says about the body.
@@ -120,15 +119,10 @@ pub const Model = struct {
                 continue;
             }
             const name = try std.fmt.allocPrint(m.arena, "{s}.{s}", .{ service.full_name, method.name });
-            if (method.bindings.len == 0) return m.reject(name, "the method has no google.api.http rule");
             for (method.bindings) |binding| {
                 if (binding.verb.len == 0) return m.reject(name, "custom HTTP verbs are not supported");
                 if (!binding.hasUsableWildcards()) {
                     return m.reject(name, "a ** that is not the last part of a variable is not supported");
-                }
-                // gax.Method holds one verb for all its bindings.
-                if (!std.mem.eql(u8, binding.verb, method.bindings[0].verb)) {
-                    return m.reject(name, "bindings with different HTTP verbs are not supported");
                 }
             }
             const input_is_special = if (wellKnown(method.input)) |input| !std.mem.eql(u8, input, "Empty") else false;
@@ -167,7 +161,7 @@ pub const Model = struct {
             rest = rest[open + 1 ..];
             const path = rest[0 .. std.mem.findAny(u8, rest, "=}") orelse rest.len];
             if (!try m.isUsablePath(request, path)) {
-                return m.reject(method, try std.fmt.allocPrint(m.arena, "the path variable {s} is not a string or integer field", .{path}));
+                return m.reject(method, try std.fmt.allocPrint(m.arena, "the path variable {s} is not a string, integer or enum field", .{path}));
             }
         }
         if (binding.body.len == 0 or std.mem.eql(u8, binding.body, "*")) return;
@@ -176,15 +170,26 @@ pub const Model = struct {
         }
     }
 
-    /// Returns whether the dotted "path" leads from "message" to a
-    /// string or an integer.
+    /// Returns whether the dotted "path" leads from "message" to a string, an
+    /// integer or an enum.
     fn isUsablePath(m: *const Model, message: []const u8, path: []const u8) Allocator.Error!bool {
         const dot = std.mem.findScalar(u8, path, '.') orelse {
             const field = m.plainField(message, path) orelse return false;
+            if (field.type == .@"enum") return m.hasUpperCaseNames(field.type_name);
             return isPathType(wrappedType(field.type_name) orelse field.type);
         };
         const parent = try m.plainMessage(message, path[0..dot]) orelse return false;
         return m.isUsablePath(parent, path[dot + 1 ..]);
+    }
+
+    /// Returns whether gax can tell the names of an enum's values from their
+    /// names in Zig, which are in lower case.
+    fn hasUpperCaseNames(m: *const Model, type_name: []const u8) bool {
+        const t = m.types.get(type_name) orelse return false;
+        for (t.kind.@"enum".values) |value| {
+            for (value.name) |c| if (std.ascii.isLower(c)) return false;
+        }
+        return true;
     }
 
     /// Returns the type of a field that is an optional struct in Zig and a JSON
@@ -216,7 +221,9 @@ pub const Model = struct {
         if (info.response_type.len == 0 or info.metadata_type.len == 0) {
             return m.reject(method, "the method has no google.longrunning.operation_info");
         }
-        for ([_][]const u8{ info.response_type, info.metadata_type }) |name| {
+        for ([_][]const u8{ info.response_type, info.metadata_type }, 0..) |name, i| {
+            // Metadata of any type is kept as it is.
+            if (i == 1 and std.mem.eql(u8, name, "google.protobuf.Any")) continue;
             if (std.mem.startsWith(u8, name, "google.protobuf.") and operationWellKnown(name) == null) {
                 return m.reject(method, try std.fmt.allocPrint(m.arena, "operation_info: {s} is not supported", .{name}));
             }
@@ -230,6 +237,7 @@ pub const Model = struct {
     /// calls "name" in a proto of "package".
     pub fn operationType(m: *const Model, package: []const u8, name: []const u8) Allocator.Error!?[]const u8 {
         if (operationWellKnown(name)) |full_name| return full_name;
+        if (std.mem.eql(u8, name, "google.protobuf.Any")) return ".google.protobuf.Any";
         const relative = try std.fmt.allocPrint(m.arena, ".{s}.{s}", .{ package, name });
         if (m.messageNamed(relative) != null) return relative;
         const absolute = relative[package.len + 1 ..];
@@ -334,8 +342,8 @@ pub fn isLongRunning(method: descriptor.Method) bool {
 
 /// Why a client leaves out a method.
 pub const Omission = enum {
-    /// Requests can only be streamed over gRPC, and some other streaming
-    /// methods have no HTTP form either.
+    /// Requests can only be streamed over gRPC, and some other methods have no
+    /// HTTP form either.
     needs_grpc,
     /// The request or the response is arbitrary data instead of JSON.
     raw_data,
@@ -372,7 +380,12 @@ pub fn wrappedType(type_name: []const u8) ?descriptor.Field.Type {
 pub fn wellKnown(type_name: []const u8) ?[]const u8 {
     const prefix = ".google.protobuf.";
     if (!std.mem.startsWith(u8, type_name, prefix)) return null;
-    for ([_][]const u8{ "Any", "Duration", "Empty", "FieldMask", "ListValue", "NullValue", "Struct", "Timestamp", "Value" }) |name| {
+    for ([_][]const u8{
+        "Any",           "Duration", "Empty",     "FieldMask", "ListValue", "NullValue", "Struct", "Timestamp", "Value",
+        // These describe other APIs.
+        "Api",           "Enum",     "EnumValue", "Field",     "Method",    "Mixin",     "Option", "Type",      "Syntax",
+        "SourceContext",
+    }) |name| {
         if (std.mem.eql(u8, type_name[prefix.len..], name)) return name;
     }
     return null;

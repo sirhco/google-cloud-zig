@@ -930,7 +930,7 @@ pub const SearchLinksRequest = struct {
     /// Required. The project and location you want search in.
     parent: []const u8 = "",
     /// The asset for which you want to retrieve links.
-    criteria: ?CriteriaOneof = null,
+    criteria: ?_root.SearchLinksRequest.CriteriaOneof = null,
     /// Optional. The maximum number of links to return in a single page of the
     /// response. A page may contain fewer links than this value. If unspecified,
     /// at most 10 links are returned.
@@ -1196,7 +1196,7 @@ pub const SearchLineageStreamingRequest = struct {
     /// Criteria for the root of the search.
     pub const RootCriteria = struct {
         /// Criteria for the root of the search.
-        criteria: ?CriteriaOneof = null,
+        criteria: ?_root.SearchLineageStreamingRequest.RootCriteria.CriteriaOneof = null,
 
         pub const CriteriaOneof = union(enum) {
             /// Optional. The entities to initiate the search from. Entities can be

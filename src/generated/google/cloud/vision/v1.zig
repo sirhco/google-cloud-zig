@@ -2145,7 +2145,7 @@ pub const ImportProductSetsGcsSource = struct {
 /// The input content for the `ImportProductSets` method.
 pub const ImportProductSetsInputConfig = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportProductSetsInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The Google Cloud Storage location for a csv file which preserves a list
@@ -2226,7 +2226,7 @@ pub const ProductSetPurgeConfig = struct {
 /// Request message for the `PurgeProducts` method.
 pub const PurgeProductsRequest = struct {
     /// The Products to delete.
-    target: ?TargetOneof = null,
+    target: ?_root.PurgeProductsRequest.TargetOneof = null,
     /// Required. The project and location in which the Products should be deleted.
     ///
     /// Format is `projects/PROJECT_ID/locations/LOC_ID`.

@@ -478,14 +478,14 @@ pub const EdgeRule = struct {
     /// constraints.
     ///
     /// This takes precedence over the `source_node_type` field.
-    source_node: ?SourceNodeOneof = null,
+    source_node: ?_root.EdgeRule.SourceNodeOneof = null,
     /// Specifies the destination criteria for this edge rule.
     /// An edge rule must define its destination either statically via a specific
     /// node type, or dynamically via a group of nodes that match given
     /// constraints.
     ///
     /// This takes precedence over the `destination_node_type` field.
-    destination_node: ?DestinationNodeOneof = null,
+    destination_node: ?_root.EdgeRule.DestinationNodeOneof = null,
     /// Optional. Name of the connected edge type.
     edge_type: []const u8 = "",
 
@@ -522,7 +522,7 @@ pub const LabelProperties = struct {
 pub const Property = struct {
     /// REQUIRED
     /// Value type of the property.
-    value: ?ValueOneof = null,
+    value: ?_root.Property.ValueOneof = null,
     /// `name` is the key string to identify the property in `Node`s & `Edge`s.
     /// Examples: `ProjectId`, `Base/displayName` etc.
     name: []const u8 = "",
@@ -590,7 +590,7 @@ pub const DoubleValue = struct {
 pub const GenerateDiscoveredResourcesTopologyRequest = struct {
     /// Query the topology by building a graph pattern filter or pre-defined
     /// topology view.
-    query: ?QueryOneof = null,
+    query: ?_root.GenerateDiscoveredResourcesTopologyRequest.QueryOneof = null,
     /// Required. The project to query discoverable resources on.
     /// Expected format:
     /// `projects/{project}/locations/{location}/discoveredResourcesTopology`.

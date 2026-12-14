@@ -535,7 +535,7 @@ pub const ManagementSettings = struct {
 /// DNSSEC, and glue records.
 pub const DnsSettings = struct {
     /// The DNS provider of the registration.
-    dns_provider: ?DnsProviderOneof = null,
+    dns_provider: ?_root.DnsSettings.DnsProviderOneof = null,
     /// The list of glue records for this `Registration`. Commonly empty.
     glue_records: []const _root.DnsSettings.GlueRecord = &.{},
 

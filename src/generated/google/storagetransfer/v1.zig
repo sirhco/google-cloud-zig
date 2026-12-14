@@ -832,7 +832,7 @@ pub const AwsS3Data = struct {
     ///
     /// Format: `projects/{project_number}/secrets/{secret_name}`
     credentials_secret: []const u8 = "",
-    private_network: ?PrivateNetworkOneof = null,
+    private_network: ?_root.AwsS3Data.PrivateNetworkOneof = null,
 
     pub const PrivateNetworkOneof = union(enum) {
         /// Egress bytes over a Google-managed private network.
@@ -993,7 +993,7 @@ pub const AwsS3CompatibleData = struct {
     /// Specifies the metadata of the S3 compatible data provider. Each provider
     /// may contain some attributes that do not apply to all S3-compatible data
     /// providers. When not specified, S3CompatibleMetadata is used by default.
-    data_provider: ?DataProviderOneof = null,
+    data_provider: ?_root.AwsS3CompatibleData.DataProviderOneof = null,
 
     pub const DataProviderOneof = union(enum) {
         /// A S3 compatible metadata.
@@ -1151,10 +1151,10 @@ pub const TransferOptions = struct {
 /// Configuration for running a transfer.
 pub const TransferSpec = struct {
     /// The write sink for the data.
-    data_sink: ?DataSinkOneof = null,
+    data_sink: ?_root.TransferSpec.DataSinkOneof = null,
     /// The read source of the data.
-    data_source: ?DataSourceOneof = null,
-    intermediate_data_location: ?IntermediateDataLocationOneof = null,
+    data_source: ?_root.TransferSpec.DataSourceOneof = null,
+    intermediate_data_location: ?_root.TransferSpec.IntermediateDataLocationOneof = null,
     /// Only objects that satisfy these object conditions are included in the set
     /// of data source and data sink objects.  Object conditions based on
     /// objects' "last modification time" do not exclude objects in a data sink.
@@ -1217,9 +1217,9 @@ pub const TransferSpec = struct {
 /// are not copied by a new cross-bucket replication job.
 pub const ReplicationSpec = struct {
     /// The data source to be replicated.
-    data_source: ?DataSourceOneof = null,
+    data_source: ?_root.ReplicationSpec.DataSourceOneof = null,
     /// The destination for replicated objects.
-    data_sink: ?DataSinkOneof = null,
+    data_sink: ?_root.ReplicationSpec.DataSinkOneof = null,
     /// Object conditions that determine which objects are transferred. For
     /// replication jobs, only `include_prefixes` and `exclude_prefixes` are
     /// supported.

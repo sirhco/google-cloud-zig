@@ -104,7 +104,7 @@ pub const RetrieveCredentialsResponse = struct {
     ///
     /// Note: All polling or retries should follow an exponential backoff
     /// (seconds): `0.5`, `1`, `2`, `4`, `8`, etc...
-    result: ?ResultOneof = null,
+    result: ?_root.RetrieveCredentialsResponse.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Message indicating credentials were successfully retrieved.

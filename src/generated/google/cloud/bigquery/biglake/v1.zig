@@ -379,7 +379,7 @@ pub const Catalog = struct {
 /// Database is the container of tables.
 pub const Database = struct {
     /// Options specified for the database type.
-    options: ?OptionsOneof = null,
+    options: ?_root.Database.OptionsOneof = null,
     /// Output only. The resource name.
     /// Format:
     /// projects/{project_id_or_number}/locations/{location_id}/catalogs/{catalog_id}/databases/{database_id}
@@ -415,7 +415,7 @@ pub const Database = struct {
 /// Represents a table.
 pub const Table = struct {
     /// Options specified for the table type.
-    options: ?OptionsOneof = null,
+    options: ?_root.Table.OptionsOneof = null,
     /// Output only. The resource name.
     /// Format:
     /// projects/{project_id_or_number}/locations/{location_id}/catalogs/{catalog_id}/databases/{database_id}/tables/{table_id}

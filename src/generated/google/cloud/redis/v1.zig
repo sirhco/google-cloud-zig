@@ -819,7 +819,7 @@ pub const GcsSource = struct {
 /// The input content
 pub const InputConfig = struct {
     /// Required. Specify source location of input data
-    source: ?SourceOneof = null,
+    source: ?_root.InputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Google Cloud Storage location where input content is located.
@@ -847,7 +847,7 @@ pub const GcsDestination = struct {
 /// The output content
 pub const OutputConfig = struct {
     /// Required. Specify destination location of output data
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Google Cloud Storage destination for output content.

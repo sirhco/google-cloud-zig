@@ -2132,7 +2132,7 @@ pub const RestoreTableRequest = struct {
     /// `projects/<project>/instances/<instance>/tables/<table_id>`.
     table_id: []const u8 = "",
     /// Required. The source from which to restore.
-    source: ?SourceOneof = null,
+    source: ?_root.RestoreTableRequest.SourceOneof = null,
     /// Optional. Properties of the table to be restored. Only the fields specified
     /// in update_mask will be used to set the restored table's properties.
     table: ?_root.Table = null,
@@ -2168,7 +2168,7 @@ pub const RestoreTableMetadata = struct {
     /// Information about the source used to restore the table, as specified by
     /// `source` in
     /// [RestoreTableRequest][google.bigtable.admin.v2.RestoreTableRequest].
-    source_info: ?SourceInfoOneof = null,
+    source_info: ?_root.RestoreTableMetadata.SourceInfoOneof = null,
     /// If exists, the name of the long-running operation that will be used to
     /// track the post-restore optimization process to optimize the performance of
     /// the restored table. The metadata type of the long-running operation is
@@ -2260,7 +2260,7 @@ pub const DropRowRangeRequest = struct {
     /// `projects/{project}/instances/{instance}/tables/{table}`.
     name: []const u8 = "",
     /// Delete all rows or by prefix.
-    target: ?TargetOneof = null,
+    target: ?_root.DropRowRangeRequest.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// Delete all rows that start with this row key prefix. Prefix cannot be
@@ -2406,7 +2406,7 @@ pub const ModifyColumnFamiliesRequest = struct {
         /// The ID of the column family to be modified.
         id: []const u8 = "",
         /// Column family modifications.
-        mod: ?ModOneof = null,
+        mod: ?_root.ModifyColumnFamiliesRequest.Modification.ModOneof = null,
         /// Optional. A mask specifying which fields (e.g. `gc_rule`) in the `update`
         /// mod should be updated, ignored for other modification types. If unset or
         /// empty, we treat it as updating `gc_rule` to be backward compatible.
@@ -2453,7 +2453,7 @@ pub const CheckConsistencyRequest = struct {
     consistency_token: []const u8 = "",
     /// Which type of read needs to consistently observe which type of write?
     /// Default: `standard_read_remote_writes`
-    mode: ?ModeOneof = null,
+    mode: ?_root.CheckConsistencyRequest.ModeOneof = null,
 
     pub const ModeOneof = union(enum) {
         /// Checks that reads using an app profile with `StandardIsolation` can
@@ -3205,7 +3205,7 @@ pub const Cluster = struct {
     serve_nodes: i32 = 0,
     /// Immutable. The node scaling factor of this cluster.
     node_scaling_factor: _root.Cluster.NodeScalingFactor = .node_scaling_factor_unspecified,
-    config: ?ConfigOneof = null,
+    config: ?_root.Cluster.ConfigOneof = null,
     /// Immutable. The type of storage used by this cluster to serve its
     /// parent instance's tables, unless explicitly overridden.
     default_storage_type: _root.StorageType = .storage_type_unspecified,
@@ -3344,9 +3344,9 @@ pub const AppProfile = struct {
     description: []const u8 = "",
     /// The routing policy for all read/write requests that use this app profile.
     /// A value must be explicitly set.
-    routing_policy: ?RoutingPolicyOneof = null,
+    routing_policy: ?_root.AppProfile.RoutingPolicyOneof = null,
     /// Options for isolating this app profile's traffic from other use cases.
-    isolation: ?IsolationOneof = null,
+    isolation: ?_root.AppProfile.IsolationOneof = null,
 
     pub const RoutingPolicyOneof = union(enum) {
         /// Use a multi-cluster routing policy.
@@ -3385,7 +3385,7 @@ pub const AppProfile = struct {
         /// under *most* circumstances, without sacrificing availability. Consistency
         /// is *not* guaranteed, as requests might still fail over between clusters
         /// in the event of errors or latency.
-        affinity: ?AffinityOneof = null,
+        affinity: ?_root.AppProfile.MultiClusterRoutingUseAny.AffinityOneof = null,
 
         pub const AffinityOneof = union(enum) {
             /// Row affinity sticky routing based on the row key of the request.
@@ -3532,7 +3532,7 @@ pub const RestoreInfo = struct {
     /// The type of the restore source.
     source_type: _root.RestoreSourceType = .restore_source_type_unspecified,
     /// Information about the source used to restore the table.
-    source_info: ?SourceInfoOneof = null,
+    source_info: ?_root.RestoreInfo.SourceInfoOneof = null,
 
     pub const SourceInfoOneof = union(enum) {
         /// Information about the backup used to restore the table. The backup
@@ -3588,7 +3588,7 @@ pub const Table = struct {
     ///
     /// Note one can still delete the data stored in the table through Data APIs.
     deletion_protection: bool = false,
-    automated_backup_config: ?AutomatedBackupConfigOneof = null,
+    automated_backup_config: ?_root.Table.AutomatedBackupConfigOneof = null,
     /// Output only. The effective automated backup policy applied to the table.
     /// This represents the policy actually in effect, which may be a
     /// system-default policy if the user has not explicitly configured one.
@@ -3771,7 +3771,7 @@ pub const AuthorizedView = struct {
     /// `projects/{project}/instances/{instance}/tables/{table}/authorizedViews/{authorized_view}`
     name: []const u8 = "",
     /// The type of this AuthorizedView.
-    authorized_view: ?AuthorizedViewOneof = null,
+    authorized_view: ?_root.AuthorizedView.AuthorizedViewOneof = null,
     /// The etag for this AuthorizedView.
     /// If this is provided on update, it must match the server's etag. The server
     /// returns ABORTED error on a mismatched etag.
@@ -3860,7 +3860,7 @@ pub const ColumnFamily = struct {
 /// Rule for determining which cells to delete during garbage collection.
 pub const GcRule = struct {
     /// Garbage collection rules.
-    rule: ?RuleOneof = null,
+    rule: ?_root.GcRule.RuleOneof = null,
 
     pub const RuleOneof = union(enum) {
         /// Delete all cells in a column except the most recent N.
@@ -4082,7 +4082,7 @@ pub const TieredStorageConfig = struct {
 /// Rule to specify what data is stored in a storage tier.
 pub const TieredStorageRule = struct {
     /// Rules to specify what data is stored in this tier.
-    rule: ?RuleOneof = null,
+    rule: ?_root.TieredStorageRule.RuleOneof = null,
 
     pub const RuleOneof = union(enum) {
         /// Include cells older than the given age.
@@ -4135,7 +4135,7 @@ pub const SchemaBundle = struct {
     name: []const u8 = "",
     /// The type of this schema bundle. The oneof case cannot change after
     /// creation.
-    type: ?TypeOneof = null,
+    type: ?_root.SchemaBundle.TypeOneof = null,
     /// Optional. The etag for this schema bundle.
     /// This may be sent on update and delete requests to ensure the
     /// client has an up-to-date value before proceeding. The server
@@ -4183,7 +4183,7 @@ pub const RestoreSourceType = enum(i32) {
 /// `STRING("-00001") > STRING("00001")`.
 pub const Type = struct {
     /// The kind of type that this represents.
-    kind: ?KindOneof = null,
+    kind: ?_root.Type.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Bytes
@@ -4223,7 +4223,7 @@ pub const Type = struct {
         /// Rules used to convert to or from lower level types.
         pub const Encoding = struct {
             /// Which encoding to use.
-            encoding: ?EncodingOneof = null,
+            encoding: ?_root.Type.Bytes.Encoding.EncodingOneof = null,
 
             pub const EncodingOneof = union(enum) {
                 /// Use `Raw` encoding.
@@ -4246,7 +4246,7 @@ pub const Type = struct {
         /// Rules used to convert to or from lower level types.
         pub const Encoding = struct {
             /// Which encoding to use.
-            encoding: ?EncodingOneof = null,
+            encoding: ?_root.Type.String.Encoding.EncodingOneof = null,
 
             pub const EncodingOneof = union(enum) {
                 /// Deprecated: if set, converts to an empty `utf8_bytes`.
@@ -4282,7 +4282,7 @@ pub const Type = struct {
         /// Rules used to convert to or from lower level types.
         pub const Encoding = struct {
             /// Which encoding to use.
-            encoding: ?EncodingOneof = null,
+            encoding: ?_root.Type.Int64.Encoding.EncodingOneof = null,
 
             pub const EncodingOneof = union(enum) {
                 /// Use `BigEndianBytes` encoding.
@@ -4336,7 +4336,7 @@ pub const Type = struct {
         /// Rules used to convert to or from lower level types.
         pub const Encoding = struct {
             /// Which encoding to use.
-            encoding: ?EncodingOneof = null,
+            encoding: ?_root.Type.Timestamp.Encoding.EncodingOneof = null,
 
             pub const EncodingOneof = union(enum) {
                 /// Encodes the number of microseconds since the Unix epoch using the
@@ -4375,7 +4375,7 @@ pub const Type = struct {
         /// Rules used to convert to or from lower level types.
         pub const Encoding = struct {
             /// Which encoding to use.
-            encoding: ?EncodingOneof = null,
+            encoding: ?_root.Type.Struct.Encoding.EncodingOneof = null,
 
             pub const EncodingOneof = union(enum) {
                 /// Use `Singleton` encoding.
@@ -4519,7 +4519,7 @@ pub const Type = struct {
         /// chosen, and will always specify a full encoding.
         state_type: ?*const _root.Type = null,
         /// Which aggregator function to use. The configured types must match.
-        aggregator: ?AggregatorOneof = null,
+        aggregator: ?_root.Type.Aggregate.AggregatorOneof = null,
 
         pub const AggregatorOneof = union(enum) {
             /// Sum aggregator.

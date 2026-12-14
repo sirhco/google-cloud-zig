@@ -1482,7 +1482,7 @@ pub const HttpTarget = struct {
     /// If specified, all `Authorization` headers in the
     /// [HttpRequest.headers][google.cloud.tasks.v2.HttpRequest.headers] field are
     /// overridden.
-    authorization_header: ?AuthorizationHeaderOneof = null,
+    authorization_header: ?_root.HttpTarget.AuthorizationHeaderOneof = null,
 
     pub const AuthorizationHeaderOneof = union(enum) {
         /// If specified, an
@@ -1612,7 +1612,7 @@ pub const HttpRequest = struct {
     /// `Authorization` headers in the
     /// [HttpRequest.headers][google.cloud.tasks.v2.HttpRequest.headers] field are
     /// overridden.
-    authorization_header: ?AuthorizationHeaderOneof = null,
+    authorization_header: ?_root.HttpRequest.AuthorizationHeaderOneof = null,
 
     pub const AuthorizationHeaderOneof = union(enum) {
         /// If specified, an
@@ -1956,7 +1956,7 @@ pub const Task = struct {
     ///   hyphens (-), or underscores (_). The maximum length is 500 characters.
     name: []const u8 = "",
     /// Required. The message to send to the worker.
-    message_type: ?MessageTypeOneof = null,
+    message_type: ?_root.Task.MessageTypeOneof = null,
     /// The time when the task is scheduled to be attempted or retried.
     ///
     /// `schedule_time` will be truncated to the nearest microsecond.

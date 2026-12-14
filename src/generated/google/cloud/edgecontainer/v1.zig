@@ -557,7 +557,7 @@ pub const Cluster = struct {
     connection_state: ?_root.Cluster.ConnectionState = null,
     /// Configuration of the cluster control plane.
     pub const ControlPlane = struct {
-        config: ?ConfigOneof = null,
+        config: ?_root.Cluster.ControlPlane.ConfigOneof = null,
 
         pub const ConfigOneof = union(enum) {
             /// Remote control plane configuration.

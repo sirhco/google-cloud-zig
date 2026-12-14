@@ -469,7 +469,7 @@ pub const SchemaService = struct {
 /// consume messages from a subscription via the `Pull` method or by
 /// establishing a bi-directional stream using the `StreamingPull` method.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingPull
 pub const Subscriber = struct {
     transport: gax.Transport,
@@ -916,7 +916,7 @@ pub const SchemaSettings = struct {
 /// Settings for an ingestion data source on a topic.
 pub const IngestionDataSourceSettings = struct {
     /// Only one source type can have settings set.
-    source: ?SourceOneof = null,
+    source: ?_root.IngestionDataSourceSettings.SourceOneof = null,
     /// Optional. Platform Logs settings. If unset, no Platform Logs will be
     /// generated.
     platform_logs_settings: ?_root.PlatformLogsSettings = null,
@@ -995,7 +995,7 @@ pub const IngestionDataSourceSettings = struct {
         /// (https://cloud.google.com/storage/docs/buckets#naming).
         bucket: []const u8 = "",
         /// Defaults to text format.
-        input_format: ?InputFormatOneof = null,
+        input_format: ?_root.IngestionDataSourceSettings.CloudStorage.InputFormatOneof = null,
         /// Optional. Only objects with a larger or equal creation timestamp will be
         /// ingested.
         minimum_object_create_time: ?wkt.Timestamp = null,
@@ -1304,7 +1304,7 @@ pub const AIInference = struct {
     /// Vertex AI API requests will be sent to this endpoint.
     endpoint: []const u8 = "",
     /// The format of inference requests made to the endpoint.
-    inference_mode: ?InferenceModeOneof = null,
+    inference_mode: ?_root.AIInference.InferenceModeOneof = null,
     /// Optional. The service account to use to make prediction requests against
     /// endpoints. The resource creator or updater that specifies this field must
     /// have `iam.serviceAccounts.actAs` permission on the service account. If not
@@ -1329,7 +1329,7 @@ pub const AIInference = struct {
 /// All supported message transforms types.
 pub const MessageTransform = struct {
     /// The type of transform to apply to messages.
-    transform: ?TransformOneof = null,
+    transform: ?_root.MessageTransform.TransformOneof = null,
     /// Optional. This field is deprecated, use the `disabled` field to disable
     /// transforms.
     enabled: bool = false,
@@ -1848,10 +1848,10 @@ pub const PushConfig = struct {
     /// default to allow requests only from the Pub/Sub system, for example.
     /// This field is optional and should be set only by users interested in
     /// authenticated push.
-    authentication_method: ?AuthenticationMethodOneof = null,
+    authentication_method: ?_root.PushConfig.AuthenticationMethodOneof = null,
     /// The format of the delivered message to the push endpoint is defined by
     /// the chosen wrapper. When unset, `PubsubWrapper` is used.
-    wrapper: ?WrapperOneof = null,
+    wrapper: ?_root.PushConfig.WrapperOneof = null,
 
     pub const AuthenticationMethodOneof = union(enum) {
         /// Optional. If specified, Pub/Sub will generate and attach an OIDC JWT
@@ -2004,7 +2004,7 @@ pub const BigtableConfig = struct {
     /// - columns: message bytes written to a single column family `data` with an
     ///   empty-string column qualifier.
     /// - cell timestamp: the message publish timestamp.
-    message_mapping: ?MessageMappingOneof = null,
+    message_mapping: ?_root.BigtableConfig.MessageMappingOneof = null,
     /// Output only. An output-only field that indicates whether or not the
     /// subscription can receive messages.
     state: _root.BigtableConfig.State = .state_unspecified,
@@ -2042,7 +2042,7 @@ pub const BigtableConfig = struct {
         /// How to construct the row key from the Pub/Sub message.
         /// If not specified, the default behavior is to construct the row key from
         /// the subscription name, message ID hash, and message ID delimited by `#`.
-        key_definition: ?KeyDefinitionOneof = null,
+        key_definition: ?_root.BigtableConfig.ColumnFamilyMapping.KeyDefinitionOneof = null,
 
         pub const KeyDefinitionOneof = union(enum) {
             /// Optional. If set, the row key is constructed from the field names of
@@ -2135,7 +2135,7 @@ pub const CloudStorageConfig = struct {
     /// guidance](https://cloud.google.com/pubsub/docs/create-cloudstorage-subscription#file_names).
     filename_datetime_format: []const u8 = "",
     /// Defaults to text format.
-    output_format: ?OutputFormatOneof = null,
+    output_format: ?_root.CloudStorageConfig.OutputFormatOneof = null,
     /// Optional. The maximum duration that can elapse before a new Cloud Storage
     /// file is created. Min 1 minute, max 10 minutes, default 5 minutes. May not
     /// exceed the subscription's acknowledgment deadline.
@@ -2464,7 +2464,7 @@ pub const DeleteSnapshotRequest = struct {
 pub const SeekRequest = struct {
     /// Required. The subscription to affect.
     subscription: []const u8 = "",
-    target: ?TargetOneof = null,
+    target: ?_root.SeekRequest.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// Optional. The time to seek to.
@@ -2504,7 +2504,7 @@ pub const Schema = struct {
     /// This field is mutually exclusive with the `definition` field above, meaning
     /// either `definition` or one of the fields below can be set in a valid Schema
     /// object.
-    configuration: ?ConfigurationOneof = null,
+    configuration: ?_root.Schema.ConfigurationOneof = null,
     /// Output only. Immutable. The revision ID of the schema.
     revision_id: []const u8 = "",
     /// Output only. The timestamp that the revision was created.
@@ -2665,7 +2665,7 @@ pub const ValidateMessageRequest = struct {
     /// Required. The name of the project in which to validate schemas.
     /// Format is `projects/{project-id}`.
     parent: []const u8 = "",
-    schema_spec: ?SchemaSpecOneof = null,
+    schema_spec: ?_root.ValidateMessageRequest.SchemaSpecOneof = null,
     /// Message to validate against the provided `schema_spec`.
     message: []const u8 = "",
     /// The encoding expected for messages

@@ -627,7 +627,7 @@ pub const AnnotateAssessmentResponse = struct {};
 
 /// Information about a verification endpoint that can be used for 2FA.
 pub const EndpointVerificationInfo = struct {
-    endpoint: ?EndpointOneof = null,
+    endpoint: ?_root.EndpointVerificationInfo.EndpointOneof = null,
     /// Output only. Token to provide to the client to trigger endpoint
     /// verification. It must be used within 15 minutes.
     request_token: []const u8 = "",
@@ -972,7 +972,7 @@ pub const UserInfo = struct {
 
 /// An identifier associated with a user.
 pub const UserId = struct {
-    id_oneof: ?IdOneofOneof = null,
+    id_oneof: ?_root.UserId.IdOneofOneof = null,
 
     pub const IdOneofOneof = union(enum) {
         /// Optional. An email address.
@@ -1580,7 +1580,7 @@ pub const Key = struct {
     display_name: []const u8 = "",
     /// Platform-specific settings for this key. The key can only be used on a
     /// platform for which the settings are enabled.
-    platform_settings: ?PlatformSettingsOneof = null,
+    platform_settings: ?_root.Key.PlatformSettingsOneof = null,
     /// Optional. See [Creating and managing labels]
     /// (https://cloud.google.com/recaptcha/docs/labels).
     labels: wkt.Map([]const u8) = .{},
@@ -1820,7 +1820,7 @@ pub const FirewallPolicyAssessment = struct {
 /// An individual action. Each action represents what to do if a policy
 /// matches.
 pub const FirewallAction = struct {
-    firewall_action_oneof: ?FirewallActionOneofOneof = null,
+    firewall_action_oneof: ?_root.FirewallAction.FirewallActionOneofOneof = null,
 
     pub const FirewallActionOneofOneof = union(enum) {
         /// The user request did not match any policy and should be allowed
@@ -2249,7 +2249,7 @@ pub const ChallengeRule = struct {
     /// * `score < 0.5 && user_ip_address == "123.45.67.89"`
     condition: []const u8 = "",
     /// Required. The outcome to apply when this challenge rule matches.
-    outcome: ?OutcomeOneof = null,
+    outcome: ?_root.ChallengeRule.OutcomeOneof = null,
 
     pub const OutcomeOneof = union(enum) {
         /// Do not present a challenge to the user.

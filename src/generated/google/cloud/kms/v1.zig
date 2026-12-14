@@ -2179,14 +2179,14 @@ pub const SingleTenantHsmInstanceProposal = struct {
     /// The approval parameters for the
     /// [SingleTenantHsmInstanceProposal][google.cloud.kms.v1.SingleTenantHsmInstanceProposal].
     /// The type of parameters is determined by the operation being proposed.
-    approval_parameters: ?ApprovalParametersOneof = null,
+    approval_parameters: ?_root.SingleTenantHsmInstanceProposal.ApprovalParametersOneof = null,
     /// The expiration of the
     /// [SingleTenantHsmInstanceProposal][google.cloud.kms.v1.SingleTenantHsmInstanceProposal].
     /// If not set, the
     /// [SingleTenantHsmInstanceProposal][google.cloud.kms.v1.SingleTenantHsmInstanceProposal]
     /// will expire in 1 day. The maximum expire time is 7 days. The minimum expire
     /// time is 5 minutes.
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.SingleTenantHsmInstanceProposal.ExpirationOneof = null,
     /// Output only. The time at which the
     /// [SingleTenantHsmInstanceProposal][google.cloud.kms.v1.SingleTenantHsmInstanceProposal]
     /// was deleted.
@@ -2199,7 +2199,7 @@ pub const SingleTenantHsmInstanceProposal = struct {
     purge_time: ?wkt.Timestamp = null,
     /// The operation to perform on the
     /// [SingleTenantHsmInstance][google.cloud.kms.v1.SingleTenantHsmInstance].
-    operation: ?OperationOneof = null,
+    operation: ?_root.SingleTenantHsmInstanceProposal.OperationOneof = null,
 
     pub const ApprovalParametersOneof = union(enum) {
         /// Output only. The quorum approval parameters for the
@@ -2639,7 +2639,7 @@ pub const ApproveSingleTenantHsmInstanceProposalRequest = struct {
     name: []const u8 = "",
     /// The approval payload. The type of approval payload must correspond to the
     /// type of approval_parameters in the proposal.
-    approval_payload: ?ApprovalPayloadOneof = null,
+    approval_payload: ?_root.ApproveSingleTenantHsmInstanceProposalRequest.ApprovalPayloadOneof = null,
 
     pub const ApprovalPayloadOneof = union(enum) {
         /// Required. The reply to
@@ -2831,7 +2831,7 @@ pub const CryptoKey = struct {
     /// support automatic rotation. For other keys, this field must be omitted.
     next_rotation_time: ?wkt.Timestamp = null,
     /// Controls the rate of automatic rotation.
-    rotation_schedule: ?RotationScheduleOneof = null,
+    rotation_schedule: ?_root.CryptoKey.RotationScheduleOneof = null,
     /// A template describing settings for new
     /// [CryptoKeyVersion][google.cloud.kms.v1.CryptoKeyVersion] instances. The
     /// properties of new [CryptoKeyVersion][google.cloud.kms.v1.CryptoKeyVersion]
@@ -4290,7 +4290,7 @@ pub const ImportCryptoKeyVersionRequest = struct {
     /// This field is legacy. Use the field
     /// [wrapped_key][google.cloud.kms.v1.ImportCryptoKeyVersionRequest.wrapped_key]
     /// instead.
-    wrapped_key_material: ?WrappedKeyMaterialOneof = null,
+    wrapped_key_material: ?_root.ImportCryptoKeyVersionRequest.WrappedKeyMaterialOneof = null,
     /// Optional. Whether trusted wrapping will be enabled on the imported
     /// [CryptoKeyVersion]. This field is only supported for keys with
     /// [CryptoKeyVersionTemplate.protection_level][google.cloud.kms.v1.CryptoKeyVersionTemplate.protection_level]
@@ -5633,7 +5633,7 @@ pub const GenerateRandomBytesResponse = struct {
 /// A [Digest][google.cloud.kms.v1.Digest] holds a cryptographic message digest.
 pub const Digest = struct {
     /// Required. The message digest.
-    digest: ?DigestOneof = null,
+    digest: ?_root.Digest.DigestOneof = null,
 
     pub const DigestOneof = union(enum) {
         /// A message digest produced with the SHA-256 algorithm.

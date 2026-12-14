@@ -271,7 +271,7 @@ pub const DateTime = struct {
     /// in the future (for example, a country modifies their DST start/end dates,
     /// and future DateTimes in the affected range had already been stored).
     /// If omitted, the DateTime is considered to be in local time.
-    time_offset: ?TimeOffsetOneof = null,
+    time_offset: ?_root.DateTime.TimeOffsetOneof = null,
 
     pub const TimeOffsetOneof = union(enum) {
         /// UTC offset. Must be whole seconds, between -18 hours and +18 hours.

@@ -304,7 +304,7 @@ pub const DeleteClusterRequest = struct {
 pub const NetworkResource = struct {
     /// Reference to the network resource in Google Cloud. Exactly one of these
     /// fields will be populated based on the configured type of network resource.
-    reference: ?ReferenceOneof = null,
+    reference: ?_root.NetworkResource.ReferenceOneof = null,
     /// Immutable. Configuration for this network resource, which describes how it
     /// should be created or imported. This field only controls how the network
     /// resource is initially created or imported. Subsequent changes to the
@@ -335,7 +335,7 @@ pub const NetworkReference = struct {
 /// when the cluster is created.
 pub const NetworkResourceConfig = struct {
     /// Particular type of configuration for this network resource.
-    config: ?ConfigOneof = null,
+    config: ?_root.NetworkResourceConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// Optional. Immutable. If set, indicates that a new network should be
@@ -376,7 +376,7 @@ pub const ExistingNetworkConfig = struct {
 pub const StorageResource = struct {
     /// Reference to the storage resource in Google Cloud. Exactly one of these
     /// fields will be populated based on the configured type of storage resource.
-    reference: ?ReferenceOneof = null,
+    reference: ?_root.StorageResource.ReferenceOneof = null,
     /// Required. Immutable. Configuration for this storage resource, which
     /// describes how it should be created or imported. This field only controls
     /// how the storage resource is initially created or imported. Subsequent
@@ -424,7 +424,7 @@ pub const LustreReference = struct {
 /// when the cluster is created.
 pub const StorageResourceConfig = struct {
     /// Particular type of configuration for this storage resource.
-    config: ?ConfigOneof = null,
+    config: ?_root.StorageResourceConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// Optional. Immutable. If set, indicates that a new Filestore instance
@@ -520,7 +520,7 @@ pub const ExistingFilestoreConfig = struct {
 /// bucket should be created.
 pub const NewBucketConfig = struct {
     /// Storage class of the bucket, which can be set automatically or explicitly.
-    option: ?OptionOneof = null,
+    option: ?_root.NewBucketConfig.OptionOneof = null,
     /// Required. Immutable. Name of the Cloud Storage bucket to create.
     bucket: []const u8 = "",
     /// Optional. Immutable. If set, indicates that the bucket should use
@@ -626,7 +626,7 @@ pub const ComputeResource = struct {
 /// Describes how a compute resource should be created at runtime.
 pub const ComputeResourceConfig = struct {
     /// Particular type of configuration for this compute resource.
-    config: ?ConfigOneof = null,
+    config: ?_root.ComputeResourceConfig.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// Optional. Immutable. If set, indicates that this resource should use
@@ -694,7 +694,7 @@ pub const NewSpotInstancesConfig = struct {
 /// [reservation](https://cloud.google.com/compute/docs/instances/reservations-overview).
 pub const NewReservedInstancesConfig = struct {
     /// Source of the reservation
-    source: ?SourceOneof = null,
+    source: ?_root.NewReservedInstancesConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Optional. Immutable. Name of the reservation from which VM instances
@@ -738,7 +738,7 @@ pub const BootDisk = struct {
 /// cluster at runtime.
 pub const Orchestrator = struct {
     /// Particular type of orchestrator to use in this cluster.
-    option: ?OptionOneof = null,
+    option: ?_root.Orchestrator.OptionOneof = null,
 
     pub const OptionOneof = union(enum) {
         /// Optional. If set, indicates that the cluster should use Slurm as the
@@ -786,7 +786,7 @@ pub const SlurmNodeSet = struct {
     /// use
     /// [ComputeInstanceSlurmNodeSet][google.cloud.hypercomputecluster.v1.ComputeInstanceSlurmNodeSet]
     /// with default values.
-    type: ?TypeOneof = null,
+    type: ?_root.SlurmNodeSet.TypeOneof = null,
     /// Required. Identifier for the nodeset, which allows it to be referenced by
     /// partitions. Must conform to
     /// [RFC-1034](https://datatracker.ietf.org/doc/html/rfc1034) (lower-case,
@@ -944,7 +944,7 @@ pub const OperationProgress = struct {
 /// long-running operation.
 pub const OperationStep = struct {
     /// Step of the operation.
-    type: ?TypeOneof = null,
+    type: ?_root.OperationStep.TypeOneof = null,
     /// Output only. State of the operation step.
     state: _root.OperationStep.State = .state_unspecified,
 

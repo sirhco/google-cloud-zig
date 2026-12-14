@@ -7,8 +7,7 @@ JSON over `std.http`, and depend only on the Zig standard library.
 This is an early version, and its API may change. It is not an official Google
 product.
 
-It covers 201 Google Cloud APIs: every stable one that the generator supports. A
-module is named after its API's package and version, so `google.cloud.kms.v1` is
+It covers 224 Google Cloud APIs: nearly every stable one. A module is named after its API's package and version, so `google.cloud.kms.v1` is
 `google_cloud_kms_v1`. [`modules.zon`](src/generated/modules.zon) lists them all.
 
 These have been tested against the real APIs. The others compile, but have not
@@ -269,18 +268,19 @@ by default; set `.retry` if you want them to.
 - The workarounds for standard library bugs apply only to the standard
   `std.Io.Threaded`. With another `Io`, or one that wraps it, calls may outlast
   their time limits, and connections on macOS may fail.
-- Methods that need gRPC, such as those that stream requests, are left out. So
-  are methods that send or return data other than JSON. A client's documentation
+- Methods that are defined only for gRPC, such as those that stream requests, are
+  left out. So are methods that send or return data other than JSON. A client's documentation
   lists any that are missing.
 - Uploads and downloads of content, such as the files in Artifact Registry, are
   not part of the published definitions, so the clients have no methods for them.
 - Long-running operations cannot be cancelled or listed.
 - Compute Engine has its own kind of operation, without this library's `wait`. Use
   the clients `ZoneOperations`, `RegionOperations` and `GlobalOperations` instead.
-- Some Google Cloud APIs are missing, because the generator does not support
-  something they need. They include Cloud Storage, Bigtable's data API, Google
-  Kubernetes Engine, Cloud Billing, Cloud Logging, Document AI, Sensitive Data
-  Protection and Spanner's admin APIs.
+- Cloud Storage is missing, because its proto files describe only its gRPC API.
+  [`services.zon`](tools/generator/services.zon) names the few other APIs that
+  are missing for that reason.
+- Google does not publish where to check the long-running operations of Analytics
+  Hub, so waiting for one may not work.
 - Beta versions of APIs are not included.
 
 ## Development

@@ -3877,9 +3877,9 @@ pub const ListDatabaseCharacterSetsResponse = struct {
 /// Represents DatabaseConnection resource.
 pub const DatabaseConnection = struct {
     /// How the Oracle Wallet is supplied for secure TLS/mTLS connections.
-    wallet_source: ?WalletSourceOneof = null,
+    wallet_source: ?_root.DatabaseConnection.WalletSourceOneof = null,
     /// Network configuration for reaching the database.
-    network_configuration: ?NetworkConfigurationOneof = null,
+    network_configuration: ?_root.DatabaseConnection.NetworkConfigurationOneof = null,
     /// Identifier. The resource name of the DatabaseConnection.
     /// Format:
     /// projects/{project}/locations/{location}/databaseConnections/{database_connection}
@@ -5518,7 +5518,7 @@ pub const GoldengateConnection = struct {
 /// The properties of a GoldengateConnection.
 pub const GoldengateConnectionProperties = struct {
     /// The connection details.
-    connection_details: ?ConnectionDetailsOneof = null,
+    connection_details: ?_root.GoldengateConnectionProperties.ConnectionDetailsOneof = null,
     /// Required. The connection type.
     connection_type: _root.GoldengateConnectionProperties.GoldengateConnectionType = .goldengate_connection_type_unspecified,
     /// Output only. The [OCID] of the connection being
@@ -5704,7 +5704,7 @@ pub const GoldengateOracleConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of the
     /// given technology. It must conform to the specific security requirements
     /// including length, case sensitivity, and so on.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateOracleConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type.
     technology_type: []const u8 = "",
     /// Optional. The username Oracle Goldengate uses to connect.
@@ -5761,7 +5761,7 @@ pub const GoldengateOracleConnectionProperties = struct {
 pub const GoldengateGoldengateConnectionProperties = struct {
     /// The password used to connect to the Oracle Goldengate accessed through this
     /// connection.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateGoldengateConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type.
     technology_type: []const u8 = "",
     /// Optional. The name of the GoldengateDeployment associated with the
@@ -5819,7 +5819,7 @@ pub const GoldengateMysqlConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of
     /// the given technology. It must conform to the specific security
     /// requirements including length, case sensitivity, and so on.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateMysqlConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of MysqlConnection.
     technology_type: []const u8 = "",
     /// Optional. The username Oracle Goldengate uses to connect the associated
@@ -5896,14 +5896,14 @@ pub const GoldengateMysqlConnectionProperties = struct {
 /// The properties of GoldengateKafkaConnection.
 pub const GoldengateKafkaConnectionProperties = struct {
     /// The password for Kafka basic/SASL auth.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateKafkaConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// The TrustStore password.
-    trust_store_password_options: ?TrustStorePasswordOptionsOneof = null,
+    trust_store_password_options: ?_root.GoldengateKafkaConnectionProperties.TrustStorePasswordOptionsOneof = null,
     /// The KeyStore password.
-    key_store_password_options: ?KeyStorePasswordOptionsOneof = null,
+    key_store_password_options: ?_root.GoldengateKafkaConnectionProperties.KeyStorePasswordOptionsOneof = null,
     /// The password for the cert inside of the KeyStore.
     /// In case it differs from the KeyStore password, it should be provided.
-    ssl_key_password_options: ?SslKeyPasswordOptionsOneof = null,
+    ssl_key_password_options: ?_root.GoldengateKafkaConnectionProperties.SslKeyPasswordOptionsOneof = null,
     /// Optional. The technology type of KafkaConnection.
     technology_type: []const u8 = "",
     /// Optional. The OCID of the stream pool being referenced.
@@ -5989,13 +5989,13 @@ pub const GoldengateKafkaConnectionProperties = struct {
 /// The properties of GoldengateKafkaSchemaRegistryConnection.
 pub const GoldengateKafkaSchemaRegistryConnectionProperties = struct {
     /// The password to access Schema Registry using basic authentication.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateKafkaSchemaRegistryConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// The TrustStore password.
-    trust_store_password_options: ?TrustStorePasswordOptionsOneof = null,
+    trust_store_password_options: ?_root.GoldengateKafkaSchemaRegistryConnectionProperties.TrustStorePasswordOptionsOneof = null,
     /// The KeyStore password.
-    key_store_password_options: ?KeyStorePasswordOptionsOneof = null,
+    key_store_password_options: ?_root.GoldengateKafkaSchemaRegistryConnectionProperties.KeyStorePasswordOptionsOneof = null,
     /// The password for the cert inside the KeyStore.
-    ssl_key_password_options: ?SslKeyPasswordOptionsOneof = null,
+    ssl_key_password_options: ?_root.GoldengateKafkaSchemaRegistryConnectionProperties.SslKeyPasswordOptionsOneof = null,
     /// Optional. The technology type of KafkaSchemaRegistryConnection.
     technology_type: []const u8 = "",
     /// Optional. Kafka Schema Registry URL.
@@ -6138,7 +6138,7 @@ pub const GoldengateAzureDataLakeStorageConnectionProperties = struct {
 pub const GoldengateAzureSynapseAnalyticsConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of
     /// the given technology.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateAzureSynapseAnalyticsConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of AzureSynapseAnalyticsConnection.
     technology_type: []const u8 = "",
     /// Optional. JDBC connection string.
@@ -6165,7 +6165,7 @@ pub const GoldengateAzureSynapseAnalyticsConnectionProperties = struct {
 pub const GoldengatePostgresqlConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of
     /// the given technology.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengatePostgresqlConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of PostgresqlConnection.
     technology_type: []const u8 = "",
     /// Optional. The name of the database.
@@ -6240,7 +6240,7 @@ pub const GoldengatePostgresqlConnectionProperties = struct {
 pub const GoldengateMicrosoftSqlserverConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated Microsoft
     /// SQL Server.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateMicrosoftSqlserverConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of MicrosoftSqlserverConnection.
     technology_type: []const u8 = "",
     /// Optional. The name of the database.
@@ -6313,14 +6313,14 @@ pub const GoldengateHdfsConnectionProperties = struct {
 pub const GoldengateJavaMessageServiceConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated Java Message
     /// Service.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateJavaMessageServiceConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// The TrustStore password.
-    trust_store_password_options: ?TrustStorePasswordOptionsOneof = null,
+    trust_store_password_options: ?_root.GoldengateJavaMessageServiceConnectionProperties.TrustStorePasswordOptionsOneof = null,
     /// The KeyStore password.
-    key_store_password_options: ?KeyStorePasswordOptionsOneof = null,
+    key_store_password_options: ?_root.GoldengateJavaMessageServiceConnectionProperties.KeyStorePasswordOptionsOneof = null,
     /// The password for the cert inside of the KeyStore.
     /// In case it differs from the KeyStore password, it should be provided.
-    ssl_key_password_options: ?SslKeyPasswordOptionsOneof = null,
+    ssl_key_password_options: ?_root.GoldengateJavaMessageServiceConnectionProperties.SslKeyPasswordOptionsOneof = null,
     /// Optional. The technology type of JavaMessageServiceConnection.
     technology_type: []const u8 = "",
     /// Optional. If set to true, Java Naming and Directory Interface (JNDI)
@@ -6424,9 +6424,9 @@ pub const GoldengateJavaMessageServiceConnectionProperties = struct {
 /// The properties of GoldengateMongodbConnection.
 pub const GoldengateMongodbConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated database.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateMongodbConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Client Certificate key file password.
-    tls_certificate_key_file_password_options: ?TlsCertificateKeyFilePasswordOptionsOneof = null,
+    tls_certificate_key_file_password_options: ?_root.GoldengateMongodbConnectionProperties.TlsCertificateKeyFilePasswordOptionsOneof = null,
     /// Optional. The technology type of MongodbConnection.
     technology_type: []const u8 = "",
     /// Optional. MongoDB connection string.
@@ -6506,7 +6506,7 @@ pub const GoldengateOracleNosqlConnectionProperties = struct {
 /// The properties of GoldengateSnowflakeConnection.
 pub const GoldengateSnowflakeConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect to Snowflake platform.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateSnowflakeConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of SnowflakeConnection.
     technology_type: []const u8 = "",
     /// Optional. JDBC connection URL.
@@ -6548,7 +6548,7 @@ pub const GoldengateSnowflakeConnectionProperties = struct {
 pub const GoldengateAmazonRedshiftConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of
     /// the given technology.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateAmazonRedshiftConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of AmazonRedshiftConnection.
     technology_type: []const u8 = "",
     /// Optional. Connection URL.
@@ -6575,7 +6575,7 @@ pub const GoldengateAmazonRedshiftConnectionProperties = struct {
 pub const GoldengateElasticsearchConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of
     /// the given technology.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateElasticsearchConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of ElasticsearchConnection.
     technology_type: []const u8 = "",
     /// Optional. Comma separated list of Elasticsearch server addresses, specified
@@ -6649,7 +6649,7 @@ pub const GoldengateAmazonKinesisConnectionProperties = struct {
 pub const GoldengateDb2ConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect to the associated DB2
     /// database.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateDb2ConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of Db2Connection.
     technology_type: []const u8 = "",
     /// Optional. The name or address of a host.
@@ -6702,11 +6702,11 @@ pub const GoldengateDb2ConnectionProperties = struct {
 pub const GoldengateRedisConnectionProperties = struct {
     /// The password Oracle Goldengate uses to connect the associated system of
     /// the given technology.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateRedisConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// The TrustStore password.
-    trust_store_password_options: ?TrustStorePasswordOptionsOneof = null,
+    trust_store_password_options: ?_root.GoldengateRedisConnectionProperties.TrustStorePasswordOptionsOneof = null,
     /// The KeyStore password.
-    key_store_password_options: ?KeyStorePasswordOptionsOneof = null,
+    key_store_password_options: ?_root.GoldengateRedisConnectionProperties.KeyStorePasswordOptionsOneof = null,
     /// Optional. The technology type of RedisConnection.
     technology_type: []const u8 = "",
     /// Optional. Comma separated list of Redis server addresses, specified as
@@ -6785,7 +6785,7 @@ pub const GoldengateRedisConnectionProperties = struct {
 pub const GoldengateDatabricksConnectionProperties = struct {
     /// The password used to connect to Databricks.
     /// Only applicable for authentication_type == PERSONAL_ACCESS_TOKEN.
-    connection_password_options: ?ConnectionPasswordOptionsOneof = null,
+    connection_password_options: ?_root.GoldengateDatabricksConnectionProperties.ConnectionPasswordOptionsOneof = null,
     /// Optional. The technology type of DatabricksConnection.
     technology_type: []const u8 = "",
     /// Optional. Authentication type for Databricks.
@@ -6914,7 +6914,7 @@ pub const RestIcebergCatalog = struct {
 /// The Iceberg catalog details.
 pub const IcebergCatalog = struct {
     /// The type of Iceberg catalog.
-    catalog_details: ?CatalogDetailsOneof = null,
+    catalog_details: ?_root.IcebergCatalog.CatalogDetailsOneof = null,
     /// Required. The type of Iceberg catalog.
     catalog_type: _root.IcebergCatalog.CatalogType = .catalog_type_unspecified,
 
@@ -6998,7 +6998,7 @@ pub const AzureDataLakeStorageIcebergStorage = struct {
 /// The Iceberg storage details.
 pub const IcebergStorage = struct {
     /// The type of Iceberg storage.
-    storage_details: ?StorageDetailsOneof = null,
+    storage_details: ?_root.IcebergStorage.StorageDetailsOneof = null,
     /// Required. The type of Iceberg storage.
     storage_type: _root.IcebergStorage.StorageType = .storage_type_unspecified,
 
@@ -7725,7 +7725,7 @@ pub const GoldengateDeploymentProperties = struct {
 /// The Ogg data of the GoldengateDeployment.
 pub const GoldengateOggDeployment = struct {
     /// The Goldengate deployment console password.
-    deployment_password_options: ?DeploymentPasswordOptionsOneof = null,
+    deployment_password_options: ?_root.GoldengateOggDeployment.DeploymentPasswordOptionsOneof = null,
     /// Required. The name given to the Goldengate service deployment. The name
     /// must be 1 to 32 characters long, must contain only alphanumeric characters
     /// and must start with a letter.

@@ -75,6 +75,28 @@ test "a name that matches no binding is invalid, and the message names the field
     }) |name| try expectInvalid(get, .{ .name = name }, "name like \"projects/*/things/*\"");
 }
 
+test "a binding can have a verb of its own" {
+    const mixed = comptime method(&.{
+        .{ .path = "/v1/{name=projects/*}" },
+        .{ .http_method = .POST, .path = "/v1/{name=things/*}", .body = .all },
+    });
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const first = try bind(arena.allocator(), mixed, "https://x", Request{ .name = "projects/p" });
+    try testing.expectEqual(.GET, first.bound.http_method);
+    const second = try bind(arena.allocator(), mixed, "https://x", Request{ .name = "things/t" });
+    try testing.expectEqual(.POST, second.bound.http_method);
+    try testing.expectEqualStrings("{}", second.bound.body.?);
+}
+
+test "an enum in the path is written as its proto name" {
+    const by_color = comptime method(&.{.{ .path = "/v1/colors/{color}" }});
+    try expectBound(by_color, .{ .color = .red }, "https://x/v1/colors/RED?" ++ alt, null);
+    // A value that this version of the library does not know.
+    try expectBound(by_color, .{ .color = @fromBackingInt(7) }, "https://x/v1/colors/7?" ++ alt, null);
+    try expectInvalid(by_color, .{}, "color like \"*\"");
+}
+
 test "** matches the rest of a name, which may be nothing" {
     const file = comptime method(&.{.{ .path = "/v1/{name=repos/*/files/**}:read" }});
     try expectBound(file, .{ .name = "repos/r/files/a" }, "https://x/v1/repos/r/files/a:read?" ++ alt, null);

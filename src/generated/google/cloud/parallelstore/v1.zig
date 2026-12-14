@@ -497,9 +497,9 @@ pub const DestinationParallelstore = struct {
 /// Import data from Cloud Storage into a Parallelstore instance.
 pub const ImportDataRequest = struct {
     /// The source of the data being imported into the Parallelstore instance.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportDataRequest.SourceOneof = null,
     /// The Parallelstore instance into which to import data.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ImportDataRequest.DestinationOneof = null,
     /// Required. Name of the resource.
     name: []const u8 = "",
     /// Optional. An optional request ID to identify requests. Specify a unique
@@ -545,9 +545,9 @@ pub const ImportDataRequest = struct {
 /// Export data from Parallelstore to Cloud Storage.
 pub const ExportDataRequest = struct {
     /// The Parallelstore instance to export from.
-    source: ?SourceOneof = null,
+    source: ?_root.ExportDataRequest.SourceOneof = null,
     /// The Cloud Storage bucket to export to.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportDataRequest.DestinationOneof = null,
     /// Required. Name of the resource.
     name: []const u8 = "",
     /// Optional. An optional request ID to identify requests. Specify a unique
@@ -666,9 +666,9 @@ pub const ExportDataMetadata = struct {
 /// Long-running operation metadata related to a data transfer.
 pub const TransferOperationMetadata = struct {
     /// The source of transfer operation.
-    source: ?SourceOneof = null,
+    source: ?_root.TransferOperationMetadata.SourceOneof = null,
     /// The destination of transfer operation.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.TransferOperationMetadata.DestinationOneof = null,
     /// Output only. The progress of the transfer operation.
     counters: ?_root.TransferCounters = null,
     /// Output only. The type of transfer occurring.

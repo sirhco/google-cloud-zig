@@ -2696,7 +2696,7 @@ pub const DashboardChart = struct {
         /// Drill down config.
         pub const DrillDown = struct {
             /// Drill down settings.
-            settings: ?SettingsOneof = null,
+            settings: ?_root.DashboardChart.DrillDownConfig.DrillDown.SettingsOneof = null,
             /// Required. ID of the drill down.
             id: []const u8 = "",
             /// Required. Display name of the drill down.
@@ -2717,7 +2717,7 @@ pub const DashboardChart = struct {
             /// Custom drill down settings.
             pub const CustomDrillDownSettings = struct {
                 /// Action to be performed on drill down.
-                action: ?ActionOneof = null,
+                action: ?_root.DashboardChart.DrillDownConfig.DrillDown.CustomDrillDownSettings.ActionOneof = null,
                 /// Required. Whether to open the drill down action in a new tab.
                 new_tab: bool = false,
                 /// Optional. Table chart column name to associate the custom drill down
@@ -2995,7 +2995,7 @@ pub const DashboardQuery = struct {
     etag: []const u8 = "",
     /// Input to the query like time window.
     pub const Input = struct {
-        time_input: ?TimeInputOneof = null,
+        time_input: ?_root.DashboardQuery.Input.TimeInputOneof = null,
 
         pub const TimeInputOneof = union(enum) {
             /// time range to fetch the data for.
@@ -3111,7 +3111,7 @@ pub const ExecuteDashboardQueryResponse = struct {
     /// LINT.IfChange(stats_data)
     /// Value of the column based on data type.
     pub const ColumnValue = struct {
-        value: ?ValueOneof = null,
+        value: ?_root.ExecuteDashboardQueryResponse.ColumnValue.ValueOneof = null,
         metadata: ?_root.ExecuteDashboardQueryResponse.ColumnValue.ValueMetadata = null,
 
         pub const ValueOneof = union(enum) {
@@ -3154,7 +3154,7 @@ pub const ExecuteDashboardQueryResponse = struct {
 
     /// Singular vs list of values in a column.
     pub const ColumnType = struct {
-        type: ?TypeOneof = null,
+        type: ?_root.ExecuteDashboardQueryResponse.ColumnType.TypeOneof = null,
 
         pub const TypeOneof = union(enum) {
             /// Single value in a column.
@@ -3243,7 +3243,7 @@ pub const AdvancedFilterConfig = struct {
     /// Source of the values for the filter.
     pub const ValueSource = struct {
         /// Source of the values for the filter.
-        source: ?SourceOneof = null,
+        source: ?_root.AdvancedFilterConfig.ValueSource.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// Optional. Manual options provided by the user.
@@ -3569,7 +3569,7 @@ pub const DataAccessLabel = struct {
     /// Required.
     /// The definition of the data access label that determines which
     /// data gets tagged with this label.
-    definition: ?DefinitionOneof = null,
+    definition: ?_root.DataAccessLabel.DefinitionOneof = null,
     /// The unique resource name of the data access label.
     name: []const u8 = "",
     /// Output only. The short name displayed for the label as it appears on event
@@ -3639,7 +3639,7 @@ pub const DataAccessScope = struct {
 /// Reference object to a data access label.
 pub const DataAccessLabelReference = struct {
     /// The unique identifier for the label.
-    label: ?LabelOneof = null,
+    label: ?_root.DataAccessLabelReference.LabelOneof = null,
     /// Output only. The display name of the label.
     /// Data access label and log types's name
     /// will match the display name of the resource.
@@ -3958,7 +3958,7 @@ pub const DataTableRow = struct {
 /// datatable. The column_index represents the ordering of the
 /// values in DataTableRow.
 pub const DataTableColumnInfo = struct {
-    path_or_type: ?PathOrTypeOneof = null,
+    path_or_type: ?_root.DataTableColumnInfo.PathOrTypeOneof = null,
     /// Required. Column Index. 0,1,2...
     column_index: i32 = 0,
     /// Required. Original column name of the Data Table (present in the CSV header
@@ -4090,7 +4090,7 @@ pub const Watchlist = struct {
     pub const EntityPopulationMechanism = struct {
         /// Ways to populate entities in watchlist.
         /// Currently, only manual is supported.
-        mechanism: ?MechanismOneof = null,
+        mechanism: ?_root.Watchlist.EntityPopulationMechanism.MechanismOneof = null,
 
         pub const MechanismOneof = union(enum) {
             /// Optional. Entities are added manually.
@@ -4637,7 +4637,7 @@ pub const FeedServiceAccount = struct {
 /// different for each of the feeds.
 pub const FeedDetails = struct {
     /// Additional details of the feed. Depends on the feed type.
-    details: ?DetailsOneof = null,
+    details: ?_root.FeedDetails.DetailsOneof = null,
     /// Source Type of the feed.
     feed_source_type: _root.FeedDetails.FeedSourceType = .feed_source_type_unspecified,
     /// LogType.
@@ -5288,7 +5288,7 @@ pub const Rapid7InsightSettings = struct {
 /// Salesforce settings.
 pub const SalesforceSettings = struct {
     /// Possible types of authentication.
-    authentication: ?AuthenticationOneof = null,
+    authentication: ?_root.SalesforceSettings.AuthenticationOneof = null,
     /// API hostname.
     hostname: []const u8 = "",
 
@@ -5549,7 +5549,7 @@ pub const AWSIAMSettings = struct {
 /// Azure auth.
 pub const AzureAuth = struct {
     /// Type of auth used with Azure.
-    auth_type: ?AuthTypeOneof = null,
+    auth_type: ?_root.AzureAuth.AuthTypeOneof = null,
 
     pub const AuthTypeOneof = union(enum) {
         /// Shared Key.
@@ -5572,7 +5572,7 @@ pub const SQSAuth = struct {
 /// A message containing fields used to authenticate with Amazon SQS.
 pub const SQSAuthV2 = struct {
     /// auth tyoe for the SQS queue.
-    auth_type: ?AuthTypeOneof = null,
+    auth_type: ?_root.SQSAuthV2.AuthTypeOneof = null,
 
     pub const AuthTypeOneof = union(enum) {
         /// Required. Auth key and secret for the SQS queue.
@@ -5719,7 +5719,7 @@ pub const PanPrismaAuth = struct {
 /// OAuth 2.0 JWT grant. See, https://tools.ietf.org/html/rfc7519
 pub const OAuthJWTCredentials = struct {
     /// Credentials.
-    credentials: ?CredentialsOneof = null,
+    credentials: ?_root.OAuthJWTCredentials.CredentialsOneof = null,
     /// Token endpoint to get the OAuth token from.
     token_endpoint: []const u8 = "",
     /// Claims.
@@ -5833,7 +5833,7 @@ pub const GoogleCloudStorageEventDrivenSettings = struct {
 /// A message containing fields used to authenticate with Amazon S3.
 pub const S3AuthV2 = struct {
     /// auth type for S3.
-    auth_type: ?AuthTypeOneof = null,
+    auth_type: ?_root.S3AuthV2.AuthTypeOneof = null,
 
     pub const AuthTypeOneof = union(enum) {
         /// Access Key ID and Secret Access Key for an AWS account.
@@ -5955,7 +5955,7 @@ pub const TrellixLocalAuthentication = struct {
 /// types supported by Trellix *X devices.
 pub const TrellixStarXAuthentication = struct {
     /// One of multiple potential auth types.
-    auth_type: ?AuthTypeOneof = null,
+    auth_type: ?_root.TrellixStarXAuthentication.AuthTypeOneof = null,
 
     pub const AuthTypeOneof = union(enum) {
         /// Input only. MssoAuthentication auth type.
@@ -6073,7 +6073,7 @@ pub const AzureV2WorkloadIdentityFederation = struct {
 /// A message containing fields used to authenticate with Azure Blob Storage.
 pub const AzureAuthV2 = struct {
     /// Possible types of authentication.
-    auth_type: ?AuthTypeOneof = null,
+    auth_type: ?_root.AzureAuthV2.AuthTypeOneof = null,
 
     pub const AuthTypeOneof = union(enum) {
         /// Required. Access Key also known as shared key.
@@ -6412,7 +6412,7 @@ pub const CustomAPINoAuth = struct {};
 pub const CustomAPISettings = struct {
     /// Choose the method and credentials used to securely authorize access to the
     /// API.
-    authentication: ?AuthenticationOneof = null,
+    authentication: ?_root.CustomAPISettings.AuthenticationOneof = null,
     /// Required. Enter the primary web address of the third-party API (e.g.,
     /// https://api.vendor.com).
     base_url: []const u8 = "",
@@ -6511,7 +6511,7 @@ pub const CustomAPIResponseConfig = struct {
 /// Checkpoint configuration to enable sequential (cursor-based) polling.
 pub const CustomAPICheckpointConfig = struct {
     /// Select the specific checkpointing mechanism the third-party API requires.
-    strategy: ?StrategyOneof = null,
+    strategy: ?_root.CustomAPICheckpointConfig.StrategyOneof = null,
 
     pub const StrategyOneof = union(enum) {
         /// Fetch all available data in one go without tracking progress.
@@ -6560,7 +6560,7 @@ pub const CustomAPICheckpointConfig = struct {
 /// Pagination strategy for the request.
 pub const CustomAPIPagination = struct {
     /// Select the specific paging mechanism the third-party API requires.
-    pagination_strategy: ?PaginationStrategyOneof = null,
+    pagination_strategy: ?_root.CustomAPIPagination.PaginationStrategyOneof = null,
 
     pub const PaginationStrategyOneof = union(enum) {
         /// Fetch data in a single request without paging.
@@ -6803,7 +6803,7 @@ pub const FindingsRefinement = struct {
 pub const FindingsRefinementDeployment = struct {
     /// The resources which the findings refinement is applied to. Corresponds to
     /// the type of the findings refinement.
-    FindingsRefinementApplication: ?FindingsRefinementApplicationOneof = null,
+    FindingsRefinementApplication: ?_root.FindingsRefinementDeployment.FindingsRefinementApplicationOneof = null,
     /// Required. The resource name of the findings refinement deployment.
     /// Format:
     /// projects/{project}/locations/{location}/instances/{instance}/findingsRefinements/{findings_refinement}/deployment
@@ -6850,7 +6850,7 @@ pub const DetectionExclusionApplication = struct {
 /// The activity for a specific findings refinement.
 pub const FindingsRefinementActivity = struct {
     /// The activity for the findings refinement.
-    Activity: ?ActivityOneof = null,
+    Activity: ?_root.FindingsRefinementActivity.ActivityOneof = null,
     /// Required. Full resource name for the findings refinement this activity
     /// corresponds to. Format:
     /// projects/{project}/locations/{region}/instances/{instance}/findingsRefinements/{findings_refinement}
@@ -6870,7 +6870,7 @@ pub const DetectionExclusionActivity = struct {
     /// The activity for a findings refinement that is a detection exclusion broken
     /// down for one specific detector.
     pub const DetectionExclusionDetectorActivity = struct {
-        detector_name: ?DetectorNameOneof = null,
+        detector_name: ?_root.DetectionExclusionActivity.DetectionExclusionDetectorActivity.DetectorNameOneof = null,
         /// The number of detections for the detector that were excluded by the
         /// detection exclusion.
         excluded_detection_count: i64 = 0,
@@ -7118,7 +7118,7 @@ pub const ExportNativeDashboardsRequest = struct {
 /// Response message for exporting a dashboard.
 pub const ExportNativeDashboardsResponse = struct {
     /// Destination for the exported data.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportNativeDashboardsResponse.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// The data for the exported dashboards included directly in the response.
@@ -8231,7 +8231,7 @@ pub const ListRuleExecutionErrorsResponse = struct {
 /// running/deploying a rule.
 pub const RuleExecutionError = struct {
     /// The resource name of the source that generated the rule execution error.
-    source: ?SourceOneof = null,
+    source: ?_root.RuleExecutionError.SourceOneof = null,
     /// Output only. The resource name of the rule execution error.
     /// Format:
     /// projects/{project}/locations/{location}/instances/{instance}/ruleExecutionErrors/{rule_execution_error}
@@ -8410,7 +8410,7 @@ pub const SearchOperationMetadata = struct {
 /// Metadata about a DataTable export operation.
 pub const DataTableExportMetadata = struct {
     /// Result or error of the export operation.
-    result_metadata_or_error: ?ResultMetadataOrErrorOneof = null,
+    result_metadata_or_error: ?_root.DataTableExportMetadata.ResultMetadataOrErrorOneof = null,
     /// The name of the DataTable.
     data_table: []const u8 = "",
 
@@ -8474,7 +8474,7 @@ pub const ColumnNames = struct {
 /// etc. and will support all other data sources in the future.
 pub const ResultRow = struct {
     /// A result row of the search query.
-    result: ?ResultOneof = null,
+    result: ?_root.ResultRow.ResultOneof = null,
     /// Outcome fields for an event specified in query request.
     outcomes: []const _root.ColumnType = &.{},
 
@@ -8512,7 +8512,7 @@ pub const StatsColumnData = struct {
 /// Singular vs list of values in a single column.
 pub const ColumnType = struct {
     /// Store single value or list of values in a column.
-    type: ?TypeOneof = null,
+    type: ?_root.ColumnType.TypeOneof = null,
 
     pub const TypeOneof = union(enum) {
         /// Single value in a column.
@@ -8524,7 +8524,7 @@ pub const ColumnType = struct {
     /// result.
     pub const ColumnValue = struct {
         /// Value of the column based on data type.
-        value: ?ValueOneof = null,
+        value: ?_root.ColumnType.ColumnValue.ValueOneof = null,
 
         pub const ValueOneof = union(enum) {
             /// True if the value is NULL.

@@ -960,7 +960,7 @@ pub const ImportAptArtifactsGcsSource = struct {
 /// The request to import new apt artifacts.
 pub const ImportAptArtifactsRequest = struct {
     /// The source location of the package binaries.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportAptArtifactsRequest.SourceOneof = null,
     /// The name of the parent resource where the artifacts will be imported.
     parent: []const u8 = "",
 
@@ -973,7 +973,7 @@ pub const ImportAptArtifactsRequest = struct {
 /// Error information explaining why a package was not imported.
 pub const ImportAptArtifactsErrorInfo = struct {
     /// The source that was not imported.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportAptArtifactsErrorInfo.SourceOneof = null,
     /// The detailed error status.
     @"error": ?google_rpc.Status = null,
 
@@ -1345,9 +1345,9 @@ pub const DeleteAttachmentRequest = struct {
 /// The request for exporting an artifact to a destination.
 pub const ExportArtifactRequest = struct {
     /// The artifact to be exported.
-    source_artifact: ?SourceArtifactOneof = null,
+    source_artifact: ?_root.ExportArtifactRequest.SourceArtifactOneof = null,
     /// The destination to export the artifact to.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportArtifactRequest.DestinationOneof = null,
     /// Required. The repository of the artifact to export.
     /// Format: projects/{project}/locations/{location}/repositories/{repository}
     repository: []const u8 = "",
@@ -1385,7 +1385,7 @@ pub const ExportArtifactMetadata = struct {
     /// The exported artifact file.
     pub const ExportedFile = struct {
         /// The destination the file was exported to.
-        destination: ?DestinationOneof = null,
+        destination: ?_root.ExportArtifactMetadata.ExportedFile.DestinationOneof = null,
         /// Name of the exported artifact file.
         /// Format: `projects/p1/locations/us/repositories/repo1/files/file1`
         name: []const u8 = "",
@@ -1702,7 +1702,7 @@ pub const CleanupPolicyMostRecentVersions = struct {
 
 /// Artifact policy configuration for repository cleanup policies.
 pub const CleanupPolicy = struct {
-    condition_type: ?ConditionTypeOneof = null,
+    condition_type: ?_root.CleanupPolicy.ConditionTypeOneof = null,
     /// The user-provided ID of the cleanup policy.
     id: []const u8 = "",
     /// Policy action.
@@ -1737,7 +1737,7 @@ pub const VirtualRepositoryConfig = struct {
 /// Remote repository configuration.
 pub const RemoteRepositoryConfig = struct {
     /// Settings specific to the remote repository.
-    remote_source: ?RemoteSourceOneof = null,
+    remote_source: ?_root.RemoteRepositoryConfig.RemoteSourceOneof = null,
     /// The description of the remote source.
     description: []const u8 = "",
     /// Optional. The credentials used to access the remote repository.
@@ -1765,7 +1765,7 @@ pub const RemoteRepositoryConfig = struct {
     };
     /// The credentials to access the remote repository.
     pub const UpstreamCredentials = struct {
-        credentials: ?CredentialsOneof = null,
+        credentials: ?_root.RemoteRepositoryConfig.UpstreamCredentials.CredentialsOneof = null,
 
         pub const CredentialsOneof = union(enum) {
             /// Use username and password to access the remote repository.
@@ -1785,7 +1785,7 @@ pub const RemoteRepositoryConfig = struct {
     /// Configuration for a Docker remote repository.
     pub const DockerRepository = struct {
         /// Address of the remote repository.
-        upstream: ?UpstreamOneof = null,
+        upstream: ?_root.RemoteRepositoryConfig.DockerRepository.UpstreamOneof = null,
 
         pub const UpstreamOneof = union(enum) {
             /// One of the publicly available Docker repositories supported by Artifact
@@ -1815,7 +1815,7 @@ pub const RemoteRepositoryConfig = struct {
     /// Configuration for a Maven remote repository.
     pub const MavenRepository = struct {
         /// Address of the remote repository.
-        upstream: ?UpstreamOneof = null,
+        upstream: ?_root.RemoteRepositoryConfig.MavenRepository.UpstreamOneof = null,
 
         pub const UpstreamOneof = union(enum) {
             /// One of the publicly available Maven repositories supported by Artifact
@@ -1845,7 +1845,7 @@ pub const RemoteRepositoryConfig = struct {
     /// Configuration for a Npm remote repository.
     pub const NpmRepository = struct {
         /// Address of the remote repository
-        upstream: ?UpstreamOneof = null,
+        upstream: ?_root.RemoteRepositoryConfig.NpmRepository.UpstreamOneof = null,
 
         pub const UpstreamOneof = union(enum) {
             /// One of the publicly available Npm repositories supported by Artifact
@@ -1874,7 +1874,7 @@ pub const RemoteRepositoryConfig = struct {
     /// Configuration for a Python remote repository.
     pub const PythonRepository = struct {
         /// Address of the remote repository.
-        upstream: ?UpstreamOneof = null,
+        upstream: ?_root.RemoteRepositoryConfig.PythonRepository.UpstreamOneof = null,
 
         pub const UpstreamOneof = union(enum) {
             /// One of the publicly available Python repositories supported by Artifact
@@ -1903,7 +1903,7 @@ pub const RemoteRepositoryConfig = struct {
     /// Configuration for an Apt remote repository.
     pub const AptRepository = struct {
         /// Address of the remote repository.
-        upstream: ?UpstreamOneof = null,
+        upstream: ?_root.RemoteRepositoryConfig.AptRepository.UpstreamOneof = null,
 
         pub const UpstreamOneof = union(enum) {
             /// One of the publicly available Apt repositories supported by Artifact
@@ -1944,7 +1944,7 @@ pub const RemoteRepositoryConfig = struct {
     /// Configuration for a Yum remote repository.
     pub const YumRepository = struct {
         /// Address of the remote repository.
-        upstream: ?UpstreamOneof = null,
+        upstream: ?_root.RemoteRepositoryConfig.YumRepository.UpstreamOneof = null,
 
         pub const UpstreamOneof = union(enum) {
             /// One of the publicly available Yum repositories supported by Artifact
@@ -1998,10 +1998,10 @@ pub const RemoteRepositoryConfig = struct {
 /// A Repository for storing artifacts with a specific format.
 pub const Repository = struct {
     /// Repository-specific configurations.
-    format_config: ?FormatConfigOneof = null,
+    format_config: ?_root.Repository.FormatConfigOneof = null,
     /// Repository configuration specific to the Mode value being selected (Remote
     /// or Virtual)
-    mode_config: ?ModeConfigOneof = null,
+    mode_config: ?_root.Repository.ModeConfigOneof = null,
     /// The name of the repository, for example:
     /// `projects/p1/locations/us-central1/repositories/repo1`. For each location
     /// in a project, repository names must be unique.
@@ -2731,7 +2731,7 @@ pub const ImportYumArtifactsGcsSource = struct {
 /// The request to import new yum artifacts.
 pub const ImportYumArtifactsRequest = struct {
     /// The source location of the package binaries.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportYumArtifactsRequest.SourceOneof = null,
     /// The name of the parent resource where the artifacts will be imported.
     parent: []const u8 = "",
 
@@ -2744,7 +2744,7 @@ pub const ImportYumArtifactsRequest = struct {
 /// Error information explaining why a package was not imported.
 pub const ImportYumArtifactsErrorInfo = struct {
     /// The source that was not imported.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportYumArtifactsErrorInfo.SourceOneof = null,
     /// The detailed error status.
     @"error": ?google_rpc.Status = null,
 

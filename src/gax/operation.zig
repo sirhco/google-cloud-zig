@@ -149,7 +149,10 @@ pub fn Operation(
             // lose a cancellation. See cancel_safe.zig.
             next.arena.child_allocator = operation.transport.safe.allocator();
             errdefer next.deinit();
-            const metadata: ?Metadata = if (next.value.metadata) |any|
+            const metadata: ?Metadata = if (Metadata == wkt.Any)
+                // The service says only that there is something.
+                next.value.metadata
+            else if (next.value.metadata) |any|
                 wkt.json.decodeAny(Metadata, next.arena.allocator(), any) catch |err| switch (err) {
                     error.OutOfMemory => |e| return e,
                     error.InvalidProtoJson => return operation.invalid(report, "the operation's metadata is not valid ProtoJSON"),

@@ -1108,9 +1108,9 @@ pub const CreateMirrorMetadata = struct {
 pub const ImportDataRequest = struct {
     /// A Cloud Storage URI of a folder to import file data from, in the
     /// form of `gs://<bucket_name>/<path_inside_bucket>/`.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportDataRequest.SourceOneof = null,
     /// The destination of the data transfer.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ImportDataRequest.DestinationOneof = null,
     /// Required. The name of the Managed Lustre instance in the format
     /// `projects/{project}/locations/{location}/instances/{instance}`.
     name: []const u8 = "",
@@ -1142,9 +1142,9 @@ pub const ImportDataRequest = struct {
 /// Export data from Managed Lustre to a Cloud Storage bucket.
 pub const ExportDataRequest = struct {
     /// The source of the data transfer.
-    source: ?SourceOneof = null,
+    source: ?_root.ExportDataRequest.SourceOneof = null,
     /// The destination of the data transfer.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportDataRequest.DestinationOneof = null,
     /// Required. The name of the Managed Lustre instance in the format
     /// `projects/{project}/locations/{location}/instances/{instance}`.
     name: []const u8 = "",
@@ -1299,9 +1299,9 @@ pub const ErrorSummary = struct {
 /// Represents the metadata of the long-running transfer operation.
 pub const TransferOperationMetadata = struct {
     /// The source of transfer operation.
-    source: ?SourceOneof = null,
+    source: ?_root.TransferOperationMetadata.SourceOneof = null,
     /// The destination of transfer operation.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.TransferOperationMetadata.DestinationOneof = null,
     /// Output only. The progress of the transfer operation.
     counters: ?_root.TransferCounters = null,
     /// Output only. The type of transfer occurring.

@@ -1388,7 +1388,7 @@ pub const FeatureState = struct {
 
 /// CommonFeatureSpec contains Hub-wide configuration information
 pub const CommonFeatureSpec = struct {
-    feature_spec: ?FeatureSpecOneof = null,
+    feature_spec: ?_root.CommonFeatureSpec.FeatureSpecOneof = null,
 
     pub const FeatureSpecOneof = union(enum) {
         /// Multicluster Ingress-specific spec.
@@ -1398,7 +1398,7 @@ pub const CommonFeatureSpec = struct {
 
 /// CommonFeatureState contains Fleet-wide Feature status information.
 pub const CommonFeatureState = struct {
-    feature_state: ?FeatureStateOneof = null,
+    feature_state: ?_root.CommonFeatureState.FeatureStateOneof = null,
     /// Output only. The "running state" of the Feature in this Fleet.
     state: ?_root.FeatureState = null,
 
@@ -1420,7 +1420,7 @@ pub const ScopeFeatureState = struct {
 /// MembershipFeatureSpec contains configuration information for a single
 /// Membership.
 pub const MembershipFeatureSpec = struct {
-    feature_spec: ?FeatureSpecOneof = null,
+    feature_spec: ?_root.MembershipFeatureSpec.FeatureSpecOneof = null,
 
     pub const FeatureSpecOneof = union(enum) {
         /// Config Management-specific spec.
@@ -1431,7 +1431,7 @@ pub const MembershipFeatureSpec = struct {
 /// MembershipFeatureState contains Feature status information for a single
 /// Membership.
 pub const MembershipFeatureState = struct {
-    feature_state: ?FeatureStateOneof = null,
+    feature_state: ?_root.MembershipFeatureState.FeatureStateOneof = null,
     /// The high-level state of this Feature for a single membership.
     state: ?_root.FeatureState = null,
 
@@ -1645,7 +1645,7 @@ pub const NamespaceLifecycleState = struct {
 pub const RBACRoleBinding = struct {
     /// Principal that is be authorized in the cluster (at least of one the oneof
     /// is required). Updating one will unset the other automatically.
-    principal: ?PrincipalOneof = null,
+    principal: ?_root.RBACRoleBinding.PrincipalOneof = null,
     /// The resource name for the rbacrolebinding
     /// `projects/{project}/locations/{location}/scopes/{scope}/rbacrolebindings/{rbacrolebinding}`
     /// or
@@ -1773,7 +1773,7 @@ pub const ScopeLifecycleState = struct {
 /// to.
 pub const MembershipBinding = struct {
     /// What type of membershipbinding this is.
-    target: ?TargetOneof = null,
+    target: ?_root.MembershipBinding.TargetOneof = null,
     /// The resource name for the membershipbinding itself
     /// `projects/{project}/locations/{location}/memberships/{membership}/bindings/{membershipbinding}`
     name: []const u8 = "",
@@ -1823,7 +1823,7 @@ pub const MembershipBindingLifecycleState = struct {
 /// Membership contains information about a member cluster.
 pub const Membership = struct {
     /// Type of resource represented by this Membership
-    type: ?TypeOneof = null,
+    type: ?_root.Membership.TypeOneof = null,
     /// Output only. The full, unique name of this Membership resource in the
     /// format `projects/*/locations/*/memberships/{membership_id}`, set during
     /// creation.

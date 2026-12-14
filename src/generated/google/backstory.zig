@@ -2282,7 +2282,7 @@ pub const FindingVariable = struct {
     /// Example: `principal.user.username`
     source_path: []const u8 = "",
     /// The typed value of the variable.
-    typed_value: ?TypedValueOneof = null,
+    typed_value: ?_root.FindingVariable.TypedValueOneof = null,
 
     pub const TypedValueOneof = union(enum) {
         /// The value in boolean format.

@@ -902,7 +902,7 @@ pub const DeleteFeedRequest = struct {
 /// Output configuration for export assets destination.
 pub const OutputConfig = struct {
     /// Asset export destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Destination on Cloud Storage.
@@ -916,7 +916,7 @@ pub const OutputConfig = struct {
 /// Output result of export assets.
 pub const OutputResult = struct {
     /// Asset export result.
-    result: ?ResultOneof = null,
+    result: ?_root.OutputResult.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Export result on Cloud Storage.
@@ -934,7 +934,7 @@ pub const GcsOutputResult = struct {
 /// A Cloud Storage location.
 pub const GcsDestination = struct {
     /// Required.
-    object_uri: ?ObjectUriOneof = null,
+    object_uri: ?_root.GcsDestination.ObjectUriOneof = null,
 
     pub const ObjectUriOneof = union(enum) {
         /// The URI of the Cloud Storage object. It's the same URI that is used by
@@ -1065,7 +1065,7 @@ pub const PubsubDestination = struct {
 /// Output configuration for asset feed destination.
 pub const FeedOutputConfig = struct {
     /// Asset feed destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.FeedOutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Destination on Pub/Sub.
@@ -1605,7 +1605,7 @@ pub const IamPolicyAnalysisQuery = struct {
     /// The IAM conditions context.
     pub const ConditionContext = struct {
         /// The IAM conditions time context.
-        TimeContext: ?TimeContextOneof = null,
+        TimeContext: ?_root.IamPolicyAnalysisQuery.ConditionContext.TimeContextOneof = null,
 
         pub const TimeContextOneof = union(enum) {
             /// The hypothetical access timestamp to evaluate IAM conditions. Note that
@@ -1687,7 +1687,7 @@ pub const AnalyzeIamPolicyResponse = struct {
 /// Output configuration for export IAM policy analysis destination.
 pub const IamPolicyAnalysisOutputConfig = struct {
     /// IAM policy analysis export destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.IamPolicyAnalysisOutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Destination on Cloud Storage.
@@ -1817,7 +1817,7 @@ pub const SavedQuery = struct {
     content: ?_root.SavedQuery.QueryContent = null,
     /// The query content.
     pub const QueryContent = struct {
-        query_content: ?QueryContentOneof = null,
+        query_content: ?_root.SavedQuery.QueryContent.QueryContentOneof = null,
 
         pub const QueryContentOneof = union(enum) {
             /// An IAM Policy Analysis query, which could be used in
@@ -1969,7 +1969,7 @@ pub const MoveAnalysis = struct {
     /// The user friendly display name of the analysis. E.g. IAM, organization
     /// policy etc.
     display_name: []const u8 = "",
-    result: ?ResultOneof = null,
+    result: ?_root.MoveAnalysis.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Analysis result of moving the target resource.
@@ -2033,7 +2033,7 @@ pub const QueryAssetsRequest = struct {
     ///
     /// Only assets belonging to the `parent` will be returned.
     parent: []const u8 = "",
-    query: ?QueryOneof = null,
+    query: ?_root.QueryAssetsRequest.QueryOneof = null,
     /// Optional. The maximum number of rows to return in the results. Responses
     /// are limited to 10 MB and 1000 rows.
     ///
@@ -2067,7 +2067,7 @@ pub const QueryAssetsRequest = struct {
     /// * [read_time] - query asset metadata as it was at that point in time.
     /// If data for the timestamp/date range selected does not exist,
     /// it will simply return a valid response with no rows.
-    time: ?TimeOneof = null,
+    time: ?_root.QueryAssetsRequest.TimeOneof = null,
     /// Optional. Destination where the query results will be saved.
     ///
     /// When this field is specified, the query results won't be saved in the
@@ -2112,7 +2112,7 @@ pub const QueryAssetsResponse = struct {
     /// [done] is unset unless the [QueryAssetsResponse] contains a
     /// [QueryAssetsResponse.job_reference].
     done: bool = false,
-    response: ?ResponseOneof = null,
+    response: ?_root.QueryAssetsResponse.ResponseOneof = null,
 
     pub const ResponseOneof = union(enum) {
         /// Error status.
@@ -2295,7 +2295,7 @@ pub const AnalyzerOrgPolicy = struct {
     /// original organization policy, it contains additional field(s) under
     /// specific circumstances to support analysis results.
     pub const Rule = struct {
-        kind: ?KindOneof = null,
+        kind: ?_root.AnalyzerOrgPolicy.Rule.KindOneof = null,
         /// The evaluating condition for this rule.
         condition: ?google_type.Expr = null,
         /// The condition evaluation result for this rule.
@@ -2341,7 +2341,7 @@ pub const AnalyzerOrgPolicy = struct {
 
 /// The organization policy constraint definition.
 pub const AnalyzerOrgPolicyConstraint = struct {
-    constraint_definition: ?ConstraintDefinitionOneof = null,
+    constraint_definition: ?_root.AnalyzerOrgPolicyConstraint.ConstraintDefinitionOneof = null,
 
     pub const ConstraintDefinitionOneof = union(enum) {
         /// The definition of the canned constraint defined by Google.
@@ -2366,7 +2366,7 @@ pub const AnalyzerOrgPolicyConstraint = struct {
         /// The type of restrictions for this `Constraint`.
         ///
         /// Immutable after creation.
-        constraint_type: ?ConstraintTypeOneof = null,
+        constraint_type: ?_root.AnalyzerOrgPolicyConstraint.Constraint.ConstraintTypeOneof = null,
 
         pub const ConstraintTypeOneof = union(enum) {
             /// Defines this constraint as being a ListConstraint.
@@ -2765,7 +2765,7 @@ pub const AnalyzeOrgPolicyGovernedAssetsResponse = struct {
     /// organization policies of the
     /// [AnalyzeOrgPolicyGovernedAssetsRequest.constraint][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsRequest.constraint].
     pub const GovernedAsset = struct {
-        governed_asset: ?GovernedAssetOneof = null,
+        governed_asset: ?_root.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.GovernedAssetOneof = null,
         /// The consolidated policy for the analyzed asset. The consolidated
         /// policy is computed by merging and evaluating
         /// [AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.policy_bundle][google.cloud.asset.v1.AnalyzeOrgPolicyGovernedAssetsResponse.GovernedAsset.policy_bundle].
@@ -2853,7 +2853,7 @@ pub const TimeWindow = struct {
 
 /// The enhanced metadata information for a resource.
 pub const AssetEnrichment = struct {
-    EnrichmentData: ?EnrichmentDataOneof = null,
+    EnrichmentData: ?_root.AssetEnrichment.EnrichmentDataOneof = null,
 
     pub const EnrichmentDataOneof = union(enum) {
         /// The resource owners for a resource.
@@ -2909,7 +2909,7 @@ pub const Asset = struct {
     org_policy: []const google_cloud_orgpolicy_v1.Policy = &.{},
     /// A representation of an [access
     /// policy](https://cloud.google.com/access-context-manager/docs/overview#access-policies).
-    access_context_policy: ?AccessContextPolicyOneof = null,
+    access_context_policy: ?_root.Asset.AccessContextPolicyOneof = null,
     /// A representation of runtime OS Inventory information. See [this
     /// topic](https://cloud.google.com/compute/docs/instances/os-inventory-management)
     /// for more information.
@@ -3647,7 +3647,7 @@ pub const IamPolicyAnalysisResult = struct {
 
     /// An IAM role or permission under analysis.
     pub const Access = struct {
-        oneof_access: ?OneofAccessOneof = null,
+        oneof_access: ?_root.IamPolicyAnalysisResult.Access.OneofAccessOneof = null,
         /// The analysis state of this access.
         analysis_state: ?_root.IamPolicyAnalysisState = null,
 

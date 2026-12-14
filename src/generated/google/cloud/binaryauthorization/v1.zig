@@ -405,7 +405,7 @@ pub const Attestor = struct {
     /// Optional. A descriptive comment.  This field may be updated.
     /// The field may be displayed in chooser dialogs.
     description: []const u8 = "",
-    attestor_type: ?AttestorTypeOneof = null,
+    attestor_type: ?_root.Attestor.AttestorTypeOneof = null,
     /// Output only. Time when the attestor was last updated.
     update_time: ?wkt.Timestamp = null,
     /// Optional. A checksum, returned by the server, that can be sent on update
@@ -555,7 +555,7 @@ pub const AttestorPublicKey = struct {
     /// be imposed based on which public key type is encapsulated. See the
     /// documentation on `public_key` cases below for details.
     id: []const u8 = "",
-    public_key: ?PublicKeyOneof = null,
+    public_key: ?_root.AttestorPublicKey.PublicKeyOneof = null,
 
     pub const PublicKeyOneof = union(enum) {
         /// ASCII-armored representation of a PGP public key, as the entire output by

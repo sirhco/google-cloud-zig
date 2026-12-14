@@ -352,7 +352,7 @@ pub const InternalServerConfig = struct {
     /// via PSC.
     pub const AllowedConsumer = struct {
         /// Required. Specifies the type of consumer.
-        consumer_type: ?ConsumerTypeOneof = null,
+        consumer_type: ?_root.InternalServerConfig.AllowedConsumer.ConsumerTypeOneof = null,
         /// Required. The connection limit for the consumer.
         /// Value must be greater than 0.
         connection_limit: i64 = 0,
@@ -368,7 +368,7 @@ pub const InternalServerConfig = struct {
     /// PSC.
     pub const DeniedConsumer = struct {
         /// Required. Specifies the type of consumer.
-        consumer_type: ?ConsumerTypeOneof = null,
+        consumer_type: ?_root.InternalServerConfig.DeniedConsumer.ConsumerTypeOneof = null,
 
         pub const ConsumerTypeOneof = union(enum) {
             /// The project ID or number of the consumer project.
@@ -407,7 +407,7 @@ pub const ServerCredential = struct {
 pub const Server = struct {
     /// Configuration for server access.
     /// If this is set, it must match the value in the `access_type` field.
-    access_config: ?AccessConfigOneof = null,
+    access_config: ?_root.Server.AccessConfigOneof = null,
     /// Identifier. name of resource
     name: []const u8 = "",
     /// Output only. [Output only] Create time stamp

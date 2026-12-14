@@ -2391,7 +2391,7 @@ pub const CloudIdentityInfo = struct {
 /// Data type and value of a parameter.
 pub const Value = struct {
     /// The kind of value.
-    kind: ?KindOneof = null,
+    kind: ?_root.Value.KindOneof = null,
 
     pub const KindOneof = union(enum) {
         /// Represents an int64 value.
@@ -2500,7 +2500,7 @@ pub const ContactInfo = struct {
 /// Change event entry for Entitlement order history
 pub const EntitlementChange = struct {
     /// The reason the change was made
-    change_reason: ?ChangeReasonOneof = null,
+    change_reason: ?_root.EntitlementChange.ChangeReasonOneof = null,
     /// Required. Resource name of an entitlement in the form:
     /// accounts/{account_id}/customers/{customer_id}/entitlements/{entitlement_id}
     entitlement: []const u8 = "",
@@ -2998,7 +2998,7 @@ pub const Period = struct {
 pub const DiscountComponent = struct {
     /// Specifies the contribution of this discount component to the total
     /// discount.
-    discount_value: ?DiscountValueOneof = null,
+    discount_value: ?_root.DiscountComponent.DiscountValueOneof = null,
     /// Type of the discount.
     discount_type: _root.DiscountType = .discount_type_unspecified,
 
@@ -3422,7 +3422,7 @@ pub const Row = struct {
 /// A single report value.
 pub const ReportValue = struct {
     /// A single report value.
-    value: ?ValueOneof = null,
+    value: ?_root.ReportValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// A value of type `string`.
@@ -3524,7 +3524,7 @@ pub const ChannelPartnerRepricingConfig = struct {
 /// Configuration for repricing a Google bill over a period of time.
 pub const RepricingConfig = struct {
     /// Required. Defines the granularity for repricing.
-    granularity: ?GranularityOneof = null,
+    granularity: ?_root.RepricingConfig.GranularityOneof = null,
     /// Required. The YearMonth when these adjustments activate. The Day field
     /// needs to be "0" since we only accept YearMonth repricing boundaries.
     effective_invoice_month: ?google_type.Date = null,
@@ -3583,7 +3583,7 @@ pub const RepricingConfig = struct {
 /// A type that represents the various adjustments you can apply to a bill.
 pub const RepricingAdjustment = struct {
     /// A oneof that represents the different types for this adjustment.
-    adjustment: ?AdjustmentOneof = null,
+    adjustment: ?_root.RepricingAdjustment.AdjustmentOneof = null,
 
     pub const AdjustmentOneof = union(enum) {
         /// Flat markup or markdown on an entire bill.
@@ -3617,7 +3617,7 @@ pub const ConditionalOverride = struct {
 /// override.
 pub const RepricingCondition = struct {
     /// Represents the types of existing conditional statements.
-    condition: ?ConditionOneof = null,
+    condition: ?_root.RepricingCondition.ConditionOneof = null,
 
     pub const ConditionOneof = union(enum) {
         /// SKU Group condition for override.
@@ -3773,7 +3773,7 @@ pub const ImportCustomerRequest = struct {
     /// A customer's cloud_identity_id or domain is required to look up the
     /// customer's Cloud Identity. For Team customers, only the cloud_identity_id
     /// option is valid.
-    customer_identity: ?CustomerIdentityOneof = null,
+    customer_identity: ?_root.ImportCustomerRequest.CustomerIdentityOneof = null,
     /// Required. The resource name of the reseller's account.
     /// Parent takes the format: accounts/{account_id} or
     /// accounts/{account_id}/channelPartnerLinks/{channel_partner_id}
@@ -3859,7 +3859,7 @@ pub const ListTransferableSkusRequest = struct {
     /// Specifies the identity of transferred customer.
     /// Either a cloud_identity_id of the customer or the customer name is
     /// required to look up transferable SKUs.
-    transferred_customer_identity: ?TransferredCustomerIdentityOneof = null,
+    transferred_customer_identity: ?_root.ListTransferableSkusRequest.TransferredCustomerIdentityOneof = null,
     /// Required. The reseller account's resource name.
     /// Parent uses the format: accounts/{account_id}
     parent: []const u8 = "",
@@ -3915,7 +3915,7 @@ pub const ListTransferableOffersRequest = struct {
     /// Specifies the identity of transferred customer.
     /// Either a cloud_identity_id of the customer or the customer name is
     /// required to look up transferrable Offers.
-    transferred_customer_identity: ?TransferredCustomerIdentityOneof = null,
+    transferred_customer_identity: ?_root.ListTransferableOffersRequest.TransferredCustomerIdentityOneof = null,
     /// Required. The resource name of the reseller's account.
     parent: []const u8 = "",
     /// Requested page size. Server might return fewer results than requested.
@@ -4676,7 +4676,7 @@ pub const ListOffersResponse = struct {
 /// Request message for ListPurchasableSkus.
 pub const ListPurchasableSkusRequest = struct {
     /// Defines the intended purchase.
-    purchase_option: ?PurchaseOptionOneof = null,
+    purchase_option: ?_root.ListPurchasableSkusRequest.PurchaseOptionOneof = null,
     /// Required. The resource name of the customer to list SKUs for.
     /// Format: accounts/{account_id}/customers/{customer_id}.
     customer: []const u8 = "",
@@ -4747,7 +4747,7 @@ pub const PurchasableSku = struct {
 /// Request message for ListPurchasableOffers.
 pub const ListPurchasableOffersRequest = struct {
     /// Defines the intended purchase.
-    purchase_option: ?PurchaseOptionOneof = null,
+    purchase_option: ?_root.ListPurchasableOffersRequest.PurchaseOptionOneof = null,
     /// Required. The resource name of the customer to list Offers for.
     /// Format: accounts/{account_id}/customers/{customer_id}.
     customer: []const u8 = "",

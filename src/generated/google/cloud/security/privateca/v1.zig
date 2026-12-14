@@ -956,7 +956,7 @@ pub const CertificateAuthority = struct {
     /// [CertificateAuthority][google.cloud.security.privateca.v1.CertificateAuthority]
     /// will use.
     pub const KeyVersionSpec = struct {
-        KeyVersion: ?KeyVersionOneof = null,
+        KeyVersion: ?_root.CertificateAuthority.KeyVersionSpec.KeyVersionOneof = null,
 
         pub const KeyVersionOneof = union(enum) {
             /// The resource name for an existing Cloud KMS CryptoKeyVersion in the
@@ -1250,7 +1250,7 @@ pub const CaPool = struct {
         /// may refer to either a fully-qualified key algorithm, such as RSA 4096, or
         /// a family of key algorithms, such as any RSA key.
         pub const AllowedKeyType = struct {
-            key_type: ?KeyTypeOneof = null,
+            key_type: ?_root.CaPool.IssuancePolicy.AllowedKeyType.KeyTypeOneof = null,
 
             pub const KeyTypeOneof = union(enum) {
                 /// Represents an allowed RSA key type.
@@ -1418,7 +1418,7 @@ pub const Certificate = struct {
     /// `projects/*/locations/*/caPools/*/certificates/*`.
     name: []const u8 = "",
     /// The config used to create a signed X.509 certificate.
-    certificate_config: ?CertificateConfigOneof = null,
+    certificate_config: ?_root.Certificate.CertificateConfigOneof = null,
     /// Output only. The resource name of the issuing
     /// [CertificateAuthority][google.cloud.security.privateca.v1.CertificateAuthority]
     /// in the format `projects/*/locations/*/caPools/*/certificateAuthorities/*`.
@@ -1664,7 +1664,7 @@ pub const X509Parameters = struct {
 /// [CertificateAuthority][google.cloud.security.privateca.v1.CertificateAuthority],
 /// or a PEM issuer certificate chain.
 pub const SubordinateConfig = struct {
-    subordinate_config: ?SubordinateConfigOneof = null,
+    subordinate_config: ?_root.SubordinateConfig.SubordinateConfigOneof = null,
 
     pub const SubordinateConfigOneof = union(enum) {
         /// Required. This can refer to a
@@ -1931,7 +1931,7 @@ pub const KeyUsage = struct {
 /// to specify the attribute type.
 pub const AttributeTypeAndValue = struct {
     /// The attribute type for the attribute and value pair.
-    attribute_type: ?AttributeTypeOneof = null,
+    attribute_type: ?_root.AttributeTypeAndValue.AttributeTypeOneof = null,
     /// The value for the attribute type.
     value: []const u8 = "",
 

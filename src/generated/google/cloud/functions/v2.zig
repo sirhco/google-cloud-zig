@@ -323,7 +323,7 @@ pub const StorageSource = struct {
 pub const RepoSource = struct {
     /// A revision within the Cloud Source Repository must be specified in
     /// one of these ways.
-    revision: ?RevisionOneof = null,
+    revision: ?_root.RepoSource.RevisionOneof = null,
     /// ID of the project that owns the Cloud Source Repository. If omitted, the
     /// project ID requesting the build is assumed.
     project_id: []const u8 = "",
@@ -359,7 +359,7 @@ pub const RepoSource = struct {
 pub const Source = struct {
     /// Location of the source.
     /// At least one source needs to be provided for the deployment to succeed.
-    source: ?SourceOneof = null,
+    source: ?_root.Source.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// If provided, get the source from this location in Google Cloud Storage.
@@ -392,7 +392,7 @@ pub const SourceProvenance = struct {
 /// given source.
 pub const BuildConfig = struct {
     /// This controls when security patches are applied to the runtime environment.
-    runtime_update_policy: ?RuntimeUpdatePolicyOneof = null,
+    runtime_update_policy: ?_root.BuildConfig.RuntimeUpdatePolicyOneof = null,
     /// Output only. The Cloud Build name of the latest successful deployment of
     /// the function.
     build: []const u8 = "",

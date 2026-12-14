@@ -1488,7 +1488,7 @@ pub const AlertPolicy = struct {
         /// display name for multiple conditions in the same policy.
         display_name: []const u8 = "",
         /// Only one of the following condition types will be specified.
-        condition: ?ConditionOneof = null,
+        condition: ?_root.AlertPolicy.Condition.ConditionOneof = null,
 
         pub const ConditionOneof = union(enum) {
             /// A condition that compares a time series against a threshold.
@@ -1511,7 +1511,7 @@ pub const AlertPolicy = struct {
         /// condition. If not specified, then a `{count: 1}` trigger is used.
         pub const Trigger = struct {
             /// A type of trigger.
-            type: ?TypeOneof = null,
+            type: ?_root.AlertPolicy.Condition.Trigger.TypeOneof = null,
 
             pub const TypeOneof = union(enum) {
                 /// The absolute number of time series that must fail
@@ -1836,9 +1836,9 @@ pub const AlertPolicy = struct {
             ///       http_request IS NOT NULL
             query: []const u8 = "",
             /// The schedule indicates how often the query should be run.
-            schedule: ?ScheduleOneof = null,
+            schedule: ?_root.AlertPolicy.Condition.SqlCondition.ScheduleOneof = null,
             /// The test to be run against the SQL result set.
-            evaluate: ?EvaluateOneof = null,
+            evaluate: ?_root.AlertPolicy.Condition.SqlCondition.EvaluateOneof = null,
 
             pub const ScheduleOneof = union(enum) {
                 /// Schedule the query to execute every so many minutes.
@@ -2137,7 +2137,7 @@ pub const DeleteAlertPolicyRequest = struct {
 /// A single strongly-typed value.
 pub const TypedValue = struct {
     /// The typed value field.
-    value: ?ValueOneof = null,
+    value: ?_root.TypedValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// A Boolean value: `true` or `false`.
@@ -2621,7 +2621,7 @@ pub const ListGroupsRequest = struct {
     /// An optional filter consisting of a single group name.  The filters limit
     /// the groups returned based on their parent-child relationship with the
     /// specified group. If no filter is specified, all groups are returned.
-    filter: ?FilterOneof = null,
+    filter: ?_root.ListGroupsRequest.FilterOneof = null,
     /// A positive number that is the maximum number of results to return.
     page_size: i32 = 0,
     /// If this field is not empty then it must contain the `next_page_token` value
@@ -2870,7 +2870,7 @@ pub const TimeSeriesData = struct {
 /// A label value.
 pub const LabelValue = struct {
     /// The label value can be a bool, int64, or string.
-    value: ?ValueOneof = null,
+    value: ?_root.LabelValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// A bool label value.
@@ -3498,7 +3498,7 @@ pub const Service = struct {
     /// Name used for UI elements listing this Service.
     display_name: []const u8 = "",
     /// REQUIRED. Service-identifying atoms specifying the underlying service.
-    identifier: ?IdentifierOneof = null,
+    identifier: ?_root.Service.IdentifierOneof = null,
     /// Message that contains the service type and service labels of this service
     /// if it is a basic service.
     /// Documentation and examples
@@ -3726,7 +3726,7 @@ pub const ServiceLevelObjective = struct {
     /// met. `0 < goal <= 0.9999`.
     goal: f64 = 0,
     /// The time period over which the objective will be evaluated.
-    period: ?PeriodOneof = null,
+    period: ?_root.ServiceLevelObjective.PeriodOneof = null,
     /// Labels which have been used to annotate the service-level objective. Label
     /// keys must start with a letter. Label keys and values may contain lowercase
     /// letters, numbers, underscores, and dashes. Label keys and values have a
@@ -3780,7 +3780,7 @@ pub const ServiceLevelIndicator = struct {
     /// Service level indicators can be grouped by whether the "unit" of service
     /// being measured is based on counts of good requests or on counts of good
     /// time windows
-    type: ?TypeOneof = null,
+    type: ?_root.ServiceLevelIndicator.TypeOneof = null,
 
     pub const TypeOneof = union(enum) {
         /// Basic SLI on a well-known service type.
@@ -3818,7 +3818,7 @@ pub const BasicSli = struct {
     /// in an error.
     version: []const []const u8 = &.{},
     /// This SLI can be evaluated on the basis of availability or latency.
-    sli_criteria: ?SliCriteriaOneof = null,
+    sli_criteria: ?_root.BasicSli.SliCriteriaOneof = null,
 
     pub const SliCriteriaOneof = union(enum) {
         /// Good service is defined to be the count of requests made to this service
@@ -3851,7 +3851,7 @@ pub const Range = struct {
 /// directly.
 pub const RequestBasedSli = struct {
     /// The means to compute a ratio of `good_service` to `total_service`.
-    method: ?MethodOneof = null,
+    method: ?_root.RequestBasedSli.MethodOneof = null,
 
     pub const MethodOneof = union(enum) {
         /// `good_total_ratio` is used when the ratio of `good_service` to
@@ -3910,7 +3910,7 @@ pub const DistributionCut = struct {
 /// if service was good are embedded in the `window_criterion`.
 pub const WindowsBasedSli = struct {
     /// The criterion to use for evaluating window goodness.
-    window_criterion: ?WindowCriterionOneof = null,
+    window_criterion: ?_root.WindowsBasedSli.WindowCriterionOneof = null,
     /// Duration over which window quality is evaluated. Must be an integer
     /// fraction of a day and at least `60s`.
     window_period: ?wkt.Duration = null,
@@ -3934,7 +3934,7 @@ pub const WindowsBasedSli = struct {
     pub const PerformanceThreshold = struct {
         /// The means, either a request-based SLI or a basic SLI, by which to compute
         /// performance over a window.
-        type: ?TypeOneof = null,
+        type: ?_root.WindowsBasedSli.PerformanceThreshold.TypeOneof = null,
         /// If window `performance >= threshold`, the window is counted as good.
         threshold: f64 = 0,
 
@@ -4339,7 +4339,7 @@ pub const InternalChecker = struct {
 /// Describes a Synthetic Monitor to be invoked by Uptime.
 pub const SyntheticMonitorTarget = struct {
     /// Specifies a Synthetic Monitor's execution stack.
-    target: ?TargetOneof = null,
+    target: ?_root.SyntheticMonitorTarget.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// Target a Synthetic Monitor GCFv2 instance.
@@ -4379,9 +4379,9 @@ pub const UptimeCheckConfig = struct {
     /// easier to identify; however, uniqueness is not enforced. Required.
     display_name: []const u8 = "",
     /// The resource the check is checking. Required.
-    resource: ?ResourceOneof = null,
+    resource: ?_root.UptimeCheckConfig.ResourceOneof = null,
     /// The type of Uptime check request.
-    check_request_type: ?CheckRequestTypeOneof = null,
+    check_request_type: ?_root.UptimeCheckConfig.CheckRequestTypeOneof = null,
     /// How often, in seconds, the Uptime check is performed.
     /// Currently, the only supported values are `60s` (1 minute), `300s`
     /// (5 minutes), `600s` (10 minutes), and `900s` (15 minutes). Optional,
@@ -4546,7 +4546,7 @@ pub const UptimeCheckConfig = struct {
         /// This field is optional and should be set only by users interested in
         /// an authenticated uptime check.
         /// Do not set both `auth_method` and `auth_info`.
-        auth_method: ?AuthMethodOneof = null,
+        auth_method: ?_root.UptimeCheckConfig.HttpCheck.AuthMethodOneof = null,
 
         pub const AuthMethodOneof = union(enum) {
             /// If specified, Uptime will generate and attach an OIDC JWT token for the
@@ -4569,7 +4569,7 @@ pub const UptimeCheckConfig = struct {
         /// status code like "200".
         pub const ResponseStatusCode = struct {
             /// Either a specific value or a class of status codes.
-            status_code: ?StatusCodeOneof = null,
+            status_code: ?_root.UptimeCheckConfig.HttpCheck.ResponseStatusCode.StatusCodeOneof = null,
 
             pub const StatusCodeOneof = union(enum) {
                 /// A status code to accept.
@@ -4673,7 +4673,7 @@ pub const UptimeCheckConfig = struct {
         /// Certain `ContentMatcherOption` types require additional information.
         /// `MATCHES_JSON_PATH` or `NOT_MATCHES_JSON_PATH` require a
         /// `JsonPathMatcher`; not used for other options.
-        additional_matcher_info: ?AdditionalMatcherInfoOneof = null,
+        additional_matcher_info: ?_root.UptimeCheckConfig.ContentMatcher.AdditionalMatcherInfoOneof = null,
 
         pub const AdditionalMatcherInfoOneof = union(enum) {
             /// Matcher information for `MATCHES_JSON_PATH` and `NOT_MATCHES_JSON_PATH`

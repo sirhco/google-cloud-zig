@@ -394,7 +394,7 @@ pub const CheckOnboardingStatusResponse = struct {
     /// Finding represents an issue which prevents PAM from functioning properly
     /// for this resource.
     pub const Finding = struct {
-        finding_type: ?FindingTypeOneof = null,
+        finding_type: ?_root.CheckOnboardingStatusResponse.Finding.FindingTypeOneof = null,
 
         pub const FindingTypeOneof = union(enum) {
             /// PAM's service account is being denied access by Cloud IAM.
@@ -456,7 +456,7 @@ pub const Entitlement = struct {
     pub const RequesterJustificationConfig = struct {
         /// This is a required field and the user must explicitly opt out if a
         /// justification from the requester isn't mandatory.
-        justification_type: ?JustificationTypeOneof = null,
+        justification_type: ?_root.Entitlement.RequesterJustificationConfig.JustificationTypeOneof = null,
 
         pub const JustificationTypeOneof = union(enum) {
             /// This option means the requester isn't required to provide a
@@ -514,7 +514,7 @@ pub const AccessControlEntry = struct {
 /// Different types of approval workflows that can be used to gate privileged
 /// access granting.
 pub const ApprovalWorkflow = struct {
-    approval_workflow: ?ApprovalWorkflowOneof = null,
+    approval_workflow: ?_root.ApprovalWorkflow.ApprovalWorkflowOneof = null,
 
     pub const ApprovalWorkflowOneof = union(enum) {
         /// An approval workflow where users designated as approvers review and act
@@ -562,7 +562,7 @@ pub const ManualApprovals = struct {
 
 /// Privileged access that this service can be used to gate.
 pub const PrivilegedAccess = struct {
-    access_type: ?AccessTypeOneof = null,
+    access_type: ?_root.PrivilegedAccess.AccessTypeOneof = null,
 
     pub const AccessTypeOneof = union(enum) {
         /// Access to a Google Cloud resource through IAM.
@@ -790,7 +790,7 @@ pub const Grant = struct {
         events: []const _root.Grant.Timeline.Event = &.{},
         /// A single operation on the grant.
         pub const Event = struct {
-            event: ?EventOneof = null,
+            event: ?_root.Grant.Timeline.Event.EventOneof = null,
             /// Output only. The time (as recorded at server) when this event occurred.
             event_time: ?wkt.Timestamp = null,
 
@@ -936,7 +936,7 @@ pub const Grant = struct {
 
 /// Justification represents a justification for requesting access.
 pub const Justification = struct {
-    justification: ?JustificationOneof = null,
+    justification: ?_root.Justification.JustificationOneof = null,
 
     pub const JustificationOneof = union(enum) {
         /// A free form textual justification. The system only ensures that this

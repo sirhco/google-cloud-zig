@@ -405,7 +405,7 @@ pub const Constraint = struct {
     /// The type of restrictions for this `Constraint`.
     ///
     /// Immutable after creation.
-    constraint_type: ?ConstraintTypeOneof = null,
+    constraint_type: ?_root.Constraint.ConstraintTypeOneof = null,
     /// Shows if dry run is supported for this constraint or not.
     supports_dry_run: bool = false,
     /// Managed constraint and canned constraint sometimes can have
@@ -730,7 +730,7 @@ pub const PolicySpec = struct {
     reset: bool = false,
     /// A rule used to express this policy.
     pub const PolicyRule = struct {
-        kind: ?KindOneof = null,
+        kind: ?_root.PolicySpec.PolicyRule.KindOneof = null,
         /// A condition which determines whether this rule is used
         /// in the evaluation of the policy. When set, the `expression` field in
         /// the `Expr' must include from 1 to 10 subexpressions, joined by the "||"

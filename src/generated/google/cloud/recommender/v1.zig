@@ -594,7 +594,7 @@ pub const Operation = struct {
     source_path: []const u8 = "",
     /// One of the fields in the following block will be set and intend to
     /// describe a value for 'path' field.
-    path_value: ?PathValueOneof = null,
+    path_value: ?_root.Operation.PathValueOneof = null,
     /// Set of filters to apply if `path` refers to array elements or nested array
     /// elements in order to narrow down to a single unique element that is being
     /// tested/modified.
@@ -646,7 +646,7 @@ pub const Operation = struct {
 /// Contains various matching options for values for a GCP resource field.
 pub const ValueMatcher = struct {
     /// To be used for full regex matching.
-    match_variant: ?MatchVariantOneof = null,
+    match_variant: ?_root.ValueMatcher.MatchVariantOneof = null,
 
     pub const MatchVariantOneof = union(enum) {
         /// To be used for full regex matching. The regular expression is using the
@@ -713,7 +713,7 @@ pub const Impact = struct {
     /// Category that is being targeted.
     category: _root.Impact.Category = .category_unspecified,
     /// Contains projections (if any) for this category.
-    projection: ?ProjectionOneof = null,
+    projection: ?_root.Impact.ProjectionOneof = null,
     /// The service that this impact is associated with.
     service: []const u8 = "",
 

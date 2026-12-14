@@ -1489,7 +1489,7 @@ pub const CommitRepositoryChangesRequest = struct {
     /// Represents a single file operation to the repository.
     pub const FileOperation = struct {
         /// The operation to perform on the file.
-        operation: ?OperationOneof = null,
+        operation: ?_root.CommitRepositoryChangesRequest.FileOperation.OperationOneof = null,
 
         pub const OperationOneof = union(enum) {
             /// Represents the write operation.
@@ -1738,7 +1738,7 @@ pub const CreateWorkspaceRequest = struct {
 /// Represents the metadata of the `CreateWorkspaceLongRunning` operation.
 pub const CreateWorkspaceMetadata = struct {
     /// The unwrapped request.
-    request: ?RequestOneof = null,
+    request: ?_root.CreateWorkspaceMetadata.RequestOneof = null,
     /// Output only. The ID of the LRO.
     id: []const u8 = "",
     /// Output only. Server-defined resource path for the target of the operation.
@@ -1944,7 +1944,7 @@ pub const QueryDirectoryContentsResponse = struct {
 /// Represents a single entry in a directory.
 pub const DirectoryEntry = struct {
     /// The entry's contents.
-    entry: ?EntryOneof = null,
+    entry: ?_root.DirectoryEntry.EntryOneof = null,
     /// Entry with metadata.
     metadata: ?_root.FilesystemEntryMetadata = null,
 
@@ -2000,7 +2000,7 @@ pub const SearchFilesResponse = struct {
 /// Client-facing representation of a search result entry.
 pub const SearchResult = struct {
     /// The entry's contents.
-    entry: ?EntryOneof = null,
+    entry: ?_root.SearchResult.EntryOneof = null,
 
     pub const EntryOneof = union(enum) {
         /// Details when search result is a file.
@@ -2186,7 +2186,7 @@ pub const ReleaseConfig = struct {
     /// config.
     pub const ScheduledReleaseRecord = struct {
         /// The result of this release attempt.
-        result: ?ResultOneof = null,
+        result: ?_root.ReleaseConfig.ScheduledReleaseRecord.ResultOneof = null,
         /// Output only. The timestamp of this release attempt.
         release_time: ?wkt.Timestamp = null,
 
@@ -2267,7 +2267,7 @@ pub const DeleteReleaseConfigRequest = struct {
 /// Represents the result of compiling a Dataform project.
 pub const CompilationResult = struct {
     /// The source of the compilation result.
-    source: ?SourceOneof = null,
+    source: ?_root.CompilationResult.SourceOneof = null,
     /// Output only. The compilation result's name.
     name: []const u8 = "",
     /// Immutable. If set, fields of `code_compilation_config` override the default
@@ -2383,10 +2383,10 @@ pub const GcsRepositorySnapshotDestination = struct {
 /// Configures various aspects of Dataform notebook runtime.
 pub const NotebookRuntimeOptions = struct {
     /// The location to store the notebook execution result.
-    execution_sink: ?ExecutionSinkOneof = null,
+    execution_sink: ?_root.NotebookRuntimeOptions.ExecutionSinkOneof = null,
     /// The destination of the snapshot of repository files to be available for
     /// read-only access inside a notebook runtime
-    repository_snapshot_storage: ?RepositorySnapshotStorageOneof = null,
+    repository_snapshot_storage: ?_root.NotebookRuntimeOptions.RepositorySnapshotStorageOneof = null,
     /// Optional. The resource name of the [Colab runtime template]
     /// (https://cloud.google.com/colab/docs/runtimes), from which a runtime is
     /// created for notebook executions. If not specified, a runtime is created
@@ -2543,7 +2543,7 @@ pub const RelationDescriptor = struct {
 /// Represents a single Dataform action in a compilation result.
 pub const CompilationResultAction = struct {
     /// The compiled object.
-    compiled_object: ?CompiledObjectOneof = null,
+    compiled_object: ?_root.CompilationResultAction.CompiledObjectOneof = null,
     /// This action's identifier. Unique within the compilation result.
     target: ?_root.Target = null,
     /// The action's identifier if the project had been compiled without any
@@ -2743,7 +2743,7 @@ pub const CompilationResultAction = struct {
     /// Defines a compiled Data Preparation entity
     pub const DataPreparation = struct {
         /// The definition for the data preparation.
-        definition: ?DefinitionOneof = null,
+        definition: ?_root.CompilationResultAction.DataPreparation.DefinitionOneof = null,
         /// A list of actions that this action depends on.
         dependency_targets: []const _root.Target = &.{},
         /// Whether this action is disabled (i.e. should not be run).
@@ -2884,7 +2884,7 @@ pub const CompilationResultAction = struct {
     /// Simplified load configuration for actions
     pub const LoadConfig = struct {
         /// Load mode
-        mode: ?ModeOneof = null,
+        mode: ?_root.CompilationResultAction.LoadConfig.ModeOneof = null,
 
         pub const ModeOneof = union(enum) {
             /// Replace destination table
@@ -2976,7 +2976,7 @@ pub const WorkflowConfig = struct {
     /// config.
     pub const ScheduledExecutionRecord = struct {
         /// The result of this execution attempt.
-        result: ?ResultOneof = null,
+        result: ?_root.WorkflowConfig.ScheduledExecutionRecord.ResultOneof = null,
         /// Output only. The timestamp of this execution attempt.
         execution_time: ?wkt.Timestamp = null,
 
@@ -3144,7 +3144,7 @@ pub const DeleteWorkflowConfigRequest = struct {
 /// Represents a single invocation of a compilation result.
 pub const WorkflowInvocation = struct {
     /// The source of the compilation result to use for this invocation.
-    compilation_source: ?CompilationSourceOneof = null,
+    compilation_source: ?_root.WorkflowInvocation.CompilationSourceOneof = null,
     /// Output only. The workflow invocation's name.
     name: []const u8 = "",
     /// Immutable. If left unset, a default InvocationConfig will be used.
@@ -3267,7 +3267,7 @@ pub const CancelWorkflowInvocationResponse = struct {};
 /// Represents a single action in a workflow invocation.
 pub const WorkflowInvocationAction = struct {
     /// The action's details.
-    action: ?ActionOneof = null,
+    action: ?_root.WorkflowInvocationAction.ActionOneof = null,
     /// Output only. This action's identifier. Unique within the workflow
     /// invocation.
     target: ?_root.Target = null,
@@ -3325,7 +3325,7 @@ pub const WorkflowInvocationAction = struct {
     /// Represents a workflow action that will run a Data Preparation.
     pub const DataPreparationAction = struct {
         /// The definition for the data preparation.
-        definition: ?DefinitionOneof = null,
+        definition: ?_root.WorkflowInvocationAction.DataPreparationAction.DefinitionOneof = null,
         /// Output only. The generated BigQuery SQL script that will be executed. For
         /// reference only.
         generated_sql: []const u8 = "",
@@ -3365,7 +3365,7 @@ pub const WorkflowInvocationAction = struct {
         /// Simplified load configuration for actions
         pub const ActionLoadConfig = struct {
             /// Load mode
-            mode: ?ModeOneof = null,
+            mode: ?_root.WorkflowInvocationAction.DataPreparationAction.ActionLoadConfig.ModeOneof = null,
 
             pub const ModeOneof = union(enum) {
                 /// Replace destination table
@@ -3667,7 +3667,7 @@ pub const QueryFolderContentsResponse = struct {
     /// Represents a single content entry.
     pub const FolderContentsEntry = struct {
         /// The content entry.
-        entry: ?EntryOneof = null,
+        entry: ?_root.QueryFolderContentsResponse.FolderContentsEntry.EntryOneof = null,
 
         pub const EntryOneof = union(enum) {
             /// A subfolder.
@@ -3721,7 +3721,7 @@ pub const QueryUserRootContentsResponse = struct {
     /// Represents a single content entry.
     pub const RootContentsEntry = struct {
         /// The content entry.
-        entry: ?EntryOneof = null,
+        entry: ?_root.QueryUserRootContentsResponse.RootContentsEntry.EntryOneof = null,
 
         pub const EntryOneof = union(enum) {
             /// A subfolder.
@@ -3826,7 +3826,7 @@ pub const QueryTeamFolderContentsResponse = struct {
     /// Represents a single content entry.
     pub const TeamFolderContentsEntry = struct {
         /// The content entry.
-        entry: ?EntryOneof = null,
+        entry: ?_root.QueryTeamFolderContentsResponse.TeamFolderContentsEntry.EntryOneof = null,
 
         pub const EntryOneof = union(enum) {
             /// A subfolder.
@@ -3879,7 +3879,7 @@ pub const SearchTeamFoldersResponse = struct {
     /// Represents a single content entry.
     pub const TeamFolderSearchResult = struct {
         /// The content entry.
-        entry: ?EntryOneof = null,
+        entry: ?_root.SearchTeamFoldersResponse.TeamFolderSearchResult.EntryOneof = null,
 
         pub const EntryOneof = union(enum) {
             /// A TeamFolder resource that is in the project / location.

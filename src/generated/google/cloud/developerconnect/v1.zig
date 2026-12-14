@@ -951,7 +951,7 @@ pub const ListUsersResponse = struct {
 /// Message describing Connection object
 pub const Connection = struct {
     /// Configuration for the connection depending on the type of provider.
-    connection_config: ?ConnectionConfigOneof = null,
+    connection_config: ?_root.Connection.ConnectionConfigOneof = null,
     /// Identifier. The resource name of the connection, in the format
     /// `projects/{project}/locations/{location}/connections/{connection_id}`.
     name: []const u8 = "",
@@ -1064,7 +1064,7 @@ pub const InstallationState = struct {
 pub const GenericHTTPEndpointConfig = struct {
     /// The authentication mechanism to use for requests to the HTTP service
     /// provider.
-    authentication: ?AuthenticationOneof = null,
+    authentication: ?_root.GenericHTTPEndpointConfig.AuthenticationOneof = null,
     /// Required. Immutable. The service provider's https endpoint.
     host_uri: []const u8 = "",
     /// Optional. Configuration for using Service Directory to privately connect to
@@ -1086,7 +1086,7 @@ pub const GenericHTTPEndpointConfig = struct {
     /// Basic authentication with username and password.
     pub const BasicAuthentication = struct {
         /// The password to authenticate as.
-        password: ?PasswordOneof = null,
+        password: ?_root.GenericHTTPEndpointConfig.BasicAuthentication.PasswordOneof = null,
         /// Required. The username to authenticate as.
         username: []const u8 = "",
 
@@ -1099,7 +1099,7 @@ pub const GenericHTTPEndpointConfig = struct {
     /// Bearer token authentication with a token.
     pub const BearerTokenAuthentication = struct {
         /// The token to authenticate as.
-        token: ?TokenOneof = null,
+        token: ?_root.GenericHTTPEndpointConfig.BearerTokenAuthentication.TokenOneof = null,
 
         pub const TokenOneof = union(enum) {
             /// Optional. The token SecretManager secret version to authenticate as.
@@ -1682,7 +1682,7 @@ pub const StartOAuthRequest = struct {
 /// Message for responding to starting an OAuth flow.
 pub const StartOAuthResponse = struct {
     /// The ID of the service provider.
-    id: ?IdOneof = null,
+    id: ?_root.StartOAuthResponse.IdOneof = null,
     /// The ticket to be used for post processing the callback from the service
     /// provider.
     ticket: []const u8 = "",
@@ -1706,7 +1706,7 @@ pub const StartOAuthResponse = struct {
 /// Message for finishing an OAuth flow.
 pub const FinishOAuthRequest = struct {
     /// The params returned by OAuth flow redirect.
-    params: ?ParamsOneof = null,
+    params: ?_root.FinishOAuthRequest.ParamsOneof = null,
     /// Required. The resource name of the AccountConnector in the format
     /// `projects/*/locations/*/accountConnectors/*`.
     account_connector: []const u8 = "",
@@ -2333,7 +2333,7 @@ pub const FetchGitRepositoryLinkPullRequestListResponse = struct {
 /// token endpoints.
 pub const AccountConnector = struct {
     /// The AccountConnector config.
-    account_connector_config: ?AccountConnectorConfigOneof = null,
+    account_connector_config: ?_root.AccountConnector.AccountConnectorConfigOneof = null,
     /// Identifier. The resource name of the accountConnector, in the format
     /// `projects/{project}/locations/{location}/accountConnectors/{account_connector_id}`.
     name: []const u8 = "",
@@ -2377,7 +2377,7 @@ pub const User = struct {
 pub const ProviderOAuthConfig = struct {
     /// OAuth Provider ID. It could be Developer Connect owned or providers
     /// provided.
-    oauth_provider_id: ?OauthProviderIdOneof = null,
+    oauth_provider_id: ?_root.ProviderOAuthConfig.OauthProviderIdOneof = null,
     /// Required. User selected scopes to apply to the Oauth config
     /// In the event of changing scopes, user records under AccountConnector will
     /// be deleted and users will re-auth again.
@@ -2441,7 +2441,7 @@ pub const SystemProvider = enum(i32) {
 /// environments, and the artifacts deployed within them.
 pub const InsightsConfig = struct {
     /// The context of the InsightsConfig.
-    insights_config_context: ?InsightsConfigContextOneof = null,
+    insights_config_context: ?_root.InsightsConfig.InsightsConfigContextOneof = null,
     /// Identifier. The name of the InsightsConfig.
     /// Format:
     /// projects/{project}/locations/{location}/insightsConfigs/{insightsConfig}
@@ -2507,9 +2507,9 @@ pub const Projects = struct {
 /// deployed.
 pub const RuntimeConfig = struct {
     /// The type of the runtime.
-    runtime: ?RuntimeOneof = null,
+    runtime: ?_root.RuntimeConfig.RuntimeOneof = null,
     /// Where the runtime is derived from.
-    derived_from: ?DerivedFromOneof = null,
+    derived_from: ?_root.RuntimeConfig.DerivedFromOneof = null,
     /// Required. Immutable. The URI of the runtime configuration.
     /// For GKE, this is the cluster name.
     /// For Cloud Run, this is the service name.
@@ -2590,9 +2590,9 @@ pub const AppHubService = struct {
 /// The artifact config of the artifact that is deployed.
 pub const ArtifactConfig = struct {
     /// The storage location of the artifact.
-    artifact_storage: ?ArtifactStorageOneof = null,
+    artifact_storage: ?_root.ArtifactConfig.ArtifactStorageOneof = null,
     /// The storage location of the artifact metadata.
-    artifact_metadata_storage: ?ArtifactMetadataStorageOneof = null,
+    artifact_metadata_storage: ?_root.ArtifactConfig.ArtifactMetadataStorageOneof = null,
     /// Required. Immutable. The URI of the artifact that is deployed.
     /// e.g. `us-docker.pkg.dev/my-project/my-repo/image`.
     /// The URI does not include the tag / digest because it captures a lineage of

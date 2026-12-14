@@ -922,7 +922,7 @@ pub const RepoSource = struct {
     repo_name: []const u8 = "",
     /// A revision within the Cloud Source Repository must be specified in
     /// one of these ways.
-    revision: ?RevisionOneof = null,
+    revision: ?_root.RepoSource.RevisionOneof = null,
     /// Optional. Directory, relative to the source root, in which to run the
     /// build.
     ///
@@ -985,7 +985,7 @@ pub const ConnectedRepository = struct {
 /// Location of the source in a supported storage service.
 pub const Source = struct {
     /// Location of source.
-    source: ?SourceOneof = null,
+    source: ?_root.Source.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// If provided, get the source from this location in Cloud Storage.
@@ -1528,7 +1528,7 @@ pub const Build = struct {
 /// steps.
 pub const Dependency = struct {
     /// The type of dependency to fetch.
-    dep: ?DepOneof = null,
+    dep: ?_root.Dependency.DepOneof = null,
 
     pub const DepOneof = union(enum) {
         /// If set to true disable all dependency fetching (ignoring the default
@@ -1572,7 +1572,7 @@ pub const Dependency = struct {
     /// A repository for a git source.
     pub const GitSourceRepository = struct {
         /// The type of git source repo (url or dev connect).
-        repotype: ?RepotypeOneof = null,
+        repotype: ?_root.Dependency.GitSourceRepository.RepotypeOneof = null,
 
         pub const RepotypeOneof = union(enum) {
             /// Location of the Git repository.
@@ -2093,14 +2093,14 @@ pub const GitRepoSource = struct {
     /// Either `uri` or `repository` can be specified and is required.
     uri: []const u8 = "",
     /// The source of the SCM repo.
-    source: ?SourceOneof = null,
+    source: ?_root.GitRepoSource.SourceOneof = null,
     /// The branch or tag to use. Must start with "refs/" (required).
     ref: []const u8 = "",
     /// See RepoType below.
     repo_type: _root.GitFileSource.RepoType = .unknown,
     /// The resource name of the enterprise config that should be applied
     /// to this source.
-    enterprise_config: ?EnterpriseConfigOneof = null,
+    enterprise_config: ?_root.GitRepoSource.EnterpriseConfigOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The connected repository resource name, in the format
@@ -2132,7 +2132,7 @@ pub const GitFileSource = struct {
     /// assumed to be the repo from which to read the specified path.
     uri: []const u8 = "",
     /// The source of the SCM repo.
-    source: ?SourceOneof = null,
+    source: ?_root.GitFileSource.SourceOneof = null,
     /// See RepoType above.
     repo_type: _root.GitFileSource.RepoType = .unknown,
     /// The branch, tag, arbitrary ref, or SHA version of the repo to use when
@@ -2144,7 +2144,7 @@ pub const GitFileSource = struct {
     revision: []const u8 = "",
     /// The resource name of the enterprise config that should be applied
     /// to this source.
-    enterprise_config: ?EnterpriseConfigOneof = null,
+    enterprise_config: ?_root.GitFileSource.EnterpriseConfigOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The fully qualified resource name of the Repos API repository.
@@ -2230,7 +2230,7 @@ pub const BuildTrigger = struct {
     bitbucket_server_trigger_config: ?_root.BitbucketServerTriggerConfig = null,
     /// Template describing the Build request to make when the trigger is matched.
     /// At least one of the template fields must be provided.
-    build_template: ?BuildTemplateOneof = null,
+    build_template: ?_root.BuildTrigger.BuildTemplateOneof = null,
     /// Output only. Time when the trigger was created.
     create_time: ?wkt.Timestamp = null,
     /// If true, the trigger will never automatically execute a build.
@@ -2329,7 +2329,7 @@ pub const RepositoryEventConfig = struct {
     /// Output only. The type of the SCM vendor the repository points to.
     repository_type: _root.RepositoryEventConfig.RepositoryType = .repository_type_unspecified,
     /// The types of filter to trigger a build.
-    filter: ?FilterOneof = null,
+    filter: ?_root.RepositoryEventConfig.FilterOneof = null,
 
     pub const FilterOneof = union(enum) {
         /// Filter to match changes in pull requests.
@@ -2364,7 +2364,7 @@ pub const DeveloperConnectEventConfig = struct {
     /// Output only. The type of DeveloperConnect GitRepositoryLink.
     git_repository_link_type: _root.DeveloperConnectEventConfig.GitRepositoryLinkType = .git_repository_link_type_unspecified,
     /// The types of filter to trigger a build.
-    filter: ?FilterOneof = null,
+    filter: ?_root.DeveloperConnectEventConfig.FilterOneof = null,
 
     pub const FilterOneof = union(enum) {
         /// Filter to match changes in pull requests.
@@ -2406,7 +2406,7 @@ pub const GitHubEventsConfig = struct {
     name: []const u8 = "",
     /// Filter describing the types of events to trigger a build.
     /// Currently supported event types: push, pull_request.
-    event: ?EventOneof = null,
+    event: ?_root.GitHubEventsConfig.EventOneof = null,
     /// The resource name of the github enterprise config that should be
     /// applied to this installation.
     /// For example:
@@ -2456,7 +2456,7 @@ pub const PubsubConfig = struct {
 /// creates a build whenever a webhook is sent to a trigger's webhook URL.
 pub const WebhookConfig = struct {
     /// Auth method specifies how the webhook authenticates with GCP.
-    auth_method: ?AuthMethodOneof = null,
+    auth_method: ?_root.WebhookConfig.AuthMethodOneof = null,
     /// Potential issues with the underlying Pub/Sub subscription configuration.
     /// Only populated on get requests.
     state: _root.WebhookConfig.State = .state_unspecified,
@@ -2492,7 +2492,7 @@ pub const BitbucketServerTriggerConfig = struct {
     project_key: []const u8 = "",
     /// Filter describing the types of events to trigger a build.
     /// Currently supported event types: push, pull_request.
-    event: ?EventOneof = null,
+    event: ?_root.BitbucketServerTriggerConfig.EventOneof = null,
     /// Required. The Bitbucket server config resource that this trigger config
     /// maps to.
     bitbucket_server_config_resource: []const u8 = "",
@@ -2513,7 +2513,7 @@ pub const BitbucketServerTriggerConfig = struct {
 pub const PullRequestFilter = struct {
     /// Target refs to match.
     /// A target ref is the git reference where the pull request will be applied.
-    git_ref: ?GitRefOneof = null,
+    git_ref: ?_root.PullRequestFilter.GitRefOneof = null,
     /// If CommentControl is enabled, depending on the setting, builds may not
     /// fire until a repository writer comments `/gcbrun` on a pull
     /// request or `/gcbrun` is in the pull request description.
@@ -2567,7 +2567,7 @@ pub const PullRequestFilter = struct {
 pub const PushFilter = struct {
     /// Modified refs to match.
     /// A modified refs are the refs modified by a git push operation.
-    git_ref: ?GitRefOneof = null,
+    git_ref: ?_root.PushFilter.GitRefOneof = null,
     /// When true, only trigger a build if the revision regex does NOT match the
     /// git_ref regex.
     invert_regex: bool = false,
@@ -3275,7 +3275,7 @@ pub const WorkerPool = struct {
     /// Output only. `WorkerPool` state.
     state: _root.WorkerPool.State = .state_unspecified,
     /// Configuration for the `WorkerPool`.
-    config: ?ConfigOneof = null,
+    config: ?_root.WorkerPool.ConfigOneof = null,
     /// Output only. Checksum computed by the server. May be sent on update and
     /// delete requests to ensure that the client has an up-to-date value before
     /// proceeding.

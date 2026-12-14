@@ -374,7 +374,7 @@ pub const Configuration = struct {
 
 /// Billing Information.
 pub const BillingInfo = struct {
-    current_billing_info: ?CurrentBillingInfoOneof = null,
+    current_billing_info: ?_root.BillingInfo.CurrentBillingInfoOneof = null,
     /// Output only. When the billing starts.
     start_time: ?wkt.Timestamp = null,
     /// Output only. When the billing ends.
@@ -665,7 +665,7 @@ pub const QueryConfigurationLicenseUsageRequest = struct {
 pub const QueryConfigurationLicenseUsageResponse = struct {
     /// Depending on the type of the configuration, one of the following
     /// will be populated.
-    details: ?DetailsOneof = null,
+    details: ?_root.QueryConfigurationLicenseUsageResponse.DetailsOneof = null,
 
     pub const DetailsOneof = union(enum) {
         /// Usage information for license types which use user-count billing.

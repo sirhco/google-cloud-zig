@@ -138,7 +138,7 @@ pub const Document = struct {
     type: _root.Document.Type = .type_unspecified,
     /// The source of the document: a string containing the content or a
     /// Google Cloud Storage URI.
-    source: ?SourceOneof = null,
+    source: ?_root.Document.SourceOneof = null,
     /// Optional. The language of the document (if not specified, the language is
     /// automatically detected). Both ISO and BCP-47 language codes are
     /// accepted.<br>

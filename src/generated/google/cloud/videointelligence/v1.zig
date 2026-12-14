@@ -727,7 +727,7 @@ pub const ObjectTrackingFrame = struct {
 pub const ObjectTrackingAnnotation = struct {
     /// Different representation of tracking info in non-streaming batch
     /// and streaming modes.
-    track_info: ?TrackInfoOneof = null,
+    track_info: ?_root.ObjectTrackingAnnotation.TrackInfoOneof = null,
     /// Entity to specify the object category that this track is labeled as.
     entity: ?_root.Entity = null,
     /// Object category's labeling confidence of this track.

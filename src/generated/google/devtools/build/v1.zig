@@ -26,7 +26,7 @@ const gax = @import("google_cloud_gax");
 /// target objects produced via compilation, tests run, et cetera. There could be
 /// more than one build tool stream for an invocation attempt of a build.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - PublishBuildToolEventStream
 pub const PublishBuildEvent = struct {
     transport: gax.Transport,
@@ -79,7 +79,7 @@ pub const BuildEvent = struct {
     /// //////////////////////////////////////////////////////////////////////////
     /// Events that indicate a state change of a build request in the build
     /// queue.
-    event: ?EventOneof = null,
+    event: ?_root.BuildEvent.EventOneof = null,
 
     pub const EventOneof = union(enum) {
         /// An invocation attempt has started.
@@ -144,7 +144,7 @@ pub const BuildEvent = struct {
         /// The output stream type.
         type: _root.ConsoleOutputStream = .unknown,
         /// The output stream content.
-        output: ?OutputOneof = null,
+        output: ?_root.BuildEvent.ConsoleOutput.OutputOneof = null,
 
         pub const OutputOneof = union(enum) {
             /// Regular UTF-8 output; normal text.

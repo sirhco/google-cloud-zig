@@ -166,7 +166,7 @@ pub const Span = struct {
         time: ?wkt.Timestamp = null,
         /// A `TimeEvent` can contain either an `Annotation` object or a
         /// `MessageEvent` object, but not both.
-        value: ?ValueOneof = null,
+        value: ?_root.Span.TimeEvent.ValueOneof = null,
 
         pub const ValueOneof = union(enum) {
             /// Text annotation with a set of attributes.
@@ -293,7 +293,7 @@ pub const Span = struct {
 /// The allowed types for `[VALUE]` in a `[KEY]:[VALUE]` attribute.
 pub const AttributeValue = struct {
     /// The type of the value.
-    value: ?ValueOneof = null,
+    value: ?_root.AttributeValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// A string up to 256 bytes long.

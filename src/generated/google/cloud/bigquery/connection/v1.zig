@@ -244,7 +244,7 @@ pub const Connection = struct {
     /// User provided description.
     description: []const u8 = "",
     /// Properties specific to the underlying data source.
-    properties: ?PropertiesOneof = null,
+    properties: ?_root.Connection.PropertiesOneof = null,
     /// Output only. The creation timestamp of the connection.
     creation_time: i64 = 0,
     /// Output only. The last update timestamp of the connection.
@@ -351,7 +351,7 @@ pub const CloudSpannerProperties = struct {
 /// Connection properties specific to Amazon Web Services (AWS).
 pub const AwsProperties = struct {
     /// Authentication method chosen at connection creation.
-    authentication_method: ?AuthenticationMethodOneof = null,
+    authentication_method: ?_root.AwsProperties.AuthenticationMethodOneof = null,
 
     pub const AuthenticationMethodOneof = union(enum) {
         /// Authentication using Google owned AWS IAM user's access key to assume

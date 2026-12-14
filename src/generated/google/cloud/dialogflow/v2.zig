@@ -3521,7 +3521,7 @@ pub const KnowledgeBases = struct {
 
 /// Service for managing [Participants][google.cloud.dialogflow.v2.Participant].
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingAnalyzeContent
 /// - BidiStreamingAnalyzeContent
 /// - StreamingReactiveCompanionSuggestions
@@ -3919,7 +3919,7 @@ pub const SessionEntityTypes = struct {
 /// For more information, see the [API interactions
 /// guide](https://cloud.google.com/dialogflow/docs/api-overview).
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingDetectIntent
 pub const Sessions = struct {
     transport: gax.Transport,
@@ -4548,7 +4548,7 @@ pub const ExportAgentRequest = struct {
 /// [Agents.ExportAgent][google.cloud.dialogflow.v2.Agents.ExportAgent].
 pub const ExportAgentResponse = struct {
     /// The exported agent.
-    agent: ?AgentOneof = null,
+    agent: ?_root.ExportAgentResponse.AgentOneof = null,
 
     pub const AgentOneof = union(enum) {
         /// The URI to a file containing the exported agent. This field is populated
@@ -4572,7 +4572,7 @@ pub const ImportAgentRequest = struct {
     /// Format: `projects/<Project ID>`.
     parent: []const u8 = "",
     /// Required. The agent to import.
-    agent: ?AgentOneof = null,
+    agent: ?_root.ImportAgentRequest.AgentOneof = null,
 
     pub const AgentOneof = union(enum) {
         /// The URI to a Google Cloud Storage file containing the agent to import.
@@ -4602,7 +4602,7 @@ pub const RestoreAgentRequest = struct {
     /// Format: `projects/<Project ID>`.
     parent: []const u8 = "",
     /// Required. The agent to restore.
-    agent: ?AgentOneof = null,
+    agent: ?_root.RestoreAgentRequest.AgentOneof = null,
 
     pub const AgentOneof = union(enum) {
         /// The URI to a Google Cloud Storage file containing the agent to restore.
@@ -4738,7 +4738,7 @@ pub const AnswerRecord = struct {
     /// in order to give us feedback about this answer.
     answer_feedback: ?_root.AnswerFeedback = null,
     /// The record for this answer.
-    record: ?RecordOneof = null,
+    record: ?_root.AnswerRecord.RecordOneof = null,
 
     pub const RecordOneof = union(enum) {
         /// Output only. The record for human agent assistant.
@@ -4810,7 +4810,7 @@ pub const AnswerFeedback = struct {
     /// The correctness level of the specific answer.
     correctness_level: _root.AnswerFeedback.CorrectnessLevel = .correctness_level_unspecified,
     /// Normally, detail feedback is provided when answer is not fully correct.
-    detail_feedback: ?DetailFeedbackOneof = null,
+    detail_feedback: ?_root.AnswerFeedback.DetailFeedbackOneof = null,
     /// Indicates whether the answer/item was clicked by the human agent
     /// or not. Default to false.
     /// For knowledge search and knowledge assist, the answer record is considered
@@ -4960,7 +4960,7 @@ pub const AgentAssistantFeedback = struct {
 /// Represents a record of a human agent assist answer.
 pub const AgentAssistantRecord = struct {
     /// Output only. The agent assist answer.
-    answer: ?AnswerOneof = null,
+    answer: ?_root.AgentAssistantRecord.AnswerOneof = null,
 
     pub const AnswerOneof = union(enum) {
         /// Output only. The article suggestion answer.
@@ -5569,7 +5569,7 @@ pub const CompanionAgent = struct {
     /// Skill configuration for the companion agent.
     pub const SkillConfig = struct {
         /// Each SkillConfig will be one of the following specific skill configs.
-        config: ?ConfigOneof = null,
+        config: ?_root.CompanionAgent.SkillConfig.ConfigOneof = null,
         /// Optional. The event that should trigger the skill.
         skill_triggering_event: _root.CompanionAgent.SkillConfig.SkillTriggerEvent = .skill_trigger_event_unspecified,
 
@@ -6238,7 +6238,7 @@ pub const GenerateStatelessSuggestionRequest = struct {
     /// Format: `projects/<Project ID>/locations/<Location ID>`.
     parent: []const u8 = "",
     /// Generator.
-    generator_resource: ?GeneratorResourceOneof = null,
+    generator_resource: ?_root.GenerateStatelessSuggestionRequest.GeneratorResourceOneof = null,
     /// Optional. A section of ingested context information. The key is the name of
     /// the context reference and the value contains the contents of the context
     /// reference. The key is used to incorporate ingested context references to
@@ -6613,7 +6613,7 @@ pub const ConversationInfo = struct {
 /// Google Cloud Storage.
 pub const InputConfig = struct {
     /// Required. Where the data is from.
-    source: ?SourceOneof = null,
+    source: ?_root.InputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The Cloud Storage URI has the form gs://<Google Cloud Storage bucket
@@ -6777,7 +6777,7 @@ pub const ConversationModel = struct {
     /// Required.
     /// The model metadata that is specific to the problem type.
     /// Must match the metadata type of the dataset used to train the model.
-    model_metadata: ?ModelMetadataOneof = null,
+    model_metadata: ?_root.ConversationModel.ModelMetadataOneof = null,
     /// Output only. A read only boolean field reflecting Zone Separation
     /// status of the model.
     satisfies_pzs: ?bool = null,
@@ -6841,7 +6841,7 @@ pub const ConversationModelEvaluation = struct {
     /// Output only. Creation time of this model.
     create_time: ?wkt.Timestamp = null,
     /// Metrics details.
-    metrics: ?MetricsOneof = null,
+    metrics: ?_root.ConversationModelEvaluation.MetricsOneof = null,
     /// Output only. Human eval template in csv format.
     /// It takes real-world conversations provided through input dataset, generates
     /// example suggestions for customer to verify quality of the model.
@@ -6870,7 +6870,7 @@ pub const EvaluationConfig = struct {
     /// Required. Datasets used for evaluation.
     datasets: []const _root.InputDataset = &.{},
     /// Specific configurations for different models in order to do evaluation.
-    model_specific_config: ?ModelSpecificConfigOneof = null,
+    model_specific_config: ?_root.EvaluationConfig.ModelSpecificConfigOneof = null,
 
     pub const ModelSpecificConfigOneof = union(enum) {
         /// Configuration for smart reply model evaluation.
@@ -7466,7 +7466,7 @@ pub const HumanAgentAssistantConfig = struct {
     /// Config for suggestion query.
     pub const SuggestionQueryConfig = struct {
         /// Source of query.
-        query_source: ?QuerySourceOneof = null,
+        query_source: ?_root.HumanAgentAssistantConfig.SuggestionQueryConfig.QuerySourceOneof = null,
         /// Maximum number of results to return. Currently, if unset, defaults to 10.
         /// And the max number is 20.
         max_results: i32 = 0,
@@ -7700,7 +7700,7 @@ pub const HumanAgentAssistantConfig = struct {
 /// to get access.
 pub const HumanAgentHandoffConfig = struct {
     /// Required. Specifies which agent service to connect for human agent handoff.
-    agent_service: ?AgentServiceOneof = null,
+    agent_service: ?_root.HumanAgentHandoffConfig.AgentServiceOneof = null,
 
     pub const AgentServiceOneof = union(enum) {
         /// Uses [LivePerson](https://www.liveperson.com).
@@ -7907,7 +7907,7 @@ pub const Document = struct {
     /// Required. The knowledge type of document content.
     knowledge_types: []const _root.Document.KnowledgeType = &.{},
     /// Required. The source of this document.
-    source: ?SourceOneof = null,
+    source: ?_root.Document.SourceOneof = null,
     /// Optional. If true, we try to automatically reload the document every day
     /// (at a time picked by the system). If false or unspecified, we don't try
     /// to automatically reload the document.
@@ -8090,7 +8090,7 @@ pub const ImportDocumentsRequest = struct {
     ///
     /// Dialogflow supports up to 350 documents in each request. If you try to
     /// import more, Dialogflow will return an error.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportDocumentsRequest.SourceOneof = null,
     /// Required. Document template used for importing all the documents.
     document_template: ?_root.ImportDocumentTemplate = null,
     /// Whether to import custom metadata from Google Cloud Storage.
@@ -8163,7 +8163,7 @@ pub const ReloadDocumentRequest = struct {
     /// Reloading from a new document source is allowed for smart messaging
     /// documents only. If you want to update the source for other document types,
     /// please delete the existing document and create a new one instead.
-    source: ?SourceOneof = null,
+    source: ?_root.ReloadDocumentRequest.SourceOneof = null,
     /// Optional. Whether to import custom metadata from Google Cloud Storage.
     /// Only valid when the document source is Google Cloud Storage URI.
     import_gcs_custom_metadata: bool = false,
@@ -8189,7 +8189,7 @@ pub const ExportDocumentRequest = struct {
     /// ID>/knowledgeBases/<Knowledge Base ID>/documents/<Document ID>`.
     name: []const u8 = "",
     /// Required. The destination for the export.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportDocumentRequest.DestinationOneof = null,
     /// When enabled, export the full content of the document including empirical
     /// probability.
     export_full_content: bool = false,
@@ -8216,7 +8216,7 @@ pub const KnowledgeOperationMetadata = struct {
     /// The name of the knowledge base interacted with during the operation.
     knowledge_base: []const u8 = "",
     /// Additional metadata for the Knowledge operation.
-    operation_metadata: ?OperationMetadataOneof = null,
+    operation_metadata: ?_root.KnowledgeOperationMetadata.OperationMetadataOneof = null,
     /// The time when the operation finished.
     done_time: ?wkt.Timestamp = null,
 
@@ -8459,7 +8459,7 @@ pub const BatchUpdateEntityTypesRequest = struct {
     ///
     /// *   If `name` is specified, we update an existing entity type.
     /// *   If `name` is not specified, we create a new entity type.
-    entity_type_batch: ?EntityTypeBatchOneof = null,
+    entity_type_batch: ?_root.BatchUpdateEntityTypesRequest.EntityTypeBatchOneof = null,
     /// Optional. The language used to access language-specific data.
     /// If not specified, the agent's default language is used.
     /// For more information, see
@@ -8798,7 +8798,7 @@ pub const Fulfillment = struct {
     /// This field is not used for Fulfillment in an Environment.
     display_name: []const u8 = "",
     /// Required. The fulfillment configuration.
-    fulfillment: ?FulfillmentOneof = null,
+    fulfillment: ?_root.Fulfillment.FulfillmentOneof = null,
     /// Optional. Whether fulfillment is enabled.
     enabled: bool = false,
     /// Optional. The field defines whether the fulfillment is enabled for certain
@@ -9000,7 +9000,7 @@ pub const FewShotExample = struct {
     /// <"price", "10">
     extra_info: wkt.Map([]const u8) = .{},
     /// Instruction list of this few_shot example.
-    instruction_list: ?InstructionListOneof = null,
+    instruction_list: ?_root.FewShotExample.InstructionListOneof = null,
     /// Required. Example output of the model.
     output: ?_root.GeneratorSuggestion = null,
 
@@ -9131,7 +9131,7 @@ pub const Generator = struct {
     /// Optional. Human readable description of the generator.
     description: []const u8 = "",
     /// Required. Input context of the generator.
-    context: ?ContextOneof = null,
+    context: ?_root.Generator.ContextOneof = null,
     /// Optional. Inference parameters for this generator.
     inference_parameter: ?_root.InferenceParameter = null,
     /// Optional. The trigger event of the generator. It defines when the generator
@@ -9140,7 +9140,7 @@ pub const Generator = struct {
     /// The foundation model to use for generating suggestions. If a foundation
     /// model isn't specified here, a model specifically tuned for the feature
     /// type (and version when applicable) will be used.
-    foundation_model: ?FoundationModelOneof = null,
+    foundation_model: ?_root.Generator.FoundationModelOneof = null,
     /// Output only. Creation time of this generator.
     create_time: ?wkt.Timestamp = null,
     /// Output only. Update time of this generator.
@@ -9258,7 +9258,7 @@ pub const AgentCoachingSuggestion = struct {
 /// Suggestion generated using a Generator.
 pub const GeneratorSuggestion = struct {
     /// The suggestion could be one of the many types
-    suggestion: ?SuggestionOneof = null,
+    suggestion: ?_root.GeneratorSuggestion.SuggestionOneof = null,
     /// Optional. List of request and response for tool calls executed.
     tool_call_info: []const _root.GeneratorSuggestion.ToolCallInfo = &.{},
 
@@ -9421,7 +9421,7 @@ pub const GeneratorEvaluation = struct {
     /// the evaluation.
     initial_generator: ?_root.Generator = null,
     /// Metrics details.
-    metrics: ?MetricsOneof = null,
+    metrics: ?_root.GeneratorEvaluation.MetricsOneof = null,
     /// Output only. The result status of the evaluation pipeline. Provides the
     /// status information including if the evaluation is still in progress,
     /// completed or failed with certain error and user actionable message.
@@ -9505,7 +9505,7 @@ pub const SummarizationEvaluationMetrics = struct {
     /// Decomposition details
     pub const Decomposition = struct {
         /// One of decomposition details.
-        decomposition: ?DecompositionOneof = null,
+        decomposition: ?_root.SummarizationEvaluationMetrics.Decomposition.DecompositionOneof = null,
 
         pub const DecompositionOneof = union(enum) {
             /// only available for accuracy metric.
@@ -9519,7 +9519,7 @@ pub const SummarizationEvaluationMetrics = struct {
     /// evaluation result.
     pub const EvaluationResult = struct {
         /// One of evaluation result details.
-        result: ?ResultOneof = null,
+        result: ?_root.SummarizationEvaluationMetrics.EvaluationResult.ResultOneof = null,
 
         pub const ResultOneof = union(enum) {
             /// Only available for accuracy metric.
@@ -9617,7 +9617,7 @@ pub const GeneratorEvaluationConfig = struct {
     /// stored in this path.
     output_gcs_bucket_path: []const u8 = "",
     /// Feature used for evaluation.
-    evaluation_feature_config: ?EvaluationFeatureConfigOneof = null,
+    evaluation_feature_config: ?_root.GeneratorEvaluationConfig.EvaluationFeatureConfigOneof = null,
 
     pub const EvaluationFeatureConfigOneof = union(enum) {
         /// Evaluation configs for summarization generator.
@@ -9659,7 +9659,7 @@ pub const GeneratorEvaluationConfig = struct {
         /// evaluation.
         summary_generation_option: _root.GeneratorEvaluationConfig.InputDataConfig.SummaryGenerationOption = .summary_generation_option_unspecified,
         /// The source specific config for the input data.
-        source_specific_config: ?SourceSpecificConfigOneof = null,
+        source_specific_config: ?_root.GeneratorEvaluationConfig.InputDataConfig.SourceSpecificConfigOneof = null,
 
         pub const SourceSpecificConfigOneof = union(enum) {
             /// The distinctive configs for Agent Assist conversations as the
@@ -9756,7 +9756,7 @@ pub const SearchEntryPoint = struct {
 /// It contains a reference to the source of the information.
 pub const GroundingChunk = struct {
     /// The source of the grounding chunk. Currently we only support web search.
-    chunk_type: ?ChunkTypeOneof = null,
+    chunk_type: ?_root.GroundingChunk.ChunkTypeOneof = null,
 
     pub const ChunkTypeOneof = union(enum) {
         /// Optional. A grounding chunk from a web page, typically from web
@@ -10027,7 +10027,7 @@ pub const Intent = struct {
     /// messages](https://cloud.google.com/dialogflow/docs/intents-rich-messages).
     pub const Message = struct {
         /// Required. The rich response message.
-        message: ?MessageOneof = null,
+        message: ?_root.Intent.Message.MessageOneof = null,
         /// Optional. The platform that this message is intended for.
         platform: _root.Intent.Message.Platform = .platform_unspecified,
 
@@ -10237,7 +10237,7 @@ pub const Intent = struct {
                 /// Optional. Description of media card.
                 description: []const u8 = "",
                 /// Image to show with the media card.
-                image: ?ImageOneof = null,
+                image: ?_root.Intent.Message.MediaContent.ResponseMediaObject.ImageOneof = null,
                 /// Required. Url where the media is stored.
                 content_url: []const u8 = "",
 
@@ -10539,7 +10539,7 @@ pub const BatchUpdateIntentsRequest = struct {
     /// Format: `projects/<Project ID>/agent`.
     parent: []const u8 = "",
     /// The source of the intent batch.
-    intent_batch: ?IntentBatchOneof = null,
+    intent_batch: ?_root.BatchUpdateIntentsRequest.IntentBatchOneof = null,
     /// Optional. The language used to access language-specific data.
     /// If not specified, the agent's default language is used.
     /// For more information, see
@@ -10930,7 +10930,7 @@ pub const AnalyzeContentRequest = struct {
     /// ID>/conversations/<Conversation ID>/participants/<Participant ID>`.
     participant: []const u8 = "",
     /// Required. The input content.
-    input: ?InputOneof = null,
+    input: ?_root.AnalyzeContentRequest.InputOneof = null,
     /// Speech synthesis configuration.
     /// The speech synthesis settings for a virtual agent that may be configured
     /// for the associated conversation profile are not used when calling
@@ -11400,7 +11400,7 @@ pub const IntentSuggestion = struct {
     /// The display name of the intent.
     display_name: []const u8 = "",
     /// The name of the intent.
-    intent: ?IntentOneof = null,
+    intent: ?_root.IntentSuggestion.IntentOneof = null,
     /// Human readable description for better understanding an intent like its
     /// scope, content, result etc. Maximum character limit: 140 characters.
     description: []const u8 = "",
@@ -11416,7 +11416,7 @@ pub const IntentSuggestion = struct {
 /// Represents a Dialogflow assist answer.
 pub const DialogflowAssistAnswer = struct {
     /// Result from DetectIntent for one matched intent.
-    result: ?ResultOneof = null,
+    result: ?_root.DialogflowAssistAnswer.ResultOneof = null,
     /// The name of answer record, in the format of
     /// "projects/<Project ID>/locations/<Location ID>/answerRecords/<Answer Record
     /// ID>"
@@ -11439,7 +11439,7 @@ pub const DialogflowAssistAnswer = struct {
 /// [HumanAgentAssistantEvent][google.cloud.dialogflow.v2.HumanAgentAssistantEvent].
 pub const SuggestionResult = struct {
     /// Different type of suggestion response.
-    suggestion_response: ?SuggestionResponseOneof = null,
+    suggestion_response: ?_root.SuggestionResult.SuggestionResponseOneof = null,
 
     pub const SuggestionResponseOneof = union(enum) {
         /// Error status if the request failed.
@@ -11552,7 +11552,7 @@ pub const AssistQueryParameters = struct {
 /// Response messages from an automated agent.
 pub const ResponseMessage = struct {
     /// Required. The rich response message.
-    message: ?MessageOneof = null,
+    message: ?_root.ResponseMessage.MessageOneof = null,
 
     pub const MessageOneof = union(enum) {
         /// Returns a text response.
@@ -11608,7 +11608,7 @@ pub const ResponseMessage = struct {
         /// Represents one segment of audio.
         pub const Segment = struct {
             /// Content of the segment.
-            content: ?ContentOneof = null,
+            content: ?_root.ResponseMessage.MixedAudio.Segment.ContentOneof = null,
             /// Whether the playback of this segment can be interrupted by the end
             /// user's speech and the client should then start the next Dialogflow
             /// request.
@@ -11635,7 +11635,7 @@ pub const ResponseMessage = struct {
     /// connected to the agent to a third-party endpoint.
     pub const TelephonyTransferCall = struct {
         /// Endpoint to transfer the call to.
-        endpoint: ?EndpointOneof = null,
+        endpoint: ?_root.ResponseMessage.TelephonyTransferCall.EndpointOneof = null,
 
         pub const EndpointOneof = union(enum) {
             /// Transfer the call to a phone number
@@ -11931,7 +11931,7 @@ pub const KnowledgeAssistAnswer = struct {
         /// The piece of text from the `source` that answers this suggested query.
         answer_text: []const u8 = "",
         /// Source of result.
-        source: ?SourceOneof = null,
+        source: ?_root.KnowledgeAssistAnswer.KnowledgeAnswer.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// Populated if the prediction came from FAQ.
@@ -12165,7 +12165,7 @@ pub const QueryParameters = struct {
 /// 3. An event that specifies which intent to trigger.
 pub const QueryInput = struct {
     /// Required. The input specification.
-    input: ?InputOneof = null,
+    input: ?_root.QueryInput.InputOneof = null,
 
     pub const InputOneof = union(enum) {
         /// Instructs the speech recognizer how to process the speech audio.
@@ -12810,7 +12810,7 @@ pub const Tool = struct {
     /// method_type is GET.
     action_confirmation_requirement: wkt.Map(_root.Tool.ConfirmationRequirement) = .{},
     /// Specification of the Tool.
-    specification: ?SpecificationOneof = null,
+    specification: ?_root.Tool.SpecificationOneof = null,
     /// Output only. Creation time of this tool.
     create_time: ?wkt.Timestamp = null,
     /// Output only. Update time of this tool.
@@ -12861,7 +12861,7 @@ pub const Tool = struct {
     /// schema format.
     pub const OpenApiTool = struct {
         /// Schema representation.
-        schema: ?SchemaOneof = null,
+        schema: ?_root.Tool.OpenApiTool.SchemaOneof = null,
         /// Optional. Authentication information required by the API.
         authentication: ?_root.Tool.Authentication = null,
         /// Optional. TLS configuration for the HTTPS verification.
@@ -12885,7 +12885,7 @@ pub const Tool = struct {
         /// Configuration of a Connection operation for the tool to use.
         pub const Action = struct {
             /// Required. Specification for an action to configure for the tool to use.
-            action_spec: ?ActionSpecOneof = null,
+            action_spec: ?_root.Tool.ConnectorTool.Action.ActionSpecOneof = null,
             /// Optional. Entity fields to use as inputs for the operation.
             /// If no fields are specified, all fields of the Entity will be used.
             input_fields: []const []const u8 = &.{},
@@ -12929,7 +12929,7 @@ pub const Tool = struct {
     /// Authentication information required for API calls
     pub const Authentication = struct {
         /// The auth configuration.
-        auth_config: ?AuthConfigOneof = null,
+        auth_config: ?_root.Tool.Authentication.AuthConfigOneof = null,
 
         pub const AuthConfigOneof = union(enum) {
             /// Config for API key auth.
@@ -13126,7 +13126,7 @@ pub const Tool = struct {
 /// Represents a call of a specific tool's action with the specified inputs.
 pub const ToolCall = struct {
     /// Specifies the source of this tool call.
-    source: ?SourceOneof = null,
+    source: ?_root.ToolCall.SourceOneof = null,
     /// Optional. A human readable short name of the tool, to be shown on the UI.
     tool_display_name: []const u8 = "",
     /// Optional. A human readable description of the tool.
@@ -13175,11 +13175,11 @@ pub const ToolCall = struct {
 /// The result of calling a tool's action.
 pub const ToolCallResult = struct {
     /// Specifies the source of this tool call.
-    source: ?SourceOneof = null,
+    source: ?_root.ToolCallResult.SourceOneof = null,
     /// Optional. The name of the tool's action associated with this call.
     action: []const u8 = "",
     /// The tool call's result.
-    result: ?ResultOneof = null,
+    result: ?_root.ToolCallResult.ResultOneof = null,
     /// Output only. Create time of the tool call result.
     create_time: ?wkt.Timestamp = null,
     /// Optional. The answer record associated with this tool call result.

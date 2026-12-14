@@ -913,7 +913,7 @@ pub const Database = struct {
     /// Information about the provenance of this database.
     pub const SourceInfo = struct {
         /// The source from which this database is derived.
-        source: ?SourceOneof = null,
+        source: ?_root.Database.SourceInfo.SourceOneof = null,
         /// The associated long-running operation. This field may not be set after
         /// the operation has completed. Format:
         /// `projects/{project}/databases/{database}/operations/{operation}`.
@@ -940,7 +940,7 @@ pub const Database = struct {
     /// [PitrSnapshot][google.firestore.admin.v1.PitrSnapshot].
     pub const EncryptionConfig = struct {
         /// The method for encrypting the database.
-        encryption_type: ?EncryptionTypeOneof = null,
+        encryption_type: ?_root.Database.EncryptionConfig.EncryptionTypeOneof = null,
 
         pub const EncryptionTypeOneof = union(enum) {
             /// Use Google default encryption.
@@ -1792,7 +1792,7 @@ pub const Index = struct {
         /// be omitted.
         field_path: []const u8 = "",
         /// How the field value is indexed.
-        value_mode: ?ValueModeOneof = null,
+        value_mode: ?_root.Index.IndexField.ValueModeOneof = null,
 
         pub const ValueModeOneof = union(enum) {
             /// Indicates that this field supports ordering by the specified order or
@@ -1816,7 +1816,7 @@ pub const Index = struct {
             /// can be used for vector search with the same dimension.
             dimension: i32 = 0,
             /// The type of index used.
-            type: ?TypeOneof = null,
+            type: ?_root.Index.IndexField.VectorConfig.TypeOneof = null,
 
             pub const TypeOneof = union(enum) {
                 /// Indicates the vector index is a flat index.
@@ -2321,7 +2321,7 @@ pub const BackupSchedule = struct {
     /// The maximum supported retention period is 14 weeks.
     retention: ?wkt.Duration = null,
     /// A oneof field to represent when backups will be taken.
-    recurrence: ?RecurrenceOneof = null,
+    recurrence: ?_root.BackupSchedule.RecurrenceOneof = null,
 
     pub const RecurrenceOneof = union(enum) {
         /// For a schedule that runs daily.
@@ -2384,7 +2384,7 @@ pub const UserCreds = struct {
     /// Only populated in responses for CreateUserCreds and ResetUserPassword.
     secure_password: []const u8 = "",
     /// Identity associated with this User Creds.
-    UserCredsIdentity: ?UserCredsIdentityOneof = null,
+    UserCredsIdentity: ?_root.UserCreds.UserCredsIdentityOneof = null,
 
     pub const UserCredsIdentityOneof = union(enum) {
         /// Resource Identity descriptor.

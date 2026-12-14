@@ -954,7 +954,7 @@ pub const Asset = struct {
     attributes: wkt.Map([]const u8) = .{},
     /// The internal information of an asset. Only one field can be specified
     /// with different attributes based on the type of the asset.
-    AssetDetails: ?AssetDetailsOneof = null,
+    AssetDetails: ?_root.Asset.AssetDetailsOneof = null,
     /// Output only. The list of insights associated with the asset.
     insight_list: ?_root.InsightList = null,
     /// Output only. Performance data for the asset.
@@ -1006,7 +1006,7 @@ pub const ImportJob = struct {
     /// Required. Reference to a source.
     asset_source: []const u8 = "",
     /// Holds the various report types of an import job.
-    report: ?ReportOneof = null,
+    report: ?_root.ImportJob.ReportOneof = null,
 
     pub const ReportOneof = union(enum) {
         /// Output only. The report with the validation results of the import job.
@@ -1048,7 +1048,7 @@ pub const ImportDataFile = struct {
     create_time: ?wkt.Timestamp = null,
     /// Output only. The state of the import data file.
     state: _root.ImportDataFile.State = .state_unspecified,
-    file_info: ?FileInfoOneof = null,
+    file_info: ?_root.ImportDataFile.FileInfoOneof = null,
 
     pub const FileInfoOneof = union(enum) {
         /// Information about a file that is uploaded to a storage service.
@@ -2237,7 +2237,7 @@ pub const Frames = struct {
 pub const AssetFrame = struct {
     /// The internal data of the frame is a oneof field depending on the type
     /// of asset information in the frame.
-    FrameData: ?FrameDataOneof = null,
+    FrameData: ?_root.AssetFrame.FrameDataOneof = null,
     /// The time the data was reported.
     report_time: ?wkt.Timestamp = null,
     /// Labels as key value pairs.
@@ -2453,7 +2453,7 @@ pub const DiskEntry = struct {
     /// Disk hardware address (e.g. 0:1 for SCSI).
     hw_address: []const u8 = "",
     /// Additional details for specific platforms.
-    platform_specific: ?PlatformSpecificOneof = null,
+    platform_specific: ?_root.DiskEntry.PlatformSpecificOneof = null,
 
     pub const PlatformSpecificOneof = union(enum) {
         /// VMware disk details.
@@ -2834,7 +2834,7 @@ pub const OpenFileDetails = struct {
 
 /// Information about the platform.
 pub const PlatformDetails = struct {
-    vendor_details: ?VendorDetailsOneof = null,
+    vendor_details: ?_root.PlatformDetails.VendorDetailsOneof = null,
 
     pub const VendorDetailsOneof = union(enum) {
         /// VMware specific details.
@@ -3014,7 +3014,7 @@ pub const InsightList = struct {
 
 /// An insight about an asset.
 pub const Insight = struct {
-    insight: ?InsightOneof = null,
+    insight: ?_root.Insight.InsightOneof = null,
 
     pub const InsightOneof = union(enum) {
         /// Output only. An insight about potential migrations for an asset.
@@ -3045,7 +3045,7 @@ pub const MigrationInsight = struct {
     /// with fits the proposed migration.
     fit: ?_root.FitDescriptor = null,
     /// A target for the migration.
-    migration_target: ?MigrationTargetOneof = null,
+    migration_target: ?_root.MigrationInsight.MigrationTargetOneof = null,
 
     pub const MigrationTargetOneof = union(enum) {
         /// Output only. A Google Compute Engine target.
@@ -3106,7 +3106,7 @@ pub const FitDescriptor = struct {
 pub const Aggregation = struct {
     /// The name of the field on which to aggregate.
     field: []const u8 = "",
-    aggregation_function: ?AggregationFunctionOneof = null,
+    aggregation_function: ?_root.Aggregation.AggregationFunctionOneof = null,
 
     pub const AggregationFunctionOneof = union(enum) {
         /// Count the number of matching objects.
@@ -3145,7 +3145,7 @@ pub const Aggregation = struct {
 /// Message describing a result of an aggregation.
 pub const AggregationResult = struct {
     field: []const u8 = "",
-    result: ?ResultOneof = null,
+    result: ?_root.AggregationResult.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         count: _root.AggregationResult.Count,

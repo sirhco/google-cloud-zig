@@ -145,7 +145,7 @@ pub const ExportSBOMRequest = struct {
     /// `projects/[PROJECT_ID]/resources/[RESOURCE_URL]`.
     name: []const u8 = "",
     /// The location of the SBOM export.
-    target: ?TargetOneof = null,
+    target: ?_root.ExportSBOMRequest.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// Optional. Empty placeholder to denote that this is a Google Cloud Storage

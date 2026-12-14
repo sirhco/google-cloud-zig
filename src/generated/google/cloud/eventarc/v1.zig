@@ -950,7 +950,7 @@ pub const Channel = struct {
     /// events to the channel. Format:
     /// `projects/{project}/locations/{location}/providers/{provider_id}`.
     provider: []const u8 = "",
-    transport: ?TransportOneof = null,
+    transport: ?_root.Channel.TransportOneof = null,
     /// Output only. The state of a Channel.
     state: _root.Channel.State = .state_unspecified,
     /// Output only. The activation token for the channel. The token must be used
@@ -1811,7 +1811,7 @@ pub const GoogleApiSource = struct {
     ///
     /// Users need the eventarc.googleApiSource.create permission on the entire org
     /// in order to create a resource with these settings.
-    wide_scope_subscription: ?WideScopeSubscriptionOneof = null,
+    wide_scope_subscription: ?_root.GoogleApiSource.WideScopeSubscriptionOneof = null,
 
     pub const WideScopeSubscriptionOneof = union(enum) {
         /// Optional. Config to enable subscribing to events from all projects in the
@@ -2016,7 +2016,7 @@ pub const Pipeline = struct {
         /// One of Protobuf, Avro, and JSON supported.
         /// This allows specification of what specific format
         /// messages are sent and received.
-        kind: ?KindOneof = null,
+        kind: ?_root.Pipeline.MessagePayloadFormat.KindOneof = null,
 
         pub const KindOneof = union(enum) {
             /// Optional. Protobuf format.
@@ -2048,7 +2048,7 @@ pub const Pipeline = struct {
         /// connects to a destination.
         network_config: ?_root.Pipeline.Destination.NetworkConfig = null,
         /// The destination identifier to which the request should be routed to.
-        destination_descriptor: ?DestinationDescriptorOneof = null,
+        destination_descriptor: ?_root.Pipeline.Destination.DestinationDescriptorOneof = null,
         /// Optional. An authentication config used to authenticate message requests,
         /// such that destinations can verify the source. For example, this can be
         /// used with private Google Cloud destinations that require Google Cloud
@@ -2272,7 +2272,7 @@ pub const Pipeline = struct {
         /// Represents a config used to authenticate message requests.
         pub const AuthenticationConfig = struct {
             /// The type of authentication method.
-            authentication_method_descriptor: ?AuthenticationMethodDescriptorOneof = null,
+            authentication_method_descriptor: ?_root.Pipeline.Destination.AuthenticationConfig.AuthenticationMethodDescriptorOneof = null,
 
             pub const AuthenticationMethodDescriptorOneof = union(enum) {
                 /// Optional. This authenticate method will apply Google OIDC tokens
@@ -2331,7 +2331,7 @@ pub const Pipeline = struct {
     /// Mediation defines different ways to modify the Pipeline.
     pub const Mediation = struct {
         /// The config of mediation.
-        mediation_descriptor: ?MediationDescriptorOneof = null,
+        mediation_descriptor: ?_root.Pipeline.Mediation.MediationDescriptorOneof = null,
 
         pub const MediationDescriptorOneof = union(enum) {
             /// Optional. How the Pipeline is to transform messages
@@ -2540,7 +2540,7 @@ pub const StateCondition = struct {
 
 /// Represents a target of an invocation over HTTP.
 pub const Destination = struct {
-    descriptor: ?DescriptorOneof = null,
+    descriptor: ?_root.Destination.DescriptorOneof = null,
     /// Optional. Network config is used to configure how Eventarc resolves and
     /// connect to a destination.
     /// This should only be used with HttpEndpoint destination type.
@@ -2574,7 +2574,7 @@ pub const Destination = struct {
 /// Represents the transport intermediaries created for the trigger to
 /// deliver events.
 pub const Transport = struct {
-    intermediary: ?IntermediaryOneof = null,
+    intermediary: ?_root.Transport.IntermediaryOneof = null,
 
     pub const IntermediaryOneof = union(enum) {
         /// The Pub/Sub topic and subscription used by Eventarc as a transport

@@ -1438,7 +1438,7 @@ pub const UnitDependency = struct {
 /// This is a base object that contains the common fields in all unit operations.
 /// Next: 22
 pub const UnitOperation = struct {
-    unit_operation_type: ?UnitOperationTypeOneof = null,
+    unit_operation_type: ?_root.UnitOperation.UnitOperationTypeOneof = null,
     /// Identifier. The resource name (full URI of the resource) following the
     /// standard naming scheme:
     ///
@@ -1639,7 +1639,7 @@ pub const Release = struct {
 /// Mapping of input variables to their respective output variable for
 /// depedenencies
 pub const VariableMapping = struct {
-    mapping_type: ?MappingTypeOneof = null,
+    mapping_type: ?_root.VariableMapping.MappingTypeOneof = null,
     /// Required. name of the variable
     variable: []const u8 = "",
 
@@ -2736,7 +2736,7 @@ pub const RolloutControl = struct {
     /// Setting for the action. The setting must match the action
     /// e.g.: action=RUN may only set run_params or omit all parameters.
     /// It is an error to set a setting that is not applicable to the action.
-    action_params: ?ActionParamsOneof = null,
+    action_params: ?_root.RolloutControl.ActionParamsOneof = null,
     /// Required. Action to be performed on the Rollout.
     /// The default behavior is to run the rollout until it naturally reaches a
     /// terminal state.

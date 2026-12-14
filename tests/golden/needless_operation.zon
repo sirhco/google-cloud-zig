@@ -1,0 +1,5 @@
+.{
+    .apis = .{
+        .{ .dir = ".", .get_operation = "/v1/{name=operations/**}" },
+    },
+}

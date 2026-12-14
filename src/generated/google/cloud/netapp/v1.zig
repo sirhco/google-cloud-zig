@@ -3999,7 +3999,7 @@ pub const MountOption = struct {
 /// The RestoreParameters if volume is created from a snapshot or backup.
 pub const RestoreParameters = struct {
     /// The source that the volume is created from.
-    source: ?SourceOneof = null,
+    source: ?_root.RestoreParameters.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Full name of the snapshot resource.
@@ -4244,9 +4244,9 @@ pub const RestoreBackupFilesResponse = struct {};
 /// Request message for `RestoreVolume` API.
 pub const RestoreVolumeRequest = struct {
     /// The source of the restore operation.
-    source: ?SourceOneof = null,
+    source: ?_root.RestoreVolumeRequest.SourceOneof = null,
     /// The target of the restore operation.
-    target: ?TargetOneof = null,
+    target: ?_root.RestoreVolumeRequest.TargetOneof = null,
     /// Required. The resource name of the ONTAP mode storage pool, in the format
     /// of `projects/{project}/locations/{location}/storagePools/{storage_pool}`
     name: []const u8 = "",

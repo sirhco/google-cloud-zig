@@ -1434,9 +1434,9 @@ pub const IPAllocationPolicy = struct {
     /// VPC-native GKE clusters.
     use_ip_aliases: bool = false,
     /// Configuration of allocating IP addresses for pods in the GKE cluster.
-    cluster_ip_allocation: ?ClusterIpAllocationOneof = null,
+    cluster_ip_allocation: ?_root.IPAllocationPolicy.ClusterIpAllocationOneof = null,
     /// Configuration of allocating IP addresses for services in the GKE cluster.
-    services_ip_allocation: ?ServicesIpAllocationOneof = null,
+    services_ip_allocation: ?_root.IPAllocationPolicy.ServicesIpAllocationOneof = null,
 
     pub const ClusterIpAllocationOneof = union(enum) {
         /// Optional. The name of the GKE cluster's secondary range used to allocate

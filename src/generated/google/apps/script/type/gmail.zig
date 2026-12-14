@@ -47,7 +47,7 @@ pub const UniversalAction = struct {
     text: []const u8 = "",
     /// The type of the action determines the behavior of Gmail when the user
     /// invokes the action.
-    action_type: ?ActionTypeOneof = null,
+    action_type: ?_root.UniversalAction.ActionTypeOneof = null,
 
     pub const ActionTypeOneof = union(enum) {
         /// A link that is opened by Gmail when the user triggers the action.
@@ -87,7 +87,7 @@ pub const ComposeTrigger = struct {
 pub const ContextualTrigger = struct {
     /// The type of trigger determines the conditions Gmail uses to show the
     /// add-on.
-    trigger: ?TriggerOneof = null,
+    trigger: ?_root.ContextualTrigger.TriggerOneof = null,
     /// Required. The name of the endpoint to call when a message matches the
     /// trigger.
     on_trigger_function: []const u8 = "",

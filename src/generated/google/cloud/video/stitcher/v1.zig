@@ -718,7 +718,7 @@ pub const ResponseMetadata = struct {
 /// media segments for playback.
 pub const CdnKey = struct {
     /// Configuration associated with the CDN key.
-    cdn_key_config: ?CdnKeyConfigOneof = null,
+    cdn_key_config: ?_root.CdnKey.CdnKeyConfigOneof = null,
     /// The resource name of the CDN key, in the form of
     /// `projects/{project}/locations/{location}/cdnKeys/{id}`.
     /// The name is ignored when creating a CDN key.
@@ -814,7 +814,7 @@ pub const CompanionAds = struct {
 /// Metadata for a companion.
 pub const Companion = struct {
     /// Ad resource associated with the companion ad.
-    ad_resource: ?AdResourceOneof = null,
+    ad_resource: ?_root.Companion.AdResourceOneof = null,
     /// The API necessary to communicate with the creative if available.
     api_framework: []const u8 = "",
     /// The pixel height of the placement slot for the intended creative.

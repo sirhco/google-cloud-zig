@@ -2795,7 +2795,7 @@ pub const Indicator = struct {
     uris: []const []const u8 = &.{},
     /// Indicates what signature matched this process.
     pub const ProcessSignature = struct {
-        signature: ?SignatureOneof = null,
+        signature: ?_root.Indicator.ProcessSignature.SignatureOneof = null,
         /// Describes the type of resource associated with the signature.
         signature_type: _root.Indicator.ProcessSignature.SignatureType = .signature_type_unspecified,
 
@@ -3046,7 +3046,7 @@ pub const LoadBalancer = struct {
 
 /// An individual entry in a log.
 pub const LogEntry = struct {
-    log_entry: ?LogEntryOneof = null,
+    log_entry: ?_root.LogEntry.LogEntryOneof = null,
 
     pub const LogEntryOneof = union(enum) {
         /// An individual entry in a log stored in Cloud Logging.
@@ -3375,7 +3375,7 @@ pub const NotificationConfig = struct {
     /// permission to publish to the Pub/Sub topic.
     service_account: []const u8 = "",
     /// The config for triggering notifications.
-    notify_config: ?NotifyConfigOneof = null,
+    notify_config: ?_root.NotificationConfig.NotifyConfigOneof = null,
     /// Optional. Indicates whether the notifications will be sent for deleted
     /// findings. When enabled, the filter defined in the streaming config is still
     /// respected when sending deletion notifications.
@@ -5129,7 +5129,7 @@ pub const ListFindingsResponse = struct {
             service: []const u8 = "",
             /// The region or location of the service (if applicable).
             location: []const u8 = "",
-            cloud_provider_metadata: ?CloudProviderMetadataOneof = null,
+            cloud_provider_metadata: ?_root.ListFindingsResponse.ListFindingsResult.Resource.CloudProviderMetadataOneof = null,
             /// Provides the path to the resource within the resource hierarchy.
             resource_path: ?_root.ResourcePath = null,
             /// A string representation of the resource path.
@@ -5249,7 +5249,7 @@ pub const SimulateSecurityHealthAnalyticsCustomModuleResponse = struct {
     result: ?_root.SimulateSecurityHealthAnalyticsCustomModuleResponse.SimulatedResult = null,
     /// Possible test result.
     pub const SimulatedResult = struct {
-        result: ?ResultOneof = null,
+        result: ?_root.SimulateSecurityHealthAnalyticsCustomModuleResponse.SimulatedResult.ResultOneof = null,
 
         pub const ResultOneof = union(enum) {
             /// Finding that would be published for the test case,

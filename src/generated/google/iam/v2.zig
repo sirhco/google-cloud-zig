@@ -322,7 +322,7 @@ pub const Policy = struct {
 
 /// A single rule in a `Policy`.
 pub const PolicyRule = struct {
-    kind: ?KindOneof = null,
+    kind: ?_root.PolicyRule.KindOneof = null,
     /// A user-specified description of the rule. This value can be up to 256
     /// characters.
     description: []const u8 = "",

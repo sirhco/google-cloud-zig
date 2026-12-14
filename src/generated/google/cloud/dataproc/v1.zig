@@ -2022,7 +2022,7 @@ pub const AutoscalingPolicy = struct {
     ///   `projects/{project_id}/locations/{location}/autoscalingPolicies/{policy_id}`
     name: []const u8 = "",
     /// Autoscaling algorithm for policy.
-    algorithm: ?AlgorithmOneof = null,
+    algorithm: ?_root.AutoscalingPolicy.AlgorithmOneof = null,
     /// Required. Describes how the autoscaler will operate for primary workers.
     worker_config: ?_root.InstanceGroupAutoscalingPolicyConfig = null,
     /// Optional. Describes how the autoscaler will operate for secondary workers.
@@ -2058,7 +2058,7 @@ pub const AutoscalingPolicy = struct {
 
 /// Basic algorithm for autoscaling.
 pub const BasicAutoscalingAlgorithm = struct {
-    config: ?ConfigOneof = null,
+    config: ?_root.BasicAutoscalingAlgorithm.ConfigOneof = null,
     /// Optional. Duration between scaling events. A scaling period starts after
     /// the update operation from the previous event has completed.
     ///
@@ -2341,7 +2341,7 @@ pub const Batch = struct {
     /// Output only. The time when the batch was created.
     create_time: ?wkt.Timestamp = null,
     /// The application/framework-specific portion of the batch configuration.
-    batch_config: ?BatchConfigOneof = null,
+    batch_config: ?_root.Batch.BatchConfigOneof = null,
     /// Output only. Runtime information about batch execution.
     runtime_info: ?_root.RuntimeInfo = null,
     /// Output only. The state of the batch.
@@ -2447,7 +2447,7 @@ pub const SparkBatch = struct {
     /// main class name. To pass both a main jar and a main class in that jar, add
     /// the jar to `jar_file_uris`, and then specify the main class
     /// name in `main_class`.
-    driver: ?DriverOneof = null,
+    driver: ?_root.SparkBatch.DriverOneof = null,
     /// Optional. The arguments to pass to the driver. Do not include arguments
     /// that can be set as batch properties, such as `--conf`, since a collision
     /// can occur that causes an incorrect batch submission.
@@ -3180,7 +3180,7 @@ pub const ClusterConfig = struct {
     /// Optional. The node group settings.
     auxiliary_node_groups: []const _root.AuxiliaryNodeGroup = &.{},
     /// Config for provisioning the Compute Engine resources.
-    provisioning_config: ?ProvisioningConfigOneof = null,
+    provisioning_config: ?_root.ClusterConfig.ProvisioningConfigOneof = null,
     /// Optional. The High Obtainability (HO) config settings for the cluster's
     /// master instances.
     ///
@@ -3290,7 +3290,7 @@ pub const VirtualClusterConfig = struct {
     /// **This field requires a Cloud Storage bucket name, not a `gs://...` URI to
     /// a Cloud Storage bucket.**
     staging_bucket: []const u8 = "",
-    infrastructure_config: ?InfrastructureConfigOneof = null,
+    infrastructure_config: ?_root.VirtualClusterConfig.InfrastructureConfigOneof = null,
     /// Optional. Configuration of auxiliary services used by this cluster.
     auxiliary_services_config: ?_root.AuxiliaryServicesConfig = null,
 
@@ -4178,7 +4178,7 @@ pub const LifecycleConfig = struct {
     idle_delete_ttl: ?wkt.Duration = null,
     /// Either the exact time the cluster should be deleted at or
     /// the cluster maximum age.
-    ttl: ?TtlOneof = null,
+    ttl: ?_root.LifecycleConfig.TtlOneof = null,
     /// Optional. The duration to keep the cluster started while idling (when no
     /// jobs are running). Passing this threshold will cause the cluster to be
     /// stopped. Minimum value is 5 minutes; maximum value is 14 days (see JSON
@@ -4187,7 +4187,7 @@ pub const LifecycleConfig = struct {
     idle_stop_ttl: ?wkt.Duration = null,
     /// Either the exact time the cluster should be stopped at or
     /// the cluster maximum age.
-    stop_ttl: ?StopTtlOneof = null,
+    stop_ttl: ?_root.LifecycleConfig.StopTtlOneof = null,
     /// Output only. The time when cluster became idle (most recent job finished)
     /// and became eligible for deletion due to idleness (see JSON representation
     /// of
@@ -4690,7 +4690,7 @@ pub const HadoopJob = struct {
     /// either the jar file that contains the main class or the main class name.
     /// To specify both, add the jar file to `jar_file_uris`, and then specify
     /// the main class name in this property.
-    driver: ?DriverOneof = null,
+    driver: ?_root.HadoopJob.DriverOneof = null,
     /// Optional. The arguments to pass to the driver. Do not
     /// include arguments, such as `-libjars` or `-Dfoo=bar`, that can be set as
     /// job properties, since a collision might occur that causes an incorrect job
@@ -4737,7 +4737,7 @@ pub const SparkJob = struct {
     /// [jarFileUris][google.cloud.dataproc.v1.SparkJob.jar_file_uris], and then
     /// specify the main class name in
     /// [mainClass][google.cloud.dataproc.v1.SparkJob.main_class].
-    driver: ?DriverOneof = null,
+    driver: ?_root.SparkJob.DriverOneof = null,
     /// Optional. The arguments to pass to the driver. Do not include arguments,
     /// such as `--conf`, that can be set as job properties, since a collision may
     /// occur that causes an incorrect job submission.
@@ -4828,7 +4828,7 @@ pub const QueryList = struct {
 pub const HiveJob = struct {
     /// Required. The sequence of Hive queries to execute, specified as either
     /// an HCFS file URI or a list of queries.
-    queries: ?QueriesOneof = null,
+    queries: ?_root.HiveJob.QueriesOneof = null,
     /// Optional. Whether to continue executing queries if a query fails.
     /// The default value is `false`. Setting to `true` can be useful when
     /// executing independent parallel queries.
@@ -4859,7 +4859,7 @@ pub const HiveJob = struct {
 pub const SparkSqlJob = struct {
     /// Required. The sequence of Spark SQL queries to execute, specified as
     /// either an HCFS file URI or as a list of queries.
-    queries: ?QueriesOneof = null,
+    queries: ?_root.SparkSqlJob.QueriesOneof = null,
     /// Optional. Mapping of query variable names to values (equivalent to the
     /// Spark SQL command: SET `name="value";`).
     script_variables: wkt.Map([]const u8) = .{},
@@ -4885,7 +4885,7 @@ pub const SparkSqlJob = struct {
 pub const PigJob = struct {
     /// Required. The sequence of Pig queries to execute, specified as an HCFS
     /// file URI or a list of queries.
-    queries: ?QueriesOneof = null,
+    queries: ?_root.PigJob.QueriesOneof = null,
     /// Optional. Whether to continue executing queries if a query fails.
     /// The default value is `false`. Setting to `true` can be useful when
     /// executing independent parallel queries.
@@ -4947,7 +4947,7 @@ pub const SparkRJob = struct {
 pub const PrestoJob = struct {
     /// Required. The sequence of Presto queries to execute, specified as
     /// either an HCFS file URI or as a list of queries.
-    queries: ?QueriesOneof = null,
+    queries: ?_root.PrestoJob.QueriesOneof = null,
     /// Optional. Whether to continue executing queries if a query fails.
     /// The default value is `false`. Setting to `true` can be useful when
     /// executing independent parallel queries.
@@ -4980,7 +4980,7 @@ pub const PrestoJob = struct {
 pub const TrinoJob = struct {
     /// Required. The sequence of Trino queries to execute, specified as
     /// either an HCFS file URI or as a list of queries.
-    queries: ?QueriesOneof = null,
+    queries: ?_root.TrinoJob.QueriesOneof = null,
     /// Optional. Whether to continue executing queries if a query fails.
     /// The default value is `false`. Setting to `true` can be useful when
     /// executing independent parallel queries.
@@ -5013,7 +5013,7 @@ pub const FlinkJob = struct {
     /// [jarFileUris][google.cloud.dataproc.v1.FlinkJob.jar_file_uris], and then
     /// specify the main class name in
     /// [mainClass][google.cloud.dataproc.v1.FlinkJob.main_class].
-    driver: ?DriverOneof = null,
+    driver: ?_root.FlinkJob.DriverOneof = null,
     /// Optional. The arguments to pass to the driver. Do not include arguments,
     /// such as `--conf`, that can be set as job properties, since a collision
     /// might occur that causes an incorrect job submission.
@@ -5193,7 +5193,7 @@ pub const Job = struct {
     /// run the job.
     placement: ?_root.JobPlacement = null,
     /// Required. The application/framework-specific portion of the job.
-    type_job: ?TypeJobOneof = null,
+    type_job: ?_root.Job.TypeJobOneof = null,
     /// Output only. The job status. Additional application-specific
     /// status information might be contained in the <code>type_job</code>
     /// and <code>yarn_applications</code> fields.
@@ -5724,7 +5724,7 @@ pub const SessionTemplate = struct {
     /// Output only. The time when the template was created.
     create_time: ?wkt.Timestamp = null,
     /// The session configuration.
-    session_config: ?SessionConfigOneof = null,
+    session_config: ?_root.SessionTemplate.SessionConfigOneof = null,
     /// Output only. The email address of the user who created the template.
     creator: []const u8 = "",
     /// Optional. Labels to associate with sessions created using this template.
@@ -5867,7 +5867,7 @@ pub const Session = struct {
     /// Output only. The time when the session was created.
     create_time: ?wkt.Timestamp = null,
     /// The session configuration.
-    session_config: ?SessionConfigOneof = null,
+    session_config: ?_root.Session.SessionConfigOneof = null,
     /// Output only. Runtime information about session execution.
     runtime_info: ?_root.RuntimeInfo = null,
     /// Output only. A state of the session.
@@ -6539,7 +6539,7 @@ pub const ExecutionConfig = struct {
     /// Optional. Service account that used to execute workload.
     service_account: []const u8 = "",
     /// Network configuration for workload execution.
-    network: ?NetworkOneof = null,
+    network: ?_root.ExecutionConfig.NetworkOneof = null,
     /// Optional. Tags used for network traffic control.
     network_tags: []const []const u8 = &.{},
     /// Optional. The Cloud KMS key to use for encryption.
@@ -6719,7 +6719,7 @@ pub const KubernetesClusterConfig = struct {
     /// that another Dataproc VirtualCluster is not installed into it. If not
     /// specified, the name of the Dataproc Cluster is used.
     kubernetes_namespace: []const u8 = "",
-    config: ?ConfigOneof = null,
+    config: ?_root.KubernetesClusterConfig.ConfigOneof = null,
     /// Optional. The software configuration for this Dataproc cluster running on
     /// Kubernetes.
     kubernetes_software_config: ?_root.KubernetesSoftwareConfig = null,
@@ -7407,7 +7407,7 @@ pub const SparkPlanGraphCluster = struct {
 
 /// Wrapper used to represent either a node or a cluster.
 pub const SparkPlanGraphNodeWrapper = struct {
-    wrapper: ?WrapperOneof = null,
+    wrapper: ?_root.SparkPlanGraphNodeWrapper.WrapperOneof = null,
 
     pub const WrapperOneof = union(enum) {
         node: _root.SparkPlanGraphNode,
@@ -7839,7 +7839,7 @@ pub const WorkflowTemplate = struct {
 pub const WorkflowTemplatePlacement = struct {
     /// Required. Specifies where workflow executes; either on a managed
     /// cluster or an existing cluster chosen by labels.
-    placement: ?PlacementOneof = null,
+    placement: ?_root.WorkflowTemplatePlacement.PlacementOneof = null,
 
     pub const PlacementOneof = union(enum) {
         /// A cluster that is managed by the workflow.
@@ -7904,7 +7904,7 @@ pub const OrderedJob = struct {
     /// or hyphen. Must consist of between 3 and 50 characters.
     step_id: []const u8 = "",
     /// Required. The job definition.
-    job_type: ?JobTypeOneof = null,
+    job_type: ?_root.OrderedJob.JobTypeOneof = null,
     /// Optional. The labels to associate with this job.
     ///
     /// Label keys must be between 1 and 63 characters long, and must conform to
@@ -8019,7 +8019,7 @@ pub const TemplateParameter = struct {
 /// Configuration for parameter validation.
 pub const ParameterValidation = struct {
     /// Required. The type of validation to be performed.
-    validation_type: ?ValidationTypeOneof = null,
+    validation_type: ?_root.ParameterValidation.ValidationTypeOneof = null,
 
     pub const ValidationTypeOneof = union(enum) {
         /// Validation based on regular expressions.

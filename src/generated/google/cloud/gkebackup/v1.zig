@@ -1006,7 +1006,7 @@ pub const Backup = struct {
     /// BackupPlan's
     /// [backup_scope][google.cloud.gkebackup.v1.BackupPlan.BackupConfig.backup_scope]
     /// value.
-    backup_scope: ?BackupScopeOneof = null,
+    backup_scope: ?_root.Backup.BackupScopeOneof = null,
     /// Output only. Whether or not the Backup contains volume data.  Controlled by
     /// the parent BackupPlan's
     /// [include_volume_data][google.cloud.gkebackup.v1.BackupPlan.BackupConfig.include_volume_data]
@@ -1091,7 +1091,7 @@ pub const Backup = struct {
         /// cluster.
         backup_crd_versions: wkt.Map([]const u8) = .{},
         /// Platform-specific version
-        platform_version: ?PlatformVersionOneof = null,
+        platform_version: ?_root.Backup.ClusterMetadata.PlatformVersionOneof = null,
 
         pub const PlatformVersionOneof = union(enum) {
             /// Output only. GKE version
@@ -1319,7 +1319,7 @@ pub const BackupPlan = struct {
         /// This defines the "scope" of the Backup - which namespaced
         /// resources in the cluster will be included in a Backup.
         /// Exactly one of the fields of backup_scope MUST be specified.
-        backup_scope: ?BackupScopeOneof = null,
+        backup_scope: ?_root.BackupPlan.BackupConfig.BackupScopeOneof = null,
         /// Optional. This flag specifies whether volume data should be backed up
         /// when PVCs are included in the scope of a Backup.
         ///
@@ -1414,7 +1414,7 @@ pub const ExclusionWindow = struct {
     duration: ?wkt.Duration = null,
     /// Required. Specifies the day(s) on which the exclusion window takes
     /// effect. Exactly one of the fields MUST be specified.
-    recurrence: ?RecurrenceOneof = null,
+    recurrence: ?_root.ExclusionWindow.RecurrenceOneof = null,
 
     pub const RecurrenceOneof = union(enum) {
         /// No recurrence. The exclusion window occurs only once and on this
@@ -1503,7 +1503,7 @@ pub const BackupPlanBinding = struct {
             /// This defines the "scope" of the Backup - which namespaced
             /// resources in the cluster will be included in a Backup.
             /// Exactly one of the fields of backup_scope MUST be specified.
-            backup_scope: ?BackupScopeOneof = null,
+            backup_scope: ?_root.BackupPlanBinding.BackupPlanDetails.BackupConfigDetails.BackupScopeOneof = null,
             /// Output only. This flag specifies whether volume data should be backed
             /// up when PVCs are included in the scope of a Backup.
             ///
@@ -2558,7 +2558,7 @@ pub const RestoreConfig = struct {
     /// are silently skipped when
     /// [all_namespaces][google.cloud.gkebackup.v1.RestoreConfig.all_namespaces] is
     /// selected. Listing them explicitly will result in an error.
-    namespaced_resource_restore_scope: ?NamespacedResourceRestoreScopeOneof = null,
+    namespaced_resource_restore_scope: ?_root.RestoreConfig.NamespacedResourceRestoreScopeOneof = null,
     /// Optional. A list of transformation rules to be applied against Kubernetes
     /// resources as they are selected for restoration from a Backup. Rules are
     /// executed in order defined - this order matters, as changes made by a rule
@@ -2785,7 +2785,7 @@ pub const RestoreConfig = struct {
         /// Required. The VolumeDataRestorePolicy to apply when restoring volumes in
         /// scope.
         policy: _root.RestoreConfig.VolumeDataRestorePolicy = .volume_data_restore_policy_unspecified,
-        scope: ?ScopeOneof = null,
+        scope: ?_root.RestoreConfig.VolumeDataRestorePolicyBinding.ScopeOneof = null,
 
         pub const ScopeOneof = union(enum) {
             /// The volume type, as determined by the PVC's bound PV,
@@ -2934,7 +2934,7 @@ pub const VolumeDataRestorePolicyOverride = struct {
     /// Required. The VolumeDataRestorePolicy to apply when restoring volumes in
     /// scope.
     policy: _root.RestoreConfig.VolumeDataRestorePolicy = .volume_data_restore_policy_unspecified,
-    scope: ?ScopeOneof = null,
+    scope: ?_root.VolumeDataRestorePolicyOverride.ScopeOneof = null,
 
     pub const ScopeOneof = union(enum) {
         /// A list of PVCs to apply the policy override to.

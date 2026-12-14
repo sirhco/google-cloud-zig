@@ -108,6 +108,25 @@ test "a response owns its memory, and standard headers are sent" {
     try testing.expectEqual(null, sent.header("content-type"));
 }
 
+test "a request is sent with the verb of the binding that fits it" {
+    var f = try Fixture.init(.{}, .{});
+    defer f.deinit();
+    const move: gax.Method = comptime .{
+        .name = "Move",
+        .http_method = .POST,
+        .bindings = &.{
+            .{ .path = "/v1/{name=things/*}:move", .body = .all },
+            .{ .http_method = .GET, .path = "/v1/{name=boxes/*/things/*}:move" },
+        },
+        .timeout = .fromSeconds(60),
+    };
+    for ([_][]const u8{ "things/t", "boxes/b/things/t" }, [_]std.http.Method{ .POST, .GET }, 0..) |name, verb, i| {
+        var response = try f.transport.call(Reply, move, Request{ .name = name }, .{ .diagnostics = &f.diagnostics });
+        defer response.deinit();
+        try testing.expectEqual(verb, f.server.request(i).method);
+    }
+}
+
 test "a response outlives its transport" {
     var f = try Fixture.init(.{ .body = "{\"name\":\"things/t\"}" }, .{});
     var response = response: {

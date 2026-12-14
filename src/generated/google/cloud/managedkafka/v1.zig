@@ -1086,7 +1086,7 @@ pub const RemoveAclEntryRequest = struct {
 pub const RemoveAclEntryResponse = struct {
     /// The result of removing the acl entry, depending on whether the acl was
     /// deleted as a result of removing the acl entry.
-    result: ?ResultOneof = null,
+    result: ?_root.RemoveAclEntryResponse.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// The updated acl. Returned if the removed acl entry was not the last entry
@@ -1341,7 +1341,7 @@ pub const StopConnectorResponse = struct {};
 /// An Apache Kafka cluster deployed in a location.
 pub const Cluster = struct {
     /// Platform specific configuration properties for a Kafka cluster.
-    platform_config: ?PlatformConfigOneof = null,
+    platform_config: ?_root.Cluster.PlatformConfigOneof = null,
     /// Identifier. The name of the cluster. Structured like:
     /// projects/{project_number}/locations/{location}/clusters/{cluster_id}
     name: []const u8 = "",
@@ -1551,7 +1551,7 @@ pub const OperationMetadata = struct {
 /// An Apache Kafka Connect cluster deployed in a location.
 pub const ConnectCluster = struct {
     /// Platform specific configuration properties for a Kafka Connect cluster.
-    platform_config: ?PlatformConfigOneof = null,
+    platform_config: ?_root.ConnectCluster.PlatformConfigOneof = null,
     /// Identifier. The name of the Kafka Connect cluster. Structured like:
     /// projects/{project_number}/locations/{location}/connectClusters/{connect_cluster_id}
     name: []const u8 = "",
@@ -1647,7 +1647,7 @@ pub const Connector = struct {
     /// A policy that specifies how to restart the failed connectors/tasks in a
     /// Cluster resource. If not set, the failed connectors/tasks won't be
     /// restarted.
-    restart_policy: ?RestartPolicyOneof = null,
+    restart_policy: ?_root.Connector.RestartPolicyOneof = null,
     /// Identifier. The name of the connector.
     /// Structured like:
     /// projects/{project}/locations/{location}/connectClusters/{connect_cluster}/connectors/{connector}

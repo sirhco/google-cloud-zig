@@ -12,7 +12,7 @@ const google_rpc = @import("google_rpc");
 
 /// Enables speech transcription and resource management.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamingRecognize
 pub const Speech = struct {
     transport: gax.Transport,
@@ -674,12 +674,12 @@ pub const OperationMetadata = struct {
     /// `projects/{project}/locations/{location}/keyRings/{key_ring}/cryptoKeys/{crypto_key}/cryptoKeyVersions/{crypto_key_version}`.
     kms_key_version_name: []const u8 = "",
     /// The request that spawned the Operation.
-    request: ?RequestOneof = null,
+    request: ?_root.OperationMetadata.RequestOneof = null,
     /// The percent progress of the Operation. Values can range from 0-100. If the
     /// value is 100, then the operation is finished.
     progress_percent: i32 = 0,
     /// Specific metadata per RPC.
-    metadata: ?MetadataOneof = null,
+    metadata: ?_root.OperationMetadata.MetadataOneof = null,
 
     pub const RequestOneof = union(enum) {
         /// The BatchRecognizeRequest that spawned the Operation.
@@ -1090,7 +1090,7 @@ pub const SpeechAdaptation = struct {
     /// A biasing PhraseSet, which can be either a string referencing the name of
     /// an existing PhraseSets resource, or an inline definition of a PhraseSet.
     pub const AdaptationPhraseSet = struct {
-        value: ?ValueOneof = null,
+        value: ?_root.SpeechAdaptation.AdaptationPhraseSet.ValueOneof = null,
 
         pub const ValueOneof = union(enum) {
             /// The name of an existing PhraseSet resource. The user must have read
@@ -1120,7 +1120,7 @@ pub const DenoiserConfig = struct {
 /// recognition request.
 pub const RecognitionConfig = struct {
     /// Decoding parameters for audio being sent for recognition.
-    decoding_config: ?DecodingConfigOneof = null,
+    decoding_config: ?_root.RecognitionConfig.DecodingConfigOneof = null,
     /// Optional. Which model to use for recognition requests. Select the model
     /// best suited to your domain to get best results.
     ///
@@ -1204,7 +1204,7 @@ pub const RecognizeRequest = struct {
     config_mask: ?wkt.FieldMask = null,
     /// The audio source, which is either inline content or a Google Cloud
     /// Storage URI.
-    audio_source: ?AudioSourceOneof = null,
+    audio_source: ?_root.RecognizeRequest.AudioSourceOneof = null,
 
     pub const AudioSourceOneof = union(enum) {
         /// The audio data bytes encoded as specified in
@@ -1413,7 +1413,7 @@ pub const OutputFormatConfig = struct {
 
 /// Configuration options for the output(s) of recognition.
 pub const RecognitionOutputConfig = struct {
-    output: ?OutputOneof = null,
+    output: ?_root.RecognitionOutputConfig.OutputOneof = null,
     /// Optional. Configuration for the format of the results stored to `output`.
     /// If unspecified transcripts will be written in the `NATIVE` format only.
     output_format_config: ?_root.OutputFormatConfig = null,
@@ -1481,7 +1481,7 @@ pub const BatchRecognizeFileResult = struct {
     /// Error if one was encountered.
     @"error": ?google_rpc.Status = null,
     metadata: ?_root.RecognitionResponseMetadata = null,
-    result: ?ResultOneof = null,
+    result: ?_root.BatchRecognizeFileResult.ResultOneof = null,
     /// Deprecated. Use `cloud_storage_result.native_format_uri` instead.
     uri: []const u8 = "",
     /// Deprecated. Use `inline_result.transcript` instead.
@@ -1523,7 +1523,7 @@ pub const BatchRecognizeMetadata = struct {
 /// Metadata about a single file in a batch for BatchRecognize.
 pub const BatchRecognizeFileMetadata = struct {
     /// The audio source, which is a Google Cloud Storage URI.
-    audio_source: ?AudioSourceOneof = null,
+    audio_source: ?_root.BatchRecognizeFileMetadata.AudioSourceOneof = null,
     /// Features and audio metadata to use for the Automatic Speech Recognition.
     /// This field in combination with the
     /// [config_mask][google.cloud.speech.v2.BatchRecognizeFileMetadata.config_mask]

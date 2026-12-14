@@ -10,6 +10,7 @@ import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "google/protobuf/type.proto";
 import "google/protobuf/wrappers.proto";
 import "shared.proto";
 
@@ -47,6 +48,27 @@ service Library {
     };
   }
 
+  // Its bindings have different verbs.
+  rpc MoveBook(DeleteBookRequest) returns (Book) {
+    option (google.api.http) = {
+      put: "/v1/{name=shelves/*/books/*}:move"
+      body: "*"
+      additional_bindings {
+        post: "/v1/{name=rooms/*/shelves/*/books/*}:move"
+        body: "*"
+      }
+    };
+  }
+
+  rpc ListBooksInState(ListBooksInStateRequest) returns (ListBooksResponse) {
+    option (google.api.http) = {
+      get: "/v1/states/{state}/books"
+    };
+  }
+
+  // Has no HTTP rule.
+  rpc CountBooks(CountBooksRequest) returns (Book) {}
+
   // Prints a book.
   rpc PrintBook(PrintBookRequest) returns (google.longrunning.Operation) {
     option (google.api.http) = {
@@ -78,6 +100,17 @@ service Library {
     option (google.longrunning.operation_info) = {
       response_type: "google.protobuf.Struct"
       metadata_type: "google.protobuf.Struct"
+    };
+  }
+
+  rpc BindBook(DeleteBookRequest) returns (google.longrunning.Operation) {
+    option (google.api.http) = {
+      post: "/v1/{name=shelves/*/books/*}:bind"
+      body: "*"
+    };
+    option (google.longrunning.operation_info) = {
+      response_type: "PrintedBook"
+      metadata_type: "google.protobuf.Any"
     };
   }
 
@@ -133,6 +166,12 @@ message Book {
     string title = 1;
     // Chapters inside this one.
     repeated Chapter children = 2;
+
+    // Named like a oneof of the message around it.
+    oneof access {
+      string page = 3;
+      string audio = 4;
+    }
   }
 
   // The resource name.
@@ -194,6 +233,8 @@ message Extras {
     google.protobuf.NullValue none = 7;
     google.protobuf.Value some = 8;
   }
+
+  google.protobuf.Type schema = 9;
 }
 
 // Wrappers are optional fields.
@@ -236,6 +277,10 @@ message DeleteBookRequest {
   string name = 1;
 }
 
+message ListBooksInStateRequest {
+  Book.State state = 1;
+}
+
 message PrintBookRequest {
   string name = 1;
 }
@@ -257,6 +302,11 @@ message ClearShelfRequest {
 
 // Never used by the service, so it must not be generated.
 message Orphan {
+  string name = 1;
+}
+
+// Used only by a method that the client leaves out.
+message CountBooksRequest {
   string name = 1;
 }
 

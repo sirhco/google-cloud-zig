@@ -4538,7 +4538,7 @@ pub const ExternalAccessRule = struct {
     uid: []const u8 = "",
     /// An IP range provided in any one of the supported formats.
     pub const IpRange = struct {
-        ip_range: ?IpRangeOneof = null,
+        ip_range: ?_root.ExternalAccessRule.IpRange.IpRangeOneof = null,
 
         pub const IpRangeOneof = union(enum) {
             /// A single IP address. For example: `10.0.0.5`.
@@ -5144,7 +5144,7 @@ pub const ManagementDnsZoneBinding = struct {
     /// Required. The relative resource name of the network to bind to the
     /// management DNS zone. This network can be a consumer VPC network or a
     /// VMware engine network.
-    bind_network: ?BindNetworkOneof = null,
+    bind_network: ?_root.ManagementDnsZoneBinding.BindNetworkOneof = null,
     /// Output only. System-generated unique identifier for the resource.
     uid: []const u8 = "",
 
@@ -5406,7 +5406,7 @@ pub const Principal = struct {
     /// The consumer provided user/service account which needs to be
     /// granted permission to DNS bind with the intranet VPC corresponding to the
     /// consumer project.
-    principal: ?PrincipalOneof = null,
+    principal: ?_root.Principal.PrincipalOneof = null,
 
     pub const PrincipalOneof = union(enum) {
         /// The user who needs to be granted permission.

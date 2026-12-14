@@ -1699,7 +1699,7 @@ pub const DeployedResource = struct {
 /// Request message for RegisterAppHubApplicationResources method.
 pub const RegisterAppHubApplicationResourcesRequest = struct {
     /// The Terraform state (tfstate) source.
-    tfstate_source: ?TfstateSourceOneof = null,
+    tfstate_source: ?_root.RegisterAppHubApplicationResourcesRequest.TfstateSourceOneof = null,
     /// Required. The parent location.
     /// Format: projects/{project}/locations/{location}
     parent: []const u8 = "",
@@ -1953,7 +1953,7 @@ pub const ParameterSpec = struct {
 /// Application Design Center specific information and metadata.
 pub const AdcMetadata = struct {
     /// Application or ApplicationTemplate URI
-    app_uri: ?AppUriOneof = null,
+    app_uri: ?_root.AdcMetadata.AppUriOneof = null,
 
     pub const AppUriOneof = union(enum) {
         /// Output only. Application URI
@@ -1984,9 +1984,9 @@ pub const AssessedFramework = struct {
 /// Details of an Assessment Finding.
 pub const AssessmentFinding = struct {
     /// Next steps related to the findings.
-    next_step: ?NextStepOneof = null,
+    next_step: ?_root.AssessmentFinding.NextStepOneof = null,
     /// Additional details about the finding.
-    additional_details: ?AdditionalDetailsOneof = null,
+    additional_details: ?_root.AssessmentFinding.AdditionalDetailsOneof = null,
     /// Output only. The Finding ID.
     id: []const u8 = "",
     /// Optional. The framework that was assessed.
@@ -2269,7 +2269,7 @@ pub const SerializedConnection = struct {
 /// Serialized policy.
 pub const SerializedPolicy = struct {
     /// Source uri of the policy or the policy revision.
-    source_uri: ?SourceUriOneof = null,
+    source_uri: ?_root.SerializedPolicy.SourceUriOneof = null,
     /// Required. The uri of the policy in application template.
     /// Format:
     /// `projects/{project}/locations/{location}/spaces/{space}/applicationTemplates/{application_template}/policies/{policy}`
@@ -2507,7 +2507,7 @@ pub const SnapshotApplicationTemplateResponse = struct {
 /// Request message for ImportApplicationTemplate method.
 pub const ImportApplicationTemplateRequest = struct {
     /// The source for setting application template components/connections.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportApplicationTemplateRequest.SourceOneof = null,
     /// Required. The name of the application template.
     name: []const u8 = "",
     /// Optional. Annotations to be stored with the new system revision created as
@@ -2641,7 +2641,7 @@ pub const ExportApplicationTemplateRevisionIaCResponse = struct {
 /// Request message for ImportApplicationTemplateIaC method.
 pub const ImportApplicationTemplateIaCRequest = struct {
     /// The source location of terraform code.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportApplicationTemplateIaCRequest.SourceOneof = null,
     /// Required. The name of the application template.
     name: []const u8 = "",
     /// Optional. If set to true, partially imports the valid edits in the IaC and
@@ -2686,7 +2686,7 @@ pub const ImportApplicationTemplateIaCResponse = struct {
 /// Request message for IngestApplicationTemplateIaC method.
 pub const IngestApplicationTemplateIaCRequest = struct {
     /// The source location of terraform code.
-    source: ?SourceOneof = null,
+    source: ?_root.IngestApplicationTemplateIaCRequest.SourceOneof = null,
     /// Required. The name of the application template.
     name: []const u8 = "",
     /// Optional. If set to true, validates if the imported IaC is compatible with
@@ -2940,7 +2940,7 @@ pub const GetApplicationTemplateSystemRevisionRequest = struct {
 /// Aggregated assessment report from all domains.
 pub const AssessmentReport = struct {
     /// Resource associated with the report.
-    adc_resource_uri: ?AdcResourceUriOneof = null,
+    adc_resource_uri: ?_root.AssessmentReport.AdcResourceUriOneof = null,
     /// Output only. Generated best practice reports.
     domain_assessment_reports: []const _root.DomainAssessmentReport = &.{},
     /// Output only. Skipped domains.
@@ -2965,7 +2965,7 @@ pub const AssessmentReport = struct {
 /// application template.
 pub const Policy = struct {
     /// URI of the policy or the policy revision.
-    uri: ?UriOneof = null,
+    uri: ?_root.Policy.UriOneof = null,
     /// Identifier. The policy name in the following format:
     /// `projects/$project/locations/$location/spaces/$space/applicationTemplates/$applicationTemplate/policies/$policy`
     name: []const u8 = "",
@@ -3294,7 +3294,7 @@ pub const CatalogTemplate = struct {
 /// Template revisions inside a catalog.
 pub const CatalogTemplateRevision = struct {
     /// The artifact location of the Terraform in the template.
-    artifact_location: ?ArtifactLocationOneof = null,
+    artifact_location: ?_root.CatalogTemplateRevision.ArtifactLocationOneof = null,
     /// Identifier. The catalog template revision name.
     /// `projects/$project/locations/$location/spaces/$space/catalogs/$catalog/templates/$template/revisions/$revision`
     name: []const u8 = "",
@@ -3646,7 +3646,7 @@ pub const FetchCatalogTemplateRevisionAssessmentReportResponse = struct {
 /// Source template information for the deployment.
 pub const DeploymentSource = struct {
     /// The source for the IaC deployment.
-    source: ?SourceOneof = null,
+    source: ?_root.DeploymentSource.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Application template revision URI.
@@ -3719,7 +3719,7 @@ pub const DeploymentFailureResolutionInfo = struct {
 /// The application output parameters of the deployment.
 pub const ApplicationOutputParameters = struct {
     /// The output parameters of the application.
-    parameters: ?ParametersOneof = null,
+    parameters: ?_root.ApplicationOutputParameters.ParametersOneof = null,
 
     pub const ParametersOneof = union(enum) {
         /// Output only. Helm application output parameters.
@@ -3759,7 +3759,7 @@ pub const ConnectionConfig = struct {
 /// The deployment target of the application.
 pub const DeploymentTarget = struct {
     /// Different deployment targets for the application.
-    target: ?TargetOneof = null,
+    target: ?_root.DeploymentTarget.TargetOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// Optional. The GKE deployment target.
@@ -4154,7 +4154,7 @@ pub const ExportApplicationIaCResponse = struct {
 /// Request message for ImportApplicationIaC method.
 pub const ImportApplicationIaCRequest = struct {
     /// The source location of terraform code.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportApplicationIaCRequest.SourceOneof = null,
     /// Required. The name of the application.
     name: []const u8 = "",
     /// Optional. If set to true, partially imports the valid edits in the IaC and
@@ -4364,7 +4364,7 @@ pub const Application = struct {
 pub const OperationMetadata = struct {
     /// Metadata about the state of an operation for a particular
     /// resource.
-    resource_metadata: ?ResourceMetadataOneof = null,
+    resource_metadata: ?_root.OperationMetadata.ResourceMetadataOneof = null,
     /// Output only. The time the operation was created.
     create_time: ?wkt.Timestamp = null,
     /// Output only. The time the operation finished running.
@@ -4647,7 +4647,7 @@ pub const ConnectionDependencyType = enum(i32) {
 /// Defines the location for storing an artifact, such as generated IaC.
 pub const ArtifactLocation = struct {
     /// Specifies the type of destination for the artifact.
-    location: ?LocationOneof = null,
+    location: ?_root.ArtifactLocation.LocationOneof = null,
 
     pub const LocationOneof = union(enum) {
         /// Optional. Source Code Management(SCM) config for storing the content,
@@ -4682,7 +4682,7 @@ pub const DeveloperConnectExportConfig = struct {
 /// Configuration for exporting a resource as IAC.
 pub const ExportIaCConfig = struct {
     /// Configuration for the export based on the IaC format.
-    config_payload: ?ConfigPayloadOneof = null,
+    config_payload: ?_root.ExportIaCConfig.ConfigPayloadOneof = null,
     /// Optional. IaC format of the export. Default is [IACFormat.TERRAFORM].
     iac_format: _root.IACFormat = .iac_format_unspecified,
 
@@ -4705,7 +4705,7 @@ pub const TerraformModuleConfig = struct {
     /// Specifies an override for the default module source handling.
     /// If no override is set, the default behavior is to keep the original
     /// module references.
-    source_override: ?SourceOverrideOneof = null,
+    source_override: ?_root.TerraformModuleConfig.SourceOverrideOneof = null,
 
     pub const SourceOverrideOneof = union(enum) {
         /// Optional. This is typically only valid for 3P components if ingested via
@@ -4818,7 +4818,7 @@ pub const DeveloperConnectSourceConfig = struct {
 pub const GitReference = struct {
     /// The reference from which the content such as Infrastructure as Code (IaC)
     /// should be read.
-    reference: ?ReferenceOneof = null,
+    reference: ?_root.GitReference.ReferenceOneof = null,
 
     pub const ReferenceOneof = union(enum) {
         /// Optional. The name of the branch from which content should be read.
@@ -5509,7 +5509,7 @@ pub const SharedTemplate = struct {
 /// A read-only template revision that is shared with a space.
 pub const SharedTemplateRevision = struct {
     /// The artifact location of the Terraform in the template.
-    artifact_location: ?ArtifactLocationOneof = null,
+    artifact_location: ?_root.SharedTemplateRevision.ArtifactLocationOneof = null,
     /// Identifier. The shared template revision name.
     /// $sharedTemplate is a server-generated UUID.
     /// `projects/$project/locations/$location/spaces/$space/sharedTemplates/$sharedTemplate/revisions/$revision`

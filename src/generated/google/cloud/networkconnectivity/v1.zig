@@ -4815,8 +4815,8 @@ pub const PolicyBasedRoute = struct {
     /// Target specifies network endpoints that this policy-based route applies to.
     /// If no target is specified, the PBR will be installed on all network
     /// endpoints (e.g. VMs, VPNs, and Interconnects) in the VPC.
-    target: ?TargetOneof = null,
-    next_hop: ?NextHopOneof = null,
+    target: ?_root.PolicyBasedRoute.TargetOneof = null,
+    next_hop: ?_root.PolicyBasedRoute.NextHopOneof = null,
     /// Immutable. A unique name of the resource in the form of
     /// `projects/{project_number}/locations/global/PolicyBasedRoutes/{policy_based_route_id}`
     name: []const u8 = "",

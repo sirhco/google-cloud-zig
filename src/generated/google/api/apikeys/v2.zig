@@ -372,7 +372,7 @@ pub const Restrictions = struct {
     /// The websites, IP addresses, Android apps, or iOS apps (the clients) that
     /// are allowed to use the key. You can specify only one type of client
     /// restrictions per key.
-    client_restrictions: ?ClientRestrictionsOneof = null,
+    client_restrictions: ?_root.Restrictions.ClientRestrictionsOneof = null,
     /// A restriction for a specific service and optionally one or
     /// more specific methods. Requests are allowed if they
     /// match any of these restrictions. If no restrictions are

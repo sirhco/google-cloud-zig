@@ -422,7 +422,7 @@ pub const AuthProvider = struct {
     /// Required when creating an auth_provider.
     pub const AuthProviderTypeParams = struct {
         /// AuthProvider type.
-        type: ?TypeOneof = null,
+        type: ?_root.AuthProvider.AuthProviderTypeParams.TypeOneof = null,
 
         pub const TypeOneof = union(enum) {
             /// ThreeLeggedOAuth AuthProvider type parameters.

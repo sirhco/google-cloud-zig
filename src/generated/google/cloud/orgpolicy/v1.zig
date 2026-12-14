@@ -50,7 +50,7 @@ pub const Policy = struct {
     ///
     /// Attempting to set a `Policy` with a `policy_type` not set will result in an
     /// `invalid_argument` error.
-    policy_type: ?PolicyTypeOneof = null,
+    policy_type: ?_root.Policy.PolicyTypeOneof = null,
 
     pub const PolicyTypeOneof = union(enum) {
         /// List of values either allowed or disallowed.

@@ -1171,7 +1171,7 @@ pub const AgentService = struct {
 
 /// Session service provides APIs for interacting with CES agents.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - BidiRunSession
 pub const SessionService = struct {
     transport: gax.Transport,
@@ -1362,7 +1362,7 @@ pub const WidgetService = struct {
 /// the Large Language Model (LLM) for executing specific tasks.
 pub const Agent = struct {
     /// The type of agent.
-    agent_type: ?AgentTypeOneof = null,
+    agent_type: ?_root.Agent.AgentTypeOneof = null,
     /// Identifier. The unique identifier of the agent.
     /// Format: `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
     name: []const u8 = "",
@@ -1697,7 +1697,7 @@ pub const ExportAppRequest = struct {
 /// [AgentService.ExportApp][google.cloud.ces.v1.AgentService.ExportApp].
 pub const ExportAppResponse = struct {
     /// The exported app.
-    app: ?AppOneof = null,
+    app: ?_root.ExportAppResponse.AppOneof = null,
 
     pub const AppOneof = union(enum) {
         /// App folder compressed as a zip file.
@@ -1718,7 +1718,7 @@ pub const ExportAppResponse = struct {
 /// [AgentService.ImportApp][google.cloud.ces.v1.AgentService.ImportApp].
 pub const ImportAppRequest = struct {
     /// The app to import.
-    app: ?AppOneof = null,
+    app: ?_root.ImportAppRequest.AppOneof = null,
     /// Required. The parent resource name with the location of the app to import.
     parent: []const u8 = "",
     /// Optional. The display name of the app to import.
@@ -2548,7 +2548,7 @@ pub const PythonCodeCondition = struct {
 /// Rule for transferring to a specific agent.
 pub const TransferRule = struct {
     /// The rule type.
-    rule_type: ?RuleTypeOneof = null,
+    rule_type: ?_root.TransferRule.RuleTypeOneof = null,
     /// Required. The resource name of the child agent the rule applies to.
     /// Format:
     /// `projects/{project}/locations/{location}/apps/{app}/agents/{agent}`
@@ -2568,7 +2568,7 @@ pub const TransferRule = struct {
     /// transfer occurs.
     pub const DeterministicTransfer = struct {
         /// The condition to evaluate.
-        condition_type: ?ConditionTypeOneof = null,
+        condition_type: ?_root.TransferRule.DeterministicTransfer.ConditionTypeOneof = null,
 
         pub const ConditionTypeOneof = union(enum) {
             /// Optional. A rule that evaluates a session state condition.
@@ -2767,7 +2767,7 @@ pub const AudioProcessingConfig = struct {
 pub const AmbientSoundConfig = struct {
     /// Ambient noise to be played with the synthesized agent response, to
     /// enhance the naturalness of the conversation.
-    source: ?SourceOneof = null,
+    source: ?_root.AmbientSoundConfig.SourceOneof = null,
     /// Optional. Volume gain (in dB) of the normal native volume supported by
     /// ambient noise, in the range [-96.0, 16.0]. If unset, or set to a value of
     /// 0.0 (dB), will play at normal native signal amplitude. A value of -6.0 (dB)
@@ -3295,7 +3295,7 @@ pub const BearerTokenConfig = struct {
 /// `$context.variables.<name_of_variable>`.
 pub const EndUserAuthConfig = struct {
     /// The auth configuration.
-    auth_config: ?AuthConfigOneof = null,
+    auth_config: ?_root.EndUserAuthConfig.AuthConfigOneof = null,
 
     pub const AuthConfigOneof = union(enum) {
         /// Oauth 2.0 Authorization Code authentication.
@@ -3327,7 +3327,7 @@ pub const EndUserAuthConfig = struct {
 /// Authentication information required for API calls.
 pub const ApiAuthentication = struct {
     /// The auth configuration.
-    auth_config: ?AuthConfigOneof = null,
+    auth_config: ?_root.ApiAuthentication.AuthConfigOneof = null,
 
     pub const AuthConfigOneof = union(enum) {
         /// Optional. Config for API key auth.
@@ -3410,7 +3410,7 @@ pub const ClientFunction = struct {
 /// agent interaction.
 pub const Callback = struct {
     /// The callback to execute.
-    callback: ?CallbackOneof = null,
+    callback: ?_root.Callback.CallbackOneof = null,
     /// Optional. Human-readable description of the callback.
     description: []const u8 = "",
     /// Optional. Whether the callback is disabled. Disabled callbacks are ignored
@@ -3445,7 +3445,7 @@ pub const ModelSettings = struct {
 /// Action that is taken when a certain precondition is met.
 pub const TriggerAction = struct {
     /// The action to take.
-    action: ?ActionOneof = null,
+    action: ?_root.TriggerAction.ActionOneof = null,
 
     pub const ActionOneof = union(enum) {
         /// Optional. Immediately respond with a preconfigured response.
@@ -3722,7 +3722,7 @@ pub const ExecutionType = enum(i32) {
 /// for details.
 pub const Action = struct {
     /// Specification for an action to configure for the tool to use.
-    action_spec: ?ActionSpecOneof = null,
+    action_spec: ?_root.Action.ActionSpecOneof = null,
     /// Optional. Entity fields to use as inputs for the operation.
     /// If no fields are specified, all fields of the Entity will be used.
     input_fields: []const []const u8 = &.{},
@@ -3975,7 +3975,7 @@ pub const DataStore = struct {
 /// https://cloud.google.com/generative-ai-app-builder/docs/enterprise-search-introduction.
 pub const DataStoreTool = struct {
     /// Defines the search source, either a single DataStore or an Engine.
-    search_source: ?SearchSourceOneof = null,
+    search_source: ?_root.DataStoreTool.SearchSourceOneof = null,
     /// Required. The data store tool name.
     name: []const u8 = "",
     /// Optional. The tool description.
@@ -4349,7 +4349,7 @@ pub const Message = struct {
 /// A chunk of content within a message.
 pub const Chunk = struct {
     /// Chunk data.
-    data: ?DataOneof = null,
+    data: ?_root.Chunk.DataOneof = null,
 
     pub const DataOneof = union(enum) {
         /// Optional. Text data.
@@ -4413,7 +4413,7 @@ pub const Image = struct {
 pub const ToolCall = struct {
     /// The identifier of the tool to execute. It could be either a persisted tool
     /// or a tool from a toolset.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.ToolCall.ToolIdentifierOneof = null,
     /// Optional. The unique identifier of the tool call. If populated, the client
     /// should return the execution result with the matching ID in
     /// [ToolResponse][google.cloud.ces.v1.ToolResponse.id].
@@ -4437,7 +4437,7 @@ pub const ToolCall = struct {
 pub const ToolResponse = struct {
     /// The identifier of the tool that got executed. It could be either a
     /// persisted tool or a tool from a toolset.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.ToolResponse.ToolIdentifierOneof = null,
     /// Optional. The matching ID of the [tool call][google.cloud.ces.v1.ToolCall]
     /// the response is for.
     id: []const u8 = "",
@@ -4486,7 +4486,7 @@ pub const CodeBlock = struct {
 /// Configuration for tool behavior in fake mode.
 pub const ToolFakeConfig = struct {
     /// The response is either static or it is provided by a python function.
-    tool_response: ?ToolResponseOneof = null,
+    tool_response: ?_root.ToolFakeConfig.ToolResponseOneof = null,
     /// Optional. Whether the tool is using fake mode.
     enable_fake_mode: bool = false,
 
@@ -4563,7 +4563,7 @@ pub const GoogleSearchTool = struct {
 /// secure.
 pub const Guardrail = struct {
     /// Guardrail type.
-    guardrail_type: ?GuardrailTypeOneof = null,
+    guardrail_type: ?_root.Guardrail.GuardrailTypeOneof = null,
     /// Identifier. The unique identifier of the guardrail.
     /// Format:
     /// `projects/{project}/locations/{location}/apps/{app}/guardrails/{guardrail}`
@@ -4636,7 +4636,7 @@ pub const Guardrail = struct {
     pub const LlmPromptSecurity = struct {
         /// Defines the security configuration mode.
         /// The user must choose one of the following configurations.
-        security_config: ?SecurityConfigOneof = null,
+        security_config: ?_root.Guardrail.LlmPromptSecurity.SecurityConfigOneof = null,
         /// Optional. Determines the behavior when the guardrail encounters an LLM
         /// error.
         /// - If true: the guardrail is bypassed.
@@ -4917,7 +4917,7 @@ pub const McpToolDefinition = struct {
 /// returned.
 pub const MockedToolCall = struct {
     /// The identifier of the tool to mock.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.MockedToolCall.ToolIdentifierOneof = null,
     /// Optional. Deprecated. Use tool_identifier instead.
     tool: []const u8 = "",
     /// Required. A pattern to match against the args / inputs of all dispatched
@@ -5263,7 +5263,7 @@ pub const Event = struct {
 /// Input for the session.
 pub const SessionInput = struct {
     /// The type of the input.
-    input_type: ?InputTypeOneof = null,
+    input_type: ?_root.SessionInput.InputTypeOneof = null,
     /// Optional. A flag to indicate if the current message is a fragment of a
     /// larger input in the bidi streaming session.
     ///
@@ -5308,7 +5308,7 @@ pub const SessionInput = struct {
 /// Output for the session.
 pub const SessionOutput = struct {
     /// The type of the output.
-    output_type: ?OutputTypeOneof = null,
+    output_type: ?_root.SessionOutput.OutputTypeOneof = null,
     /// Indicates the sequential order of conversation turn to which this output
     /// belongs to, starting from 1.
     turn_index: i32 = 0,
@@ -5409,7 +5409,7 @@ pub const SystemTool = struct {
 /// goals.
 pub const Tool = struct {
     /// The type of the tool.
-    tool_type: ?ToolTypeOneof = null,
+    tool_type: ?_root.Tool.ToolTypeOneof = null,
     /// Identifier. The resource name of the tool. Format:
     ///
     /// * `projects/{project}/locations/{location}/apps/{app}/tools/{tool}`
@@ -5478,9 +5478,9 @@ pub const Tool = struct {
 pub const ExecuteToolRequest = struct {
     /// The identifier of the tool to execute. It could be either a persisted tool
     /// or a tool from a toolset.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.ExecuteToolRequest.ToolIdentifierOneof = null,
     /// Additional context to be provided for the tool execution
-    tool_execution_context: ?ToolExecutionContextOneof = null,
+    tool_execution_context: ?_root.ExecuteToolRequest.ToolExecutionContextOneof = null,
     /// Required. The resource name of the app which the tool/toolset belongs to.
     /// Format: `projects/{project}/locations/{location}/apps/{app}`
     parent: []const u8 = "",
@@ -5516,7 +5516,7 @@ pub const ExecuteToolRequest = struct {
 /// [ToolService.ExecuteTool][google.cloud.ces.v1.ToolService.ExecuteTool].
 pub const ExecuteToolResponse = struct {
     /// The identifier of the tool that got executed.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.ExecuteToolResponse.ToolIdentifierOneof = null,
     /// The tool execution result in JSON object format.
     /// Use "output" key to specify tool response and "error" key to specify
     /// error details (if any). If "output" and "error" keys are not specified,
@@ -5544,7 +5544,7 @@ pub const ExecuteToolResponse = struct {
 pub const RetrieveToolSchemaRequest = struct {
     /// The identifier of the tool to retrieve the schema for. It could be either a
     /// persisted tool or a tool from a toolset.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.RetrieveToolSchemaRequest.ToolIdentifierOneof = null,
     /// Required. The resource name of the app which the tool/toolset belongs to.
     /// Format: `projects/{project}/locations/{location}/apps/{app}`
     parent: []const u8 = "",
@@ -5565,7 +5565,7 @@ pub const RetrieveToolSchemaRequest = struct {
 /// [ToolService.RetrieveToolSchema][google.cloud.ces.v1.ToolService.RetrieveToolSchema].
 pub const RetrieveToolSchemaResponse = struct {
     /// The identifier of the tool that the schema is for.
-    tool_identifier: ?ToolIdentifierOneof = null,
+    tool_identifier: ?_root.RetrieveToolSchemaResponse.ToolIdentifierOneof = null,
     /// The schema of the tool input parameters.
     input_schema: ?_root.Schema = null,
     /// The schema of the tool output parameters.
@@ -5607,7 +5607,7 @@ pub const RetrieveToolsResponse = struct {
 /// by the agent.
 pub const Toolset = struct {
     /// The type of the toolset.
-    toolset_type: ?ToolsetTypeOneof = null,
+    toolset_type: ?_root.Toolset.ToolsetTypeOneof = null,
     /// Identifier. The unique identifier of the toolset.
     /// Format:
     /// `projects/{project}/locations/{location}/apps/{app}/toolsets/{toolset}`
@@ -5689,7 +5689,7 @@ pub const GenerateChatTokenResponse = struct {
 /// continue the interaction with the agent.
 pub const WidgetTool = struct {
     /// The input of the widget tool.
-    input: ?InputOneof = null,
+    input: ?_root.WidgetTool.InputOneof = null,
     /// Required. The display name of the widget tool.
     name: []const u8 = "",
     /// Optional. The description of the widget tool.

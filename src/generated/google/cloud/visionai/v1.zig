@@ -1086,7 +1086,7 @@ pub const LiveVideoAnalytics = struct {
 
 /// Streaming service for receiving and sending packets.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - SendPackets
 /// - ReceivePackets
 /// - ReceiveEvents
@@ -1648,7 +1648,7 @@ pub const StreamsService = struct {
 
 /// Service that manages media content + metadata for streaming.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - IngestAsset
 pub const Warehouse = struct {
     transport: gax.Transport,
@@ -3242,7 +3242,7 @@ pub const Warehouse = struct {
 
 /// message about annotations about Vision AI stream resource.
 pub const StreamAnnotation = struct {
-    annotation_payload: ?AnnotationPayloadOneof = null,
+    annotation_payload: ?_root.StreamAnnotation.AnnotationPayloadOneof = null,
     /// ID of the annotation. It must be unique when used in the certain context.
     /// For example, all the annotations to one input streams of a Vision AI
     /// application.
@@ -3500,7 +3500,7 @@ pub const ResourceSpecification = struct {
 /// Represents an actual value of an operator attribute.
 pub const AttributeValue = struct {
     /// Attribute value.
-    value: ?ValueOneof = null,
+    value: ?_root.AttributeValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// int.
@@ -4812,7 +4812,7 @@ pub const ApplicationConfigs = struct {
 
 /// Message describing node object.
 pub const Node = struct {
-    stream_output_config: ?StreamOutputConfigOneof = null,
+    stream_output_config: ?_root.Node.StreamOutputConfigOneof = null,
     /// Required. A unique name for the node.
     name: []const u8 = "",
     /// A user friendly display name for the node.
@@ -4906,7 +4906,7 @@ pub const Instance = struct {
     /// Message of input resource used in one application instance.
     pub const InputResource = struct {
         /// Required. Specify the input to the application instance.
-        input_resource_information: ?InputResourceInformationOneof = null,
+        input_resource_information: ?_root.Instance.InputResource.InputResourceInformationOneof = null,
         /// Data type for the current input resource.
         data_type: _root.DataType = .data_type_unspecified,
         /// The name of graph node who receives the input resource.
@@ -5134,7 +5134,7 @@ pub const ProcessorIOSpec = struct {
     /// application graph. Each processor expresses its out-graph spec, so customer
     /// is able to override the external source or destinations to the
     pub const InstanceResourceInputBindingSpec = struct {
-        resource_type: ?ResourceTypeOneof = null,
+        resource_type: ?_root.ProcessorIOSpec.InstanceResourceInputBindingSpec.ResourceTypeOneof = null,
         /// Name of the input binding, unique within the processor.
         name: []const u8 = "",
 
@@ -5162,7 +5162,7 @@ pub const ProcessorIOSpec = struct {
 /// Describes the source info for a custom processor.
 pub const CustomProcessorSourceInfo = struct {
     /// The path where App Platform loads the artifacts for the custom processor.
-    artifact_path: ?ArtifactPathOneof = null,
+    artifact_path: ?_root.CustomProcessorSourceInfo.ArtifactPathOneof = null,
     /// The original product which holds the custom processor's functionality.
     source_type: _root.CustomProcessorSourceInfo.SourceType = .source_type_unspecified,
     /// Output only. Additional info related to the imported custom processor.
@@ -5222,7 +5222,7 @@ pub const CustomProcessorSourceInfo = struct {
 
 /// Next ID: 35
 pub const ProcessorConfig = struct {
-    processor_config: ?ProcessorConfigOneof = null,
+    processor_config: ?_root.ProcessorConfig.ProcessorConfigOneof = null,
     /// Experimental configurations. Structured object containing not-yet-stable
     /// processor parameters.
     experimental_config: ?wkt.Struct = null,
@@ -6443,7 +6443,7 @@ pub const DeleteAssetRequest = struct {
 
 /// The source of the asset.
 pub const AssetSource = struct {
-    source_form: ?SourceFormOneof = null,
+    source_form: ?_root.AssetSource.SourceFormOneof = null,
 
     pub const SourceFormOneof = union(enum) {
         /// The source of the asset is from Cloud Storage.
@@ -6989,7 +6989,7 @@ pub const Index = struct {
     /// entire_corpus if unspecified. Behavior in UpdateIndex: if update_mask
     /// includes one of the asset_filter field paths, the index will be rebuilt
     /// with latest assets, including their analyzed data and annotations.
-    asset_filter: ?AssetFilterOneof = null,
+    asset_filter: ?_root.Index.AssetFilterOneof = null,
     /// Output only. Resource name of the Index resource.
     /// Format:
     /// `projects/{project_number}/locations/{location_id}/corpora/{corpus_id}/indexes/{index_id}`
@@ -7514,7 +7514,7 @@ pub const GeoCoordinate = struct {
 
 /// Value of annotation, including all types available in data schema.
 pub const AnnotationValue = struct {
-    value: ?ValueOneof = null,
+    value: ?_root.AnnotationValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// Value of int type annotation.
@@ -7626,7 +7626,7 @@ pub const DeleteAnnotationRequest = struct {
 /// The request message for ImportAssets.
 pub const ImportAssetsRequest = struct {
     /// The source.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportAssetsRequest.SourceOneof = null,
     /// Required. The parent corpus resource where the assets will be imported.
     /// Format:
     /// `projects/{project_number}/locations/{location_id}/corpora/{corpus_id}`
@@ -7959,7 +7959,7 @@ pub const DeployedIndex = struct {
 
 /// Central configuration for a facet.
 pub const FacetProperty = struct {
-    range_facet_config: ?RangeFacetConfigOneof = null,
+    range_facet_config: ?_root.FacetProperty.RangeFacetConfigOneof = null,
     /// Name of the facets, which are the dimensions users want to use to refine
     /// search results. `mapped_fields` will match UserSpecifiedDataSchema keys.
     ///
@@ -8156,7 +8156,7 @@ pub const SearchCriteriaProperty = struct {
 
 /// Definition of a single value with generic type.
 pub const FacetValue = struct {
-    value: ?ValueOneof = null,
+    value: ?_root.FacetValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// String type value.
@@ -8173,7 +8173,7 @@ pub const FacetBucket = struct {
     /// Bucket associated with a facet. For example, bucket of facet “team”
     /// can be "49ers", "patriots", etc; bucket of facet "player" can be "tom
     /// brady", "drew brees", etc.
-    bucket_value: ?BucketValueOneof = null,
+    bucket_value: ?_root.FacetBucket.BucketValueOneof = null,
     /// Whether one facet bucket is selected. This field represents user's facet
     /// selection. It is set by frontend in SearchVideosRequest.
     selected: bool = false,
@@ -8265,7 +8265,7 @@ pub const GenerateHlsUriResponse = struct {
 pub const SearchAssetsRequest = struct {
     /// Sorting specification. If this field is not specified, by default:
     /// - STREAM_VIDEO: search results are sorted by the start time.
-    sort_spec: ?SortSpecOneof = null,
+    sort_spec: ?_root.SearchAssetsRequest.SortSpecOneof = null,
     /// Required. The parent corpus to search.
     /// Format: `projects/{project_id}/locations/{location_id}/corpora/{corpus_id}`
     corpus: []const u8 = "",
@@ -8305,7 +8305,7 @@ pub const SearchAssetsRequest = struct {
 /// Request message for SearchIndexEndpoint.
 pub const SearchIndexEndpointRequest = struct {
     /// The oneof global search query.
-    query: ?QueryOneof = null,
+    query: ?_root.SearchIndexEndpointRequest.QueryOneof = null,
     /// Required. The index endpoint to search.
     /// Format:
     /// `projects/{project_id}/locations/{location_id}/indexEndpoints/{index_endpoint_id}`
@@ -8335,7 +8335,7 @@ pub const SearchIndexEndpointRequest = struct {
 
 /// Image query for search endpoint request.
 pub const ImageQuery = struct {
-    image: ?ImageOneof = null,
+    image: ?_root.ImageQuery.ImageOneof = null,
 
     pub const ImageOneof = union(enum) {
         /// Input image in raw bytes.
@@ -8519,7 +8519,7 @@ pub const BoolValue = struct {
 
 /// Filter criteria applied to current search results.
 pub const Criteria = struct {
-    value: ?ValueOneof = null,
+    value: ?_root.Criteria.ValueOneof = null,
     /// The UGA field or ML field to apply filtering criteria.
     field: []const u8 = "",
     /// If true, return query matched annotations for this criteria.

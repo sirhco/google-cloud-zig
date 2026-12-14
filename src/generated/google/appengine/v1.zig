@@ -1022,7 +1022,7 @@ pub const UrlMap = struct {
     /// portion of the URL after the prefix as part of the file path.
     url_regex: []const u8 = "",
     /// Type of handler for this URL pattern.
-    handler_type: ?HandlerTypeOneof = null,
+    handler_type: ?_root.UrlMap.HandlerTypeOneof = null,
     /// Security (HTTPS) enforcement for this URL.
     security_level: _root.SecurityLevel = .secure_unspecified,
     /// Level of login required to access this resource. Not supported for Node.js
@@ -2301,7 +2301,7 @@ pub const OperationMetadataV1 = struct {
     warning: []const []const u8 = &.{},
     /// Metadata specific to the type of operation in progress.
     /// @OutputOnly
-    method_metadata: ?MethodMetadataOneof = null,
+    method_metadata: ?_root.OperationMetadataV1.MethodMetadataOneof = null,
 
     pub const MethodMetadataOneof = union(enum) {
         create_version_metadata: _root.CreateVersionMetadataV1,
@@ -2402,7 +2402,7 @@ pub const Version = struct {
     /// Controls how instances are created, scaled, and reaped.
     ///
     /// Defaults to `AutomaticScaling`.
-    scaling: ?ScalingOneof = null,
+    scaling: ?_root.Version.ScalingOneof = null,
     /// Before an application can receive email or XMPP messages, the application
     /// must be configured to enable the service.
     inbound_services: []const _root.InboundServiceType = &.{},
@@ -2820,7 +2820,7 @@ pub const VpcAccessConnector = struct {
 /// The entrypoint for the application.
 pub const Entrypoint = struct {
     /// The command to run.
-    command: ?CommandOneof = null,
+    command: ?_root.Entrypoint.CommandOneof = null,
 
     pub const CommandOneof = union(enum) {
         /// The format should be a shell command that can be fed to `bash -c`.

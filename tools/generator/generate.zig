@@ -18,6 +18,9 @@ pub const Api = struct {
     config: ?[]const u8 = null,
     /// The text of its service YAML file. Needed only for long-running operations.
     service_yaml: ?[]const u8 = null,
+    /// Where to check its long-running operations, such as
+    /// "/v1/{name=operations/**}", if the service YAML file does not say.
+    get_operation: ?[]const u8 = null,
 };
 
 pub const File = struct {
@@ -59,7 +62,7 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api,
         try inputs.append(arena, .{
             .service = service,
             .settings = try methodSettings(&m, service, api.config),
-            .get_operation = try operationBindings(&m, service, api.service_yaml),
+            .get_operation = try operationBindings(&m, service, api),
         });
     };
 
@@ -151,14 +154,35 @@ fn methodSettings(m: *model.Model, service: model.Service, text: ?[]const u8) Er
 }
 
 /// Returns how to check the service's long-running operations, if it has any.
-fn operationBindings(m: *model.Model, service: model.Service, service_yaml: ?[]const u8) Error![]const descriptor.Binding {
+fn operationBindings(m: *model.Model, service: model.Service, api: Api) Error![]const descriptor.Binding {
     for (service.descriptor.methods) |method| {
         if (m.omission(method) == null and model.isLongRunning(method)) break;
     } else return &.{};
-    const text = service_yaml orelse return m.reject(service.full_name, "long-running operations need a service YAML file in the folder of the API");
     const selector = "google.longrunning.Operations.GetOperation";
+    if (api.get_operation) |path| {
+        if (getBindings(m.arena, api.service_yaml orelse "", selector)) |_| {
+            return m.reject(service.full_name, "the service YAML says where operations are, so get_operation must not");
+        } else |err| switch (err) {
+            error.OutOfMemory => |e| return e,
+            error.InvalidServiceYaml => {},
+        }
+        const binding: descriptor.Binding = .{ .verb = "GET", .path = path };
+        if (!binding.hasUsableWildcards() or !hasOnlyName(path)) {
+            return m.reject(service.full_name, "get_operation must be a path with the variable name");
+        }
+        return m.arena.dupe(descriptor.Binding, &.{binding});
+    }
+    const text = api.service_yaml orelse return m.reject(service.full_name, "long-running operations need a service YAML file in the folder of the API");
     return getBindings(m.arena, text, selector) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidServiceYaml => return m.reject(service.full_name, "the service YAML has no usable HTTP rule for " ++ selector),
     };
+}
+
+/// Returns whether "name" is the one variable of "path".
+fn hasOnlyName(path: []const u8) bool {
+    const open = std.mem.findScalar(u8, path, '{') orelse return false;
+    const close = std.mem.findScalar(u8, path, '}') orelse return false;
+    return path[0] == '/' and std.mem.startsWith(u8, path[open..], "{name=") and
+        close > open and std.mem.findScalarPos(u8, path, open + 1, '{') == null;
 }

@@ -203,7 +203,7 @@ pub const Job = struct {
     /// `job_config`, the API selects `templateId`; this template ID is set to
     /// `preset/web-hd` by default. When you use a `template_id` to create a job,
     /// the `Job.config` is populated by the `JobTemplate.config`.<br>
-    job_config: ?JobConfigOneof = null,
+    job_config: ?_root.Job.JobConfigOneof = null,
     /// Output only. The current state of the job.
     state: _root.Job.ProcessingState = .processing_state_unspecified,
     /// Output only. The time the job was created.
@@ -395,7 +395,7 @@ pub const ElementaryStream = struct {
     /// A unique key for this elementary stream.
     key: []const u8 = "",
     /// Encoding of an audio, video, or text track.
-    elementary_stream: ?ElementaryStreamOneof = null,
+    elementary_stream: ?_root.ElementaryStream.ElementaryStreamOneof = null,
 
     pub const ElementaryStreamOneof = union(enum) {
         /// Encoding of a video stream.
@@ -447,7 +447,7 @@ pub const MuxStream = struct {
     /// be unencrypted.
     encryption_id: []const u8 = "",
     /// Specifies the container configuration.
-    container_config: ?ContainerConfigOneof = null,
+    container_config: ?_root.MuxStream.ContainerConfigOneof = null,
 
     pub const ContainerConfigOneof = union(enum) {
         /// Optional. `fmp4` container configuration.
@@ -484,7 +484,7 @@ pub const Manifest = struct {
     /// extension is generated for each element in this list.
     mux_streams: []const []const u8 = &.{},
     /// Specifies the manifest configuration.
-    manifest_config: ?ManifestConfigOneof = null,
+    manifest_config: ?_root.Manifest.ManifestConfigOneof = null,
 
     pub const ManifestConfigOneof = union(enum) {
         /// `DASH` manifest configuration.
@@ -601,7 +601,7 @@ pub const SpriteSheet = struct {
     /// of the output file.
     end_time_offset: ?wkt.Duration = null,
     /// Specify either total number of sprites or interval to create sprites.
-    extraction_strategy: ?ExtractionStrategyOneof = null,
+    extraction_strategy: ?_root.SpriteSheet.ExtractionStrategyOneof = null,
     /// The quality of the generated sprite sheet. Enter a value between 1
     /// and 100, where 1 is the lowest quality and 100 is the highest quality.
     /// The default is 100. A high quality value corresponds to a low image data
@@ -689,7 +689,7 @@ pub const Overlay = struct {
     /// Animation types.
     pub const Animation = struct {
         /// Animations can be static or fade, or they can end the previous animation.
-        animation_type: ?AnimationTypeOneof = null,
+        animation_type: ?_root.Overlay.Animation.AnimationTypeOneof = null,
 
         pub const AnimationTypeOneof = union(enum) {
             /// Display static overlay object.
@@ -828,7 +828,7 @@ pub const PreprocessingConfig = struct {
     /// Deinterlace configuration for input video.
     pub const Deinterlace = struct {
         /// Specify the video deinterlacing filter. The default is `yadif`.
-        deinterlacing_filter: ?DeinterlacingFilterOneof = null,
+        deinterlacing_filter: ?_root.PreprocessingConfig.Deinterlace.DeinterlacingFilterOneof = null,
 
         pub const DeinterlacingFilterOneof = union(enum) {
             /// Specifies the Yet Another Deinterlacing Filter Configuration.
@@ -914,7 +914,7 @@ pub const InputAttributes = struct {
 /// Video stream resource.
 pub const VideoStream = struct {
     /// Codec settings can be h264, h265, or vp9.
-    codec_settings: ?CodecSettingsOneof = null,
+    codec_settings: ?_root.VideoStream.CodecSettingsOneof = null,
 
     pub const CodecSettingsOneof = union(enum) {
         /// H264 codec settings.
@@ -987,7 +987,7 @@ pub const VideoStream = struct {
         /// allowed or not. The default is `false`.
         allow_open_gop: bool = false,
         /// GOP mode can be either by frame count or duration.
-        gop_mode: ?GopModeOneof = null,
+        gop_mode: ?_root.VideoStream.H264CodecSettings.GopModeOneof = null,
         /// Use two-pass encoding strategy to achieve better video quality.
         /// [H264CodecSettings.rate_control_mode][google.cloud.video.transcoder.v1.VideoStream.H264CodecSettings.rate_control_mode]
         /// must be `vbr`. The default is `false`.
@@ -1046,7 +1046,7 @@ pub const VideoStream = struct {
         /// message.
         preset: []const u8 = "",
         /// Color format can be sdr or hlg.
-        color_format: ?ColorFormatOneof = null,
+        color_format: ?_root.VideoStream.H264CodecSettings.ColorFormatOneof = null,
 
         pub const GopModeOneof = union(enum) {
             /// Select the GOP size based on the specified frame count. Must be greater
@@ -1134,7 +1134,7 @@ pub const VideoStream = struct {
         /// allowed or not. The default is `false`.
         allow_open_gop: bool = false,
         /// GOP mode can be either by frame count or duration.
-        gop_mode: ?GopModeOneof = null,
+        gop_mode: ?_root.VideoStream.H265CodecSettings.GopModeOneof = null,
         /// Use two-pass encoding strategy to achieve better video quality.
         /// [H265CodecSettings.rate_control_mode][google.cloud.video.transcoder.v1.VideoStream.H265CodecSettings.rate_control_mode]
         /// must be `vbr`. The default is `false`.
@@ -1200,7 +1200,7 @@ pub const VideoStream = struct {
         /// message.
         preset: []const u8 = "",
         /// Color format can be sdr, hlg, hdr10.
-        color_format: ?ColorFormatOneof = null,
+        color_format: ?_root.VideoStream.H265CodecSettings.ColorFormatOneof = null,
 
         pub const GopModeOneof = union(enum) {
             /// Select the GOP size based on the specified frame count. Must be greater
@@ -1285,7 +1285,7 @@ pub const VideoStream = struct {
         /// **Note:** This field is not supported.
         crf_level: i32 = 0,
         /// GOP mode can be either by frame count or duration.
-        gop_mode: ?GopModeOneof = null,
+        gop_mode: ?_root.VideoStream.Vp9CodecSettings.GopModeOneof = null,
         /// Enforces the specified codec profile. The following profiles are
         /// supported:
         ///
@@ -1301,7 +1301,7 @@ pub const VideoStream = struct {
         /// message.
         profile: []const u8 = "",
         /// Color format can be sdr or hlg.
-        color_format: ?ColorFormatOneof = null,
+        color_format: ?_root.VideoStream.Vp9CodecSettings.ColorFormatOneof = null,
 
         pub const GopModeOneof = union(enum) {
             /// Select the GOP size based on the specified frame count. Must be greater
@@ -1473,9 +1473,9 @@ pub const Encryption = struct {
     /// Required. Identifier for this set of encryption options.
     id: []const u8 = "",
     /// Encryption mode can be either `aes` or `cenc`.
-    encryption_mode: ?EncryptionModeOneof = null,
+    encryption_mode: ?_root.Encryption.EncryptionModeOneof = null,
     /// Defines where content keys are stored.
-    secret_source: ?SecretSourceOneof = null,
+    secret_source: ?_root.Encryption.SecretSourceOneof = null,
     /// Required. DRM system(s) to use; at least one must be specified. If a
     /// DRM system is omitted, it is considered disabled.
     drm_systems: ?_root.Encryption.DrmSystems = null,

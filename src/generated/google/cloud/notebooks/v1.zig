@@ -1126,7 +1126,7 @@ pub const Environment = struct {
     /// A brief description of this environment.
     description: []const u8 = "",
     /// Type of the environment; can be one of VM image, or container image.
-    image_type: ?ImageTypeOneof = null,
+    image_type: ?_root.Environment.ImageTypeOneof = null,
     /// Path to a Bash script that automatically runs after a notebook instance
     /// fully boots up. The path must be a URL or
     /// Cloud Storage path. Example: `"gs://path-to-file/file-name"`
@@ -1149,7 +1149,7 @@ pub const VmImage = struct {
     /// Format: `{project_id}`
     project: []const u8 = "",
     /// The reference to an external Compute Engine VM image.
-    image: ?ImageOneof = null,
+    image: ?_root.VmImage.ImageOneof = null,
 
     pub const ImageOneof = union(enum) {
         /// Use VM image name to find the image.
@@ -1295,7 +1295,7 @@ pub const ExecutionTemplate = struct {
     job_type: _root.ExecutionTemplate.JobType = .job_type_unspecified,
     /// Parameters for an execution type.
     /// NOTE: There are currently no extra parameters for VertexAI jobs.
-    job_parameters: ?JobParametersOneof = null,
+    job_parameters: ?_root.ExecutionTemplate.JobParametersOneof = null,
     /// Name of the kernel spec to use. This must be specified if the
     /// kernel spec name on the execution target does not match the name in the
     /// input notebook file.
@@ -1495,7 +1495,7 @@ pub const Instance = struct {
     /// `projects/{project_id}/locations/{location}/instances/{instance_id}`
     name: []const u8 = "",
     /// Type of the environment; can be one of VM image, or container image.
-    environment: ?EnvironmentOneof = null,
+    environment: ?_root.Instance.EnvironmentOneof = null,
     /// Path to a Bash script that automatically runs after a notebook instance
     /// fully boots up. The path must be a URL or
     /// Cloud Storage path (`gs://path-to-file/file-name`).
@@ -2072,7 +2072,7 @@ pub const Runtime = struct {
     /// `projects/{project}/locations/{location}/runtimes/{runtimeId}`
     name: []const u8 = "",
     /// Type of the runtime; currently only supports Compute Engine VM.
-    runtime_type: ?RuntimeTypeOneof = null,
+    runtime_type: ?_root.Runtime.RuntimeTypeOneof = null,
     /// Output only. Runtime state.
     state: _root.Runtime.State = .state_unspecified,
     /// Output only. Runtime health_state.

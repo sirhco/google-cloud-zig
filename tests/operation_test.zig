@@ -214,6 +214,15 @@ test "free-form metadata and results are read from their value member" {
     try testing.expectEqualStrings("Zig", result.value.get("title").?.string);
 }
 
+test "metadata of an unspecified type is kept as it is" {
+    var f: Fixture = try .init(&.{.{ .body = running }}, null);
+    defer f.deinit();
+    var operation: gax.Operation(Book, wkt.Any, get_operation) = try .start(&f.transport, create, Request{ .name = "b" }, .{});
+    defer operation.deinit();
+    const progress = try wkt.json.decodeAny(Progress, operation.state.?.arena.allocator(), operation.metadata.?);
+    try testing.expectEqual(10, progress.percent);
+}
+
 test "poll checks once and keeps the latest metadata" {
     var f: Fixture = try .init(&.{
         .{ .body = running },

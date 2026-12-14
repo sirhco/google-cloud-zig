@@ -14,7 +14,8 @@ const golden_shared = @import("golden_shared");
 ///
 /// A second paragraph.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
+/// - CountBooks
 /// - UploadBooks
 /// - DiscussBooks
 /// - WatchBooks
@@ -62,6 +63,15 @@ pub const Library = struct {
         return client.transport.call(_root.Book, methods.find_book, request, options);
     }
 
+    /// Its bindings have different verbs.
+    pub fn moveBook(client: *Library, request: _root.DeleteBookRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.Book) {
+        return client.transport.call(_root.Book, methods.move_book, request, options);
+    }
+
+    pub fn listBooksInState(client: *Library, request: _root.ListBooksInStateRequest, options: gax.CallOptions) gax.Error!gax.Response(_root.ListBooksResponse) {
+        return client.transport.call(_root.ListBooksResponse, methods.list_books_in_state, request, options);
+    }
+
     /// Prints a book.
     ///
     /// Returns once the operation has started. Its wait() gives the result.
@@ -97,6 +107,18 @@ pub const Library = struct {
 
     /// Continues an operation that sortShelf started, from its name.
     pub fn sortShelfOperation(client: *Library, name: []const u8) std.mem.Allocator.Error!SortShelfOperation {
+        return .fromName(&client.transport, name);
+    }
+
+    /// Returns once the operation has started. Its wait() gives the result.
+    pub fn bindBook(client: *Library, request: _root.DeleteBookRequest, options: gax.CallOptions) gax.Error!BindBookOperation {
+        return .start(&client.transport, methods.bind_book, request, options);
+    }
+
+    pub const BindBookOperation = gax.Operation(_root.PrintedBook, wkt.Any, methods.get_operation);
+
+    /// Continues an operation that bindBook started, from its name.
+    pub fn bindBookOperation(client: *Library, name: []const u8) std.mem.Allocator.Error!BindBookOperation {
         return .fromName(&client.transport, name);
     }
 
@@ -150,6 +172,23 @@ pub const Library = struct {
             },
             .timeout = .fromMilliseconds(30000),
         };
+        pub const move_book: gax.Method = .{
+            .name = "MoveBook",
+            .http_method = .PUT,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/books/*}:move", .body = .all },
+                .{ .http_method = .POST, .path = "/v1/{name=rooms/*/shelves/*/books/*}:move", .body = .all },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
+        pub const list_books_in_state: gax.Method = .{
+            .name = "ListBooksInState",
+            .http_method = .GET,
+            .bindings = &.{
+                .{ .path = "/v1/states/{state}/books" },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
         pub const print_book: gax.Method = .{
             .name = "PrintBook",
             .http_method = .POST,
@@ -171,6 +210,14 @@ pub const Library = struct {
             .http_method = .POST,
             .bindings = &.{
                 .{ .path = "/v1/{name=shelves/*}:sort", .body = .all },
+            },
+            .timeout = .fromMilliseconds(30000),
+        };
+        pub const bind_book: gax.Method = .{
+            .name = "BindBook",
+            .http_method = .POST,
+            .bindings = &.{
+                .{ .path = "/v1/{name=shelves/*/books/*}:bind", .body = .all },
             },
             .timeout = .fromMilliseconds(30000),
         };
@@ -219,7 +266,7 @@ pub const Book = struct {
     publish_time: ?wkt.Timestamp = null,
     rating: f64 = 0,
     /// How the book can be obtained.
-    access: ?AccessOneof = null,
+    access: ?_root.Book.AccessOneof = null,
     /// Keyed by page.
     appendices: wkt.MapOf(i32, _root.Book.Chapter) = .{},
     plates: wkt.MapOf(u64, []const u8) = .{},
@@ -244,6 +291,13 @@ pub const Book = struct {
         title: []const u8 = "",
         /// Chapters inside this one.
         children: []const _root.Book.Chapter = &.{},
+        /// Named like a oneof of the message around it.
+        access: ?_root.Book.Chapter.AccessOneof = null,
+
+        pub const AccessOneof = union(enum) {
+            page: []const u8,
+            audio: []const u8,
+        };
     };
 
     /// Where the book is in its life.
@@ -288,7 +342,8 @@ pub const Extras = struct {
     objects: []const wkt.Struct = &.{},
     by_name: wkt.Map(wkt.Value) = .{},
     nothing: wkt.NullValue = .null_value,
-    choice: ?ChoiceOneof = null,
+    choice: ?_root.Extras.ChoiceOneof = null,
+    schema: ?wkt.Type = null,
 
     pub const ChoiceOneof = union(enum) {
         none: wkt.NullValue,
@@ -309,7 +364,7 @@ pub const Wrapped = struct {
     a_uint64: ?u64 = null,
     numbers: []const i64 = &.{},
     blobs: wkt.Map([]const u8) = .{},
-    choice: ?ChoiceOneof = null,
+    choice: ?_root.Wrapped.ChoiceOneof = null,
 
     pub const ChoiceOneof = union(enum) {
         text: []const u8,
@@ -348,6 +403,10 @@ pub const UpdateBookRequest = struct {
 
 pub const DeleteBookRequest = struct {
     name: []const u8 = "",
+};
+
+pub const ListBooksInStateRequest = struct {
+    state: _root.Book.State = .state_unspecified,
 };
 
 pub const PrintBookRequest = struct {

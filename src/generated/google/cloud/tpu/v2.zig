@@ -641,9 +641,9 @@ pub const QueuedResource = struct {
     /// Output only. The time when the QueuedResource was created.
     create_time: ?wkt.Timestamp = null,
     /// Resource specification.
-    resource: ?ResourceOneof = null,
+    resource: ?_root.QueuedResource.ResourceOneof = null,
     /// Tier specifies the required tier.
-    tier: ?TierOneof = null,
+    tier: ?_root.QueuedResource.TierOneof = null,
     /// Optional. The queueing policy of the QueuedRequest.
     queueing_policy: ?_root.QueuedResource.QueueingPolicy = null,
     /// Output only. State of the QueuedResource request.
@@ -675,7 +675,7 @@ pub const QueuedResource = struct {
             /// Required. The parent resource name.
             parent: []const u8 = "",
             /// Either a node_id or multislice_params.
-            name_strategy: ?NameStrategyOneof = null,
+            name_strategy: ?_root.QueuedResource.Tpu.NodeSpec.NameStrategyOneof = null,
             /// Required. The node.
             node: ?_root.Node = null,
 
@@ -720,7 +720,7 @@ pub const QueuedResource = struct {
     /// Defines the policy of the QueuedRequest.
     pub const QueueingPolicy = struct {
         /// Time flexibility specification.
-        start_timing_constraints: ?StartTimingConstraintsOneof = null,
+        start_timing_constraints: ?_root.QueuedResource.QueueingPolicy.StartTimingConstraintsOneof = null,
 
         pub const StartTimingConstraintsOneof = union(enum) {
             /// Optional. A relative time after which resources should not be created.
@@ -747,7 +747,7 @@ pub const QueuedResourceState = struct {
     /// Output only. State of the QueuedResource request.
     state: _root.QueuedResourceState.State = .state_unspecified,
     /// Further data for the state.
-    state_data: ?StateDataOneof = null,
+    state_data: ?_root.QueuedResourceState.StateDataOneof = null,
     /// Output only. The initiator of the QueuedResources's current state. Used to
     /// indicate whether the SUSPENDING/SUSPENDED state was initiated by the user
     /// or the service.

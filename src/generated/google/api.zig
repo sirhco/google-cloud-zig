@@ -2,14 +2,1005 @@
 //
 // Derived from these googleapis files, licensed under the Apache License 2.0
 // (see LICENSE-APACHE):
+//   google/api/auth.proto
+//   google/api/backend.proto
+//   google/api/billing.proto
+//   google/api/client.proto
+//   google/api/config_change.proto
+//   google/api/context.proto
+//   google/api/control.proto
 //   google/api/distribution.proto
+//   google/api/documentation.proto
+//   google/api/endpoint.proto
+//   google/api/http.proto
 //   google/api/label.proto
 //   google/api/launch_stage.proto
+//   google/api/log.proto
+//   google/api/logging.proto
 //   google/api/metric.proto
 //   google/api/monitored_resource.proto
+//   google/api/monitoring.proto
+//   google/api/policy.proto
+//   google/api/quota.proto
+//   google/api/service.proto
+//   google/api/source_info.proto
+//   google/api/system_parameter.proto
+//   google/api/usage.proto
 
 const _root = @This();
 const wkt = @import("google_cloud_wkt");
+
+/// `Authentication` defines the authentication configuration for API methods
+/// provided by an API service.
+///
+/// Example:
+///
+///     name: calendar.googleapis.com
+///     authentication:
+///       providers:
+///       - id: google_calendar_auth
+///         jwks_uri: https://www.googleapis.com/oauth2/v1/certs
+///         issuer: https://securetoken.google.com
+///       rules:
+///       - selector: "*"
+///         requirements:
+///           provider_id: google_calendar_auth
+///       - selector: google.calendar.Delegate
+///         oauth:
+///           canonical_scopes: https://www.googleapis.com/auth/calendar.read
+pub const Authentication = struct {
+    /// A list of authentication rules that apply to individual API methods.
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.AuthenticationRule = &.{},
+    /// Defines a set of authentication providers that a service supports.
+    providers: []const _root.AuthProvider = &.{},
+};
+
+/// Authentication rules for the service.
+///
+/// By default, if a method has any authentication requirements, every request
+/// must include a valid credential matching one of the requirements.
+/// It's an error to include more than one kind of credential in a single
+/// request.
+///
+/// If a method doesn't have any auth requirements, request credentials will be
+/// ignored.
+pub const AuthenticationRule = struct {
+    /// Selects the methods to which this rule applies.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// The requirements for OAuth credentials.
+    oauth: ?_root.OAuthRequirements = null,
+    /// If true, the service accepts API keys without any other credential.
+    /// This flag only applies to HTTP and gRPC requests.
+    allow_without_credential: bool = false,
+    /// Requirements for additional authentication providers.
+    requirements: []const _root.AuthRequirement = &.{},
+};
+
+/// Specifies a location to extract JWT from an API request.
+pub const JwtLocation = struct {
+    in: ?_root.JwtLocation.InOneof = null,
+    /// The value prefix. The value format is "value_prefix{token}"
+    /// Only applies to "in" header type. Must be empty for "in" query type.
+    /// If not empty, the header value has to match (case sensitive) this prefix.
+    /// If not matched, JWT will not be extracted. If matched, JWT will be
+    /// extracted after the prefix is removed.
+    ///
+    /// For example, for "Authorization: Bearer {JWT}",
+    /// value_prefix="Bearer " with a space at the end.
+    value_prefix: []const u8 = "",
+
+    pub const InOneof = union(enum) {
+        /// Specifies HTTP header name to extract JWT token.
+        header: []const u8,
+        /// Specifies URL query parameter name to extract JWT token.
+        query: []const u8,
+        /// Specifies cookie name to extract JWT token.
+        cookie: []const u8,
+    };
+};
+
+/// Configuration for an authentication provider, including support for
+/// [JSON Web Token
+/// (JWT)](https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32).
+pub const AuthProvider = struct {
+    /// The unique identifier of the auth provider. It will be referred to by
+    /// `AuthRequirement.provider_id`.
+    ///
+    /// Example: "bookstore_auth".
+    id: []const u8 = "",
+    /// Identifies the principal that issued the JWT. See
+    /// https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section-4.1.1
+    /// Usually a URL or an email address.
+    ///
+    /// Example: https://securetoken.google.com
+    /// Example: 1234567-compute@developer.gserviceaccount.com
+    issuer: []const u8 = "",
+    /// URL of the provider's public key set to validate signature of the JWT. See
+    /// [OpenID
+    /// Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html#ProviderMetadata).
+    /// Optional if the key set document:
+    ///  - can be retrieved from
+    ///    [OpenID
+    ///    Discovery](https://openid.net/specs/openid-connect-discovery-1_0.html)
+    ///    of the issuer.
+    ///  - can be inferred from the email domain of the issuer (e.g. a Google
+    ///  service account).
+    ///
+    /// Example: https://www.googleapis.com/oauth2/v1/certs
+    jwks_uri: []const u8 = "",
+    /// The list of JWT
+    /// [audiences](https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section-4.1.3).
+    /// that are allowed to access. A JWT containing any of these audiences will
+    /// be accepted. When this setting is absent, JWTs with audiences:
+    ///   - "https://[service.name]/[google.protobuf.Api.name]"
+    ///   - "https://[service.name]/"
+    /// will be accepted.
+    /// For example, if no audiences are in the setting, LibraryService API will
+    /// accept JWTs with the following audiences:
+    ///   -
+    ///   https://library-example.googleapis.com/google.example.library.v1.LibraryService
+    ///   - https://library-example.googleapis.com/
+    ///
+    /// Example:
+    ///
+    ///     audiences: bookstore_android.apps.googleusercontent.com,
+    ///                bookstore_web.apps.googleusercontent.com
+    audiences: []const u8 = "",
+    /// Redirect URL if JWT token is required but not present or is expired.
+    /// Implement authorizationUrl of securityDefinitions in OpenAPI spec.
+    authorization_url: []const u8 = "",
+    /// Defines the locations to extract the JWT.  For now it is only used by the
+    /// Cloud Endpoints to store the OpenAPI extension [x-google-jwt-locations]
+    /// (https://cloud.google.com/endpoints/docs/openapi/openapi-extensions#x-google-jwt-locations)
+    ///
+    /// JWT locations can be one of HTTP headers, URL query parameters or
+    /// cookies. The rule is that the first match wins.
+    ///
+    /// If not specified,  default to use following 3 locations:
+    ///    1) Authorization: Bearer
+    ///    2) x-goog-iap-jwt-assertion
+    ///    3) access_token query parameter
+    ///
+    /// Default locations can be specified as followings:
+    ///    jwt_locations:
+    ///    - header: Authorization
+    ///      value_prefix: "Bearer "
+    ///    - header: x-goog-iap-jwt-assertion
+    ///    - query: access_token
+    jwt_locations: []const _root.JwtLocation = &.{},
+};
+
+/// OAuth scopes are a way to define data and permissions on data. For example,
+/// there are scopes defined for "Read-only access to Google Calendar" and
+/// "Access to Cloud Platform". Users can consent to a scope for an application,
+/// giving it permission to access that data on their behalf.
+///
+/// OAuth scope specifications should be fairly coarse grained; a user will need
+/// to see and understand the text description of what your scope means.
+///
+/// In most cases: use one or at most two OAuth scopes for an entire family of
+/// products. If your product has multiple APIs, you should probably be sharing
+/// the OAuth scope across all of those APIs.
+///
+/// When you need finer grained OAuth consent screens: talk with your product
+/// management about how developers will use them in practice.
+///
+/// Please note that even though each of the canonical scopes is enough for a
+/// request to be accepted and passed to the backend, a request can still fail
+/// due to the backend requiring additional scopes or permissions.
+pub const OAuthRequirements = struct {
+    /// The list of publicly documented OAuth scopes that are allowed access. An
+    /// OAuth token containing any of these scopes will be accepted.
+    ///
+    ///
+    /// Example:
+    ///
+    ///      canonical_scopes: https://www.googleapis.com/auth/calendar,
+    ///                        https://www.googleapis.com/auth/calendar.read
+    canonical_scopes: []const u8 = "",
+};
+
+/// User-defined authentication requirements, including support for
+/// [JSON Web Token
+/// (JWT)](https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32).
+pub const AuthRequirement = struct {
+    /// [id][google.api.AuthProvider.id] from authentication provider.
+    ///
+    /// Example:
+    ///
+    ///     provider_id: bookstore_auth
+    provider_id: []const u8 = "",
+    /// NOTE: This will be deprecated soon, once AuthProvider.audiences is
+    /// implemented and accepted in all the runtime components.
+    ///
+    /// The list of JWT
+    /// [audiences](https://tools.ietf.org/html/draft-ietf-oauth-json-web-token-32#section-4.1.3).
+    /// that are allowed to access. A JWT containing any of these audiences will
+    /// be accepted. When this setting is absent, only JWTs with audience
+    /// "https://[Service_name][google.api.Service.name]/[API_name][google.protobuf.Api.name]"
+    /// will be accepted. For example, if no audiences are in the setting,
+    /// LibraryService API will only accept JWTs with the following audience
+    /// "https://library-example.googleapis.com/google.example.library.v1.LibraryService".
+    ///
+    /// Example:
+    ///
+    ///     audiences: bookstore_android.apps.googleusercontent.com,
+    ///                bookstore_web.apps.googleusercontent.com
+    audiences: []const u8 = "",
+};
+
+/// `Backend` defines the backend configuration for a service.
+pub const Backend = struct {
+    /// A list of API backend rules that apply to individual API methods.
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.BackendRule = &.{},
+};
+
+/// A backend rule provides configuration for an individual API element.
+pub const BackendRule = struct {
+    /// Selects the methods to which this rule applies.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// The address of the API backend.
+    ///
+    /// The scheme is used to determine the backend protocol and security.
+    /// The following schemes are accepted:
+    ///
+    ///    SCHEME        PROTOCOL    SECURITY
+    ///    http://       HTTP        None
+    ///    https://      HTTP        TLS
+    ///    grpc://       gRPC        None
+    ///    grpcs://      gRPC        TLS
+    ///
+    /// It is recommended to explicitly include a scheme. Leaving out the scheme
+    /// may cause constrasting behaviors across platforms.
+    ///
+    /// If the port is unspecified, the default is:
+    /// - 80 for schemes without TLS
+    /// - 443 for schemes with TLS
+    ///
+    /// For HTTP backends, use [protocol][google.api.BackendRule.protocol]
+    /// to specify the protocol version.
+    address: []const u8 = "",
+    /// The number of seconds to wait for a response from a request. The default
+    /// varies based on the request protocol and deployment environment.
+    deadline: f64 = 0,
+    /// Deprecated, do not use.
+    min_deadline: f64 = 0,
+    /// The number of seconds to wait for the completion of a long running
+    /// operation. The default is no deadline.
+    operation_deadline: f64 = 0,
+    /// Path translation specifies how to combine the backend address with the
+    /// request path in order to produce the appropriate forwarding URL for the
+    /// request. See [PathTranslation][google.api.BackendRule.PathTranslation] for
+    /// more details.
+    path_translation: _root.BackendRule.PathTranslation = .path_translation_unspecified,
+    /// Authentication settings used by the backend.
+    ///
+    /// These are typically used to provide service management functionality to
+    /// a backend served on a publicly-routable URL. The `authentication`
+    /// details should match the authentication behavior used by the backend.
+    ///
+    /// For example, specifying `jwt_audience` implies that the backend expects
+    /// authentication via a JWT.
+    ///
+    /// When authentication is unspecified, the resulting behavior is the same
+    /// as `disable_auth` set to `true`.
+    ///
+    /// Refer to https://developers.google.com/identity/protocols/OpenIDConnect for
+    /// JWT ID token.
+    authentication: ?_root.BackendRule.AuthenticationOneof = null,
+    /// The protocol used for sending a request to the backend.
+    /// The supported values are "http/1.1" and "h2".
+    ///
+    /// The default value is inferred from the scheme in the
+    /// [address][google.api.BackendRule.address] field:
+    ///
+    ///    SCHEME        PROTOCOL
+    ///    http://       http/1.1
+    ///    https://      http/1.1
+    ///    grpc://       h2
+    ///    grpcs://      h2
+    ///
+    /// For secure HTTP backends (https://) that support HTTP/2, set this field
+    /// to "h2" for improved performance.
+    ///
+    /// Configuring this field to non-default values is only supported for secure
+    /// HTTP backends. This field will be ignored for all other backends.
+    ///
+    /// See
+    /// https://www.iana.org/assignments/tls-extensiontype-values/tls-extensiontype-values.xhtml#alpn-protocol-ids
+    /// for more details on the supported values.
+    protocol: []const u8 = "",
+    /// The map between request protocol and the backend address.
+    overrides_by_request_protocol: wkt.Map(_root.BackendRule) = .{},
+    /// The load balancing policy used for connection to the application backend.
+    ///
+    /// Defined as an arbitrary string to accomondate custom load balancing
+    /// policies supported by the underlying channel, but suggest most users use
+    /// one of the standard policies, such as the default, "RoundRobin".
+    load_balancing_policy: []const u8 = "",
+
+    pub const AuthenticationOneof = union(enum) {
+        /// The JWT audience is used when generating a JWT ID token for the backend.
+        /// This ID token will be added in the HTTP "authorization" header, and sent
+        /// to the backend.
+        jwt_audience: []const u8,
+        /// When disable_auth is true, a JWT ID token won't be generated and the
+        /// original "Authorization" HTTP header will be preserved. If the header is
+        /// used to carry the original token and is expected by the backend, this
+        /// field must be set to true to preserve the header.
+        disable_auth: bool,
+    };
+    /// Path Translation specifies how to combine the backend address with the
+    /// request path in order to produce the appropriate forwarding URL for the
+    /// request.
+    ///
+    /// Path Translation is applicable only to HTTP-based backends. Backends which
+    /// do not accept requests over HTTP/HTTPS should leave `path_translation`
+    /// unspecified.
+    pub const PathTranslation = enum(i32) {
+        path_translation_unspecified = 0,
+        /// Use the backend address as-is, with no modification to the path. If the
+        /// URL pattern contains variables, the variable names and values will be
+        /// appended to the query string. If a query string parameter and a URL
+        /// pattern variable have the same name, this may result in duplicate keys in
+        /// the query string.
+        ///
+        /// # Examples
+        ///
+        /// Given the following operation config:
+        ///
+        ///     Method path:        /api/company/{cid}/user/{uid}
+        ///     Backend address:    https://example.cloudfunctions.net/getUser
+        ///
+        /// Requests to the following request paths will call the backend at the
+        /// translated path:
+        ///
+        ///     Request path: /api/company/widgetworks/user/johndoe
+        ///     Translated:
+        ///     https://example.cloudfunctions.net/getUser?cid=widgetworks&uid=johndoe
+        ///
+        ///     Request path: /api/company/widgetworks/user/johndoe?timezone=EST
+        ///     Translated:
+        ///     https://example.cloudfunctions.net/getUser?timezone=EST&cid=widgetworks&uid=johndoe
+        constant_address = 1,
+        /// The request path will be appended to the backend address.
+        ///
+        /// # Examples
+        ///
+        /// Given the following operation config:
+        ///
+        ///     Method path:        /api/company/{cid}/user/{uid}
+        ///     Backend address:    https://example.appspot.com
+        ///
+        /// Requests to the following request paths will call the backend at the
+        /// translated path:
+        ///
+        ///     Request path: /api/company/widgetworks/user/johndoe
+        ///     Translated:
+        ///     https://example.appspot.com/api/company/widgetworks/user/johndoe
+        ///
+        ///     Request path: /api/company/widgetworks/user/johndoe?timezone=EST
+        ///     Translated:
+        ///     https://example.appspot.com/api/company/widgetworks/user/johndoe?timezone=EST
+        append_path_to_address = 2,
+        _,
+    };
+};
+
+/// Billing related configuration of the service.
+///
+/// The following example shows how to configure monitored resources and metrics
+/// for billing, `consumer_destinations` is the only supported destination and
+/// the monitored resources need at least one label key
+/// `cloud.googleapis.com/location` to indicate the location of the billing
+/// usage, using different monitored resources between monitoring and billing is
+/// recommended so they can be evolved independently:
+///
+///
+///     monitored_resources:
+///     - type: library.googleapis.com/billing_branch
+///       labels:
+///       - key: cloud.googleapis.com/location
+///         description: |
+///           Predefined label to support billing location restriction.
+///       - key: city
+///         description: |
+///           Custom label to define the city where the library branch is located
+///           in.
+///       - key: name
+///         description: Custom label to define the name of the library branch.
+///     metrics:
+///     - name: library.googleapis.com/book/borrowed_count
+///       metric_kind: DELTA
+///       value_type: INT64
+///       unit: "1"
+///     billing:
+///       consumer_destinations:
+///       - monitored_resource: library.googleapis.com/billing_branch
+///         metrics:
+///         - library.googleapis.com/book/borrowed_count
+pub const Billing = struct {
+    /// Billing configurations for sending metrics to the consumer project.
+    /// There can be multiple consumer destinations per service, each one must have
+    /// a different monitored resource type. A metric can be used in at most
+    /// one consumer destination.
+    consumer_destinations: []const _root.Billing.BillingDestination = &.{},
+    /// Configuration of a specific billing destination (Currently only support
+    /// bill against consumer project).
+    pub const BillingDestination = struct {
+        /// The monitored resource type. The type must be defined in
+        /// [Service.monitored_resources][google.api.Service.monitored_resources]
+        /// section.
+        monitored_resource: []const u8 = "",
+        /// Names of the metrics to report to this billing destination.
+        /// Each name must be defined in
+        /// [Service.metrics][google.api.Service.metrics] section.
+        metrics: []const []const u8 = &.{},
+    };
+};
+
+/// Required information for every language.
+pub const CommonLanguageSettings = struct {
+    /// Link to automatically generated reference documentation.  Example:
+    /// https://cloud.google.com/nodejs/docs/reference/asset/latest
+    reference_docs_uri: []const u8 = "",
+    /// The destination where API teams want this client library to be published.
+    destinations: []const _root.ClientLibraryDestination = &.{},
+    /// Configuration for which RPCs should be generated in the GAPIC client.
+    ///
+    /// Note: This field should not be used in most cases.
+    selective_gapic_generation: ?_root.SelectiveGapicGeneration = null,
+};
+
+/// Details about how and where to publish client libraries.
+pub const ClientLibrarySettings = struct {
+    /// Version of the API to apply these settings to. This is the full protobuf
+    /// package for the API, ending in the version element.
+    /// Examples: "google.cloud.speech.v1" and "google.spanner.admin.database.v1".
+    version: []const u8 = "",
+    /// Launch stage of this version of the API.
+    launch_stage: _root.LaunchStage = .launch_stage_unspecified,
+    /// When using transport=rest, the client request will encode enums as
+    /// numbers rather than strings.
+    rest_numeric_enums: bool = false,
+    /// Settings for legacy Java features, supported in the Service YAML.
+    java_settings: ?_root.JavaSettings = null,
+    /// Settings for C++ client libraries.
+    cpp_settings: ?_root.CppSettings = null,
+    /// Settings for PHP client libraries.
+    php_settings: ?_root.PhpSettings = null,
+    /// Settings for Python client libraries.
+    python_settings: ?_root.PythonSettings = null,
+    /// Settings for Node client libraries.
+    node_settings: ?_root.NodeSettings = null,
+    /// Settings for .NET client libraries.
+    dotnet_settings: ?_root.DotnetSettings = null,
+    /// Settings for Ruby client libraries.
+    ruby_settings: ?_root.RubySettings = null,
+    /// Settings for Go client libraries.
+    go_settings: ?_root.GoSettings = null,
+};
+
+/// This message configures the settings for publishing [Google Cloud Client
+/// libraries](https://cloud.google.com/apis/docs/cloud-client-libraries)
+/// generated from the service config.
+pub const Publishing = struct {
+    /// A list of API method settings, e.g. the behavior for methods that use the
+    /// long-running operation pattern.
+    method_settings: []const _root.MethodSettings = &.{},
+    /// Link to a *public* URI where users can report issues.  Example:
+    /// https://issuetracker.google.com/issues/new?component=190865&template=1161103
+    new_issue_uri: []const u8 = "",
+    /// Link to product home page.  Example:
+    /// https://cloud.google.com/asset-inventory/docs/overview
+    documentation_uri: []const u8 = "",
+    /// Used as a tracking tag when collecting data about the APIs developer
+    /// relations artifacts like docs, packages delivered to package managers,
+    /// etc.  Example: "speech".
+    api_short_name: []const u8 = "",
+    /// GitHub label to apply to issues and pull requests opened for this API.
+    github_label: []const u8 = "",
+    /// GitHub teams to be added to CODEOWNERS in the directory in GitHub
+    /// containing source code for the client libraries for this API.
+    codeowner_github_teams: []const []const u8 = &.{},
+    /// A prefix used in sample code when demarking regions to be included in
+    /// documentation.
+    doc_tag_prefix: []const u8 = "",
+    /// For whom the client library is being published.
+    organization: _root.ClientLibraryOrganization = .client_library_organization_unspecified,
+    /// Client library settings.  If the same version string appears multiple
+    /// times in this list, then the last one wins.  Settings from earlier
+    /// settings with the same version string are discarded.
+    library_settings: []const _root.ClientLibrarySettings = &.{},
+    /// Optional link to proto reference documentation.  Example:
+    /// https://cloud.google.com/pubsub/lite/docs/reference/rpc
+    proto_reference_documentation_uri: []const u8 = "",
+    /// Optional link to REST reference documentation.  Example:
+    /// https://cloud.google.com/pubsub/lite/docs/reference/rest
+    rest_reference_documentation_uri: []const u8 = "",
+};
+
+/// Settings for Java client libraries.
+pub const JavaSettings = struct {
+    /// The package name to use in Java. Clobbers the java_package option
+    /// set in the protobuf. This should be used **only** by APIs
+    /// who have already set the language_settings.java.package_name" field
+    /// in gapic.yaml. API teams should use the protobuf java_package option
+    /// where possible.
+    ///
+    /// Example of a YAML configuration::
+    ///
+    ///     publishing:
+    ///       library_settings:
+    ///         java_settings:
+    ///           library_package: com.google.cloud.pubsub.v1
+    library_package: []const u8 = "",
+    /// Configure the Java class name to use instead of the service's for its
+    /// corresponding generated GAPIC client. Keys are fully-qualified
+    /// service names as they appear in the protobuf (including the full
+    /// the language_settings.java.interface_names" field in gapic.yaml. API
+    /// teams should otherwise use the service name as it appears in the
+    /// protobuf.
+    ///
+    /// Example of a YAML configuration::
+    ///
+    ///     publishing:
+    ///       java_settings:
+    ///         service_class_names:
+    ///           - google.pubsub.v1.Publisher: TopicAdmin
+    ///           - google.pubsub.v1.Subscriber: SubscriptionAdmin
+    service_class_names: wkt.Map([]const u8) = .{},
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+};
+
+/// Settings for C++ client libraries.
+pub const CppSettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+};
+
+/// Settings for Php client libraries.
+pub const PhpSettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+    /// The package name to use in Php. Clobbers the php_namespace option
+    /// set in the protobuf. This should be used **only** by APIs
+    /// who have already set the language_settings.php.package_name" field
+    /// in gapic.yaml. API teams should use the protobuf php_namespace option
+    /// where possible.
+    ///
+    /// Example of a YAML configuration::
+    ///
+    ///     publishing:
+    ///       library_settings:
+    ///         php_settings:
+    ///           library_package: Google\Cloud\PubSub\V1
+    library_package: []const u8 = "",
+};
+
+/// Settings for Python client libraries.
+pub const PythonSettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+    /// Experimental features to be included during client library generation.
+    experimental_features: ?_root.PythonSettings.ExperimentalFeatures = null,
+    /// Experimental features to be included during client library generation.
+    /// These fields will be deprecated once the feature graduates and is enabled
+    /// by default.
+    pub const ExperimentalFeatures = struct {
+        /// Enables generation of asynchronous REST clients if `rest` transport is
+        /// enabled. By default, asynchronous REST clients will not be generated.
+        /// This feature will be enabled by default 1 month after launching the
+        /// feature in preview packages.
+        rest_async_io_enabled: bool = false,
+        /// Enables generation of protobuf code using new types that are more
+        /// Pythonic which are included in `protobuf>=5.29.x`. This feature will be
+        /// enabled by default 1 month after launching the feature in preview
+        /// packages.
+        protobuf_pythonic_types_enabled: bool = false,
+        /// Disables generation of an unversioned Python package for this client
+        /// library. This means that the module names will need to be versioned in
+        /// import statements. For example `import google.cloud.library_v2` instead
+        /// of `import google.cloud.library`.
+        unversioned_package_disabled: bool = false,
+    };
+};
+
+/// Settings for Node client libraries.
+pub const NodeSettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+};
+
+/// Settings for Dotnet client libraries.
+pub const DotnetSettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+    /// Map from original service names to renamed versions.
+    /// This is used when the default generated types
+    /// would cause a naming conflict. (Neither name is
+    /// fully-qualified.)
+    /// Example: Subscriber to SubscriberServiceApi.
+    renamed_services: wkt.Map([]const u8) = .{},
+    /// Map from full resource types to the effective short name
+    /// for the resource. This is used when otherwise resource
+    /// named from different services would cause naming collisions.
+    /// Example entry:
+    /// "datalabeling.googleapis.com/Dataset": "DataLabelingDataset"
+    renamed_resources: wkt.Map([]const u8) = .{},
+    /// List of full resource types to ignore during generation.
+    /// This is typically used for API-specific Location resources,
+    /// which should be handled by the generator as if they were actually
+    /// the common Location resources.
+    /// Example entry: "documentai.googleapis.com/Location"
+    ignored_resources: []const []const u8 = &.{},
+    /// Namespaces which must be aliased in snippets due to
+    /// a known (but non-generator-predictable) naming collision
+    forced_namespace_aliases: []const []const u8 = &.{},
+    /// Method signatures (in the form "service.method(signature)")
+    /// which are provided separately, so shouldn't be generated.
+    /// Snippets *calling* these methods are still generated, however.
+    handwritten_signatures: []const []const u8 = &.{},
+};
+
+/// Settings for Ruby client libraries.
+pub const RubySettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+};
+
+/// Settings for Go client libraries.
+pub const GoSettings = struct {
+    /// Some settings.
+    common: ?_root.CommonLanguageSettings = null,
+    /// Map of service names to renamed services. Keys are the package relative
+    /// service names and values are the name to be used for the service client
+    /// and call options.
+    ///
+    /// Example:
+    ///
+    ///     publishing:
+    ///       go_settings:
+    ///         renamed_services:
+    ///           Publisher: TopicAdmin
+    renamed_services: wkt.Map([]const u8) = .{},
+};
+
+/// Describes the generator configuration for a method.
+pub const MethodSettings = struct {
+    /// The fully qualified name of the method, for which the options below apply.
+    /// This is used to find the method to apply the options.
+    ///
+    /// Example:
+    ///
+    ///     publishing:
+    ///       method_settings:
+    ///       - selector: google.storage.control.v2.StorageControl.CreateFolder
+    ///         # method settings for CreateFolder...
+    selector: []const u8 = "",
+    /// Describes settings to use for long-running operations when generating
+    /// API methods for RPCs. Complements RPCs that use the annotations in
+    /// google/longrunning/operations.proto.
+    ///
+    /// Example of a YAML configuration::
+    ///
+    ///     publishing:
+    ///       method_settings:
+    ///       - selector: google.cloud.speech.v2.Speech.BatchRecognize
+    ///         long_running:
+    ///           initial_poll_delay: 60s # 1 minute
+    ///           poll_delay_multiplier: 1.5
+    ///           max_poll_delay: 360s # 6 minutes
+    ///           total_poll_timeout: 54000s # 90 minutes
+    long_running: ?_root.MethodSettings.LongRunning = null,
+    /// List of top-level fields of the request message, that should be
+    /// automatically populated by the client libraries based on their
+    /// (google.api.field_info).format. Currently supported format: UUID4.
+    ///
+    /// Example of a YAML configuration:
+    ///
+    ///     publishing:
+    ///       method_settings:
+    ///       - selector: google.example.v1.ExampleService.CreateExample
+    ///         auto_populated_fields:
+    ///         - request_id
+    auto_populated_fields: []const []const u8 = &.{},
+    /// Batching configuration for an API method in client libraries.
+    ///
+    /// Example of a YAML configuration:
+    ///
+    ///     publishing:
+    ///       method_settings:
+    ///       - selector: google.example.v1.ExampleService.BatchCreateExample
+    ///         batching:
+    ///           element_count_threshold: 1000
+    ///           request_byte_threshold: 100000000
+    ///           delay_threshold_millis: 10
+    batching: ?_root.BatchingConfigProto = null,
+    /// Describes settings to use when generating API methods that use the
+    /// long-running operation pattern.
+    /// All default values below are from those used in the client library
+    /// generators (e.g.
+    /// [Java](https://github.com/googleapis/gapic-generator-java/blob/04c2faa191a9b5a10b92392fe8482279c4404803/src/main/java/com/google/api/generator/gapic/composer/common/RetrySettingsComposer.java)).
+    pub const LongRunning = struct {
+        /// Initial delay after which the first poll request will be made.
+        /// Default value: 5 seconds.
+        initial_poll_delay: ?wkt.Duration = null,
+        /// Multiplier to gradually increase delay between subsequent polls until it
+        /// reaches max_poll_delay.
+        /// Default value: 1.5.
+        poll_delay_multiplier: f32 = 0,
+        /// Maximum time between two subsequent poll requests.
+        /// Default value: 45 seconds.
+        max_poll_delay: ?wkt.Duration = null,
+        /// Total polling timeout.
+        /// Default value: 5 minutes.
+        total_poll_timeout: ?wkt.Duration = null,
+    };
+};
+
+/// This message is used to configure the generation of a subset of the RPCs in
+/// a service for client libraries.
+///
+/// Note: This feature should not be used in most cases.
+pub const SelectiveGapicGeneration = struct {
+    /// An allowlist of the fully qualified names of RPCs that should be included
+    /// on public client surfaces.
+    methods: []const []const u8 = &.{},
+    /// Setting this to true indicates to the client generators that methods
+    /// that would be excluded from the generation should instead be generated
+    /// in a way that indicates these methods should not be consumed by
+    /// end users. How this is expressed is up to individual language
+    /// implementations to decide. Some examples may be: added annotations,
+    /// obfuscated identifiers, or other language idiomatic patterns.
+    generate_omitted_as_internal: bool = false,
+};
+
+/// `BatchingConfigProto` defines the batching configuration for an API method.
+pub const BatchingConfigProto = struct {
+    /// The thresholds which trigger a batched request to be sent.
+    thresholds: ?_root.BatchingSettingsProto = null,
+    /// The request and response fields used in batching.
+    batch_descriptor: ?_root.BatchingDescriptorProto = null,
+};
+
+/// `BatchingSettingsProto` specifies a set of batching thresholds, each of
+/// which acts as a trigger to send a batch of messages as a request. At least
+/// one threshold must be positive nonzero.
+pub const BatchingSettingsProto = struct {
+    /// The number of elements of a field collected into a batch which, if
+    /// exceeded, causes the batch to be sent.
+    element_count_threshold: i32 = 0,
+    /// The aggregated size of the batched field which, if exceeded, causes the
+    /// batch to be sent. This size is computed by aggregating the sizes of the
+    /// request field to be batched, not of the entire request message.
+    request_byte_threshold: i64 = 0,
+    /// The duration after which a batch should be sent, starting from the addition
+    /// of the first message to that batch.
+    delay_threshold: ?wkt.Duration = null,
+    /// The maximum number of elements collected in a batch that could be accepted
+    /// by server.
+    element_count_limit: i32 = 0,
+    /// The maximum size of the request that could be accepted by server.
+    request_byte_limit: i32 = 0,
+    /// The maximum number of elements allowed by flow control.
+    flow_control_element_limit: i32 = 0,
+    /// The maximum size of data allowed by flow control.
+    flow_control_byte_limit: i32 = 0,
+    /// The behavior to take when the flow control limit is exceeded.
+    flow_control_limit_exceeded_behavior: _root.FlowControlLimitExceededBehaviorProto = .unset_behavior,
+};
+
+/// `BatchingDescriptorProto` specifies the fields of the request message to be
+/// used for batching, and, optionally, the fields of the response message to be
+/// used for demultiplexing.
+pub const BatchingDescriptorProto = struct {
+    /// The repeated field in the request message to be aggregated by batching.
+    batched_field: []const u8 = "",
+    /// A list of the fields in the request message. Two requests will be batched
+    /// together only if the values of every field specified in
+    /// `request_discriminator_fields` is equal between the two requests.
+    discriminator_fields: []const []const u8 = &.{},
+    /// Optional. When present, indicates the field in the response message to be
+    /// used to demultiplex the response into multiple response messages, in
+    /// correspondence with the multiple request messages originally batched
+    /// together.
+    subresponse_field: []const u8 = "",
+};
+
+/// The organization for which the client libraries are being published.
+/// Affects the url where generated docs are published, etc.
+pub const ClientLibraryOrganization = enum(i32) {
+    /// Not useful.
+    client_library_organization_unspecified = 0,
+    /// Google Cloud Platform Org.
+    cloud = 1,
+    /// Ads (Advertising) Org.
+    ads = 2,
+    /// Photos Org.
+    photos = 3,
+    /// Street View Org.
+    street_view = 4,
+    /// Shopping Org.
+    shopping = 5,
+    /// Geo Org.
+    geo = 6,
+    /// Generative AI - https://developers.generativeai.google
+    generative_ai = 7,
+    _,
+};
+
+/// To where should client libraries be published?
+pub const ClientLibraryDestination = enum(i32) {
+    /// Client libraries will neither be generated nor published to package
+    /// managers.
+    client_library_destination_unspecified = 0,
+    /// Generate the client library in a repo under github.com/googleapis,
+    /// but don't publish it to package managers.
+    github = 10,
+    /// Publish the library to package managers like nuget.org and npmjs.com.
+    package_manager = 20,
+    _,
+};
+
+/// The behavior to take when the flow control limit is exceeded.
+pub const FlowControlLimitExceededBehaviorProto = enum(i32) {
+    /// Default behavior, system-defined.
+    unset_behavior = 0,
+    /// Stop operation, raise error.
+    throw_exception = 1,
+    /// Pause operation until limit clears.
+    block = 2,
+    /// Continue operation, disregard limit.
+    ignore = 3,
+    _,
+};
+
+/// Output generated from semantically comparing two versions of a service
+/// configuration.
+///
+/// Includes detailed information about a field that have changed with
+/// applicable advice about potential consequences for the change, such as
+/// backwards-incompatibility.
+pub const ConfigChange = struct {
+    /// Object hierarchy path to the change, with levels separated by a '.'
+    /// character. For repeated fields, an applicable unique identifier field is
+    /// used for the index (usually selector, name, or id). For maps, the term
+    /// 'key' is used. If the field has no unique identifier, the numeric index
+    /// is used.
+    /// Examples:
+    /// - visibility.rules[selector=="google.LibraryService.ListBooks"].restriction
+    /// - quota.metric_rules[selector=="google"].metric_costs[key=="reads"].value
+    /// - logging.producer_destinations[0]
+    element: []const u8 = "",
+    /// Value of the changed object in the old Service configuration,
+    /// in JSON format. This field will not be populated if ChangeType == ADDED.
+    old_value: []const u8 = "",
+    /// Value of the changed object in the new Service configuration,
+    /// in JSON format. This field will not be populated if ChangeType == REMOVED.
+    new_value: []const u8 = "",
+    /// The type for this change, either ADDED, REMOVED, or MODIFIED.
+    change_type: _root.ChangeType = .change_type_unspecified,
+    /// Collection of advice provided for this change, useful for determining the
+    /// possible impact of this change.
+    advices: []const _root.Advice = &.{},
+};
+
+/// Generated advice about this change, used for providing more
+/// information about how a change will affect the existing service.
+pub const Advice = struct {
+    /// Useful description for why this advice was applied and what actions should
+    /// be taken to mitigate any implied risks.
+    description: []const u8 = "",
+};
+
+/// Classifies set of possible modifications to an object in the service
+/// configuration.
+pub const ChangeType = enum(i32) {
+    /// No value was provided.
+    change_type_unspecified = 0,
+    /// The changed object exists in the 'new' service configuration, but not
+    /// in the 'old' service configuration.
+    added = 1,
+    /// The changed object exists in the 'old' service configuration, but not
+    /// in the 'new' service configuration.
+    removed = 2,
+    /// The changed object exists in both service configurations, but its value
+    /// is different.
+    modified = 3,
+    _,
+};
+
+/// `Context` defines which contexts an API requests.
+///
+/// Example:
+///
+///     context:
+///       rules:
+///       - selector: "*"
+///         requested:
+///         - google.rpc.context.ProjectContext
+///         - google.rpc.context.OriginContext
+///
+/// The above specifies that all methods in the API request
+/// `google.rpc.context.ProjectContext` and
+/// `google.rpc.context.OriginContext`.
+///
+/// Available context types are defined in package
+/// `google.rpc.context`.
+///
+/// This also provides mechanism to allowlist any protobuf message extension that
+/// can be sent in grpc metadata using “x-goog-ext-<extension_id>-bin” and
+/// “x-goog-ext-<extension_id>-jspb” format. For example, list any service
+/// specific protobuf types that can appear in grpc metadata as follows in your
+/// yaml file:
+///
+/// Example:
+///
+///     context:
+///       rules:
+///        - selector: "google.example.library.v1.LibraryService.CreateBook"
+///          allowed_request_extensions:
+///          - google.foo.v1.NewExtension
+///          allowed_response_extensions:
+///          - google.foo.v1.NewExtension
+///
+/// You can also specify extension ID instead of fully qualified extension name
+/// here.
+pub const Context = struct {
+    /// A list of RPC context rules that apply to individual API methods.
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.ContextRule = &.{},
+};
+
+/// A context rule provides information about the context for an individual API
+/// element.
+pub const ContextRule = struct {
+    /// Selects the methods to which this rule applies.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// A list of full type names of requested contexts, only the requested context
+    /// will be made available to the backend.
+    requested: []const []const u8 = &.{},
+    /// A list of full type names of provided contexts. It is used to support
+    /// propagating HTTP headers and ETags from the response extension.
+    provided: []const []const u8 = &.{},
+    /// A list of full type names or extension IDs of extensions allowed in grpc
+    /// side channel from client to backend.
+    allowed_request_extensions: []const []const u8 = &.{},
+    /// A list of full type names or extension IDs of extensions allowed in grpc
+    /// side channel from backend to client.
+    allowed_response_extensions: []const []const u8 = &.{},
+};
+
+/// Selects and configures the service controller used by the service.
+///
+/// Example:
+///
+///     control:
+///       environment: servicecontrol.googleapis.com
+pub const Control = struct {
+    /// The service controller environment to use. If empty, no control plane
+    /// features (like quota and billing) will be enabled. The recommended value
+    /// for most services is servicecontrol.googleapis.com.
+    environment: []const u8 = "",
+    /// Defines policies applying to the API methods of the service.
+    method_policies: []const _root.MethodPolicy = &.{},
+};
 
 /// `Distribution` contains summary statistics for a population of values. It
 /// optionally contains a histogram representing the distribution of those values
@@ -92,7 +1083,7 @@ pub const Distribution = struct {
     /// so-called because both bounds are finite.
     pub const BucketOptions = struct {
         /// Exactly one of these three fields must be set.
-        options: ?OptionsOneof = null,
+        options: ?_root.Distribution.BucketOptions.OptionsOneof = null,
 
         pub const OptionsOneof = union(enum) {
             /// The linear bucket.
@@ -183,6 +1174,523 @@ pub const Distribution = struct {
     };
 };
 
+/// `Documentation` provides the information for describing a service.
+///
+/// Example:
+/// <pre><code>documentation:
+///   summary: >
+///     The Google Calendar API gives access
+///     to most calendar features.
+///   pages:
+///   - name: Overview
+///     content: &#40;== include google/foo/overview.md ==&#41;
+///   - name: Tutorial
+///     content: &#40;== include google/foo/tutorial.md ==&#41;
+///     subpages:
+///     - name: Java
+///       content: &#40;== include google/foo/tutorial_java.md ==&#41;
+///   rules:
+///   - selector: google.calendar.Calendar.Get
+///     description: >
+///       ...
+///   - selector: google.calendar.Calendar.Put
+///     description: >
+///       ...
+/// </code></pre>
+/// Documentation is provided in markdown syntax. In addition to
+/// standard markdown features, definition lists, tables and fenced
+/// code blocks are supported. Section headers can be provided and are
+/// interpreted relative to the section nesting of the context where
+/// a documentation fragment is embedded.
+///
+/// Documentation from the IDL is merged with documentation defined
+/// via the config at normalization time, where documentation provided
+/// by config rules overrides IDL provided.
+///
+/// A number of constructs specific to the API platform are supported
+/// in documentation text.
+///
+/// In order to reference a proto element, the following
+/// notation can be used:
+/// <pre><code>&#91;fully.qualified.proto.name]&#91;]</code></pre>
+/// To override the display text used for the link, this can be used:
+/// <pre><code>&#91;display text]&#91;fully.qualified.proto.name]</code></pre>
+/// Text can be excluded from doc using the following notation:
+/// <pre><code>&#40;-- internal comment --&#41;</code></pre>
+///
+/// A few directives are available in documentation. Note that
+/// directives must appear on a single line to be properly
+/// identified. The `include` directive includes a markdown file from
+/// an external source:
+/// <pre><code>&#40;== include path/to/file ==&#41;</code></pre>
+/// The `resource_for` directive marks a message to be the resource of
+/// a collection in REST view. If it is not specified, tools attempt
+/// to infer the resource from the operations in a collection:
+/// <pre><code>&#40;== resource_for v1.shelves.books ==&#41;</code></pre>
+/// The directive `suppress_warning` does not directly affect documentation
+/// and is documented together with service config validation.
+pub const Documentation = struct {
+    /// A short description of what the service does. The summary must be plain
+    /// text. It becomes the overview of the service displayed in Google Cloud
+    /// Console.
+    /// NOTE: This field is equivalent to the standard field `description`.
+    summary: []const u8 = "",
+    /// The top level pages for the documentation set.
+    pages: []const _root.Page = &.{},
+    /// A list of documentation rules that apply to individual API elements.
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.DocumentationRule = &.{},
+    /// The URL to the root of documentation.
+    documentation_root_url: []const u8 = "",
+    /// Specifies the service root url if the default one (the service name
+    /// from the yaml file) is not suitable. This can be seen in any fully
+    /// specified service urls as well as sections that show a base that other
+    /// urls are relative to.
+    service_root_url: []const u8 = "",
+    /// Declares a single overview page. For example:
+    /// <pre><code>documentation:
+    ///   summary: ...
+    ///   overview: &#40;== include overview.md ==&#41;
+    /// </code></pre>
+    /// This is a shortcut for the following declaration (using pages style):
+    /// <pre><code>documentation:
+    ///   summary: ...
+    ///   pages:
+    ///   - name: Overview
+    ///     content: &#40;== include overview.md ==&#41;
+    /// </code></pre>
+    /// Note: you cannot specify both `overview` field and `pages` field.
+    overview: []const u8 = "",
+};
+
+/// A documentation rule provides information about individual API elements.
+pub const DocumentationRule = struct {
+    /// The selector is a comma-separated list of patterns for any element such as
+    /// a method, a field, an enum value. Each pattern is a qualified name of the
+    /// element which may end in "*", indicating a wildcard. Wildcards are only
+    /// allowed at the end and for a whole component of the qualified name,
+    /// i.e. "foo.*" is ok, but not "foo.b*" or "foo.*.bar". A wildcard will match
+    /// one or more components. To specify a default for all applicable elements,
+    /// the whole pattern "*" is used.
+    selector: []const u8 = "",
+    /// Description of the selected proto element (e.g. a message, a method, a
+    /// 'service' definition, or a field). Defaults to leading & trailing comments
+    /// taken from the proto source definition of the proto element.
+    description: []const u8 = "",
+    /// Deprecation description of the selected element(s). It can be provided if
+    /// an element is marked as `deprecated`.
+    deprecation_description: []const u8 = "",
+};
+
+/// Represents a documentation page. A page can contain subpages to represent
+/// nested documentation set structure.
+pub const Page = struct {
+    /// The name of the page. It will be used as an identity of the page to
+    /// generate URI of the page, text of the link to this page in navigation,
+    /// etc. The full page name (start from the root page name to this page
+    /// concatenated with `.`) can be used as reference to the page in your
+    /// documentation. For example:
+    /// <pre><code>pages:
+    /// - name: Tutorial
+    ///   content: &#40;== include tutorial.md ==&#41;
+    ///   subpages:
+    ///   - name: Java
+    ///     content: &#40;== include tutorial_java.md ==&#41;
+    /// </code></pre>
+    /// You can reference `Java` page using Markdown reference link syntax:
+    /// `[Java][Tutorial.Java]`.
+    name: []const u8 = "",
+    /// The Markdown content of the page. You can use ```(== include {path}
+    /// ==)``` to include content from a Markdown file. The content can be used
+    /// to produce the documentation page such as HTML format page.
+    content: []const u8 = "",
+    /// Subpages of this page. The order of subpages specified here will be
+    /// honored in the generated docset.
+    subpages: []const _root.Page = &.{},
+};
+
+/// `Endpoint` describes a network address of a service that serves a set of
+/// APIs. It is commonly known as a service endpoint. A service may expose
+/// any number of service endpoints, and all service endpoints share the same
+/// service definition, such as quota limits and monitoring metrics.
+///
+/// Example:
+///
+///     type: google.api.Service
+///     name: library-example.googleapis.com
+///     endpoints:
+///       # Declares network address `https://library-example.googleapis.com`
+///       # for service `library-example.googleapis.com`. The `https` scheme
+///       # is implicit for all service endpoints. Other schemes may be
+///       # supported in the future.
+///     - name: library-example.googleapis.com
+///       allow_cors: false
+///     - name: content-staging-library-example.googleapis.com
+///       # Allows HTTP OPTIONS calls to be passed to the API frontend, for it
+///       # to decide whether the subsequent cross-origin request is allowed
+///       # to proceed.
+///       allow_cors: true
+pub const Endpoint = struct {
+    /// The canonical name of this endpoint.
+    name: []const u8 = "",
+    /// Aliases for this endpoint, these will be served by the same UrlMap as the
+    /// parent endpoint, and will be provisioned in the GCP stack for the Regional
+    /// Endpoints.
+    aliases: []const []const u8 = &.{},
+    /// The specification of an Internet routable address of API frontend that will
+    /// handle requests to this [API
+    /// Endpoint](https://cloud.google.com/apis/design/glossary). It should be
+    /// either a valid IPv4 address or a fully-qualified domain name. For example,
+    /// "8.8.8.8" or "myservice.appspot.com".
+    target: []const u8 = "",
+    /// Allowing
+    /// [CORS](https://en.wikipedia.org/wiki/Cross-origin_resource_sharing), aka
+    /// cross-domain traffic, would allow the backends served from this endpoint to
+    /// receive and respond to HTTP OPTIONS requests. The response will be used by
+    /// the browser to determine whether the subsequent cross-origin request is
+    /// allowed to proceed.
+    allow_cors: bool = false,
+};
+
+/// Defines the HTTP configuration for an API service. It contains a list of
+/// [HttpRule][google.api.HttpRule], each specifying the mapping of an RPC method
+/// to one or more HTTP REST API methods.
+pub const Http = struct {
+    /// A list of HTTP configuration rules that apply to individual API methods.
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.HttpRule = &.{},
+    /// When set to true, URL path parameters will be fully URI-decoded except in
+    /// cases of single segment matches in reserved expansion, where "%2F" will be
+    /// left encoded.
+    ///
+    /// The default behavior is to not decode RFC 6570 reserved characters in multi
+    /// segment matches.
+    fully_decode_reserved_expansion: bool = false,
+};
+
+/// gRPC Transcoding
+///
+/// gRPC Transcoding is a feature for mapping between a gRPC method and one or
+/// more HTTP REST endpoints. It allows developers to build a single API service
+/// that supports both gRPC APIs and REST APIs. Many systems, including [Google
+/// APIs](https://github.com/googleapis/googleapis),
+/// [Cloud Endpoints](https://cloud.google.com/endpoints), [gRPC
+/// Gateway](https://github.com/grpc-ecosystem/grpc-gateway),
+/// and [Envoy](https://github.com/envoyproxy/envoy) proxy support this feature
+/// and use it for large scale production services.
+///
+/// `HttpRule` defines the schema of the gRPC/REST mapping. The mapping specifies
+/// how different portions of the gRPC request message are mapped to the URL
+/// path, URL query parameters, and HTTP request body. It also controls how the
+/// gRPC response message is mapped to the HTTP response body. `HttpRule` is
+/// typically specified as an `google.api.http` annotation on the gRPC method.
+///
+/// Each mapping specifies a URL path template and an HTTP method. The path
+/// template may refer to one or more fields in the gRPC request message, as long
+/// as each field is a non-repeated field with a primitive (non-message) type.
+/// The path template controls how fields of the request message are mapped to
+/// the URL path.
+///
+/// Example:
+///
+///     service Messaging {
+///       rpc GetMessage(GetMessageRequest) returns (Message) {
+///         option (google.api.http) = {
+///             get: "/v1/{name=messages/*}"
+///         };
+///       }
+///     }
+///     message GetMessageRequest {
+///       string name = 1; // Mapped to URL path.
+///     }
+///     message Message {
+///       string text = 1; // The resource content.
+///     }
+///
+/// This enables an HTTP REST to gRPC mapping as below:
+///
+/// - HTTP: `GET /v1/messages/123456`
+/// - gRPC: `GetMessage(name: "messages/123456")`
+///
+/// Any fields in the request message which are not bound by the path template
+/// automatically become HTTP query parameters if there is no HTTP request body.
+/// For example:
+///
+///     service Messaging {
+///       rpc GetMessage(GetMessageRequest) returns (Message) {
+///         option (google.api.http) = {
+///             get:"/v1/messages/{message_id}"
+///         };
+///       }
+///     }
+///     message GetMessageRequest {
+///       message SubMessage {
+///         string subfield = 1;
+///       }
+///       string message_id = 1; // Mapped to URL path.
+///       int64 revision = 2;    // Mapped to URL query parameter `revision`.
+///       SubMessage sub = 3;    // Mapped to URL query parameter `sub.subfield`.
+///     }
+///
+/// This enables a HTTP JSON to RPC mapping as below:
+///
+/// - HTTP: `GET /v1/messages/123456?revision=2&sub.subfield=foo`
+/// - gRPC: `GetMessage(message_id: "123456" revision: 2 sub:
+/// SubMessage(subfield: "foo"))`
+///
+/// Note that fields which are mapped to URL query parameters must have a
+/// primitive type or a repeated primitive type or a non-repeated message type.
+/// In the case of a repeated type, the parameter can be repeated in the URL
+/// as `...?param=A&param=B`. In the case of a message type, each field of the
+/// message is mapped to a separate parameter, such as
+/// `...?foo.a=A&foo.b=B&foo.c=C`.
+///
+/// For HTTP methods that allow a request body, the `body` field
+/// specifies the mapping. Consider a REST update method on the
+/// message resource collection:
+///
+///     service Messaging {
+///       rpc UpdateMessage(UpdateMessageRequest) returns (Message) {
+///         option (google.api.http) = {
+///           patch: "/v1/messages/{message_id}"
+///           body: "message"
+///         };
+///       }
+///     }
+///     message UpdateMessageRequest {
+///       string message_id = 1; // mapped to the URL
+///       Message message = 2;   // mapped to the body
+///     }
+///
+/// The following HTTP JSON to RPC mapping is enabled, where the
+/// representation of the JSON in the request body is determined by
+/// protos JSON encoding:
+///
+/// - HTTP: `PATCH /v1/messages/123456 { "text": "Hi!" }`
+/// - gRPC: `UpdateMessage(message_id: "123456" message { text: "Hi!" })`
+///
+/// The special name `*` can be used in the body mapping to define that
+/// every field not bound by the path template should be mapped to the
+/// request body.  This enables the following alternative definition of
+/// the update method:
+///
+///     service Messaging {
+///       rpc UpdateMessage(Message) returns (Message) {
+///         option (google.api.http) = {
+///           patch: "/v1/messages/{message_id}"
+///           body: "*"
+///         };
+///       }
+///     }
+///     message Message {
+///       string message_id = 1;
+///       string text = 2;
+///     }
+///
+///
+/// The following HTTP JSON to RPC mapping is enabled:
+///
+/// - HTTP: `PATCH /v1/messages/123456 { "text": "Hi!" }`
+/// - gRPC: `UpdateMessage(message_id: "123456" text: "Hi!")`
+///
+/// Note that when using `*` in the body mapping, it is not possible to
+/// have HTTP parameters, as all fields not bound by the path end in
+/// the body. This makes this option more rarely used in practice when
+/// defining REST APIs. The common usage of `*` is in custom methods
+/// which don't use the URL at all for transferring data.
+///
+/// It is possible to define multiple HTTP methods for one RPC by using
+/// the `additional_bindings` option. Example:
+///
+///     service Messaging {
+///       rpc GetMessage(GetMessageRequest) returns (Message) {
+///         option (google.api.http) = {
+///           get: "/v1/messages/{message_id}"
+///           additional_bindings {
+///             get: "/v1/users/{user_id}/messages/{message_id}"
+///           }
+///         };
+///       }
+///     }
+///     message GetMessageRequest {
+///       string message_id = 1;
+///       string user_id = 2;
+///     }
+///
+/// This enables the following two alternative HTTP JSON to RPC mappings:
+///
+/// - HTTP: `GET /v1/messages/123456`
+/// - gRPC: `GetMessage(message_id: "123456")`
+///
+/// - HTTP: `GET /v1/users/me/messages/123456`
+/// - gRPC: `GetMessage(user_id: "me" message_id: "123456")`
+///
+/// Rules for HTTP mapping
+///
+/// 1. Leaf request fields (recursive expansion nested messages in the request
+///    message) are classified into three categories:
+///    - Fields referred by the path template. They are passed via the URL path.
+///    - Fields referred by the [HttpRule.body][google.api.HttpRule.body]. They
+///    are passed via the HTTP
+///      request body.
+///    - All other fields are passed via the URL query parameters, and the
+///      parameter name is the field path in the request message. A repeated
+///      field can be represented as multiple query parameters under the same
+///      name.
+///  2. If [HttpRule.body][google.api.HttpRule.body] is "*", there is no URL
+///  query parameter, all fields
+///     are passed via URL path and HTTP request body.
+///  3. If [HttpRule.body][google.api.HttpRule.body] is omitted, there is no HTTP
+///  request body, all
+///     fields are passed via URL path and URL query parameters.
+///
+/// Path template syntax
+///
+///     Template = "/" Segments [ Verb ] ;
+///     Segments = Segment { "/" Segment } ;
+///     Segment  = "*" | "**" | LITERAL | Variable ;
+///     Variable = "{" FieldPath [ "=" Segments ] "}" ;
+///     FieldPath = IDENT { "." IDENT } ;
+///     Verb     = ":" LITERAL ;
+///
+/// The syntax `*` matches a single URL path segment. The syntax `**` matches
+/// zero or more URL path segments, which must be the last part of the URL path
+/// except the `Verb`.
+///
+/// The syntax `Variable` matches part of the URL path as specified by its
+/// template. A variable template must not contain other variables. If a variable
+/// matches a single path segment, its template may be omitted, e.g. `{var}`
+/// is equivalent to `{var=*}`.
+///
+/// The syntax `LITERAL` matches literal text in the URL path. If the `LITERAL`
+/// contains any reserved character, such characters should be percent-encoded
+/// before the matching.
+///
+/// If a variable contains exactly one path segment, such as `"{var}"` or
+/// `"{var=*}"`, when such a variable is expanded into a URL path on the client
+/// side, all characters except `[-_.~0-9a-zA-Z]` are percent-encoded. The
+/// server side does the reverse decoding. Such variables show up in the
+/// [Discovery
+/// Document](https://developers.google.com/discovery/v1/reference/apis) as
+/// `{var}`.
+///
+/// If a variable contains multiple path segments, such as `"{var=foo/*}"`
+/// or `"{var=**}"`, when such a variable is expanded into a URL path on the
+/// client side, all characters except `[-_.~/0-9a-zA-Z]` are percent-encoded.
+/// The server side does the reverse decoding, except "%2F" and "%2f" are left
+/// unchanged. Such variables show up in the
+/// [Discovery
+/// Document](https://developers.google.com/discovery/v1/reference/apis) as
+/// `{+var}`.
+///
+/// Using gRPC API Service Configuration
+///
+/// gRPC API Service Configuration (service config) is a configuration language
+/// for configuring a gRPC service to become a user-facing product. The
+/// service config is simply the YAML representation of the `google.api.Service`
+/// proto message.
+///
+/// As an alternative to annotating your proto file, you can configure gRPC
+/// transcoding in your service config YAML files. You do this by specifying a
+/// `HttpRule` that maps the gRPC method to a REST endpoint, achieving the same
+/// effect as the proto annotation. This can be particularly useful if you
+/// have a proto that is reused in multiple services. Note that any transcoding
+/// specified in the service config will override any matching transcoding
+/// configuration in the proto.
+///
+/// The following example selects a gRPC method and applies an `HttpRule` to it:
+///
+///     http:
+///       rules:
+///         - selector: example.v1.Messaging.GetMessage
+///           get: /v1/messages/{message_id}/{sub.subfield}
+///
+/// Special notes
+///
+/// When gRPC Transcoding is used to map a gRPC to JSON REST endpoints, the
+/// proto to JSON conversion must follow the [proto3
+/// specification](https://developers.google.com/protocol-buffers/docs/proto3#json).
+///
+/// While the single segment variable follows the semantics of
+/// [RFC 6570](https://tools.ietf.org/html/rfc6570) Section 3.2.2 Simple String
+/// Expansion, the multi segment variable **does not** follow RFC 6570 Section
+/// 3.2.3 Reserved Expansion. The reason is that the Reserved Expansion
+/// does not expand special characters like `?` and `#`, which would lead
+/// to invalid URLs. As the result, gRPC Transcoding uses a custom encoding
+/// for multi segment variables.
+///
+/// The path variables **must not** refer to any repeated or mapped field,
+/// because client libraries are not capable of handling such variable expansion.
+///
+/// The path variables **must not** capture the leading "/" character. The reason
+/// is that the most common use case "{var}" does not capture the leading "/"
+/// character. For consistency, all path variables must share the same behavior.
+///
+/// Repeated message fields must not be mapped to URL query parameters, because
+/// no client library can support such complicated mapping.
+///
+/// If an API needs to use a JSON array for request or response body, it can map
+/// the request or response body to a repeated field. However, some gRPC
+/// Transcoding implementations may not support this feature.
+pub const HttpRule = struct {
+    /// Selects a method to which this rule applies.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// Determines the URL pattern is matched by this rules. This pattern can be
+    /// used with any of the {get|put|post|delete|patch} methods. A custom method
+    /// can be defined using the 'custom' field.
+    pattern: ?_root.HttpRule.PatternOneof = null,
+    /// The name of the request field whose value is mapped to the HTTP request
+    /// body, or `*` for mapping all request fields not captured by the path
+    /// pattern to the HTTP body, or omitted for not having any HTTP request body.
+    ///
+    /// NOTE: the referred field must be present at the top-level of the request
+    /// message type.
+    body: []const u8 = "",
+    /// Optional. The name of the response field whose value is mapped to the HTTP
+    /// response body. When omitted, the entire response message will be used
+    /// as the HTTP response body.
+    ///
+    /// NOTE: The referred field must be present at the top-level of the response
+    /// message type.
+    response_body: []const u8 = "",
+    /// Additional HTTP bindings for the selector. Nested bindings must
+    /// not contain an `additional_bindings` field themselves (that is,
+    /// the nesting may only be one level deep).
+    additional_bindings: []const _root.HttpRule = &.{},
+
+    pub const PatternOneof = union(enum) {
+        /// Maps to HTTP GET. Used for listing and getting information about
+        /// resources.
+        get: []const u8,
+        /// Maps to HTTP PUT. Used for replacing a resource.
+        put: []const u8,
+        /// Maps to HTTP POST. Used for creating a resource or performing an action.
+        post: []const u8,
+        /// Maps to HTTP DELETE. Used for deleting a resource.
+        delete: []const u8,
+        /// Maps to HTTP PATCH. Used for updating a resource.
+        patch: []const u8,
+        /// The custom pattern is used for specifying an HTTP method that is not
+        /// included in the `pattern` field, such as HEAD, or "*" to leave the
+        /// HTTP method unspecified for this rule. The wild-card rule is useful
+        /// for services that provide content to Web (HTML) clients.
+        custom: _root.CustomHttpPattern,
+    };
+};
+
+/// A custom pattern is used for defining custom HTTP verb.
+pub const CustomHttpPattern = struct {
+    /// The name of this custom HTTP verb.
+    kind: []const u8 = "",
+    /// The path matched by this custom verb.
+    path: []const u8 = "",
+};
+
 /// A description of a label.
 pub const LabelDescriptor = struct {
     /// The label key.
@@ -244,6 +1752,87 @@ pub const LaunchStage = enum(i32) {
     /// Policy](https://cloud.google.com/terms/deprecation) documentation.
     deprecated = 5,
     _,
+};
+
+/// A description of a log type. Example in YAML format:
+///
+///     - name: library.googleapis.com/activity_history
+///       description: The history of borrowing and returning library items.
+///       display_name: Activity
+///       labels:
+///       - key: /customer_id
+///         description: Identifier of a library customer
+pub const LogDescriptor = struct {
+    /// The name of the log. It must be less than 512 characters long and can
+    /// include the following characters: upper- and lower-case alphanumeric
+    /// characters [A-Za-z0-9], and punctuation characters including
+    /// slash, underscore, hyphen, period [/_-.].
+    name: []const u8 = "",
+    /// The set of labels that are available to describe a specific log entry.
+    /// Runtime requests that contain labels not specified here are
+    /// considered invalid.
+    labels: []const _root.LabelDescriptor = &.{},
+    /// A human-readable description of this log. This information appears in
+    /// the documentation and can contain details.
+    description: []const u8 = "",
+    /// The human-readable name for this log. This information appears on
+    /// the user interface and should be concise.
+    display_name: []const u8 = "",
+};
+
+/// Logging configuration of the service.
+///
+/// The following example shows how to configure logs to be sent to the
+/// producer and consumer projects. In the example, the `activity_history`
+/// log is sent to both the producer and consumer projects, whereas the
+/// `purchase_history` log is only sent to the producer project.
+///
+///     monitored_resources:
+///     - type: library.googleapis.com/branch
+///       labels:
+///       - key: /city
+///         description: The city where the library branch is located in.
+///       - key: /name
+///         description: The name of the branch.
+///     logs:
+///     - name: activity_history
+///       labels:
+///       - key: /customer_id
+///     - name: purchase_history
+///     logging:
+///       producer_destinations:
+///       - monitored_resource: library.googleapis.com/branch
+///         logs:
+///         - activity_history
+///         - purchase_history
+///       consumer_destinations:
+///       - monitored_resource: library.googleapis.com/branch
+///         logs:
+///         - activity_history
+pub const Logging = struct {
+    /// Logging configurations for sending logs to the producer project.
+    /// There can be multiple producer destinations, each one must have a
+    /// different monitored resource type. A log can be used in at most
+    /// one producer destination.
+    producer_destinations: []const _root.Logging.LoggingDestination = &.{},
+    /// Logging configurations for sending logs to the consumer project.
+    /// There can be multiple consumer destinations, each one must have a
+    /// different monitored resource type. A log can be used in at most
+    /// one consumer destination.
+    consumer_destinations: []const _root.Logging.LoggingDestination = &.{},
+    /// Configuration of a specific logging destination (the producer project
+    /// or the consumer project).
+    pub const LoggingDestination = struct {
+        /// The monitored resource type. The type must be defined in the
+        /// [Service.monitored_resources][google.api.Service.monitored_resources]
+        /// section.
+        monitored_resource: []const u8 = "",
+        /// Names of the logs to be sent to this destination. Each name must
+        /// be defined in the [Service.logs][google.api.Service.logs] section. If the
+        /// log name is not a domain scoped name, it will be automatically prefixed
+        /// with the service name followed by "/".
+        logs: []const []const u8 = &.{},
+    };
 };
 
 /// Defines a metric type and its schema. Once a metric descriptor is created,
@@ -571,4 +2160,522 @@ pub const MonitoredResourceMetadata = struct {
     system_labels: ?wkt.Struct = null,
     /// Output only. A map of user-defined metadata labels.
     user_labels: wkt.Map([]const u8) = .{},
+};
+
+/// Monitoring configuration of the service.
+///
+/// The example below shows how to configure monitored resources and metrics
+/// for monitoring. In the example, a monitored resource and two metrics are
+/// defined. The `library.googleapis.com/book/returned_count` metric is sent
+/// to both producer and consumer projects, whereas the
+/// `library.googleapis.com/book/num_overdue` metric is only sent to the
+/// consumer project.
+///
+///     monitored_resources:
+///     - type: library.googleapis.com/Branch
+///       display_name: "Library Branch"
+///       description: "A branch of a library."
+///       launch_stage: GA
+///       labels:
+///       - key: resource_container
+///         description: "The Cloud container (ie. project id) for the Branch."
+///       - key: location
+///         description: "The location of the library branch."
+///       - key: branch_id
+///         description: "The id of the branch."
+///     metrics:
+///     - name: library.googleapis.com/book/returned_count
+///       display_name: "Books Returned"
+///       description: "The count of books that have been returned."
+///       launch_stage: GA
+///       metric_kind: DELTA
+///       value_type: INT64
+///       unit: "1"
+///       labels:
+///       - key: customer_id
+///         description: "The id of the customer."
+///     - name: library.googleapis.com/book/num_overdue
+///       display_name: "Books Overdue"
+///       description: "The current number of overdue books."
+///       launch_stage: GA
+///       metric_kind: GAUGE
+///       value_type: INT64
+///       unit: "1"
+///       labels:
+///       - key: customer_id
+///         description: "The id of the customer."
+///     monitoring:
+///       producer_destinations:
+///       - monitored_resource: library.googleapis.com/Branch
+///         metrics:
+///         - library.googleapis.com/book/returned_count
+///       consumer_destinations:
+///       - monitored_resource: library.googleapis.com/Branch
+///         metrics:
+///         - library.googleapis.com/book/returned_count
+///         - library.googleapis.com/book/num_overdue
+pub const Monitoring = struct {
+    /// Monitoring configurations for sending metrics to the producer project.
+    /// There can be multiple producer destinations. A monitored resource type may
+    /// appear in multiple monitoring destinations if different aggregations are
+    /// needed for different sets of metrics associated with that monitored
+    /// resource type. A monitored resource and metric pair may only be used once
+    /// in the Monitoring configuration.
+    producer_destinations: []const _root.Monitoring.MonitoringDestination = &.{},
+    /// Monitoring configurations for sending metrics to the consumer project.
+    /// There can be multiple consumer destinations. A monitored resource type may
+    /// appear in multiple monitoring destinations if different aggregations are
+    /// needed for different sets of metrics associated with that monitored
+    /// resource type. A monitored resource and metric pair may only be used once
+    /// in the Monitoring configuration.
+    consumer_destinations: []const _root.Monitoring.MonitoringDestination = &.{},
+    /// Configuration of a specific monitoring destination (the producer project
+    /// or the consumer project).
+    pub const MonitoringDestination = struct {
+        /// The monitored resource type. The type must be defined in
+        /// [Service.monitored_resources][google.api.Service.monitored_resources]
+        /// section.
+        monitored_resource: []const u8 = "",
+        /// Types of the metrics to report to this monitoring destination.
+        /// Each type must be defined in
+        /// [Service.metrics][google.api.Service.metrics] section.
+        metrics: []const []const u8 = &.{},
+    };
+};
+
+/// Google API Policy Annotation
+///
+/// This message defines a simple API policy annotation that can be used to
+/// annotate API request and response message fields with applicable policies.
+/// One field may have multiple applicable policies that must all be satisfied
+/// before a request can be processed. This policy annotation is used to
+/// generate the overall policy that will be used for automatic runtime
+/// policy enforcement and documentation generation.
+pub const FieldPolicy = struct {
+    /// Selects one or more request or response message fields to apply this
+    /// `FieldPolicy`.
+    ///
+    /// When a `FieldPolicy` is used in proto annotation, the selector must
+    /// be left as empty. The service config generator will automatically fill
+    /// the correct value.
+    ///
+    /// When a `FieldPolicy` is used in service config, the selector must be a
+    /// comma-separated string with valid request or response field paths,
+    /// such as "foo.bar" or "foo.bar,foo.baz".
+    selector: []const u8 = "",
+    /// Specifies the required permission(s) for the resource referred to by the
+    /// field. It requires the field contains a valid resource reference, and
+    /// the request must pass the permission checks to proceed. For example,
+    /// "resourcemanager.projects.get".
+    resource_permission: []const u8 = "",
+    /// Specifies the resource type for the resource referred to by the field.
+    resource_type: []const u8 = "",
+};
+
+/// Defines policies applying to an RPC method.
+pub const MethodPolicy = struct {
+    /// Selects a method to which these policies should be enforced, for example,
+    /// "google.pubsub.v1.Subscriber.CreateSubscription".
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    ///
+    /// NOTE: This field must not be set in the proto annotation. It will be
+    /// automatically filled by the service config compiler .
+    selector: []const u8 = "",
+    /// Policies that are applicable to the request message.
+    request_policies: []const _root.FieldPolicy = &.{},
+};
+
+/// Quota configuration helps to achieve fairness and budgeting in service
+/// usage.
+///
+/// The metric based quota configuration works this way:
+/// - The service configuration defines a set of metrics.
+/// - For API calls, the quota.metric_rules maps methods to metrics with
+///   corresponding costs.
+/// - The quota.limits defines limits on the metrics, which will be used for
+///   quota checks at runtime.
+///
+/// An example quota configuration in yaml format:
+///
+///    quota:
+///      limits:
+///
+///      - name: apiWriteQpsPerProject
+///        metric: library.googleapis.com/write_calls
+///        unit: "1/min/{project}"  # rate limit for consumer projects
+///        values:
+///          STANDARD: 10000
+///
+///
+///      (The metric rules bind all methods to the read_calls metric,
+///       except for the UpdateBook and DeleteBook methods. These two methods
+///       are mapped to the write_calls metric, with the UpdateBook method
+///       consuming at twice rate as the DeleteBook method.)
+///      metric_rules:
+///      - selector: "*"
+///        metric_costs:
+///          library.googleapis.com/read_calls: 1
+///      - selector: google.example.library.v1.LibraryService.UpdateBook
+///        metric_costs:
+///          library.googleapis.com/write_calls: 2
+///      - selector: google.example.library.v1.LibraryService.DeleteBook
+///        metric_costs:
+///          library.googleapis.com/write_calls: 1
+///
+///  Corresponding Metric definition:
+///
+///      metrics:
+///      - name: library.googleapis.com/read_calls
+///        display_name: Read requests
+///        metric_kind: DELTA
+///        value_type: INT64
+///
+///      - name: library.googleapis.com/write_calls
+///        display_name: Write requests
+///        metric_kind: DELTA
+///        value_type: INT64
+pub const Quota = struct {
+    /// List of QuotaLimit definitions for the service.
+    limits: []const _root.QuotaLimit = &.{},
+    /// List of MetricRule definitions, each one mapping a selected method to one
+    /// or more metrics.
+    metric_rules: []const _root.MetricRule = &.{},
+};
+
+/// Bind API methods to metrics. Binding a method to a metric causes that
+/// metric's configured quota behaviors to apply to the method call.
+pub const MetricRule = struct {
+    /// Selects the methods to which this rule applies.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// Metrics to update when the selected methods are called, and the associated
+    /// cost applied to each metric.
+    ///
+    /// The key of the map is the metric name, and the values are the amount
+    /// increased for the metric against which the quota limits are defined.
+    /// The value must not be negative.
+    metric_costs: wkt.Map(i64) = .{},
+};
+
+/// `QuotaLimit` defines a specific limit that applies over a specified duration
+/// for a limit type. There can be at most one limit for a duration and limit
+/// type combination defined within a `QuotaGroup`.
+pub const QuotaLimit = struct {
+    /// Name of the quota limit.
+    ///
+    /// The name must be provided, and it must be unique within the service. The
+    /// name can only include alphanumeric characters as well as '-'.
+    ///
+    /// The maximum length of the limit name is 64 characters.
+    name: []const u8 = "",
+    /// Optional. User-visible, extended description for this quota limit.
+    /// Should be used only when more context is needed to understand this limit
+    /// than provided by the limit's display name (see: `display_name`).
+    description: []const u8 = "",
+    /// Default number of tokens that can be consumed during the specified
+    /// duration. This is the number of tokens assigned when a client
+    /// application developer activates the service for his/her project.
+    ///
+    /// Specifying a value of 0 will block all requests. This can be used if you
+    /// are provisioning quota to selected consumers and blocking others.
+    /// Similarly, a value of -1 will indicate an unlimited quota. No other
+    /// negative values are allowed.
+    ///
+    /// Used by group-based quotas only.
+    default_limit: i64 = 0,
+    /// Maximum number of tokens that can be consumed during the specified
+    /// duration. Client application developers can override the default limit up
+    /// to this maximum. If specified, this value cannot be set to a value less
+    /// than the default limit. If not specified, it is set to the default limit.
+    ///
+    /// To allow clients to apply overrides with no upper bound, set this to -1,
+    /// indicating unlimited maximum quota.
+    ///
+    /// Used by group-based quotas only.
+    max_limit: i64 = 0,
+    /// Free tier value displayed in the Developers Console for this limit.
+    /// The free tier is the number of tokens that will be subtracted from the
+    /// billed amount when billing is enabled.
+    /// This field can only be set on a limit with duration "1d", in a billable
+    /// group; it is invalid on any other limit. If this field is not set, it
+    /// defaults to 0, indicating that there is no free tier for this service.
+    ///
+    /// Used by group-based quotas only.
+    free_tier: i64 = 0,
+    /// Duration of this limit in textual notation. Must be "100s" or "1d".
+    ///
+    /// Used by group-based quotas only.
+    duration: []const u8 = "",
+    /// The name of the metric this quota limit applies to. The quota limits with
+    /// the same metric will be checked together during runtime. The metric must be
+    /// defined within the service config.
+    metric: []const u8 = "",
+    /// Specify the unit of the quota limit. It uses the same syntax as
+    /// [MetricDescriptor.unit][google.api.MetricDescriptor.unit]. The supported
+    /// unit kinds are determined by the quota backend system.
+    ///
+    /// Here are some examples:
+    /// * "1/min/{project}" for quota per minute per project.
+    ///
+    /// Note: the order of unit components is insignificant.
+    /// The "1" at the beginning is required to follow the metric unit syntax.
+    unit: []const u8 = "",
+    /// Tiered limit values. You must specify this as a key:value pair, with an
+    /// integer value that is the maximum number of requests allowed for the
+    /// specified unit. Currently only STANDARD is supported.
+    values: wkt.Map(i64) = .{},
+    /// User-visible display name for this limit.
+    /// Optional. If not set, the UI will provide a default display name based on
+    /// the quota configuration. This field can be used to override the default
+    /// display name generated from the configuration.
+    display_name: []const u8 = "",
+};
+
+/// `Service` is the root object of Google API service configuration (service
+/// config). It describes the basic information about a logical service,
+/// such as the service name and the user-facing title, and delegates other
+/// aspects to sub-sections. Each sub-section is either a proto message or a
+/// repeated proto message that configures a specific aspect, such as auth.
+/// For more information, see each proto message definition.
+///
+/// Example:
+///
+///     type: google.api.Service
+///     name: calendar.googleapis.com
+///     title: Google Calendar API
+///     apis:
+///     - name: google.calendar.v3.Calendar
+///
+///     visibility:
+///       rules:
+///       - selector: "google.calendar.v3.*"
+///         restriction: PREVIEW
+///     backend:
+///       rules:
+///       - selector: "google.calendar.v3.*"
+///         address: calendar.example.com
+///
+///     authentication:
+///       providers:
+///       - id: google_calendar_auth
+///         jwks_uri: https://www.googleapis.com/oauth2/v1/certs
+///         issuer: https://securetoken.google.com
+///       rules:
+///       - selector: "*"
+///         requirements:
+///           provider_id: google_calendar_auth
+pub const Service = struct {
+    /// The service name, which is a DNS-like logical identifier for the
+    /// service, such as `calendar.googleapis.com`. The service name
+    /// typically goes through DNS verification to make sure the owner
+    /// of the service also owns the DNS name.
+    name: []const u8 = "",
+    /// The product title for this service, it is the name displayed in Google
+    /// Cloud Console.
+    title: []const u8 = "",
+    /// The Google project that owns this service.
+    producer_project_id: []const u8 = "",
+    /// A unique ID for a specific instance of this message, typically assigned
+    /// by the client for tracking purpose. Must be no longer than 63 characters
+    /// and only lower case letters, digits, '.', '_' and '-' are allowed. If
+    /// empty, the server may choose to generate one instead.
+    id: []const u8 = "",
+    /// A list of API interfaces exported by this service. Only the `name` field
+    /// of the [google.protobuf.Api][google.protobuf.Api] needs to be provided by
+    /// the configuration author, as the remaining fields will be derived from the
+    /// IDL during the normalization process. It is an error to specify an API
+    /// interface here which cannot be resolved against the associated IDL files.
+    apis: []const wkt.Api = &.{},
+    /// A list of all proto message types included in this API service.
+    /// Types referenced directly or indirectly by the `apis` are automatically
+    /// included.  Messages which are not referenced but shall be included, such as
+    /// types used by the `google.protobuf.Any` type, should be listed here by
+    /// name by the configuration author. Example:
+    ///
+    ///     types:
+    ///     - name: google.protobuf.Int32
+    types: []const wkt.Type = &.{},
+    /// A list of all enum types included in this API service.  Enums referenced
+    /// directly or indirectly by the `apis` are automatically included.  Enums
+    /// which are not referenced but shall be included should be listed here by
+    /// name by the configuration author. Example:
+    ///
+    ///     enums:
+    ///     - name: google.someapi.v1.SomeEnum
+    enums: []const wkt.Enum = &.{},
+    /// Additional API documentation.
+    documentation: ?_root.Documentation = null,
+    /// API backend configuration.
+    backend: ?_root.Backend = null,
+    /// HTTP configuration.
+    http: ?_root.Http = null,
+    /// Quota configuration.
+    quota: ?_root.Quota = null,
+    /// Auth configuration.
+    authentication: ?_root.Authentication = null,
+    /// Context configuration.
+    context: ?_root.Context = null,
+    /// Configuration controlling usage of this service.
+    usage: ?_root.Usage = null,
+    /// Configuration for network endpoints.  If this is empty, then an endpoint
+    /// with the same name as the service is automatically generated to service all
+    /// defined APIs.
+    endpoints: []const _root.Endpoint = &.{},
+    /// Configuration for the service control plane.
+    control: ?_root.Control = null,
+    /// Defines the logs used by this service.
+    logs: []const _root.LogDescriptor = &.{},
+    /// Defines the metrics used by this service.
+    metrics: []const _root.MetricDescriptor = &.{},
+    /// Defines the monitored resources used by this service. This is required
+    /// by the `Service.monitoring` and `Service.logging` configurations.
+    monitored_resources: []const _root.MonitoredResourceDescriptor = &.{},
+    /// Billing configuration.
+    billing: ?_root.Billing = null,
+    /// Logging configuration.
+    logging: ?_root.Logging = null,
+    /// Monitoring configuration.
+    monitoring: ?_root.Monitoring = null,
+    /// System parameter configuration.
+    system_parameters: ?_root.SystemParameters = null,
+    /// Output only. The source information for this configuration if available.
+    source_info: ?_root.SourceInfo = null,
+    /// Settings for [Google Cloud Client
+    /// libraries](https://cloud.google.com/apis/docs/cloud-client-libraries)
+    /// generated from APIs defined as protocol buffers.
+    publishing: ?_root.Publishing = null,
+    /// Obsolete. Do not use.
+    ///
+    /// This field has no semantic meaning. The service config compiler always
+    /// sets this field to `3`.
+    config_version: ?u32 = null,
+};
+
+/// Source information used to create a Service Config
+pub const SourceInfo = struct {
+    /// All files used during config generation.
+    source_files: []const wkt.Any = &.{},
+};
+
+/// ### System parameter configuration
+///
+/// A system parameter is a special kind of parameter defined by the API
+/// system, not by an individual API. It is typically mapped to an HTTP header
+/// and/or a URL query parameter. This configuration specifies which methods
+/// change the names of the system parameters.
+pub const SystemParameters = struct {
+    /// Define system parameters.
+    ///
+    /// The parameters defined here will override the default parameters
+    /// implemented by the system. If this field is missing from the service
+    /// config, default system parameters will be used. Default system parameters
+    /// and names is implementation-dependent.
+    ///
+    /// Example: define api key for all methods
+    ///
+    ///     system_parameters
+    ///       rules:
+    ///         - selector: "*"
+    ///           parameters:
+    ///             - name: api_key
+    ///               url_query_parameter: api_key
+    ///
+    ///
+    /// Example: define 2 api key names for a specific method.
+    ///
+    ///     system_parameters
+    ///       rules:
+    ///         - selector: "/ListShelves"
+    ///           parameters:
+    ///             - name: api_key
+    ///               http_header: Api-Key1
+    ///             - name: api_key
+    ///               http_header: Api-Key2
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.SystemParameterRule = &.{},
+};
+
+/// Define a system parameter rule mapping system parameter definitions to
+/// methods.
+pub const SystemParameterRule = struct {
+    /// Selects the methods to which this rule applies. Use '*' to indicate all
+    /// methods in all APIs.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// Define parameters. Multiple names may be defined for a parameter.
+    /// For a given method call, only one of them should be used. If multiple
+    /// names are used the behavior is implementation-dependent.
+    /// If none of the specified names are present the behavior is
+    /// parameter-dependent.
+    parameters: []const _root.SystemParameter = &.{},
+};
+
+/// Define a parameter's name and location. The parameter may be passed as either
+/// an HTTP header or a URL query parameter, and if both are passed the behavior
+/// is implementation-dependent.
+pub const SystemParameter = struct {
+    /// Define the name of the parameter, such as "api_key" . It is case sensitive.
+    name: []const u8 = "",
+    /// Define the HTTP header name to use for the parameter. It is case
+    /// insensitive.
+    http_header: []const u8 = "",
+    /// Define the URL query parameter name to use for the parameter. It is case
+    /// sensitive.
+    url_query_parameter: []const u8 = "",
+};
+
+/// Configuration controlling usage of a service.
+pub const Usage = struct {
+    /// Requirements that must be satisfied before a consumer project can use the
+    /// service. Each requirement is of the form <service.name>/<requirement-id>;
+    /// for example 'serviceusage.googleapis.com/billing-enabled'.
+    ///
+    /// For Google APIs, a Terms of Service requirement must be included here.
+    /// Google Cloud APIs must include "serviceusage.googleapis.com/tos/cloud".
+    /// Other Google APIs should include
+    /// "serviceusage.googleapis.com/tos/universal". Additional ToS can be
+    /// included based on the business needs.
+    requirements: []const []const u8 = &.{},
+    /// A list of usage rules that apply to individual API methods.
+    ///
+    /// **NOTE:** All service configuration rules follow "last one wins" order.
+    rules: []const _root.UsageRule = &.{},
+    /// The full resource name of a channel used for sending notifications to the
+    /// service producer.
+    ///
+    /// Google Service Management currently only supports
+    /// [Google Cloud Pub/Sub](https://cloud.google.com/pubsub) as a notification
+    /// channel. To use Google Cloud Pub/Sub as the channel, this must be the name
+    /// of a Cloud Pub/Sub topic that uses the Cloud Pub/Sub topic name format
+    /// documented in https://cloud.google.com/pubsub/docs/overview.
+    producer_notification_channel: []const u8 = "",
+};
+
+/// Usage configuration rules for the service.
+pub const UsageRule = struct {
+    /// Selects the methods to which this rule applies. Use '*' to indicate all
+    /// methods in all APIs.
+    ///
+    /// Refer to [selector][google.api.DocumentationRule.selector] for syntax
+    /// details.
+    selector: []const u8 = "",
+    /// Use this rule to configure unregistered calls for the service. Unregistered
+    /// calls are calls that do not contain consumer project identity.
+    /// (Example: calls that do not contain an API key).
+    ///
+    /// WARNING: By default, API methods do not allow unregistered calls, and each
+    /// method call must be identified by a consumer project identity.
+    allow_unregistered_calls: bool = false,
+    /// If true, the selected method should skip service control and the control
+    /// plane features, such as quota and billing, will not be available.
+    /// This flag is used by Google Cloud Endpoints to bypass checks for internal
+    /// methods, such as service health check methods.
+    skip_service_control: bool = false,
 };

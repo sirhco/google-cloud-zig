@@ -74,6 +74,8 @@ pub const Method = struct {
     retry: RetryPolicy = .none,
 
     pub const Binding = struct {
+        /// Null means that of the method.
+        http_method: ?std.http.Method = null,
         /// A google.api.http path template, such as "/v1/{name=projects/*/secrets/*}:enable".
         path: []const u8,
         body: Body = .none,

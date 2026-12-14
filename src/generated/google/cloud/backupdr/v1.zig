@@ -1736,7 +1736,7 @@ pub const Criteria = struct {
 pub const MatchingCondition = struct {
     /// A condition that a resource must meet to be protected by the
     /// policy.
-    condition: ?ConditionOneof = null,
+    condition: ?_root.MatchingCondition.ConditionOneof = null,
 
     pub const ConditionOneof = union(enum) {
         /// Optional. A condition that matches resources based on their labels.
@@ -2263,7 +2263,7 @@ pub const InitializeServiceRequest = struct {
     /// not supported (00000000-0000-0000-0000-000000000000).
     request_id: []const u8 = "",
     /// The configuration for initializing the resource.
-    initialization_config: ?InitializationConfigOneof = null,
+    initialization_config: ?_root.InitializeServiceRequest.InitializationConfigOneof = null,
 
     pub const InitializationConfigOneof = union(enum) {
         /// Optional. The configuration for initializing a Cloud SQL instance.
@@ -2406,7 +2406,7 @@ pub const BackupRule = struct {
     backup_retention_days: i32 = 0,
     /// The schedule that defines the automated backup workloads for this
     /// `BackupRule`.
-    backup_schedule_oneof: ?BackupScheduleOneofOneof = null,
+    backup_schedule_oneof: ?_root.BackupRule.BackupScheduleOneofOneof = null,
 
     pub const BackupScheduleOneofOneof = union(enum) {
         /// Optional. Defines a schedule that runs within the confines of a defined
@@ -2794,7 +2794,7 @@ pub const BackupPlanAssociation = struct {
     /// projects/{project}/locations/{location}/backupVaults/{backupvault}/dataSources/{datasource}
     data_source: []const u8 = "",
     /// Properties of the protected GCP resource.
-    resource_properties: ?ResourcePropertiesOneof = null,
+    resource_properties: ?_root.BackupPlanAssociation.ResourcePropertiesOneof = null,
     /// Output only. The user friendly revision ID of the `BackupPlanRevision`.
     ///
     /// Example: v0, v1, v2, etc.
@@ -3208,7 +3208,7 @@ pub const DataSource = struct {
     backup_config_info: ?_root.BackupConfigInfo = null,
     /// The source resource that is represented by this DataSource. It can be a
     /// Google Cloud resource, or one backed up by a Backup Appliance.
-    source_resource: ?SourceResourceOneof = null,
+    source_resource: ?_root.DataSource.SourceResourceOneof = null,
     /// Output only. This field is set to true if the backup is blocked by vault
     /// access restriction.
     backup_blocked_by_vault_access_restriction: bool = false,
@@ -3249,7 +3249,7 @@ pub const BackupConfigInfo = struct {
     /// Output only. If the last backup failed, this field has the error message.
     last_backup_error: ?google_rpc.Status = null,
     /// Configuration Info has the resource format-specific configuration.
-    backup_config: ?BackupConfigOneof = null,
+    backup_config: ?_root.BackupConfigInfo.BackupConfigOneof = null,
 
     pub const BackupConfigOneof = union(enum) {
         /// Configuration for a Google Cloud resource.
@@ -3331,7 +3331,7 @@ pub const DataSourceGcpResource = struct {
     /// eg. compute.googleapis.com/Instance.
     type: []const u8 = "",
     /// gcp_Properties has properties of the Google Cloud Resource.
-    gcp_resource_properties: ?GcpResourcePropertiesOneof = null,
+    gcp_resource_properties: ?_root.DataSourceGcpResource.GcpResourcePropertiesOneof = null,
 
     pub const GcpResourcePropertiesOneof = union(enum) {
         /// ComputeInstanceDataSourceProperties has a subset of Compute Instance
@@ -3388,7 +3388,7 @@ pub const BackupApplianceLockInfo = struct {
     /// interpreted by the BackupVault service.
     lock_reason: []const u8 = "",
     /// The information about this lock.
-    lock_source: ?LockSourceOneof = null,
+    lock_source: ?_root.BackupApplianceLockInfo.LockSourceOneof = null,
 
     pub const LockSourceOneof = union(enum) {
         /// The job name on the backup/recovery appliance that created this lock.
@@ -3407,7 +3407,7 @@ pub const BackupLock = struct {
     /// no longer protect the Backup from deletion.
     lock_until_time: ?wkt.Timestamp = null,
     /// Metadata about the owner and reason for the lock.
-    ClientLockInfo: ?ClientLockInfoOneof = null,
+    ClientLockInfo: ?_root.BackupLock.ClientLockInfoOneof = null,
 
     pub const ClientLockInfoOneof = union(enum) {
         /// If the client is a backup and recovery appliance, this
@@ -3457,11 +3457,11 @@ pub const Backup = struct {
     /// Optional. The list of BackupLocks taken by the accessor Backup Appliance.
     backup_appliance_locks: []const _root.BackupLock = &.{},
     /// Workload specific backup properties.
-    backup_properties: ?BackupPropertiesOneof = null,
+    backup_properties: ?_root.Backup.BackupPropertiesOneof = null,
     /// Output only. Type of the backup, unspecified, scheduled or ondemand.
     backup_type: _root.Backup.BackupType = .backup_type_unspecified,
     /// Configuration Info has the resource format-specific configuration.
-    plan_info: ?PlanInfoOneof = null,
+    plan_info: ?_root.Backup.PlanInfoOneof = null,
     /// Output only. source resource size in bytes at the time of the backup.
     resource_size_bytes: i64 = 0,
     /// Optional. Output only. Reserved for future use.
@@ -3469,7 +3469,7 @@ pub const Backup = struct {
     /// Optional. Output only. Reserved for future use.
     satisfies_pzi: ?bool = null,
     /// Resource that is being backed up.
-    source_resource: ?SourceResourceOneof = null,
+    source_resource: ?_root.Backup.SourceResourceOneof = null,
     /// Optional. Output only. The list of KMS key versions used to encrypt the
     /// backup.
     kms_key_versions: []const []const u8 = &.{},
@@ -3991,9 +3991,9 @@ pub const RestoreBackupRequest = struct {
     /// not supported (00000000-0000-0000-0000-000000000000).
     request_id: []const u8 = "",
     /// The target environment for the restore operation.
-    target_environment: ?TargetEnvironmentOneof = null,
+    target_environment: ?_root.RestoreBackupRequest.TargetEnvironmentOneof = null,
     /// The property overrides for the instance being restored.
-    instance_properties: ?InstancePropertiesOneof = null,
+    instance_properties: ?_root.RestoreBackupRequest.InstancePropertiesOneof = null,
     /// Optional. A field mask used to clear server-side default values
     /// for fields within the `instance_properties` oneof.
     ///
@@ -4034,7 +4034,7 @@ pub const RestoreBackupResponse = struct {
 /// Details of the target resource created/modified as part of restore.
 pub const TargetResource = struct {
     /// Minimum details to identify the restored resource.
-    target_resource_info: ?TargetResourceInfoOneof = null,
+    target_resource_info: ?_root.TargetResource.TargetResourceInfoOneof = null,
 
     pub const TargetResourceInfoOneof = union(enum) {
         /// Details of the native Google Cloud resource created as part of restore.
@@ -4604,7 +4604,7 @@ pub const AcceleratorConfig = struct {
 /// A customer-supplied encryption key.
 pub const CustomerEncryptionKey = struct {
     /// The key to use for encryption.
-    key: ?KeyOneof = null,
+    key: ?_root.CustomerEncryptionKey.KeyOneof = null,
     /// Optional. The service account being used for the encryption request for the
     /// given KMS key. If absent, the Compute Engine default service account is
     /// used.
@@ -5262,7 +5262,7 @@ pub const DataSourceGcpResourceInfo = struct {
     /// Ex: <region>/<zone>/"global"/"unspecified"
     location: []const u8 = "",
     /// The properties of the GCP resource.
-    resource_properties: ?ResourcePropertiesOneof = null,
+    resource_properties: ?_root.DataSourceGcpResourceInfo.ResourcePropertiesOneof = null,
 
     pub const ResourcePropertiesOneof = union(enum) {
         /// Output only. The properties of the Cloud SQL instance.
@@ -5497,7 +5497,7 @@ pub const BackupConfigDetails = struct {
     /// For type=BACKUPDR_TEMPLATE, backup_dr_template_config would be populated to
     /// capture information related to Google Cloud Backup and DR's Template
     /// details.
-    plan_specific_config: ?PlanSpecificConfigOneof = null,
+    plan_specific_config: ?_root.BackupConfigDetails.PlanSpecificConfigOneof = null,
 
     pub const PlanSpecificConfigOneof = union(enum) {
         /// Google Cloud Backup and DR's Backup Plan specific data.
@@ -5788,7 +5788,7 @@ pub const ListRestoreTemplatesResponse = struct {
 /// Configuration for selecting a backup.
 pub const BackupSelectionConfig = struct {
     /// The fully qualified URI of the source.
-    source: ?SourceOneof = null,
+    source: ?_root.BackupSelectionConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Required. Immutable. The fully qualified URI of the backupdr data source.
@@ -5803,7 +5803,7 @@ pub const PreRestoreConfig = struct {
     /// (86400s).
     timeout: ?wkt.Duration = null,
     /// Required. The action to execute.
-    pre_restore_action: ?PreRestoreActionOneof = null,
+    pre_restore_action: ?_root.PreRestoreConfig.PreRestoreActionOneof = null,
 
     pub const PreRestoreActionOneof = union(enum) {
         /// Cloud Run job action to execute.
@@ -5819,7 +5819,7 @@ pub const PostRestoreConfig = struct {
     /// (86400s).
     timeout: ?wkt.Duration = null,
     /// Required. The action to execute.
-    post_restore_action: ?PostRestoreActionOneof = null,
+    post_restore_action: ?_root.PostRestoreConfig.PostRestoreActionOneof = null,
 
     pub const PostRestoreActionOneof = union(enum) {
         /// Cloud Run job action to execute.
@@ -5835,7 +5835,7 @@ pub const VerificationConfig = struct {
     /// (86400s).
     timeout: ?wkt.Duration = null,
     /// Required. The action to execute.
-    verification_action: ?VerificationActionOneof = null,
+    verification_action: ?_root.VerificationConfig.VerificationActionOneof = null,
 
     pub const VerificationActionOneof = union(enum) {
         /// Cloud Run job action to execute.
@@ -5960,7 +5960,7 @@ pub const PreRestorePhaseInfo = struct {
     /// operation.
     pre_restore_config: ?_root.PreRestoreConfig = null,
     /// The result of the pre-restore action.
-    result: ?ResultOneof = null,
+    result: ?_root.PreRestorePhaseInfo.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Output only. The fully qualified URI of the Cloud Run Execution triggered
@@ -6002,7 +6002,7 @@ pub const PostRestorePhaseInfo = struct {
     /// restore operation.
     post_restore_config: ?_root.PostRestoreConfig = null,
     /// The result of the post-restore action.
-    result: ?ResultOneof = null,
+    result: ?_root.PostRestorePhaseInfo.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Output only. The fully qualified URI of the Cloud Run Execution triggered
@@ -6025,7 +6025,7 @@ pub const VerificationPhaseInfo = struct {
     /// restore validation.
     verification_config: ?_root.VerificationConfig = null,
     /// The result of the verification action.
-    result: ?ResultOneof = null,
+    result: ?_root.VerificationPhaseInfo.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Output only. The fully qualified URI of the Cloud Run Execution triggered
@@ -6340,7 +6340,7 @@ pub const RestoreVerificationPlanAssociation = struct {
     /// `compute.googleapis.com/Instance`, `sqladmin.googleapis.com/Instance`).
     resource_type: []const u8 = "",
     /// The specific association link.
-    association: ?AssociationOneof = null,
+    association: ?_root.RestoreVerificationPlanAssociation.AssociationOneof = null,
     /// Optional. User-defined labels.
     labels: wkt.Map([]const u8) = .{},
 

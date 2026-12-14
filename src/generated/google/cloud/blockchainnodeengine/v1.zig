@@ -182,7 +182,7 @@ pub const BlockchainNodeEngine = struct {
 /// A representation of a blockchain node.
 pub const BlockchainNode = struct {
     /// Information that is specific to a particular blockchain type.
-    blockchain_type_details: ?BlockchainTypeDetailsOneof = null,
+    blockchain_type_details: ?_root.BlockchainNode.BlockchainTypeDetailsOneof = null,
     /// Output only. The fully qualified name of the blockchain node.
     /// e.g. `projects/my-project/locations/us-central1/blockchainNodes/my-node`.
     name: []const u8 = "",
@@ -232,7 +232,7 @@ pub const BlockchainNode = struct {
     /// Ethereum-specific blockchain node details.
     pub const EthereumDetails = struct {
         /// Options for the execution client.
-        execution_client_details: ?ExecutionClientDetailsOneof = null,
+        execution_client_details: ?_root.BlockchainNode.EthereumDetails.ExecutionClientDetailsOneof = null,
         /// Immutable. The Ethereum environment being accessed.
         network: ?_root.BlockchainNode.EthereumDetails.Network = null,
         /// Immutable. The type of Ethereum node.

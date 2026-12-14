@@ -286,7 +286,7 @@ pub const Distribution = struct {
     /// lower bound of the smallest finite bucket; the lower bound of the
     /// overflow bucket is equal to the upper bound of the largest finite
     /// bucket.
-    bucket_option: ?BucketOptionOneof = null,
+    bucket_option: ?_root.Distribution.BucketOptionOneof = null,
     /// Example points. Must be in increasing order of `value` field.
     exemplars: []const google_api.Distribution.Exemplar = &.{},
 
@@ -432,7 +432,7 @@ pub const LogEntry = struct {
     /// information about the log entry.
     labels: wkt.Map([]const u8) = .{},
     /// The log entry payload, which can be one of multiple types.
-    payload: ?PayloadOneof = null,
+    payload: ?_root.LogEntry.PayloadOneof = null,
     /// Optional. Information about an operation associated with the log entry, if
     /// applicable.
     operation: ?_root.LogEntryOperation = null,
@@ -510,7 +510,7 @@ pub const MetricValue = struct {
     /// The value. The type of value used in the request must
     /// agree with the metric definition in the service configuration, otherwise
     /// the MetricValue is rejected.
-    value: ?ValueOneof = null,
+    value: ?_root.MetricValue.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// A boolean value.

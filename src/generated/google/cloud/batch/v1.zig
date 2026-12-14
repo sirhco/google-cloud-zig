@@ -647,7 +647,7 @@ pub const AllocationPolicy = struct {
     /// https://cloud.google.com/compute/docs/disks#localssds.
     pub const Disk = struct {
         /// A data source from which a PD will be created.
-        data_source: ?DataSourceOneof = null,
+        data_source: ?_root.AllocationPolicy.Disk.DataSourceOneof = null,
         /// Disk type as shown in `gcloud compute disk-types list`.
         /// For example, local SSD uses type "local-ssd".
         /// Persistent disks and boot disks use "pd-balanced", "pd-extreme", "pd-ssd"
@@ -707,7 +707,7 @@ pub const AllocationPolicy = struct {
     /// A new or an existing persistent disk (PD) or a local ssd attached to a VM
     /// instance.
     pub const AttachedDisk = struct {
-        attached: ?AttachedOneof = null,
+        attached: ?_root.AllocationPolicy.AttachedDisk.AttachedOneof = null,
         /// Device name that the guest operating system will see.
         /// It is used by Runnable.volumes field to mount disks. So please specify
         /// the device_name if you want Batch to help mount the disk, and it should
@@ -775,7 +775,7 @@ pub const AllocationPolicy = struct {
     /// If undefined, Batch picks the type of VM to use and doesn't include
     /// optional VM resources such as GPUs and extra disks.
     pub const InstancePolicyOrTemplate = struct {
-        policy_template: ?PolicyTemplateOneof = null,
+        policy_template: ?_root.AllocationPolicy.InstancePolicyOrTemplate.PolicyTemplateOneof = null,
         /// Set this field true if you want Batch to help fetch drivers from a third
         /// party location and install them for GPUs specified in
         /// `policy.accelerators` or `instance_template` on your behalf. Default is
@@ -1136,7 +1136,7 @@ pub const TaskStatus = struct {
 /// as part of a Task.
 pub const Runnable = struct {
     /// Required. The script, container, or barrier for this runnable to execute.
-    executable: ?ExecutableOneof = null,
+    executable: ?_root.Runnable.ExecutableOneof = null,
     /// Optional. DisplayName is an optional field that can be provided by the
     /// caller. If provided, it will be used in logs and other outputs to identify
     /// the script, making it easier for users to understand the logs. If not
@@ -1275,7 +1275,7 @@ pub const Runnable = struct {
     /// Script runnable.
     pub const Script = struct {
         /// Required. The source code for this script runnable.
-        command: ?CommandOneof = null,
+        command: ?_root.Runnable.Script.CommandOneof = null,
 
         pub const CommandOneof = union(enum) {
             /// The path to a script file that is accessible from the host VM(s).
@@ -1422,7 +1422,7 @@ pub const Environment = struct {
 /// Volume describes a volume and parameters for it to be mounted to a VM.
 pub const Volume = struct {
     /// The source for the volume.
-    source: ?SourceOneof = null,
+    source: ?_root.Volume.SourceOneof = null,
     /// The mount path for the volume, e.g. /mnt/disks/share.
     mount_path: []const u8 = "",
     /// Mount options vary based on the type of storage volume:

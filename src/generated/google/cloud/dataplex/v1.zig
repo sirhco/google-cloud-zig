@@ -2936,7 +2936,7 @@ pub const ChangeRequest = struct {
     /// //dataplex.googleapis.com/projects/my-project/locations/us-central1/entryGroups/my-group/entries/my-entry
     resource: []const u8 = "",
     /// Detailed specification of the change, embedding the original request.
-    change_payload: ?ChangePayloadOneof = null,
+    change_payload: ?_root.ChangeRequest.ChangePayloadOneof = null,
     /// Output only. The type of change represented by the change_payload.
     /// This field is derived from the populated field in the change_payload oneof.
     change_type: _root.ChangeRequest.ChangeType = .change_type_unspecified,
@@ -4395,8 +4395,8 @@ pub const MetadataJob = struct {
     labels: wkt.Map([]const u8) = .{},
     /// Required. Metadata job type.
     type: _root.MetadataJob.Type = .type_unspecified,
-    spec: ?SpecOneof = null,
-    result: ?ResultOneof = null,
+    spec: ?_root.MetadataJob.SpecOneof = null,
+    result: ?_root.MetadataJob.ResultOneof = null,
     /// Output only. Metadata job status.
     status: ?_root.MetadataJob.Status = null,
 
@@ -4898,7 +4898,7 @@ pub const MetadataFeed = struct {
     labels: wkt.Map([]const u8) = .{},
     /// The endpoint defines the where the metadata feed messages are
     /// published.
-    endpoint: ?EndpointOneof = null,
+    endpoint: ?_root.MetadataFeed.EndpointOneof = null,
 
     pub const EndpointOneof = union(enum) {
         /// Optional. The pubsub topic that you want the metadata feed messages to
@@ -5225,7 +5225,7 @@ pub const DataDiscoverySpec = struct {
     /// Optional. Configuration for metadata publishing.
     bigquery_publishing_config: ?_root.DataDiscoverySpec.BigQueryPublishingConfig = null,
     /// The configurations of the data discovery scan resource.
-    resource_config: ?ResourceConfigOneof = null,
+    resource_config: ?_root.DataDiscoverySpec.ResourceConfigOneof = null,
 
     pub const ResourceConfigOneof = union(enum) {
         /// Cloud Storage related configurations.
@@ -5407,7 +5407,7 @@ pub const DataDocumentationSpec = struct {
 /// The output of a DataDocumentation scan.
 pub const DataDocumentationResult = struct {
     /// The result of the data documentation scan.
-    result: ?ResultOneof = null,
+    result: ?_root.DataDocumentationResult.ResultOneof = null,
 
     pub const ResultOneof = union(enum) {
         /// Output only. Insights for a Dataset resource.
@@ -5612,7 +5612,7 @@ pub const DataProduct = struct {
     /// https://cloud.google.com/iam/docs/principals-overview.
     pub const Principal = struct {
         /// The type of the principal entity.
-        type: ?TypeOneof = null,
+        type: ?_root.DataProduct.Principal.TypeOneof = null,
         /// Optional. Specifies the email of the producer service account, as per
         /// https://cloud.google.com/iam/docs/principals-overview#service-account.
         service_account: ?[]const u8 = null,
@@ -6079,7 +6079,7 @@ pub const DataProfileResult = struct {
                 top_n_values: []const _root.DataProfileResult.Profile.Field.ProfileInfo.TopNValue = &.{},
                 /// Structural and profile information for specific field type. Not
                 /// available, if mode is REPEATABLE.
-                field_info: ?FieldInfoOneof = null,
+                field_info: ?_root.DataProfileResult.Profile.Field.ProfileInfo.FieldInfoOneof = null,
 
                 pub const FieldInfoOneof = union(enum) {
                     /// String type field information.
@@ -6469,7 +6469,7 @@ pub const DataQualityDimension = struct {
 /// A rule captures data quality intent about a data source.
 pub const DataQualityRule = struct {
     /// The rule-specific configuration.
-    rule_type: ?RuleTypeOneof = null,
+    rule_type: ?_root.DataQualityRule.RuleTypeOneof = null,
     /// Optional. The unnested column which this rule is evaluated against.
     column: []const u8 = "",
     /// Optional. Rows with `null` values will automatically fail a rule, unless
@@ -6714,7 +6714,7 @@ pub const DataQualityRule = struct {
         /// derived directly from the DataScan itself.
         pub const RulePathElement = struct {
             /// The source type of the rule.
-            source_type: ?SourceTypeOneof = null,
+            source_type: ?_root.DataQualityRule.RuleSource.RulePathElement.SourceTypeOneof = null,
 
             pub const SourceTypeOneof = union(enum) {
                 /// Output only. Entry source represents information about the related
@@ -6944,7 +6944,7 @@ pub const DataAttributeBinding = struct {
     etag: []const u8 = "",
     /// The reference to the resource that is associated to attributes, or
     /// the query to match resources and associate attributes.
-    resource_reference: ?ResourceReferenceOneof = null,
+    resource_reference: ?_root.DataAttributeBinding.ResourceReferenceOneof = null,
     /// Optional. List of attributes to be associated with the resource, provided
     /// in the form:
     /// projects/{project}/locations/{location}/dataTaxonomies/{dataTaxonomy}/attributes/{data_attribute_id}
@@ -7493,9 +7493,9 @@ pub const DataScan = struct {
     /// The settings are required and immutable. After you configure the settings
     /// for one type of data scan, you can't change the data scan to a different
     /// type of data scan.
-    spec: ?SpecOneof = null,
+    spec: ?_root.DataScan.SpecOneof = null,
     /// The result of the data scan.
-    result: ?ResultOneof = null,
+    result: ?_root.DataScan.ResultOneof = null,
     /// Optional. Immutable. The identity to run the datascan.
     /// If not specified, defaults to the Dataplex Service Agent.
     execution_identity: ?_root.ExecutionIdentity = null,
@@ -7533,7 +7533,7 @@ pub const DataScan = struct {
         /// When an option is selected for incremental scan, it cannot be unset or
         /// changed. If not specified, a data scan will run for all data in the
         /// table.
-        incremental: ?IncrementalOneof = null,
+        incremental: ?_root.DataScan.ExecutionSpec.IncrementalOneof = null,
 
         pub const IncrementalOneof = union(enum) {
             /// Immutable. The unnested field (of type *Date* or *Timestamp*) that
@@ -7558,7 +7558,7 @@ pub const DataScan = struct {
 /// The identity to run the datascan.
 pub const ExecutionIdentity = struct {
     /// The identity to run the datascan.
-    identity: ?IdentityOneof = null,
+    identity: ?_root.ExecutionIdentity.IdentityOneof = null,
 
     pub const IdentityOneof = union(enum) {
         /// Optional. The Dataplex service agent associated with the user's project.
@@ -7611,9 +7611,9 @@ pub const DataScanJob = struct {
     /// Output only. The type of the parent DataScan.
     type: _root.DataScanType = .data_scan_type_unspecified,
     /// Data scan related setting.
-    spec: ?SpecOneof = null,
+    spec: ?_root.DataScanJob.SpecOneof = null,
     /// The result of the data scan.
-    result: ?ResultOneof = null,
+    result: ?_root.DataScanJob.ResultOneof = null,
 
     pub const SpecOneof = union(enum) {
         /// Output only. Settings for a data quality scan.
@@ -8129,7 +8129,7 @@ pub const StorageFormat = struct {
     /// - audio/{audio subtype}
     mime_type: []const u8 = "",
     /// Additional format-specific options.
-    options: ?OptionsOneof = null,
+    options: ?_root.StorageFormat.OptionsOneof = null,
 
     pub const OptionsOneof = union(enum) {
         /// Optional. Additional information about CSV formatted data.
@@ -8245,7 +8245,7 @@ pub const Trigger = struct {
     /// DataScan scheduling and trigger settings.
     ///
     /// If not specified, the default is `onDemand`.
-    mode: ?ModeOneof = null,
+    mode: ?_root.Trigger.ModeOneof = null,
 
     pub const ModeOneof = union(enum) {
         /// The scan runs once via `RunDataScan` API.
@@ -8291,7 +8291,7 @@ pub const Trigger = struct {
 pub const DataSource = struct {
     /// The source is required and immutable. Once it is set, it cannot be change
     /// to others.
-    source: ?SourceOneof = null,
+    source: ?_root.DataSource.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Immutable. The Dataplex Universal Catalog entity that represents the data
@@ -8318,7 +8318,7 @@ pub const DataSource = struct {
 /// The data scanned during processing (e.g. in incremental DataScan)
 pub const ScannedData = struct {
     /// The range of scanned data
-    data_range: ?DataRangeOneof = null,
+    data_range: ?_root.ScannedData.DataRangeOneof = null,
 
     pub const DataRangeOneof = union(enum) {
         /// The range denoted by values of an incremental field
@@ -8491,7 +8491,7 @@ pub const Zone = struct {
         /// Optional. Configuration for Json data.
         json_options: ?_root.Zone.DiscoverySpec.JsonOptions = null,
         /// Determines when discovery is triggered.
-        trigger: ?TriggerOneof = null,
+        trigger: ?_root.Zone.DiscoverySpec.TriggerOneof = null,
 
         pub const TriggerOneof = union(enum) {
             /// Optional. Cron schedule (https://en.wikipedia.org/wiki/Cron) for
@@ -8577,7 +8577,7 @@ pub const Action = struct {
     /// `bigquery.googleapis.com/projects/project-id/datasets/dataset-id`).
     data_locations: []const []const u8 = &.{},
     /// Additional details about the action based on the action category.
-    details: ?DetailsOneof = null,
+    details: ?_root.Action.DetailsOneof = null,
 
     pub const DetailsOneof = union(enum) {
         /// Details for issues related to invalid or unsupported data formats.
@@ -8774,7 +8774,7 @@ pub const Asset = struct {
         /// Optional. Configuration for Json data.
         json_options: ?_root.Asset.DiscoverySpec.JsonOptions = null,
         /// Determines when discovery is triggered.
-        trigger: ?TriggerOneof = null,
+        trigger: ?_root.Asset.DiscoverySpec.TriggerOneof = null,
 
         pub const TriggerOneof = union(enum) {
             /// Optional. Cron schedule (https://en.wikipedia.org/wiki/Cron) for
@@ -9433,7 +9433,7 @@ pub const Task = struct {
     /// Output only. Status of the latest task executions.
     execution_status: ?_root.Task.ExecutionStatus = null,
     /// Task template specific user-specified config.
-    config: ?ConfigOneof = null,
+    config: ?_root.Task.ConfigOneof = null,
 
     pub const ConfigOneof = union(enum) {
         /// Config related to running custom Spark tasks.
@@ -9444,11 +9444,11 @@ pub const Task = struct {
     /// Configuration for the underlying infrastructure used to run workloads.
     pub const InfrastructureSpec = struct {
         /// Hardware config.
-        resources: ?ResourcesOneof = null,
+        resources: ?_root.Task.InfrastructureSpec.ResourcesOneof = null,
         /// Software config.
-        runtime: ?RuntimeOneof = null,
+        runtime: ?_root.Task.InfrastructureSpec.RuntimeOneof = null,
         /// Networking config.
-        network: ?NetworkOneof = null,
+        network: ?_root.Task.InfrastructureSpec.NetworkOneof = null,
 
         pub const ResourcesOneof = union(enum) {
             /// Compute resources needed for a Task when using Dataproc Serverless.
@@ -9498,7 +9498,7 @@ pub const Task = struct {
         /// Cloud VPC Network used to run the infrastructure.
         pub const VpcNetwork = struct {
             /// The Cloud VPC network identifier.
-            network_name: ?NetworkNameOneof = null,
+            network_name: ?_root.Task.InfrastructureSpec.VpcNetwork.NetworkNameOneof = null,
             /// Optional. List of network tags to apply to the job.
             network_tags: []const []const u8 = &.{},
 
@@ -9528,7 +9528,7 @@ pub const Task = struct {
         /// Set to zero to never attempt to retry a failed task.
         max_retries: i32 = 0,
         /// Trigger only applies for RECURRING tasks.
-        trigger: ?TriggerOneof = null,
+        trigger: ?_root.Task.TriggerSpec.TriggerOneof = null,
 
         pub const TriggerOneof = union(enum) {
             /// Optional. Cron schedule (https://en.wikipedia.org/wiki/Cron) for
@@ -9588,7 +9588,7 @@ pub const Task = struct {
         /// Required. The specification of the main method to call to drive the
         /// job. Specify either the jar file that contains the main class or the
         /// main class name.
-        driver: ?DriverOneof = null,
+        driver: ?_root.Task.SparkTaskConfig.DriverOneof = null,
         /// Optional. Cloud Storage URIs of files to be placed in the working
         /// directory of each executor.
         file_uris: []const []const u8 = &.{},

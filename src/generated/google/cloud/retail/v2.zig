@@ -2589,7 +2589,7 @@ pub const Condition = struct {
 /// [SOLUTION_TYPE_SEARCH][google.cloud.retail.v2.SolutionType.SOLUTION_TYPE_SEARCH].
 pub const Rule = struct {
     /// An action must be provided.
-    action: ?ActionOneof = null,
+    action: ?_root.Rule.ActionOneof = null,
     /// Required. The condition that triggers the rule.
     /// If the condition is empty, the rule will always apply.
     condition: ?_root.Condition = null,
@@ -3072,13 +3072,13 @@ pub const Interval = struct {
     ///
     /// This field must not be larger than max.
     /// Otherwise, an INVALID_ARGUMENT error is returned.
-    min: ?MinOneof = null,
+    min: ?_root.Interval.MinOneof = null,
     /// The upper bound of the interval. If neither of the max fields are set, then
     /// the upper bound is positive infinity.
     ///
     /// This field must be not smaller than min.
     /// Otherwise, an INVALID_ARGUMENT error is returned.
-    max: ?MaxOneof = null,
+    max: ?_root.Interval.MaxOneof = null,
 
     pub const MinOneof = union(enum) {
         /// Inclusive lower bound.
@@ -3565,7 +3565,7 @@ pub const Control = struct {
     /// A behavior/type must be specified on creation. Type cannot be changed once
     /// specified (e.g. A Rule control will always be a Rule control.). An
     /// INVALID_ARGUMENT will be returned if either condition is violated.
-    control: ?ControlOneof = null,
+    control: ?_root.Control.ControlOneof = null,
     /// Immutable. Fully qualified name
     /// `projects/*/locations/global/catalogs/*/controls/*`
     name: []const u8 = "",
@@ -3786,7 +3786,7 @@ pub const ConversationalSearchRequest = struct {
     /// or user input plain text.
     pub const UserAnswer = struct {
         /// This field specifies the type of user answer.
-        type: ?TypeOneof = null,
+        type: ?_root.ConversationalSearchRequest.UserAnswer.TypeOneof = null,
 
         pub const TypeOneof = union(enum) {
             /// This field specifies the incremental input text from the user during
@@ -3937,7 +3937,7 @@ pub const ConversationalSearchResponse = struct {
 /// The output configuration setting.
 pub const OutputConfig = struct {
     /// The configuration of destination for holding output data.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.OutputConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// The Google Cloud Storage location where the output is to be written to.
@@ -3974,7 +3974,7 @@ pub const OutputConfig = struct {
 /// Configuration of destination for Export related errors.
 pub const ExportErrorsConfig = struct {
     /// Required. Errors destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportErrorsConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Google Cloud Storage path for import errors. This must be an empty,
@@ -4195,7 +4195,7 @@ pub const GcsSource = struct {
 pub const BigQuerySource = struct {
     /// BigQuery table partition info. Leave this empty if the BigQuery table
     /// is not partitioned.
-    partition: ?PartitionOneof = null,
+    partition: ?_root.BigQuerySource.PartitionOneof = null,
     /// The project ID (can be project # or ID) that the BigQuery source is in with
     /// a length limit of 128 characters. If not specified, inherits the project
     /// ID from the parent request.
@@ -4261,7 +4261,7 @@ pub const UserEventInlineSource = struct {
 /// Configuration of destination for Import related errors.
 pub const ImportErrorsConfig = struct {
     /// Required. Errors destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ImportErrorsConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Google Cloud Storage prefix for import errors. This must be an empty,
@@ -4355,7 +4355,7 @@ pub const ImportCompletionDataRequest = struct {
 /// The input config source for products.
 pub const ProductInputConfig = struct {
     /// Required. The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.ProductInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The Inline source for the input content for products.
@@ -4370,7 +4370,7 @@ pub const ProductInputConfig = struct {
 /// The input config source for user events.
 pub const UserEventInputConfig = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.UserEventInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Required. The Inline source for the input content for UserEvents.
@@ -4393,7 +4393,7 @@ pub const CompletionDataInputConfig = struct {
     /// * `suggestions` (default): One JSON completion suggestion per line.
     /// * `denylist`:  One JSON deny suggestion per line.
     /// * `allowlist`:  One JSON allow suggestion per line.
-    source: ?SourceOneof = null,
+    source: ?_root.CompletionDataInputConfig.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// Required. BigQuery input source.
@@ -4595,7 +4595,7 @@ pub const Model = struct {
 
     /// Additional model features config.
     pub const ModelFeaturesConfig = struct {
-        type_dedicated_config: ?TypeDedicatedConfigOneof = null,
+        type_dedicated_config: ?_root.Model.ModelFeaturesConfig.TypeDedicatedConfigOneof = null,
 
         pub const TypeDedicatedConfigOneof = union(enum) {
             /// Additional configs for frequently-bought-together models.
@@ -4950,7 +4950,7 @@ pub const PredictResponse = struct {
 /// Product captures all metadata information of items to be recommended or
 /// searched.
 pub const Product = struct {
-    expiration: ?ExpirationOneof = null,
+    expiration: ?_root.Product.ExpirationOneof = null,
     /// Immutable. Full resource name of the product, such as
     /// `projects/*/locations/global/catalogs/default_catalog/branches/default_branch/products/product_id`.
     name: []const u8 = "",
@@ -6212,7 +6212,7 @@ pub const ProductAttributeInterval = struct {
 /// or product counts, etc.
 pub const Tile = struct {
     /// The attribute key and value for the tile.
-    product_attribute: ?ProductAttributeOneof = null,
+    product_attribute: ?_root.Tile.ProductAttributeOneof = null,
     /// The representative product id for this tile.
     representative_product_id: []const u8 = "",
 
@@ -6887,7 +6887,7 @@ pub const SearchRequest = struct {
         /// input plain text.
         pub const UserAnswer = struct {
             /// This field specifies the type of user answer.
-            type: ?TypeOneof = null,
+            type: ?_root.SearchRequest.ConversationalSearchSpec.UserAnswer.TypeOneof = null,
 
             pub const TypeOneof = union(enum) {
                 /// This field specifies the incremental input text from the user during
@@ -7120,7 +7120,7 @@ pub const SearchResponse = struct {
         /// A facet value which contains value names and their count.
         pub const FacetValue = struct {
             /// A facet value which contains values.
-            facet_value: ?FacetValueOneof = null,
+            facet_value: ?_root.SearchResponse.Facet.FacetValue.FacetValueOneof = null,
             /// Number of items that have this facet value.
             count: i64 = 0,
             /// The minimum value in the
@@ -7216,7 +7216,7 @@ pub const SearchResponse = struct {
 /// Metadata for active A/B testing experiment.
 pub const ExperimentInfo = struct {
     /// Information associated with the specific experiment entity being recorded.
-    experiment_metadata: ?ExperimentMetadataOneof = null,
+    experiment_metadata: ?_root.ExperimentInfo.ExperimentMetadataOneof = null,
     /// The fully qualified resource name of the experiment that provides the
     /// serving config under test, should an active experiment exist. For example:
     /// `projects/*/locations/global/catalogs/default_catalog/experiments/experiment_id`

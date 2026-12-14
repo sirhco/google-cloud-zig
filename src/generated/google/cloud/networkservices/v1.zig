@@ -1732,7 +1732,7 @@ pub const NetworkServices = struct {
 pub const AgentGateway = struct {
     /// Deployment mode of the network proxy. Exactly one of the fields in this
     /// `oneof` must be set.
-    deployment_mode: ?DeploymentModeOneof = null,
+    deployment_mode: ?_root.AgentGateway.DeploymentModeOneof = null,
     /// Identifier. Name of the AgentGateway resource. It matches pattern
     /// `projects/*/locations/*/agentGateways/<agent_gateway>`.
     name: []const u8 = "",
@@ -1962,7 +1962,7 @@ pub const TrafficPortSelector = struct {
 /// should be applied.
 pub const EndpointMatcher = struct {
     /// Specifies type of the matcher used for this endpoint matcher.
-    matcher_type: ?MatcherTypeOneof = null,
+    matcher_type: ?_root.EndpointMatcher.MatcherTypeOneof = null,
 
     pub const MatcherTypeOneof = union(enum) {
         /// The matcher is based on node metadata presented by xDS clients.
@@ -3172,7 +3172,7 @@ pub const WasmPlugin = struct {
     /// Details of a `WasmPluginVersion` resource to be inlined in the
     /// `WasmPlugin` resource.
     pub const VersionDetails = struct {
-        plugin_config_source: ?PluginConfigSourceOneof = null,
+        plugin_config_source: ?_root.WasmPlugin.VersionDetails.PluginConfigSourceOneof = null,
         /// Output only. The timestamp when the resource was created.
         create_time: ?wkt.Timestamp = null,
         /// Output only. The timestamp when the resource was updated.
@@ -3313,7 +3313,7 @@ pub const WasmPlugin = struct {
 /// A single immutable version of a `WasmPlugin` resource.
 /// Defines the Wasm module used and optionally its runtime config.
 pub const WasmPluginVersion = struct {
-    plugin_config_source: ?PluginConfigSourceOneof = null,
+    plugin_config_source: ?_root.WasmPluginVersion.PluginConfigSourceOneof = null,
     /// Identifier. Name of the `WasmPluginVersion` resource in the following
     /// format: `projects/{project}/locations/{location}/wasmPlugins/{wasm_plugin}/
     /// versions/{wasm_plugin_version}`.
@@ -3880,7 +3880,7 @@ pub const GrpcRoute = struct {
     /// The destination to which traffic will be routed.
     pub const Destination = struct {
         /// Specifies the kind of destination to which traffic will be routed.
-        destination_type: ?DestinationTypeOneof = null,
+        destination_type: ?_root.GrpcRoute.Destination.DestinationTypeOneof = null,
         /// Optional. Specifies the proportion of requests forwarded to the backend
         /// referenced by the serviceName field. This is computed as:
         /// - weight/Sum(weights in this destination list).
@@ -4162,7 +4162,7 @@ pub const HttpRoute = struct {
     rules: []const _root.HttpRoute.RouteRule = &.{},
     /// Specifies how to select a route rule based on HTTP request headers.
     pub const HeaderMatch = struct {
-        MatchType: ?MatchTypeOneof = null,
+        MatchType: ?_root.HttpRoute.HeaderMatch.MatchTypeOneof = null,
         /// The name of the HTTP header to match against.
         header: []const u8 = "",
         /// If specified, the match result will be inverted before checking. Default
@@ -4199,7 +4199,7 @@ pub const HttpRoute = struct {
 
     /// Specifications to match a query parameter in the request.
     pub const QueryParameterMatch = struct {
-        MatchType: ?MatchTypeOneof = null,
+        MatchType: ?_root.HttpRoute.QueryParameterMatch.MatchTypeOneof = null,
         /// The name of the query parameter to match.
         query_parameter: []const u8 = "",
 
@@ -4228,7 +4228,7 @@ pub const HttpRoute = struct {
     /// types are set, this RouteMatch will match if ALL type of matches are
     /// matched.
     pub const RouteMatch = struct {
-        PathMatch: ?PathMatchOneof = null,
+        PathMatch: ?_root.HttpRoute.RouteMatch.PathMatchOneof = null,
         /// Specifies if prefix_match and full_path_match matches are case sensitive.
         /// The default value is false.
         ignore_case: bool = false,
@@ -4501,7 +4501,7 @@ pub const HttpRoute = struct {
     /// Static HTTP response object to be returned.
     pub const HttpDirectResponse = struct {
         /// Body to return as part of HTTP Response.
-        HttpBody: ?HttpBodyOneof = null,
+        HttpBody: ?_root.HttpRoute.HttpDirectResponse.HttpBodyOneof = null,
         /// Required. Status to return as part of HTTP Response. Must be a positive
         /// integer.
         status: i32 = 0,

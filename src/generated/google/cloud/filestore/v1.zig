@@ -535,7 +535,7 @@ pub const FileShareConfig = struct {
     capacity_gb: i64 = 0,
     /// The source that this file share has been restored from. Empty if the file
     /// share is created from scratch.
-    source: ?SourceOneof = null,
+    source: ?_root.FileShareConfig.SourceOneof = null,
     /// Nfs Export Options.
     /// There is a limit of 10 export options per file share.
     nfs_export_options: []const _root.NfsExportOptions = &.{},
@@ -747,7 +747,7 @@ pub const Instance = struct {
     /// decreased, its performance will be automatically adjusted upwards or
     /// downwards accordingly (respectively).
     pub const PerformanceConfig = struct {
-        mode: ?ModeOneof = null,
+        mode: ?_root.Instance.PerformanceConfig.ModeOneof = null,
 
         pub const ModeOneof = union(enum) {
             /// Provision IOPS dynamically based on the capacity of the instance.
@@ -923,7 +923,7 @@ pub const RestoreInstanceRequest = struct {
     /// Required. Name of the file share in the Filestore instance that the backup
     /// is being restored to.
     file_share: []const u8 = "",
-    source: ?SourceOneof = null,
+    source: ?_root.RestoreInstanceRequest.SourceOneof = null,
 
     pub const SourceOneof = union(enum) {
         /// The resource name of the backup, in the format

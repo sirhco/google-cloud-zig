@@ -924,7 +924,7 @@ pub const CloudSQLBackupRunSource = struct {
 /// Message for registering Restoring from CloudSQL resource.
 pub const RestoreFromCloudSQLRequest = struct {
     /// The source CloudSQL resource to restore from.
-    source: ?SourceOneof = null,
+    source: ?_root.RestoreFromCloudSQLRequest.SourceOneof = null,
     /// Required. The location of the new cluster. For the required format, see the
     /// comment on Cluster.name field.
     parent: []const u8 = "",
@@ -1086,7 +1086,7 @@ pub const AutomatedBackupPolicy = struct {
     ///
     /// If not set, the schedule defaults to a weekly schedule with one backup
     /// per day and a start time chosen arbitrarily.
-    schedule: ?ScheduleOneof = null,
+    schedule: ?_root.AutomatedBackupPolicy.ScheduleOneof = null,
     /// The retention policy for automated backups.
     ///
     /// The retention policy for a backup is fixed at the time the backup is
@@ -1094,7 +1094,7 @@ pub const AutomatedBackupPolicy = struct {
     /// policy; the retentions of existing backups remain unchanged.
     ///
     /// If no retention policy is set, a default of 14 days is used.
-    retention: ?RetentionOneof = null,
+    retention: ?_root.AutomatedBackupPolicy.RetentionOneof = null,
     /// Whether automated automated backups are enabled. If not set, defaults to
     /// true.
     enabled: ?bool = null,
@@ -1277,7 +1277,7 @@ pub const MaintenanceSchedule = struct {
 pub const Cluster = struct {
     /// In case of an imported cluster, this field contains information about the
     /// source this cluster was imported from.
-    source: ?SourceOneof = null,
+    source: ?_root.Cluster.SourceOneof = null,
     /// Output only. The name of the cluster resource with the format:
     ///  * projects/{project}/locations/{region}/clusters/{cluster_id}
     /// where the cluster ID segment should satisfy the regex expression
@@ -2108,9 +2108,9 @@ pub const Backup = struct {
 /// the Instance.database_flags field.
 pub const SupportedDatabaseFlag = struct {
     /// The restrictions on the flag value per type.
-    restrictions: ?RestrictionsOneof = null,
+    restrictions: ?_root.SupportedDatabaseFlag.RestrictionsOneof = null,
     /// The recommended value for the flag by type, if applicable.
-    recommended_value: ?RecommendedValueOneof = null,
+    recommended_value: ?_root.SupportedDatabaseFlag.RecommendedValueOneof = null,
     /// The name of the flag resource, following Google Cloud conventions, e.g.:
     ///  * projects/{project}/locations/{location}/flags/{flag}
     /// This field currently has no semantic meaning.
@@ -2443,9 +2443,9 @@ pub const GcsDestination = struct {
 /// Export cluster request.
 pub const ExportClusterRequest = struct {
     /// Oneof field to support other destinations in future.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportClusterRequest.DestinationOneof = null,
     /// Required field to specify export file type and options.
-    export_options: ?ExportOptionsOneof = null,
+    export_options: ?_root.ExportClusterRequest.ExportOptionsOneof = null,
     /// Required. The resource name of the cluster.
     name: []const u8 = "",
     /// Required. Name of the database where the export command will be executed.
@@ -2503,7 +2503,7 @@ pub const ExportClusterRequest = struct {
 /// Response of export cluster rpc.
 pub const ExportClusterResponse = struct {
     /// Oneof field to support other destinations in future.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ExportClusterResponse.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Required. Option to export data to cloud storage.
@@ -2514,7 +2514,7 @@ pub const ExportClusterResponse = struct {
 /// Import cluster request.
 pub const ImportClusterRequest = struct {
     /// oneof field to support various import formats like SQL and CSV.
-    import_options: ?ImportOptionsOneof = null,
+    import_options: ?_root.ImportClusterRequest.ImportOptionsOneof = null,
     /// Required. The resource name of the cluster.
     name: []const u8 = "",
     /// Required. The path to the file in Google Cloud Storage where the source
@@ -2784,7 +2784,7 @@ pub const PromoteClusterRequest = struct {
 pub const RestoreClusterRequest = struct {
     /// Required.
     /// The source to import from.
-    source: ?SourceOneof = null,
+    source: ?_root.RestoreClusterRequest.SourceOneof = null,
     /// Required. The name of the parent resource. For the required format, see the
     /// comment on the Cluster.name field.
     parent: []const u8 = "",
@@ -3180,7 +3180,7 @@ pub const RestartInstanceRequest = struct {
 pub const ExecuteSqlRequest = struct {
     /// Oneof field to support other credential mechanisms in future like
     /// SecretManager etc.
-    user_credential: ?UserCredentialOneof = null,
+    user_credential: ?_root.ExecuteSqlRequest.UserCredentialOneof = null,
     /// Required. The instance where the SQL will be executed. For the required
     /// format, see the comment on the Instance.name field.
     instance: []const u8 = "",
@@ -3463,7 +3463,7 @@ pub const GetConnectionInfoRequest = struct {
 /// Represents the metadata of the long-running operation.
 pub const OperationMetadata = struct {
     /// Request specific metadata, if any.
-    request_specific: ?RequestSpecificOneof = null,
+    request_specific: ?_root.OperationMetadata.RequestSpecificOneof = null,
     /// Output only. The time the operation was created.
     create_time: ?wkt.Timestamp = null,
     /// Output only. The time the operation finished running.
@@ -3507,7 +3507,7 @@ pub const UpgradeClusterStatus = struct {
     /// Status of an upgrade stage.
     pub const StageStatus = struct {
         /// Stage specific status information, if any.
-        stage_specific_status: ?StageSpecificStatusOneof = null,
+        stage_specific_status: ?_root.UpgradeClusterStatus.StageStatus.StageSpecificStatusOneof = null,
         /// Upgrade stage.
         stage: _root.UpgradeClusterResponse.Stage = .stage_unspecified,
         /// State of this stage.

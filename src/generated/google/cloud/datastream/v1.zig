@@ -644,11 +644,11 @@ pub const DiscoverConnectionProfileRequest = struct {
     /// the format `projects/*/locations/*`.
     parent: []const u8 = "",
     /// The connection profile on which to run discover.
-    target: ?TargetOneof = null,
+    target: ?_root.DiscoverConnectionProfileRequest.TargetOneof = null,
     /// The depth of the retrieved hierarchy of data objects.
-    hierarchy: ?HierarchyOneof = null,
+    hierarchy: ?_root.DiscoverConnectionProfileRequest.HierarchyOneof = null,
     /// The data object to populate with child data objects and metadata.
-    data_object: ?DataObjectOneof = null,
+    data_object: ?_root.DiscoverConnectionProfileRequest.DataObjectOneof = null,
 
     pub const TargetOneof = union(enum) {
         /// Optional. An ad-hoc connection profile configuration.
@@ -693,7 +693,7 @@ pub const DiscoverConnectionProfileRequest = struct {
 /// Response from a discover request.
 pub const DiscoverConnectionProfileResponse = struct {
     /// The data object that has been enriched by the discover API call.
-    data_object: ?DataObjectOneof = null,
+    data_object: ?_root.DiscoverConnectionProfileResponse.DataObjectOneof = null,
 
     pub const DataObjectOneof = union(enum) {
         /// Enriched Oracle RDBMS object.
@@ -1368,7 +1368,7 @@ pub const SalesforceProfile = struct {
     /// Required. Domain endpoint for the Salesforce connection.
     domain: []const u8 = "",
     /// Credentials for Salesforce connection.
-    credentials: ?CredentialsOneof = null,
+    credentials: ?_root.SalesforceProfile.CredentialsOneof = null,
 
     pub const CredentialsOneof = union(enum) {
         /// Deprecated: Salesforce is retiring Username-Password authentication.
@@ -1436,7 +1436,7 @@ pub const MongodbProfile = struct {
     ssl_config: ?_root.MongodbSslConfig = null,
     /// MongoDB connection format.
     /// Must specify either srv_connection_format or standard_connection_format.
-    mongodb_connection_format: ?MongodbConnectionFormatOneof = null,
+    mongodb_connection_format: ?_root.MongodbProfile.MongodbConnectionFormatOneof = null,
     /// Optional. Specifies additional options for the MongoDB connection.
     ///
     /// The options should be sent as key-value pairs, for example:
@@ -1535,7 +1535,7 @@ pub const ServiceNowProfile = struct {
     /// part of the URL `https://<instance>.service-now.com`.
     instance: []const u8 = "",
     /// Authentication credentials.
-    credentials: ?CredentialsOneof = null,
+    credentials: ?_root.ServiceNowProfile.CredentialsOneof = null,
 
     pub const CredentialsOneof = union(enum) {
         /// User-password authentication.
@@ -1595,7 +1595,7 @@ pub const ForwardSshTunnelConnectivity = struct {
     /// Port for the SSH tunnel, default value is 22.
     port: i32 = 0,
     /// SSH authentication method.
-    authentication_method: ?AuthenticationMethodOneof = null,
+    authentication_method: ?_root.ForwardSshTunnelConnectivity.AuthenticationMethodOneof = null,
 
     pub const AuthenticationMethodOneof = union(enum) {
         /// Input only. SSH password.
@@ -1698,7 +1698,7 @@ pub const Route = struct {
 /// specified in the message as a raw string or stored in GCP secret manager.
 pub const Secret = struct {
     /// The actual value of the secret.
-    value: ?ValueOneof = null,
+    value: ?_root.Secret.ValueOneof = null,
 
     pub const ValueOneof = union(enum) {
         /// Optional. Input only. The actual raw value of the secret as plain text.
@@ -1782,7 +1782,7 @@ pub const SqlServerSslConfig = struct {
     /// This captures various options like no TLS encryption from client if server
     /// doesn't ask for it, only encryption without validation and both encryption
     /// as well as validation of server certificate.
-    encryption_setting: ?EncryptionSettingOneof = null,
+    encryption_setting: ?_root.SqlServerSslConfig.EncryptionSettingOneof = null,
 
     pub const EncryptionSettingOneof = union(enum) {
         /// If set, Datastream will not enforce encryption. If the DB server mandates
@@ -1830,7 +1830,7 @@ pub const PostgresqlSslConfig = struct {
     /// This captures various SSL mode supported by PostgreSQL, which includes
     /// TLS encryption with server verification, TLS encryption with both server
     /// and client verification and no TLS encryption.
-    encryption_setting: ?EncryptionSettingOneof = null,
+    encryption_setting: ?_root.PostgresqlSslConfig.EncryptionSettingOneof = null,
 
     pub const EncryptionSettingOneof = union(enum) {
         ///  If this field is set, the communication will be encrypted with TLS
@@ -1897,9 +1897,9 @@ pub const ConnectionProfile = struct {
     /// Output only. Reserved for future use.
     satisfies_pzi: ?bool = null,
     /// Connection configuration for the ConnectionProfile.
-    profile: ?ProfileOneof = null,
+    profile: ?_root.ConnectionProfile.ProfileOneof = null,
     /// Connectivity options used to establish a connection to the profile.
-    connectivity: ?ConnectivityOneof = null,
+    connectivity: ?_root.ConnectionProfile.ConnectivityOneof = null,
 
     pub const ProfileOneof = union(enum) {
         /// Profile for connecting to an Oracle source.
@@ -1999,9 +1999,9 @@ pub const OracleSourceConfig = struct {
     /// non-negative. If not set (or set to 0), the system's default value is used.
     max_concurrent_backfill_tasks: i32 = 0,
     /// The configuration for handle Oracle large objects.
-    large_objects_handling: ?LargeObjectsHandlingOneof = null,
+    large_objects_handling: ?_root.OracleSourceConfig.LargeObjectsHandlingOneof = null,
     /// Configuration to select the CDC method.
-    cdc_method: ?CdcMethodOneof = null,
+    cdc_method: ?_root.OracleSourceConfig.CdcMethodOneof = null,
 
     pub const LargeObjectsHandlingOneof = union(enum) {
         /// Drop large object values.
@@ -2028,7 +2028,7 @@ pub const OracleSourceConfig = struct {
     /// Configuration to use Binary Log Parser CDC technique.
     pub const BinaryLogParser = struct {
         /// Configuration to specify how the log file should be accessed.
-        log_file_access: ?LogFileAccessOneof = null,
+        log_file_access: ?_root.OracleSourceConfig.BinaryLogParser.LogFileAccessOneof = null,
 
         pub const LogFileAccessOneof = union(enum) {
             /// Use Oracle ASM.
@@ -2166,7 +2166,7 @@ pub const SqlServerSourceConfig = struct {
     /// Max concurrent backfill tasks.
     max_concurrent_backfill_tasks: i32 = 0,
     /// Configuration to select the CDC read method for the stream.
-    cdc_method: ?CdcMethodOneof = null,
+    cdc_method: ?_root.SqlServerSourceConfig.CdcMethodOneof = null,
 
     pub const CdcMethodOneof = union(enum) {
         /// CDC reader reads from transaction logs.
@@ -2259,7 +2259,7 @@ pub const MysqlSourceConfig = struct {
     /// used.
     max_concurrent_backfill_tasks: i32 = 0,
     /// The CDC method to use for the stream.
-    cdc_method: ?CdcMethodOneof = null,
+    cdc_method: ?_root.MysqlSourceConfig.CdcMethodOneof = null,
 
     pub const CdcMethodOneof = union(enum) {
         /// Use Binary log position based replication.
@@ -2511,7 +2511,7 @@ pub const SourceConfig = struct {
     /// Format: `projects/{project}/locations/{location}/connectionProfiles/{name}`
     source_connection_profile: []const u8 = "",
     /// Stream configuration that is specific to the data source type.
-    source_stream_config: ?SourceStreamConfigOneof = null,
+    source_stream_config: ?_root.SourceConfig.SourceStreamConfigOneof = null,
 
     pub const SourceStreamConfigOneof = union(enum) {
         /// Oracle data source configuration.
@@ -2609,7 +2609,7 @@ pub const IntegerRangePartition = struct {
 /// BigQuery partitioning configuration.
 pub const BigQueryPartitioning = struct {
     /// Partitioning to apply on the table.
-    partitioning: ?PartitioningOneof = null,
+    partitioning: ?_root.BigQueryPartitioning.PartitioningOneof = null,
     /// Optional. If true, queries over the table require a partition filter.
     require_partition_filter: bool = false,
 
@@ -2634,7 +2634,7 @@ pub const GcsDestinationConfig = struct {
     /// are allowed.
     file_rotation_interval: ?wkt.Duration = null,
     /// File Format that the data should be written in.
-    file_format: ?FileFormatOneof = null,
+    file_format: ?_root.GcsDestinationConfig.FileFormatOneof = null,
 
     pub const FileFormatOneof = union(enum) {
         /// AVRO file format configuration.
@@ -2647,7 +2647,7 @@ pub const GcsDestinationConfig = struct {
 /// BigQuery destination configuration
 pub const BigQueryDestinationConfig = struct {
     /// Target dataset(s) configuration.
-    dataset_config: ?DatasetConfigOneof = null,
+    dataset_config: ?_root.BigQueryDestinationConfig.DatasetConfigOneof = null,
     /// The guaranteed data freshness (in seconds) when querying tables created by
     /// the stream. Editing this field will only affect new tables created in the
     /// future, but existing tables will not be impacted. Lower values mean that
@@ -2656,7 +2656,7 @@ pub const BigQueryDestinationConfig = struct {
     /// Optional. Big Lake Managed Tables (BLMT) configuration.
     blmt_config: ?_root.BigQueryDestinationConfig.BlmtConfig = null,
     /// Destination write mode.
-    write_mode: ?WriteModeOneof = null,
+    write_mode: ?_root.BigQueryDestinationConfig.WriteModeOneof = null,
 
     pub const DatasetConfigOneof = union(enum) {
         /// Single destination dataset.
@@ -2755,7 +2755,7 @@ pub const DestinationConfig = struct {
     /// Format: `projects/{project}/locations/{location}/connectionProfiles/{name}`
     destination_connection_profile: []const u8 = "",
     /// Stream configuration that is specific to the data destination type.
-    destination_stream_config: ?DestinationStreamConfigOneof = null,
+    destination_stream_config: ?_root.DestinationConfig.DestinationStreamConfigOneof = null,
 
     pub const DestinationStreamConfigOneof = union(enum) {
         /// A configuration for how data should be loaded to Cloud Storage.
@@ -2784,7 +2784,7 @@ pub const Stream = struct {
     /// The state of the stream.
     state: _root.Stream.State = .state_unspecified,
     /// Stream backfill strategy.
-    backfill_strategy: ?BackfillStrategyOneof = null,
+    backfill_strategy: ?_root.Stream.BackfillStrategyOneof = null,
     /// Output only. Errors on the Stream.
     errors: []const _root.Error = &.{},
     /// Immutable. A reference to a KMS encryption key.
@@ -2813,7 +2813,7 @@ pub const Stream = struct {
     /// Specific objects can be excluded.
     pub const BackfillAllStrategy = struct {
         /// List of objects to exclude.
-        excluded_objects: ?ExcludedObjectsOneof = null,
+        excluded_objects: ?_root.Stream.BackfillAllStrategy.ExcludedObjectsOneof = null,
 
         pub const ExcludedObjectsOneof = union(enum) {
             /// Oracle data source objects to avoid backfilling.
@@ -2848,7 +2848,7 @@ pub const Stream = struct {
         /// Object filter to apply the rules to.
         pub const ObjectFilter = struct {
             /// The filter to apply.
-            filter_type: ?FilterTypeOneof = null,
+            filter_type: ?_root.Stream.RuleSet.ObjectFilter.FilterTypeOneof = null,
 
             pub const FilterTypeOneof = union(enum) {
                 /// Specific source object identifier.
@@ -2859,7 +2859,7 @@ pub const Stream = struct {
         /// A customization rule to apply to a set of objects.
         pub const CustomizationRule = struct {
             /// The rule to apply.
-            rule: ?RuleOneof = null,
+            rule: ?_root.Stream.RuleSet.CustomizationRule.RuleOneof = null,
 
             pub const RuleOneof = union(enum) {
                 /// BigQuery partitioning rule.
@@ -2923,7 +2923,7 @@ pub const StreamObject = struct {
 /// Represents an identifier of an object in the data source.
 pub const SourceObjectIdentifier = struct {
     /// The identifier for an object in the data source.
-    source_identifier: ?SourceIdentifierOneof = null,
+    source_identifier: ?_root.SourceObjectIdentifier.SourceIdentifierOneof = null,
 
     pub const SourceIdentifierOneof = union(enum) {
         /// Oracle data source object identifier.
@@ -3050,7 +3050,7 @@ pub const BackfillJob = struct {
 /// Represents a filter for included data on a stream object.
 pub const EventFilter = struct {
     /// A filter type.
-    filter: ?FilterOneof = null,
+    filter: ?_root.EventFilter.FilterOneof = null,
 
     pub const FilterOneof = union(enum) {
         /// An SQL-query Where clause selecting which data should be included, not
@@ -3135,7 +3135,7 @@ pub const CdcStrategy = struct {
     /// The position to start reading from when starting, resuming, or recovering
     /// the stream.
     /// If not set, the system's default value will be used.
-    start_position: ?StartPositionOneof = null,
+    start_position: ?_root.CdcStrategy.StartPositionOneof = null,
 
     pub const StartPositionOneof = union(enum) {
         /// Optional. Start replicating from the most recent position in the source.
@@ -3157,7 +3157,7 @@ pub const CdcStrategy = struct {
     /// CDC strategy to start replicating from a specific position in the source.
     pub const SpecificStartPosition = struct {
         /// Change Data Capture (CDC) read position.
-        position: ?PositionOneof = null,
+        position: ?_root.CdcStrategy.SpecificStartPosition.PositionOneof = null,
 
         pub const PositionOneof = union(enum) {
             /// MySQL specific log position to start replicating from.

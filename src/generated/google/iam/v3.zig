@@ -988,7 +988,7 @@ pub const PolicyBinding = struct {
     /// be bound. Immutable once set.
     pub const Target = struct {
         /// The different types of targets that can be bound to a policy.
-        target: ?TargetOneof = null,
+        target: ?_root.PolicyBinding.Target.TargetOneof = null,
 
         pub const TargetOneof = union(enum) {
             /// Immutable. The full resource name that's used for principal access

@@ -2000,7 +2000,7 @@ pub const EngineService = struct {
 
 /// Service for grounded generation.
 ///
-/// Left out, because they need gRPC:
+/// Left out, because they are defined only for gRPC:
 /// - StreamGenerateGroundedContent
 pub const GroundedGenerationService = struct {
     transport: gax.Transport,
@@ -4008,7 +4008,7 @@ pub const Answer = struct {
     /// Reference.
     pub const Reference = struct {
         /// Search result content.
-        content: ?ContentOneof = null,
+        content: ?_root.Answer.Reference.ContentOneof = null,
 
         pub const ContentOneof = union(enum) {
             /// Unstructured document information.
@@ -4102,7 +4102,7 @@ pub const Answer = struct {
         /// Action.
         pub const Action = struct {
             /// The action.
-            action: ?ActionOneof = null,
+            action: ?_root.Answer.Step.Action.ActionOneof = null,
             /// Observation.
             observation: ?_root.Answer.Step.Action.Observation = null,
 
@@ -4312,7 +4312,7 @@ pub const AssistAnswer = struct {
     /// One part of the multi-part response of the assist call.
     pub const Reply = struct {
         /// Alternatives for the assistant reply.
-        reply: ?ReplyOneof = null,
+        reply: ?_root.AssistAnswer.Reply.ReplyOneof = null,
         /// The time when the reply was created.
         create_time: ?wkt.Timestamp = null,
 
@@ -4344,7 +4344,7 @@ pub const AssistAnswer = struct {
         /// Customer policy enforcement result for the Model Armor policy.
         pub const ModelArmorEnforcementResult = struct {
             /// The Model Armor policy result.
-            result: ?ResultOneof = null,
+            result: ?_root.AssistAnswer.CustomerPolicyEnforcementResult.ModelArmorEnforcementResult.ResultOneof = null,
 
             pub const ResultOneof = union(enum) {
                 /// The Model Armor violation that was found.
@@ -4359,7 +4359,7 @@ pub const AssistAnswer = struct {
         pub const PolicyEnforcementResult = struct {
             /// The policy type specific result. It can be either an error or a
             /// detailed information about the policy enforcement result.
-            enforcement_result: ?EnforcementResultOneof = null,
+            enforcement_result: ?_root.AssistAnswer.CustomerPolicyEnforcementResult.PolicyEnforcementResult.EnforcementResultOneof = null,
 
             pub const EnforcementResultOneof = union(enum) {
                 /// The policy enforcement result for the banned phrase policy.
@@ -4431,7 +4431,7 @@ pub const AssistAnswer = struct {
 /// Multi-modal content.
 pub const AssistantContent = struct {
     /// Contained data.
-    data: ?DataOneof = null,
+    data: ?_root.AssistantContent.DataOneof = null,
     /// The producer of the content. Can be "model" or "user".
     role: []const u8 = "",
     /// Optional. Indicates if the part is thought from the model.
@@ -4507,7 +4507,7 @@ pub const AssistantContent = struct {
 /// search it for you." do not need grounding.
 pub const AssistantGroundedContent = struct {
     /// Grounding metadata for various modals. It only supports text for now.
-    metadata: ?MetadataOneof = null,
+    metadata: ?_root.AssistantGroundedContent.MetadataOneof = null,
     /// The content.
     content: ?_root.AssistantContent = null,
     /// Source attribution of the generated content. See also
@@ -5349,13 +5349,13 @@ pub const Interval = struct {
     ///
     /// This field must be not larger than max.
     /// Otherwise, an `INVALID_ARGUMENT` error is returned.
-    min: ?MinOneof = null,
+    min: ?_root.Interval.MinOneof = null,
     /// The upper bound of the interval. If neither of the max fields are
     /// set, then the upper bound is positive infinity.
     ///
     /// This field must be not smaller than min.
     /// Otherwise, an `INVALID_ARGUMENT` error is returned.
-    max: ?MaxOneof = null,
+    max: ?_root.Interval.MaxOneof = null,
 
     pub const MinOneof = union(enum) {
         /// Inclusive lower bound.
@@ -5436,7 +5436,7 @@ pub const UserInfo = struct {
     precise_location: ?_root.UserInfo.PreciseLocation = null,
     /// Precise location info with multiple representation options.
     pub const PreciseLocation = struct {
-        location: ?LocationOneof = null,
+        location: ?_root.UserInfo.PreciseLocation.LocationOneof = null,
 
         pub const LocationOneof = union(enum) {
             /// Optional. Location represented by a latitude/longitude point.
@@ -5482,7 +5482,7 @@ pub const IdpConfig = struct {
 /// Principal identifier of a user or a group.
 pub const Principal = struct {
     /// Union field principal. Principal can be a user or a group.
-    principal: ?PrincipalOneof = null,
+    principal: ?_root.Principal.PrincipalOneof = null,
 
     pub const PrincipalOneof = union(enum) {
         /// User identifier.
@@ -5561,7 +5561,7 @@ pub const SessionConfig = struct {
     /// Defines the TTL for sessions.
     pub const SessionTtl = struct {
         /// TTL can be either a number of days or indefinite.
-        time_info: ?TimeInfoOneof = null,
+        time_info: ?_root.SessionConfig.SessionTtl.TimeInfoOneof = null,
 
         pub const TimeInfoOneof = union(enum) {
             /// Defines the number of days for session TTL.
@@ -5747,7 +5747,7 @@ pub const SuggestionDenyListEntry = struct {
 /// Autocomplete suggestions that are imported from Customer.
 pub const CompletionSuggestion = struct {
     /// Ranking metrics of this suggestion.
-    ranking_info: ?RankingInfoOneof = null,
+    ranking_info: ?_root.CompletionSuggestion.RankingInfoOneof = null,
     /// Required. The suggestion text.
     suggestion: []const u8 = "",
     /// BCP-47 language code of this suggestion.
@@ -6142,7 +6142,7 @@ pub const Condition = struct {
 /// [ServingConfig][google.cloud.discoveryengine.v1.ServingConfig] to be
 /// considered at serving time. Permitted actions dependent on `SolutionType`.
 pub const Control = struct {
-    action: ?ActionOneof = null,
+    action: ?_root.Control.ActionOneof = null,
     /// Immutable. Fully qualified name
     /// `projects/*/locations/global/dataStore/*/controls/*`
     name: []const u8 = "",
@@ -6191,7 +6191,7 @@ pub const Control = struct {
     /// Adjusts order of products in returned list.
     pub const BoostAction = struct {
         /// Constant value boost or custom ranking based boost specifications.
-        boost_spec: ?BoostSpecOneof = null,
+        boost_spec: ?_root.Control.BoostAction.BoostSpecOneof = null,
         /// Strength of the boost, which should be in [-1, 1]. Negative
         /// boost means demotion. Default is 0.0 (No-op).
         boost: f32 = 0,
@@ -6466,7 +6466,7 @@ pub const TextInput = struct {
 
 /// Defines a conversation message.
 pub const ConversationMessage = struct {
-    message: ?MessageOneof = null,
+    message: ?_root.ConversationMessage.MessageOneof = null,
     /// Output only. Message creation timestamp.
     create_time: ?wkt.Timestamp = null,
 
@@ -6848,7 +6848,7 @@ pub const AnswerQueryRequest = struct {
     pub const SearchSpec = struct {
         /// Search parameters to control the search behavior.
         /// Or provide search result list to generate answer.
-        input: ?InputOneof = null,
+        input: ?_root.AnswerQueryRequest.SearchSpec.InputOneof = null,
 
         pub const InputOneof = union(enum) {
             /// Search parameters.
@@ -6910,7 +6910,7 @@ pub const AnswerQueryRequest = struct {
             /// Search result.
             pub const SearchResult = struct {
                 /// Search result content.
-                content: ?ContentOneof = null,
+                content: ?_root.AnswerQueryRequest.SearchSpec.SearchResultList.SearchResult.ContentOneof = null,
 
                 pub const ContentOneof = union(enum) {
                     /// Unstructured document information.
@@ -7056,7 +7056,7 @@ pub const AnswerQueryRequest = struct {
         /// End user metadata.
         pub const EndUserMetaData = struct {
             /// Search result content.
-            content: ?ContentOneof = null,
+            content: ?_root.AnswerQueryRequest.EndUserSpec.EndUserMetaData.ContentOneof = null,
 
             pub const ContentOneof = union(enum) {
                 /// Chunk information.
@@ -7326,7 +7326,7 @@ pub const DataConnector = struct {
     ///   Supported values: `BASIC_AUTH`, `OAUTH`, `OAUTH_ACCESS_TOKEN`,
     ///   `OAUTH_TWO_LEGGED`, `OAUTH_JWT_BEARER`, `OAUTH_PASSWORD_GRANT`, `JWT`,
     ///   `API_TOKEN`, `FEDERATED_CREDENTIAL`, `NO_AUTH`.
-    data_connector_params: ?DataConnectorParamsOneof = null,
+    data_connector_params: ?_root.DataConnector.DataConnectorParamsOneof = null,
     /// Identifier. The full resource name of the Data Connector.
     /// Format:
     /// `projects/*/locations/*/collections/*/dataConnector`.
@@ -7523,7 +7523,7 @@ pub const DataConnector = struct {
         ///
         /// * Key: `document_id_column`
         /// * Value: type STRING. The value of the column ID.
-        entity_params: ?EntityParamsOneof = null,
+        entity_params: ?_root.DataConnector.SourceEntity.EntityParamsOneof = null,
         /// The name of the entity. Supported values by data source:
         ///
         /// * Salesforce: `Lead`, `Opportunity`, `Contact`, `Account`, `Case`,
@@ -7588,7 +7588,7 @@ pub const DataConnector = struct {
         /// Both arms hold customer-supplied auth parameters, including PEM private
         /// keys. Without a redacting semantic type, `DebugString()` prints the key
         /// material in full.
-        auth_config: ?AuthConfigOneof = null,
+        auth_config: ?_root.DataConnector.EndUserConfig.AuthConfigOneof = null,
         /// Optional. Any additional parameters needed for EUA.
         additional_params: ?wkt.Struct = null,
         /// Optional. The tenant project the connector is connected to.
@@ -7607,7 +7607,7 @@ pub const DataConnector = struct {
     /// supporting FEDERATED mode.
     pub const FederatedConfig = struct {
         /// Authentication configuration for FEDERATED connectors.
-        auth_config: ?AuthConfigOneof = null,
+        auth_config: ?_root.DataConnector.FederatedConfig.AuthConfigOneof = null,
         /// Optional. Any additional parameters needed for FEDERATED.
         additional_params: ?wkt.Struct = null,
 
@@ -7753,7 +7753,7 @@ pub const DataConnector = struct {
 /// Defines target endpoints used to connect to third-party sources.
 pub const DestinationConfig = struct {
     /// Additional parameters for this destination config.
-    destination_config_params: ?DestinationConfigParamsOneof = null,
+    destination_config_params: ?_root.DestinationConfig.DestinationConfigParamsOneof = null,
     /// Optional. Unique destination identifier that is supported by the connector.
     key: []const u8 = "",
     /// Optional. The destinations for the corresponding key.
@@ -7769,7 +7769,7 @@ pub const DestinationConfig = struct {
     /// Defines a target endpoint
     pub const Destination = struct {
         /// The endpoint destination.
-        destination: ?DestinationOneof = null,
+        destination: ?_root.DestinationConfig.Destination.DestinationOneof = null,
         /// Optional. Target port number accepted by the destination.
         port: i32 = 0,
 
@@ -7796,7 +7796,7 @@ pub const ActionConfig = struct {
     /// * Key: `client_secret`
     /// * Value:type STRING. The client secret generated by the application's
     /// authorization server.
-    action_config_params: ?ActionConfigParamsOneof = null,
+    action_config_params: ?_root.ActionConfig.ActionConfigParamsOneof = null,
     /// Output only. The connector contains the necessary parameters and is
     /// configured to support actions.
     is_action_configured: bool = false,
@@ -8238,7 +8238,7 @@ pub const DataStore = struct {
     /// Stores information for federated search.
     pub const FederatedSearchConfig = struct {
         /// Configuration for the data source this data store is connected to.
-        data_source_config: ?DataSourceConfigOneof = null,
+        data_source_config: ?_root.DataStore.FederatedSearchConfig.DataSourceConfigOneof = null,
 
         pub const DataSourceConfigOneof = union(enum) {
             /// AlloyDB config. If set, this DataStore is connected to AlloyDB.
@@ -8441,7 +8441,7 @@ pub const WorkspaceConfig = struct {
 pub const CreateDataStoreRequest = struct {
     /// CMEK options for the DataStore. Setting this field will override the
     /// default CmekConfig if one is set for the project.
-    cmek_options: ?CmekOptionsOneof = null,
+    cmek_options: ?_root.CreateDataStoreRequest.CmekOptionsOneof = null,
     /// Required. The parent resource name, such as
     /// `projects/{project}/locations/{location}/collections/{collection}`.
     parent: []const u8 = "",
@@ -8617,7 +8617,7 @@ pub const Document = struct {
     /// [struct_data][google.cloud.discoveryengine.v1.Document.struct_data] or
     /// [json_data][google.cloud.discoveryengine.v1.Document.json_data] should be
     /// provided otherwise an `INVALID_ARGUMENT` error is thrown.
-    data: ?DataOneof = null,
+    data: ?_root.Document.DataOneof = null,
     /// Immutable. The full resource name of the document.
     /// Format:
     /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/branches/{branch}/documents/{document_id}`.
@@ -8677,7 +8677,7 @@ pub const Document = struct {
     /// Unstructured data linked to this document.
     pub const Content = struct {
         /// The content of the unstructured document.
-        content: ?ContentOneof = null,
+        content: ?_root.Document.Content.ContentOneof = null,
         /// The MIME type of the content. Supported types:
         ///
         /// * `application/pdf` (PDF, only native PDFs are supported for now)
@@ -8850,7 +8850,7 @@ pub const DocumentProcessingConfig = struct {
     /// Configuration for chunking config.
     pub const ChunkingConfig = struct {
         /// Additional configs that defines the behavior of the chunking.
-        chunk_mode: ?ChunkModeOneof = null,
+        chunk_mode: ?_root.DocumentProcessingConfig.ChunkingConfig.ChunkModeOneof = null,
 
         pub const ChunkModeOneof = union(enum) {
             /// Configuration for the layout based chunking.
@@ -8874,7 +8874,7 @@ pub const DocumentProcessingConfig = struct {
     /// Related configurations applied to a specific type of document parser.
     pub const ParsingConfig = struct {
         /// Configs for document processing types.
-        type_dedicated_config: ?TypeDedicatedConfigOneof = null,
+        type_dedicated_config: ?_root.DocumentProcessingConfig.ParsingConfig.TypeDedicatedConfigOneof = null,
 
         pub const TypeDedicatedConfigOneof = union(enum) {
             /// Configurations applied to digital parser.
@@ -9090,7 +9090,7 @@ pub const BatchGetDocumentsMetadataRequest = struct {
     /// Currently supports matching by exact URIs.
     pub const Matcher = struct {
         /// Matcher for the [Document][google.cloud.discoveryengine.v1.Document]s.
-        matcher: ?MatcherOneof = null,
+        matcher: ?_root.BatchGetDocumentsMetadataRequest.Matcher.MatcherOneof = null,
 
         pub const MatcherOneof = union(enum) {
             /// Matcher by exact URIs.
@@ -9130,7 +9130,7 @@ pub const BatchGetDocumentsMetadataResponse = struct {
         pub const MatcherValue = struct {
             /// The value of the matcher that was used to match the
             /// [Document][google.cloud.discoveryengine.v1.Document].
-            matcher_value: ?MatcherValueOneof = null,
+            matcher_value: ?_root.BatchGetDocumentsMetadataResponse.DocumentMetadata.MatcherValue.MatcherValueOneof = null,
 
             pub const MatcherValueOneof = union(enum) {
                 /// If match by URI, the URI of the
@@ -9163,9 +9163,9 @@ pub const BatchGetDocumentsMetadataResponse = struct {
 /// [Engine][google.cloud.discoveryengine.v1.Engine].
 pub const Engine = struct {
     /// Additional config specs that defines the behavior of the engine.
-    engine_config: ?EngineConfigOneof = null,
+    engine_config: ?_root.Engine.EngineConfigOneof = null,
     /// Engine metadata to monitor the status of the engine.
-    engine_metadata: ?EngineMetadataOneof = null,
+    engine_metadata: ?_root.Engine.EngineMetadataOneof = null,
     /// Immutable. Identifier. The fully qualified resource name of the engine.
     ///
     /// This field must be a UTF-8 encoded string with a length limit of 1024
@@ -9405,7 +9405,7 @@ pub const Engine = struct {
         pub const EngineFeaturesConfig = struct {
             /// Feature related configurations applied to a specific type of media
             /// recommendation engines.
-            type_dedicated_config: ?TypeDedicatedConfigOneof = null,
+            type_dedicated_config: ?_root.Engine.MediaRecommendationEngineConfig.EngineFeaturesConfig.TypeDedicatedConfigOneof = null,
 
             pub const TypeDedicatedConfigOneof = union(enum) {
                 /// Recommended for you engine feature config.
@@ -9874,7 +9874,7 @@ pub const GroundedGenerationContent = struct {
     /// Single part of content.
     pub const Part = struct {
         /// Holder of data. It only supports text for now.
-        data: ?DataOneof = null,
+        data: ?_root.GroundedGenerationContent.Part.DataOneof = null,
 
         pub const DataOneof = union(enum) {
             /// Inline text.
@@ -9986,7 +9986,7 @@ pub const GenerateGroundedContentRequest = struct {
     /// Grounding source.
     pub const GroundingSource = struct {
         /// Sources.
-        source: ?SourceOneof = null,
+        source: ?_root.GenerateGroundedContentRequest.GroundingSource.SourceOneof = null,
 
         pub const SourceOneof = union(enum) {
             /// If set, grounding is performed with inline content.
@@ -10421,7 +10421,7 @@ pub const IdentityMappingStore = struct {
 pub const IdentityMappingEntry = struct {
     /// Union field identity_provider_id. Identity Provider id can be a user or a
     /// group.
-    identity_provider_id: ?IdentityProviderIdOneof = null,
+    identity_provider_id: ?_root.IdentityMappingEntry.IdentityProviderIdOneof = null,
     /// Required. Identity outside the customer identity provider.
     /// The length limit of external identity will be of 100 characters.
     external_identity: []const u8 = "",
@@ -10449,7 +10449,7 @@ pub const IdentityMappingEntry = struct {
 pub const CreateIdentityMappingStoreRequest = struct {
     /// CMEK options for the Identity Mapping Store. Setting this field will
     /// override the default CmekConfig if one is set for the project.
-    cmek_options: ?CmekOptionsOneof = null,
+    cmek_options: ?_root.CreateIdentityMappingStoreRequest.CmekOptionsOneof = null,
     /// Required. The parent collection resource name, such as
     /// `projects/{project}/locations/{location}`.
     parent: []const u8 = "",
@@ -10494,7 +10494,7 @@ pub const DeleteIdentityMappingStoreRequest = struct {
 /// [IdentityMappingStoreService.ImportIdentityMappings][google.cloud.discoveryengine.v1.IdentityMappingStoreService.ImportIdentityMappings]
 pub const ImportIdentityMappingsRequest = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportIdentityMappingsRequest.SourceOneof = null,
     /// Required. The name of the Identity Mapping Store to import Identity Mapping
     /// Entries to. Format:
     /// `projects/{project}/locations/{location}/identityMappingStores/{identityMappingStore}`
@@ -10522,7 +10522,7 @@ pub const ImportIdentityMappingsResponse = struct {
 /// [IdentityMappingStoreService.PurgeIdentityMappings][google.cloud.discoveryengine.v1.IdentityMappingStoreService.PurgeIdentityMappings]
 pub const PurgeIdentityMappingsRequest = struct {
     /// The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.PurgeIdentityMappingsRequest.SourceOneof = null,
     /// Required. The name of the Identity Mapping Store to purge Identity Mapping
     /// Entries from. Format:
     /// `projects/{project}/locations/{location}/identityMappingStores/{identityMappingStore}`
@@ -10690,7 +10690,7 @@ pub const GcsSource = struct {
 pub const BigQuerySource = struct {
     /// BigQuery table partition info. Leave this empty if the BigQuery table
     /// is not partitioned.
-    partition: ?PartitionOneof = null,
+    partition: ?_root.BigQuerySource.PartitionOneof = null,
     /// The project ID or the project number that contains the BigQuery source. Has
     /// a length limit of 128 characters. If not specified, inherits the project
     /// ID from the parent request.
@@ -10974,7 +10974,7 @@ pub const FirestoreSource = struct {
 /// Configuration of destination for Import related errors.
 pub const ImportErrorConfig = struct {
     /// Required. Errors destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.ImportErrorConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Cloud Storage prefix for import errors. This must be an empty,
@@ -10988,7 +10988,7 @@ pub const ImportErrorConfig = struct {
 /// Request message for the ImportUserEvents request.
 pub const ImportUserEventsRequest = struct {
     /// Required - The desired input source of the user event data.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportUserEventsRequest.SourceOneof = null,
     /// Required. Parent DataStore resource name, of the form
     /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}`
     parent: []const u8 = "",
@@ -11060,7 +11060,7 @@ pub const ImportDocumentsMetadata = struct {
 /// Request message for Import methods.
 pub const ImportDocumentsRequest = struct {
     /// Required. The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportDocumentsRequest.SourceOneof = null,
     /// Required. The parent branch resource name, such as
     /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/branches/{branch}`.
     /// Requires create/update permission.
@@ -11202,7 +11202,7 @@ pub const ImportDocumentsResponse = struct {
 /// method.
 pub const ImportSuggestionDenyListEntriesRequest = struct {
     /// The source of the updated SuggestionDenyList.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportSuggestionDenyListEntriesRequest.SourceOneof = null,
     /// Required. The parent data store resource name for which to import denylist
     /// entries. Follows pattern projects/*/locations/*/collections/*/dataStores/*.
     parent: []const u8 = "",
@@ -11255,7 +11255,7 @@ pub const ImportSuggestionDenyListEntriesMetadata = struct {
 /// method.
 pub const ImportCompletionSuggestionsRequest = struct {
     /// The source of the autocomplete suggestions.
-    source: ?SourceOneof = null,
+    source: ?_root.ImportCompletionSuggestionsRequest.SourceOneof = null,
     /// Required. The parent data store resource name for which to import customer
     /// autocomplete suggestions.
     ///
@@ -11904,7 +11904,7 @@ pub const PurgeUserEventsMetadata = struct {
 /// Configuration of destination for Purge related errors.
 pub const PurgeErrorConfig = struct {
     /// Required. Errors destination.
-    destination: ?DestinationOneof = null,
+    destination: ?_root.PurgeErrorConfig.DestinationOneof = null,
 
     pub const DestinationOneof = union(enum) {
         /// Cloud Storage prefix for purge errors. This must be an empty,
@@ -11920,7 +11920,7 @@ pub const PurgeErrorConfig = struct {
 /// method.
 pub const PurgeDocumentsRequest = struct {
     /// The desired input source for the purging documents based on document IDs.
-    source: ?SourceOneof = null,
+    source: ?_root.PurgeDocumentsRequest.SourceOneof = null,
     /// Required. The parent resource name, such as
     /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/branches/{branch}`.
     parent: []const u8 = "",
@@ -12344,7 +12344,7 @@ pub const Schema = struct {
     /// [struct_schema][google.cloud.discoveryengine.v1.Schema.struct_schema] or
     /// [json_schema][google.cloud.discoveryengine.v1.Schema.json_schema] should be
     /// provided otherwise an `INVALID_ARGUMENT` error is thrown.
-    schema: ?SchemaOneof = null,
+    schema: ?_root.Schema.SchemaOneof = null,
     /// Immutable. The full resource name of the schema, in the format of
     /// `projects/{project}/locations/{location}/collections/{collection}/dataStores/{data_store}/schemas/{schema}`.
     ///
@@ -12873,7 +12873,7 @@ pub const SearchRequest = struct {
     /// Specifies the image query input.
     pub const ImageQuery = struct {
         /// Specifies the image bytes.
-        image: ?ImageOneof = null,
+        image: ?_root.SearchRequest.ImageQuery.ImageOneof = null,
 
         pub const ImageOneof = union(enum) {
             /// Base64 encoded image bytes. Supported image formats: JPEG, PNG, and
@@ -13624,7 +13624,7 @@ pub const SearchRequest = struct {
         /// Specification for relevance filtering on a specific sub-search.
         pub const RelevanceThresholdSpec = struct {
             /// Configures how the relevance threshold is determined.
-            relevance_threshold_spec: ?RelevanceThresholdSpecOneof = null,
+            relevance_threshold_spec: ?_root.SearchRequest.RelevanceFilterSpec.RelevanceThresholdSpec.RelevanceThresholdSpecOneof = null,
 
             pub const RelevanceThresholdSpecOneof = union(enum) {
                 /// Pre-defined relevance threshold for the sub-search.
@@ -13852,7 +13852,7 @@ pub const SearchResponse = struct {
         /// A facet value which contains value names and their count.
         pub const FacetValue = struct {
             /// A facet value which contains values.
-            facet_value: ?FacetValueOneof = null,
+            facet_value: ?_root.SearchResponse.Facet.FacetValue.FacetValueOneof = null,
             /// Number of items that have this facet value.
             count: i64 = 0,
 
@@ -14116,7 +14116,7 @@ pub const SearchResponse = struct {
             /// query.
             pub const Expression = struct {
                 /// The expression type.
-                expr: ?ExprOneof = null,
+                expr: ?_root.SearchResponse.NaturalLanguageQueryUnderstandingInfo.StructuredExtractedFilter.Expression.ExprOneof = null,
 
                 pub const ExprOneof = union(enum) {
                     /// String constraint expression.
@@ -14186,7 +14186,7 @@ pub const ListCustomModelsResponse = struct {
 /// method.
 pub const TrainCustomModelRequest = struct {
     /// Model training input.
-    training_input: ?TrainingInputOneof = null,
+    training_input: ?_root.TrainCustomModelRequest.TrainingInputOneof = null,
     /// Required. The resource name of the Data Store, such as
     /// `projects/*/locations/global/collections/default_collection/dataStores/default_data_store`.
     /// This field is used to identify the data store where to train the models.
@@ -14279,7 +14279,7 @@ pub const TrainCustomModelMetadata = struct {
 /// results.
 pub const ServingConfig = struct {
     /// Industry vertical specific config.
-    vertical_config: ?VerticalConfigOneof = null,
+    vertical_config: ?_root.ServingConfig.VerticalConfigOneof = null,
     /// Immutable. Fully qualified name
     /// `projects/{project}/locations/{location}/collections/{collection_id}/engines/{engine_id}/servingConfigs/{serving_config_id}`
     name: []const u8 = "",
@@ -14442,7 +14442,7 @@ pub const ServingConfig = struct {
         /// Specify the threshold for demoting watched content, the threshold can be
         /// either percentage or minutes value.
         /// This must be set for `media-complete` event type.
-        demote_content_watched: ?DemoteContentWatchedOneof = null,
+        demote_content_watched: ?_root.ServingConfig.MediaConfig.DemoteContentWatchedOneof = null,
         /// Specifies the event type used for demoting recommendation result.
         /// Currently supported values:
         ///
@@ -14651,7 +14651,7 @@ pub const Session = struct {
 /// Defines a user inputed query.
 pub const Query = struct {
     /// Query content.
-    content: ?ContentOneof = null,
+    content: ?_root.Query.ContentOneof = null,
     /// Output only. Unique Id for the query.
     query_id: []const u8 = "",
 
@@ -14703,7 +14703,7 @@ pub const TargetSite = struct {
     /// Site search indexing failure reasons.
     pub const FailureReason = struct {
         /// Failure reason.
-        failure: ?FailureOneof = null,
+        failure: ?_root.TargetSite.FailureReason.FailureOneof = null,
 
         pub const FailureOneof = union(enum) {
             /// Failed due to insufficient quota.
@@ -14776,7 +14776,7 @@ pub const SiteVerificationInfo = struct {
 /// A sitemap for the SiteSearchEngine.
 pub const Sitemap = struct {
     /// Supported feed sources.
-    feed: ?FeedOneof = null,
+    feed: ?_root.Sitemap.FeedOneof = null,
     /// Output only. The fully qualified resource name of the sitemap.
     /// `projects/*/locations/*/collections/*/dataStores/*/siteSearchEngine/sitemaps/*`
     /// The `sitemap_id` suffix is system-generated.
@@ -15029,7 +15029,7 @@ pub const FetchSitemapsRequest = struct {
     /// Currently only supports uris matcher.
     pub const Matcher = struct {
         /// Matcher for the [Sitemap][google.cloud.discoveryengine.v1.Sitemap]s.
-        matcher: ?MatcherOneof = null,
+        matcher: ?_root.FetchSitemapsRequest.Matcher.MatcherOneof = null,
 
         pub const MatcherOneof = union(enum) {
             /// Matcher by sitemap URIs.
@@ -15670,7 +15670,7 @@ pub const DocumentInfo = struct {
     /// specified, then the provided values (default values allowed) for
     /// `{location}`, `{collection_id}`, `{data_store_id}`, and
     /// `{branch_id}` are used when annotating with the stored Document.
-    document_descriptor: ?DocumentDescriptorOneof = null,
+    document_descriptor: ?_root.DocumentInfo.DocumentDescriptorOneof = null,
     /// Quantity of the Document associated with the user event. Defaults to 1.
     ///
     /// For example, this field is 2 if two quantities of the same Document
@@ -15914,7 +15914,7 @@ pub const ListLicenseConfigsUsageStatsResponse = struct {
 /// method.
 pub const BatchUpdateUserLicensesRequest = struct {
     /// Required. The source of the input.
-    source: ?SourceOneof = null,
+    source: ?_root.BatchUpdateUserLicensesRequest.SourceOneof = null,
     /// Required. The parent [UserStore][google.cloud.discoveryengine.v1.UserStore]
     /// resource name, format:
     /// `projects/{project}/locations/{location}/userStores/{user_store_id}`.
@@ -16657,7 +16657,7 @@ pub const WidgetConfig = struct {
     /// Options to store an image.
     pub const Image = struct {
         /// Various ways to store an image, i.e., as a URL or base64 encoded string.
-        storage_method: ?StorageMethodOneof = null,
+        storage_method: ?_root.WidgetConfig.Image.StorageMethodOneof = null,
 
         pub const StorageMethodOneof = union(enum) {
             /// Image URL.

@@ -185,7 +185,7 @@ pub const Budget = struct {
 /// The budgeted amount for each usage period.
 pub const BudgetAmount = struct {
     /// Specification for what amount to use as the budget.
-    budget_amount: ?BudgetAmountOneof = null,
+    budget_amount: ?_root.BudgetAmount.BudgetAmountOneof = null,
 
     pub const BudgetAmountOneof = union(enum) {
         /// A specified amount to use as the budget.
@@ -389,7 +389,7 @@ pub const Filter = struct {
     /// Multiple options to choose the budget's time period, specifying that only
     /// usage that occurs during this time period should be included in the budget.
     /// If not set, the <code>usage_period</code> defaults to CalendarPeriod.MONTH.
-    usage_period: ?UsagePeriodOneof = null,
+    usage_period: ?_root.Filter.UsagePeriodOneof = null,
 
     pub const UsagePeriodOneof = union(enum) {
         /// Optional. Specifies to track usage for recurring calendar period.
