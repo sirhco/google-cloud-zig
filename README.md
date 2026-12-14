@@ -22,6 +22,7 @@ been tried:
 | Secret Manager | `google_cloud_secretmanager_v1` | `SecretManagerService` |
 | Vertex AI (Gemini) | `google_cloud_aiplatform_v1` | `PredictionService` |
 | Artifact Registry | `google_devtools_artifactregistry_v1` | `ArtifactRegistry` |
+| Cloud Storage | `google_cloud_storage` | `Client` |
 | Pub/Sub | `google_pubsub_v1` | `Publisher`, `Subscriber`, `SchemaService` |
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
 | Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
