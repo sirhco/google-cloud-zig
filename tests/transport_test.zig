@@ -150,6 +150,30 @@ test "failed calls return the canonical error and fill in the diagnostics" {
     try testing.expectEqual(1, f.diagnostics.attempts);
 }
 
+test "a response that breaks off is a lost connection, not an invalid response" {
+    for ([_]@FieldType(fake.Reply, "framing"){ .chunked, .{ .content_length = 100 } }) |framing| {
+        for ([_][]const u8{ "", "{}" }) |piece| {
+            var f = try Fixture.init(.{ .pieces = &.{piece}, .framing = framing, .disconnect = true }, .{ .retry = fast_retry });
+            defer f.deinit();
+            try testing.expectError(error.Unavailable, f.call(.{}));
+            try testing.expectEqual(3, f.server.requestCount());
+        }
+    }
+}
+
+test "a response without content ends at once, even without a length" {
+    var f = try Fixture.init(.{ .raw = "HTTP/1.1 204 No Content\r\n\r\n" }, .{ .timeout = .fromSeconds(2) });
+    defer f.deinit();
+    for (0..2) |_| try f.transport.callEmpty(get, request, .{ .diagnostics = &f.diagnostics });
+    try testing.expectEqual(204, f.diagnostics.http_status);
+}
+
+test "an unmodified response never has a body" {
+    var f = try Fixture.init(.{ .raw = "HTTP/1.1 304 Not Modified\r\n\r\n" }, .{ .timeout = .fromSeconds(2) });
+    defer f.deinit();
+    try testing.expectError(error.Unknown, f.call(.{}));
+}
+
 test "a response that is not ProtoJSON is error.InvalidResponse" {
     var f = try Fixture.init(.{ .body = "{\"name\":1}" }, .{});
     defer f.deinit();

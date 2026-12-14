@@ -6,6 +6,7 @@ const http = std.http;
 const Allocator = std.mem.Allocator;
 const Io = std.Io;
 const Bundle = std.crypto.Certificate.Bundle;
+const Watch = @import("timeout.zig").Watch;
 
 pub const user_agent = "google-cloud-zig/0.1.0 zig/" ++ builtin.zig_version_string;
 
@@ -14,11 +15,59 @@ pub const Request = struct {
     url: []const u8,
     headers: []const http.Header = &.{},
     content_type: []const u8 = "application/json",
+    /// Overwritten while it is sent.
     body: ?[]u8 = null,
+    /// Replaces "body": the parts of one that must stay intact, in order.
+    parts: ?[]const []const u8 = null,
+    accept_encoding: []const u8 = "identity",
+    /// Accepts a response however its body is encoded, and leaves it so.
+    /// Otherwise an encoding that std does not know is an error.
+    any_content_encoding: bool = false,
+    /// Response headers to keep. With "any_content_encoding", Content-Encoding
+    /// arrives as "xontent-encoding".
+    captures: []Capture = &.{},
+    /// Told about progress in sending "parts".
+    watch: ?*Watch = null,
     max_response_bytes: usize,
     /// Whether the connection may be reused. std.http.Client does not notice
     /// that a server has closed an idle connection, so a later request on it fails.
     keep_alive: bool = true,
+};
+
+/// Keeps the value of a response header.
+pub const Capture = struct {
+    name: []const u8,
+    buffer: []u8,
+    state: union(enum) { missing, found: usize, too_long } = .missing,
+
+    /// Returns null if the header is missing, or too long for "buffer". The
+    /// values of a repeated header are separated by commas.
+    pub fn value(capture: *const Capture) ?[]const u8 {
+        return switch (capture.state) {
+            .found => |len| capture.buffer[0..len],
+            .missing, .too_long => null,
+        };
+    }
+
+    fn add(capture: *Capture, text: []const u8) void {
+        var w: Io.Writer = .fixed(capture.buffer);
+        switch (capture.state) {
+            .missing => {},
+            .found => |len| {
+                w.end = len;
+                w.writeByte(',') catch {
+                    capture.state = .too_long;
+                    return;
+                };
+            },
+            .too_long => return,
+        }
+        w.writeAll(text) catch {
+            capture.state = .too_long;
+            return;
+        };
+        capture.state = .{ .found = w.end };
+    }
 };
 
 pub const Response = struct {
@@ -122,7 +171,15 @@ pub const Client = struct {
         errdefer roots.deinit(client.allocator);
         if (now) |time| try client.loadRoots(&roots, time);
         generation.* = .{
-            .client = .{ .allocator = client.allocator, .io = client.io, .now = now, .ca_bundle = roots },
+            .client = .{
+                .allocator = client.allocator,
+                .io = client.io,
+                .now = now,
+                .ca_bundle = roots,
+                // Limits the size of all response headers together. An object in
+                // Cloud Storage may have 8 KiB of metadata alone.
+                .read_buffer_size = 32 * 1024,
+            },
             .users = 1,
         };
         return generation;
@@ -187,8 +244,8 @@ pub const Exchange = struct {
             .keep_alive = request.keep_alive,
             .headers = .{
                 .user_agent = .{ .override = user_agent },
-                .accept_encoding = .{ .override = "identity" },
-                .content_type = if (request.body != null) .{ .override = request.content_type } else .omit,
+                .accept_encoding = .{ .override = request.accept_encoding },
+                .content_type = if (request.body != null or request.parts != null) .{ .override = request.content_type } else .omit,
             },
             .extra_headers = request.headers,
         }) catch |err| return mapError(err);
@@ -196,7 +253,12 @@ pub const Exchange = struct {
         // std.http.Client would reuse the connection after a failed or cancelled send.
         errdefer exchange.abandon();
 
-        if (request.body) |body| {
+        for (request.captures) |*capture| capture.state = .missing;
+        if (request.watch) |watch| watch.follow(req.connection.?.stream_writer.stream.socket.handle);
+        defer if (request.watch) |watch| watch.follow(null);
+        if (request.parts) |parts| {
+            sendParts(req, parts, request.watch) catch |err| return mapRequestError(req, err);
+        } else if (request.body) |body| {
             req.sendBodyComplete(body) catch |err| return mapRequestError(req, err);
         } else if (request.method.requestHasBody()) {
             // Google's servers refuse such a request without a Content-Length.
@@ -204,7 +266,7 @@ pub const Exchange = struct {
         } else {
             req.sendBodiless() catch |err| return mapRequestError(req, err);
         }
-        var response = req.receiveHead(&.{}) catch |err| return mapRequestError(req, err);
+        var response = (if (request.any_content_encoding) receiveHead(req) else req.receiveHead(&.{})) catch |err| return mapRequestError(req, err);
 
         exchange.status = response.head.status;
         exchange.from_metadata_server = false;
@@ -213,16 +275,73 @@ pub const Exchange = struct {
             if (std.ascii.eqlIgnoreCase(header.name, "metadata-flavor") and std.mem.eql(u8, header.value, "Google")) {
                 exchange.from_metadata_server = true;
             }
+            for (request.captures) |*capture| {
+                if (std.ascii.eqlIgnoreCase(header.name, capture.name)) capture.add(header.value);
+            }
+        }
+        if (exchange.status == .no_content or exchange.status == .not_modified) {
+            // These never have a body, but std would wait for one.
+            req.reader.state = .ready;
+            exchange.body = .ending;
+            return;
         }
         // Reading the body invalidates response.head.
         exchange.body = response.reader(&exchange.transfer_buffer);
     }
 
+    /// Like http.Client.Request.receiveHead, but does not look at
+    /// Content-Encoding, and does not follow redirects.
+    fn receiveHead(req: *http.Client.Request) !http.Client.Response {
+        while (true) {
+            const bytes = try req.reader.receiveHead();
+            // The bytes are in the connection's buffer. Another name of the same
+            // length hides the header from std.
+            const hidden = "content-encoding:";
+            var start: usize = 0;
+            while (std.mem.findPos(u8, bytes, start, "\r\n")) |end| : (start = end + 2) {
+                const line = bytes[start..end];
+                if (std.ascii.startsWithIgnoreCase(line, hidden)) @constCast(line)[0] = 'x';
+            }
+            const head: http.Client.Response.Head = try .parse(bytes);
+            if (head.status == .@"continue") continue;
+            req.connection.?.closing = !head.keep_alive or !req.keep_alive;
+            req.response_transfer_encoding = head.transfer_encoding;
+            req.response_content_length = head.content_length;
+            return .{ .request = req, .head = head };
+        }
+    }
+
+    fn sendParts(req: *http.Client.Request, parts: []const []const u8, watch: ?*Watch) Io.Writer.Error!void {
+        var length: u64 = 0;
+        for (parts) |part| length += part.len;
+        req.transfer_encoding = .{ .content_length = length };
+        // Small enough to notice progress on a slow connection.
+        var buffer: [16 * 1024]u8 = undefined;
+        var body = try req.sendBodyUnflushed(&buffer);
+        for (parts) |part| {
+            var rest = part;
+            while (rest.len > 0) {
+                const step = rest[0..@min(rest.len, buffer.len)];
+                try body.writer.writeAll(step);
+                rest = rest[step.len..];
+                if (watch) |w| w.touch();
+            }
+        }
+        try body.end();
+        try req.connection.?.flush();
+        if (watch) |w| w.touch();
+    }
+
     /// Reads the rest of the body, or returns null if it is larger than "limit".
     pub fn readBody(exchange: *Exchange, arena: Allocator, limit: usize) Error!?[]const u8 {
-        return exchange.body.allocRemaining(arena, .limited(limit)) catch |err| switch (err) {
-            error.StreamTooLong => null,
+        const body = exchange.body.allocRemaining(arena, .limited(limit)) catch |err| switch (err) {
+            error.StreamTooLong => return null,
             else => |e| return mapRequestError(&exchange.request, e),
+        };
+        return switch (exchange.request.reader.state) {
+            .ready, .body_none => body,
+            // std does not report that a body is shorter than its Content-Length.
+            else => error.RequestFailed,
         };
     }
 

@@ -7,8 +7,12 @@ JSON over `std.http`, and depend only on the Zig standard library.
 This is an early version, and its API may change. It is not an official Google
 product.
 
-It covers 224 Google Cloud APIs: nearly every stable one. A module is named after its API's package and version, so `google.cloud.kms.v1` is
-`google_cloud_kms_v1`. [`modules.zon`](src/generated/modules.zon) lists them all.
+It covers 225 Google Cloud APIs: Cloud Storage, and nearly every stable API in
+Google's [googleapis](https://github.com/googleapis/googleapis) repository. Some
+that are not there, such as Cloud DNS and the Cloud Healthcare API, are still
+missing. A module is named after its API's package and version, so
+`google.cloud.kms.v1` is `google_cloud_kms_v1`.
+[`modules.zon`](src/generated/modules.zon) lists them all.
 
 These have been tested against the real APIs. The others compile, but have not
 been tried:
@@ -225,6 +229,65 @@ for (pulled.value.received_messages) |received| {
   be published twice. Pub/Sub may deliver a message more than once as well.
 - `StreamingPull` needs gRPC, so it is not available.
 
+## Store files in Cloud Storage
+
+The module `google_cloud_storage` uploads from any `std.Io.Reader` and downloads
+to any `std.Io.Writer`. This stores a file and reads it back:
+
+```zig
+const storage = @import("google_cloud_storage");
+
+var client = try storage.Client.init(.{ .gpa = gpa, .io = io, .credentials = adc.credentials() });
+defer client.deinit();
+
+var source = try std.Io.Dir.cwd().openFile(io, "report.pdf", .{});
+defer source.close(io);
+var read_buffer: [4096]u8 = undefined;
+var reader = source.reader(io, &read_buffer);
+var object = try storage.upload(&client, .{
+    .bucket = "my-bucket",
+    .name = "reports/report.pdf",
+    .if_generation_match = 0,
+    .body = .{ .content_type = "application/pdf" },
+}, &reader.interface, .{});
+defer object.deinit();
+
+var target = try std.Io.Dir.cwd().createFile(io, "copy.pdf", .{});
+defer target.close(io);
+var write_buffer: [4096]u8 = undefined;
+var writer = target.writer(io, &write_buffer);
+const downloaded = try storage.download(&client, .{
+    .bucket = "my-bucket",
+    .object = "reports/report.pdf",
+}, &writer.interface, .{});
+std.debug.print("{d} bytes\n", .{downloaded.size});
+```
+
+- An upload replaces an object of the same name. With `.if_generation_match = 0`,
+  as here, it fails with `error.FailedPrecondition` if there is one. To replace
+  only the version you know, pass its `generation`.
+- Both continue after a lost connection, and compare checksums. The exception is
+  an upload of up to 16 MiB without `.if_generation_match`: it is tried only once,
+  because repeating it could replace what someone else has stored meanwhile.
+- After an error, the target of a download may hold part of the content.
+- The time limit is for a transfer that stalls, not for the whole one.
+- An upload needs 16 MiB of memory. `.chunk_size` changes that.
+- Content arrives as it is stored, so gzip content is still compressed.
+
+The client has methods for everything else, such as `bucketsInsert`,
+`objectsListPager` and `objectsDelete`. Their `body` holds the resource. A patch
+changes the fields that are set, and removes those named in `clear`:
+
+```zig
+var patched = try client.objectsPatch(.{
+    .bucket = "my-bucket",
+    .object = "reports/report.pdf",
+    .body = .{ .cache_control = "no-store" },
+    .clear = &.{ "custom_time", "metadata.draft" },
+}, .{});
+defer patched.deinit();
+```
+
 ## Free-form JSON
 
 Some fields hold any JSON object, such as the `metadata` of an Artifact Registry
@@ -271,14 +334,18 @@ by default; set `.retry` if you want them to.
 - Methods that are defined only for gRPC, such as those that stream requests, are
   left out. So are methods that send or return data other than JSON. A client's documentation
   lists any that are missing.
-- Uploads and downloads of content, such as the files in Artifact Registry, are
-  not part of the published definitions, so the clients have no methods for them.
+- Except for Cloud Storage, uploads and downloads of content, such as the files in
+  Artifact Registry, are not part of the published definitions, so the clients have
+  no methods for them.
+- Cloud Storage has no signed URLs, batch requests, parallel uploads or
+  customer-supplied encryption keys yet.
 - Long-running operations cannot be cancelled or listed.
 - Compute Engine has its own kind of operation, without this library's `wait`. Use
   the clients `ZoneOperations`, `RegionOperations` and `GlobalOperations` instead.
-- Cloud Storage is missing, because its proto files describe only its gRPC API.
-  [`services.zon`](tools/generator/services.zon) names the few other APIs that
-  are missing for that reason.
+- Cloud Storage's long-running operations have no `wait` either. Use
+  `operationsGet`.
+- [`services.zon`](tools/generator/services.zon) names the few APIs that are
+  missing because their proto files describe only a gRPC API.
 - Google does not publish where to check the long-running operations of Analytics
   Hub, so waiting for one may not work.
 - Beta versions of APIs are not included.
@@ -310,7 +377,10 @@ regenerate. This adds every service in the folder, unless the entry names the on
 to include under `.services`. The generator stops with an explanation if a service
 needs something it does not support.
 
+For an API without proto files, save its discovery document in
+`tools/generator/discoveries/` and list it under `.discoveries`.
+
 ## License
 
-[MIT](LICENSE). The code in `src/generated/` is derived from googleapis, which
-is under the [Apache License 2.0](LICENSE-APACHE).
+[MIT](LICENSE). The code in `src/generated/` is derived from googleapis
+and discovery-artifact-manager, which are under the [Apache License 2.0](LICENSE-APACHE).
