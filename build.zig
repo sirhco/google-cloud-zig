@@ -101,10 +101,23 @@ pub fn build(b: *std.Build) !void {
         for (entry.imports) |name| b.modules.get(entry.module).?.addImport(name, b.modules.get(name).?);
     }
 
+    const storage = b.addModule("google_cloud_storage", .{
+        .root_source_file = b.path("src/storage/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "google_cloud_auth", .module = auth },
+            .{ .name = "google_cloud_gax", .module = gax },
+            .{ .name = "google_cloud_wkt", .module = wkt },
+            .{ .name = "google_storage_v1", .module = b.modules.get("google_storage_v1").? },
+        },
+    });
+
     var imports: std.ArrayList(std.Build.Module.Import) = .empty;
     try imports.appendSlice(b.allocator, &.{
         .{ .name = "google_cloud_auth", .module = auth },
         .{ .name = "google_cloud_gax", .module = gax },
+        .{ .name = "google_cloud_storage", .module = storage },
         .{ .name = "google_cloud_wkt", .module = wkt },
         .{ .name = "fake_server", .module = b.createModule(.{
             .root_source_file = b.path("tests/support/fake_server.zig"),
@@ -123,7 +136,8 @@ pub fn build(b: *std.Build) !void {
     const test_step = b.step("test", "Run all offline tests");
     addTest(b, test_step, "wkt", wkt);
     addTest(b, test_step, "gax", gax);
-    for ([_][]const u8{ "connect", "http", "token", "adc", "external_account", "service_account", "transport", "operation", "stream", "aiplatform", "artifact_registry", "pubsub", "scheduler", "secret_manager", "tasks", "workflows" }) |name| {
+    addTest(b, test_step, "storage_module", storage);
+    for ([_][]const u8{ "connect", "http", "token", "adc", "external_account", "service_account", "transport", "operation", "stream", "aiplatform", "artifact_registry", "pubsub", "scheduler", "secret_manager", "storage", "tasks", "workflows" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
             .target = target,

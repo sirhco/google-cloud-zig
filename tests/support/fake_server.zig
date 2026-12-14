@@ -13,6 +13,8 @@ pub const Reply = struct {
     hang: bool = false,
     /// Close the connection after replying, without announcing it in the reply.
     disconnect: bool = false,
+    /// Replaces everything above: the exact bytes to send.
+    raw: ?[]const u8 = null,
     /// Replaces "body": pieces to send one at a time. "hang" and "disconnect"
     /// then apply after the last one, with the reply left unfinished.
     pieces: ?[]const []const u8 = null,
@@ -53,6 +55,8 @@ pub const FakeServer = struct {
     context: ?*anyopaque,
     handler: Handler,
     requests: std.ArrayList(Recorded) = .empty,
+    /// How many connections clients have made.
+    connections: std.atomic.Value(usize) = .init(0),
     /// Set when a client disconnects from a hanging request.
     disconnected: Io.Event = .unset,
 
@@ -122,6 +126,7 @@ pub const FakeServer = struct {
 
     fn serve(server: *FakeServer, stream: Io.net.Stream) Io.Cancelable!void {
         defer stream.close(server.io);
+        _ = server.connections.fetchAdd(1, .monotonic);
         var read_buffer: [16 * 1024]u8 = undefined;
         var write_buffer: [4 * 1024]u8 = undefined;
         var reader = stream.reader(server.io, &read_buffer);
@@ -130,6 +135,12 @@ pub const FakeServer = struct {
         while (true) {
             var incoming = connection.receiveHead() catch return;
             const reply = server.handle(&incoming) catch return;
+            if (reply.raw) |bytes| {
+                writer.interface.writeAll(bytes) catch return;
+                writer.interface.flush() catch return;
+                if (reply.disconnect) return;
+                continue;
+            }
             if (reply.pieces) |pieces| {
                 server.sendPieces(&incoming, reply, pieces) catch return;
                 if (!reply.hang and !reply.disconnect) continue;

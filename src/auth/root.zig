@@ -20,4 +20,6 @@ pub const internal = struct {
     pub const waitUntilWritable = @import("cancel_safe.zig").waitUntilWritable;
     pub const http = @import("http.zig");
     pub const callWithTimeout = @import("timeout.zig").callWithTimeout;
+    pub const callWatched = @import("timeout.zig").callWatched;
+    pub const Watch = @import("timeout.zig").Watch;
 };
