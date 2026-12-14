@@ -52,7 +52,9 @@ const LiveTest = struct {
 const live_tests = [_]LiveTest{
     .{ .name = "live", .step = "test-live", .service = "Secret Manager", .location = null },
     .{ .name = "live_artifact_registry", .step = "test-live-artifact-registry", .service = "Artifact Registry" },
+    .{ .name = "live_dns", .step = "test-live-dns", .service = "Cloud DNS", .location = null },
     .{ .name = "live_gemini", .step = "test-live-gemini", .service = "Vertex AI", .location = "global", .model = "gemini-3.5-flash-lite" },
+    .{ .name = "live_healthcare", .step = "test-live-healthcare", .service = "Cloud Healthcare" },
     .{ .name = "live_pubsub", .step = "test-live-pubsub", .service = "Pub/Sub", .location = null },
     .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
     .{ .name = "live_storage", .step = "test-live-storage", .service = "Cloud Storage", .location = null },
