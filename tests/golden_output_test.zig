@@ -5,6 +5,7 @@ const gax = @import("google_cloud_gax");
 const wkt = @import("google_cloud_wkt");
 const library = @import("golden_library_v1");
 const shared = @import("golden_shared");
+const zoo = @import("golden_zoo_v1");
 
 /// Analyzes every public declaration of "T", including function bodies.
 fn refAll(comptime T: type) void {
@@ -20,6 +21,7 @@ fn refAll(comptime T: type) void {
 test "the golden output compiles" {
     refAll(library);
     refAll(shared);
+    refAll(zoo);
 }
 
 test "wrapped fields keep the difference between unset and zero" {

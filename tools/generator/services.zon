@@ -5,6 +5,11 @@
     // So is google/devtools/sourcerepo/v1, which names no server.
     //
     // Each get_operation is from the API's discovery document, unless noted.
+    .discoveries = .{
+        // From googleapis/discovery-artifact-manager at commit
+        // b547f0f92e8f82165cad1f159e9360ad18327f00.
+        .{ .file = "storage.v1.json", .package = "google.storage.v1" },
+    },
     .apis = .{
         .{ .dir = "google/api/apikeys/v2" },
         .{ .dir = "google/api/cloudquotas/v1" },

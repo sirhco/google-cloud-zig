@@ -20,6 +20,14 @@ pub const Stream = @import("stream.zig").Stream;
 pub const Transport = @import("Transport.zig");
 pub const WaitOptions = @import("operation.zig").WaitOptions;
 
+/// Shared with google_cloud_storage. Not part of the public API.
+pub const internal = struct {
+    pub const bind = @import("binding.zig").bind;
+    pub const Failure = errors.Failure;
+    pub const Reporter = errors.Reporter;
+    pub const randomFraction = Transport.randomFraction;
+};
+
 test {
     _ = @import("errors_test.zig");
     _ = @import("options_test.zig");

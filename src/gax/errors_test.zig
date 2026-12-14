@@ -33,10 +33,11 @@ test "every canonical code has a name, a number and an error" {
 
 test "HTTP statuses map to codes" {
     const cases = [_]struct { u16, Code }{
-        .{ 302, .unknown },           .{ 400, .invalid_argument },   .{ 401, .unauthenticated },
-        .{ 403, .permission_denied }, .{ 404, .not_found },          .{ 409, .aborted },
-        .{ 418, .unknown },           .{ 429, .resource_exhausted }, .{ 499, .cancelled },
-        .{ 500, .internal },          .{ 501, .unimplemented },      .{ 502, .unavailable },
+        .{ 302, .unknown },           .{ 400, .invalid_argument },    .{ 401, .unauthenticated },
+        .{ 403, .permission_denied }, .{ 404, .not_found },           .{ 409, .aborted },
+        .{ 408, .unavailable },       .{ 412, .failed_precondition }, .{ 416, .out_of_range },
+        .{ 418, .unknown },           .{ 429, .resource_exhausted },  .{ 499, .cancelled },
+        .{ 500, .internal },          .{ 501, .unimplemented },       .{ 502, .unavailable },
         .{ 503, .unavailable },       .{ 504, .deadline_exceeded },
     };
     for (cases) |case| try testing.expectEqual(case[1], Code.fromHttpStatus(case[0]));

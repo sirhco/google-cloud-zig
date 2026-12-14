@@ -2,6 +2,7 @@
 
 const std = @import("std");
 const descriptor = @import("descriptor.zig");
+const discovery = @import("discovery.zig");
 const model = @import("model.zig");
 const service_config = @import("service_config.zig");
 const getBindings = @import("service_yaml.zig").getBindings;
@@ -23,6 +24,15 @@ pub const Api = struct {
     get_operation: ?[]const u8 = null,
 };
 
+/// An API that is described by a discovery document instead of protos.
+pub const Discovery = struct {
+    /// The path of the document in googleapis/discovery-artifact-manager.
+    name: []const u8,
+    /// Where its types go, such as "google.storage.v1".
+    package: []const u8,
+    text: []const u8,
+};
+
 pub const File = struct {
     /// Such as "google_cloud_secretmanager_v1".
     module: []const u8,
@@ -37,7 +47,7 @@ pub const Error = error{Rejected} || Allocator.Error;
 
 /// Returns one file per package that holds a needed type. On error.Rejected,
 /// "problem" names the offending proto element.
-pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api, problem: *[]const u8) Error![]const File {
+pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api, discoveries: []const Discovery, problem: *[]const u8) Error![]const File {
     const decoded = descriptor.decode(arena, descriptor_set) catch |err| switch (err) {
         error.OutOfMemory => |e| return e,
         error.InvalidProtobuf => {
@@ -45,7 +55,9 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api,
             return error.Rejected;
         },
     };
-    const files = try arena.dupe(descriptor.File, decoded);
+    const files = try arena.alloc(descriptor.File, decoded.len + discoveries.len);
+    @memcpy(files[0..decoded.len], decoded);
+    for (files[decoded.len..], discoveries) |*file, d| file.* = try discovery.read(arena, d.name, d.package, d.text, problem);
     // protoc's order can change when any file does, and would change the output.
     std.mem.sortUnstable(descriptor.File, files, {}, struct {
         fn lessThan(_: void, a: descriptor.File, b: descriptor.File) bool {
@@ -65,6 +77,17 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api,
             .get_operation = try operationBindings(&m, service, api),
         });
     };
+
+    for (m.files) |*file| {
+        if (!file.is_discovery) continue;
+        const service = try m.findService(try std.fmt.allocPrint(arena, "{s}.{s}", .{ file.package, file.services[0].name }));
+        try m.addService(service);
+        const settings = try arena.alloc(service_config.Settings, service.descriptor.methods.len);
+        for (settings, service.descriptor.methods) |*s, method| {
+            s.* = if (std.mem.eql(u8, method.bindings[0].verb, "GET")) discovery_read_settings else .{};
+        }
+        try inputs.append(arena, .{ .service = service, .settings = settings });
+    }
 
     var packages: std.StringArrayHashMapUnmanaged(void) = .empty;
     for (inputs.items) |input| try packages.put(arena, input.service.file.package, {});
@@ -88,6 +111,17 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api,
     }
     return outputs;
 }
+
+/// Discovery documents do not say which calls are safe to repeat. Those that only
+/// read are. The codes are what Google's own clients retry: the HTTP statuses
+/// 408, 429 and 5xx.
+const discovery_read_settings: service_config.Settings = .{ .retry = .{
+    .max_attempts = 5,
+    .initial_backoff_ms = 1_000,
+    .max_backoff_ms = 32_000,
+    .multiplier = 2.0,
+    .codes = &.{ "UNAVAILABLE", "RESOURCE_EXHAUSTED", "INTERNAL", "DEADLINE_EXCEEDED" },
+} };
 
 /// Returns the full names of the services that "api" asks for, sorted.
 fn serviceNames(m: *model.Model, api: Api) Error![]const []const u8 {

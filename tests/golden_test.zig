@@ -13,7 +13,7 @@ fn expectLibrary(requested: generator.Api) !void {
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     var problem: []const u8 = "";
-    const files = try generator.generate(arena.allocator(), library, &.{requested}, &problem);
+    const files = try generator.generate(arena.allocator(), library, &.{requested}, &.{}, &problem);
     try testing.expectEqual(2, files.len);
 
     try testing.expectEqualStrings("golden_library_v1", files[0].module);
@@ -33,6 +33,21 @@ test "the library descriptor set generates the expected files" {
     var requested = api;
     requested.services = &.{"Library"};
     try expectLibrary(requested);
+}
+
+test "a discovery document generates the expected file" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    var problem: []const u8 = "";
+    const files = try generator.generate(arena.allocator(), "", &.{}, &.{.{
+        .name = "discoveries/zoo.v1.json",
+        .package = "golden.zoo.v1",
+        .text = @embedFile("golden/discoveries/zoo.v1.json"),
+    }}, &problem);
+    try testing.expectEqual(1, files.len);
+    try testing.expectEqualStrings("golden_zoo_v1", files[0].module);
+    try testing.expectEqualStrings("golden/zoo/v1.zig", files[0].path);
+    try testing.expectEqualStrings(@embedFile("golden/expected/golden/zoo/v1.zig"), files[0].source);
 }
 
 test "the list of modules is sorted, and names what each one imports" {
@@ -63,9 +78,9 @@ test "methods of an API without a gRPC service config get the default settings" 
     var problem: []const u8 = "";
     var requested = api;
     requested.config = null;
-    const without = try generator.generate(arena.allocator(), library, &.{requested}, &problem);
+    const without = try generator.generate(arena.allocator(), library, &.{requested}, &.{}, &problem);
     requested.config = "{}";
-    const empty = try generator.generate(arena.allocator(), library, &.{requested}, &problem);
+    const empty = try generator.generate(arena.allocator(), library, &.{requested}, &.{}, &problem);
     try testing.expectEqualStrings(empty[0].source, without[0].source);
 }
 
@@ -73,7 +88,7 @@ fn expectRejected(descriptor_set: []const u8, requested: generator.Api, expected
     var arena: std.heap.ArenaAllocator = .init(testing.allocator);
     defer arena.deinit();
     var problem: []const u8 = "";
-    try testing.expectError(error.Rejected, generator.generate(arena.allocator(), descriptor_set, &.{requested}, &problem));
+    try testing.expectError(error.Rejected, generator.generate(arena.allocator(), descriptor_set, &.{requested}, &.{}, &problem));
     try testing.expectEqualStrings(expected, problem);
 }
 
@@ -85,7 +100,7 @@ test "the address of operations can be given if the service YAML has none" {
     requested.get_operation = "/v9/{name=elsewhere/**}";
     for ([_]?[]const u8{ null, @embedFile("golden/no_operations/library.yaml") }) |yaml| {
         requested.service_yaml = yaml;
-        const files = try generator.generate(arena.allocator(), library, &.{requested}, &problem);
+        const files = try generator.generate(arena.allocator(), library, &.{requested}, &.{}, &problem);
         try testing.expect(std.mem.find(u8, files[0].source, ".{ .path = \"/v9/{name=elsewhere/**}\" }") != null);
     }
     requested.service_yaml = api.service_yaml;

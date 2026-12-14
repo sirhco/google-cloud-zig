@@ -1,0 +1,264 @@
+{
+  "kind": "discovery#restDescription",
+  "name": "zoo",
+  "version": "v1",
+  "description": "Manages animals.",
+  "rootUrl": "https://zoo.example.com/",
+  "servicePath": "zoo/v1/",
+  "parameters": {
+    "alt": {
+      "type": "string",
+      "location": "query"
+    }
+  },
+  "schemas": {
+    "Animal": {
+      "id": "Animal",
+      "type": "object",
+      "description": "An animal, with a description that is long enough to need a second line in the generated code.",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "The name."
+        },
+        "isTame": {
+          "type": "boolean"
+        },
+        "legs": {
+          "type": "integer",
+          "format": "int32"
+        },
+        "weight": {
+          "type": "number",
+          "format": "double"
+        },
+        "serialNumber": {
+          "type": "string",
+          "format": "int64"
+        },
+        "satisfiesPZS": {
+          "type": "boolean"
+        },
+        "event_types": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "born": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "birthday": {
+          "type": "string",
+          "format": "date"
+        },
+        "nap": {
+          "type": "string",
+          "format": "google-duration"
+        },
+        "photo": {
+          "type": "string",
+          "format": "byte"
+        },
+        "diet": {
+          "type": "object",
+          "description": "What it eats.",
+          "properties": {
+            "meals": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "food": {
+                    "type": "string"
+                  },
+                  "grams": {
+                    "type": "integer",
+                    "format": "uint32"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "mood": {
+          "type": "string",
+          "description": "How it feels.",
+          "enum": [
+            "calm",
+            "angry"
+          ],
+          "enumDescriptions": [
+            "Can be fed.",
+            ""
+          ]
+        },
+        "tags": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "friends": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "Animal"
+          }
+        },
+        "toys": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "color": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "mother": {
+          "$ref": "Animal"
+        },
+        "notes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "any"
+          }
+        },
+        "anything": {
+          "type": "any"
+        },
+        "extras": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        }
+      }
+    },
+    "Animals": {
+      "id": "Animals",
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "Animal"
+          }
+        },
+        "nextPageToken": {
+          "type": "string"
+        }
+      }
+    },
+    "Unused": {
+      "id": "Unused",
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "resources": {
+    "animals": {
+      "methods": {
+        "list": {
+          "id": "zoo.animals.list",
+          "path": "cages/{cage}/animals",
+          "httpMethod": "GET",
+          "description": "Lists animals.",
+          "parameters": {
+            "cage": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "description": "The cage."
+            },
+            "maxResults": {
+              "type": "integer",
+              "format": "uint32",
+              "location": "query"
+            },
+            "pageToken": {
+              "type": "string",
+              "location": "query"
+            },
+            "kinds": {
+              "type": "string",
+              "repeated": true,
+              "location": "query"
+            },
+            "ifSerialNumberMatch": {
+              "type": "string",
+              "format": "int64",
+              "location": "query"
+            }
+          },
+          "response": {
+            "$ref": "Animals"
+          }
+        },
+        "patch": {
+          "id": "zoo.animals.patch",
+          "path": "cages/{cage}/animals/{animalName}",
+          "httpMethod": "PATCH",
+          "parameters": {
+            "cage": {
+              "type": "string",
+              "required": true,
+              "location": "path"
+            },
+            "animalName": {
+              "type": "string",
+              "required": true,
+              "location": "path"
+            }
+          },
+          "request": {
+            "$ref": "Animal"
+          },
+          "response": {
+            "$ref": "Animal"
+          }
+        },
+        "delete": {
+          "id": "zoo.animals.delete",
+          "path": "{+name}",
+          "httpMethod": "DELETE",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path"
+            }
+          }
+        }
+      },
+      "resources": {
+        "vet_visits": {
+          "methods": {
+            "get": {
+              "id": "zoo.animals.vet_visits.get",
+              "path": "visits/{visitId}",
+              "httpMethod": "GET",
+              "parameters": {
+                "visitId": {
+                  "type": "string",
+                  "format": "uint64",
+                  "required": true,
+                  "location": "path"
+                }
+              },
+              "response": {
+                "$ref": "Animal"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

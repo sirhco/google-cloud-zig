@@ -97,6 +97,79 @@ test "an enum in the path is written as its proto name" {
     try expectInvalid(by_color, .{}, "color like \"*\"");
 }
 
+const Item = struct {
+    title: []const u8 = "",
+    is_open: ?bool = null,
+    labels: wkt.Map([]const u8) = .{},
+    site: ?Site = null,
+    sizes: []const i32 = &.{},
+    updated: ?wkt.Timestamp = null,
+
+    const Site = struct { main_page: []const u8 = "", deep: ?Deep = null };
+    const Deep = struct { level: ?i32 = null, deeper: ?*const Deep = null };
+    pub const proto_meta: wkt.Meta = .{ .json_names = &.{.{ .field = "is_open", .json = "isOPEN" }} };
+};
+const ItemRequest = struct {
+    bucket: []const u8 = "",
+    object: []const u8 = "",
+    if_match: ?i64 = null,
+    body: ?Item = null,
+    clear: []const []const u8 = &.{},
+};
+const patch_item: Method = .{
+    .name = "ItemsPatch",
+    .http_method = .PATCH,
+    .bindings = &.{.{ .path = "/v1/b/{bucket}/o/{object}", .body = .{ .field = "body" } }},
+    .timeout = .fromSeconds(60),
+    .style = .discovery,
+};
+
+test "the discovery style sends a path variable as one segment, and explicit zeros" {
+    try expectBoundAs(ItemRequest, patch_item, .{
+        .bucket = "b",
+        .object = "a/../ü?#%.txt",
+        .if_match = 0,
+        .body = .{ .is_open = false },
+    }, "https://x/v1/b/b/o/a%2F..%2F%C3%BC%3F%23%25.txt?ifMatch=0&prettyPrint=false", "{\"isOPEN\":false}");
+    // A proxy could resolve these.
+    for ([_][]const u8{ "", ".", ".." }) |object| {
+        try expectInvalidAs(ItemRequest, patch_item, .{ .bucket = "b", .object = object }, "object like \"*\"");
+    }
+    const named = comptime named: {
+        var m = patch_item;
+        m.bindings = &.{.{ .path = "/v1/{object=**}" }};
+        break :named m;
+    };
+    try expectBoundAs(ItemRequest, named, .{ .object = "a/b c", .bucket = "b" }, "https://x/v1/a/b%20c?bucket=b&prettyPrint=false", null);
+    try expectInvalidAs(ItemRequest, named, .{ .object = "a/../b" }, "object like \"**\"");
+}
+
+test "cleared fields are sent as null" {
+    const url = "https://x/v1/b/b/o/o?prettyPrint=false";
+    const base: ItemRequest = .{ .bucket = "b", .object = "o" };
+    const cases = [_]struct { ?Item, []const []const u8, []const u8 }{
+        .{ null, &.{"is_open"}, "{\"isOPEN\":null}" },
+        .{ .{ .title = "t", .sizes = &.{1} }, &.{ "title", "sizes", "updated" }, "{\"title\":null,\"sizes\":null,\"updated\":null}" },
+        .{ .{ .labels = .{ .entries = &.{.{ .key = "a", .value = "1" }} } }, &.{"labels.b.c"}, "{\"labels\":{\"a\":\"1\",\"b.c\":null}}" },
+        .{ .{ .site = .{ .main_page = "m" } }, &.{"site.deep.level"}, "{\"site\":{\"mainPage\":\"m\",\"deep\":{\"level\":null}}}" },
+        .{ null, &.{"site.deep.deeper.deeper.level"}, "{\"site\":{\"deep\":{\"deeper\":{\"deeper\":{\"level\":null}}}}}" },
+        .{ null, &.{ "labels", "labels.env", "site", "site.deep.level" }, "{\"labels\":null,\"site\":null}" },
+        .{ null, &.{ "site", "labels" }, "{\"site\":null,\"labels\":null}" },
+        .{ null, &.{ "site", "site.main_page" }, "{\"site\":null}" },
+    };
+    for (cases) |case| {
+        var request = base;
+        request.body, request.clear, const expected = case;
+        try expectBoundAs(ItemRequest, patch_item, request, url, expected);
+    }
+    for ([_][]const u8{ "", "gone", "isOPEN", "title.x", "updated.seconds", "sizes.0", "site.gone", "site." }) |path| {
+        var request = base;
+        request.clear = &.{path};
+        var buffer: [64]u8 = undefined;
+        try expectInvalidAs(ItemRequest, patch_item, request, try std.fmt.bufPrint(&buffer, "clear names {s}, which the body does not have", .{path}));
+    }
+}
+
 test "** matches the rest of a name, which may be nothing" {
     const file = comptime method(&.{.{ .path = "/v1/{name=repos/*/files/**}:read" }});
     try expectBound(file, .{ .name = "repos/r/files/a" }, "https://x/v1/repos/r/files/a:read?" ++ alt, null);

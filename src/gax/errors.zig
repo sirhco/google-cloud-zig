@@ -99,7 +99,11 @@ pub const Code = enum {
             401 => .unauthenticated,
             403 => .permission_denied,
             404 => .not_found,
+            // Sent by APIs with a discovery document.
+            408 => .unavailable,
             409 => .aborted,
+            412 => .failed_precondition,
+            416 => .out_of_range,
             429 => .resource_exhausted,
             499 => .cancelled,
             500 => .internal,

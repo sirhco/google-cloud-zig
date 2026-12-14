@@ -3,11 +3,18 @@
 const std = @import("std");
 const wkt = @import("google_cloud_wkt");
 const Method = @import("options.zig").Method;
+const clearFields = @import("clear.zig").clearFields;
 const Allocator = std.mem.Allocator;
 const Writer = std.Io.Writer;
 
-/// Asks the service to send enums as integers: "$alt=json;enum-encoding=int".
-const system_parameters = "%24alt=json%3Benum-encoding%3Dint";
+/// Parameters of every request.
+fn systemParameters(style: Method.Style) []const u8 {
+    return switch (style) {
+        // Asks the service to send enums as integers: "$alt=json;enum-encoding=int".
+        .proto => "%24alt=json%3Benum-encoding%3Dint",
+        .discovery => "prettyPrint=false",
+    };
+}
 
 pub const Bound = struct { http_method: std.http.Method, url: []const u8, body: ?[]u8 };
 
@@ -25,8 +32,8 @@ pub fn bind(arena: Allocator, comptime method: Method, endpoint: []const u8, req
     }
     inline for (method.bindings) |binding| {
         const segments = comptime parsePath(binding.path);
-        if (pathMatches(segments, request)) {
-            return bindTo(arena, binding, binding.http_method orelse method.http_method, segments, endpoint, request) catch |err| switch (err) {
+        if (pathMatches(method.style, segments, request)) {
+            return bindTo(arena, method, binding, segments, endpoint, request) catch |err| switch (err) {
                 error.WriteFailed => error.OutOfMemory,
                 error.UnsupportedQueryField => .{ .invalid = "a repeated message, map, Any or free-form field cannot be sent as a query parameter" },
             };
@@ -86,16 +93,23 @@ fn describeMismatch(comptime method: Method) []const u8 {
     return text;
 }
 
-fn pathMatches(comptime segments: []const Segment, request: anytype) bool {
+fn pathMatches(comptime style: Method.Style, comptime segments: []const Segment, request: anytype) bool {
     inline for (segments) |segment| switch (segment) {
         .literal => {},
         .variable => |variable| {
             var buffer: [max_integer_len]u8 = undefined;
             const value = pathValue(&buffer, request, variable.field) orelse return false;
-            if (!matches(variable.pattern, value)) return false;
+            if (comptime isWhole(style, variable)) {
+                if (!isSafeSegment(value)) return false;
+            } else if (!matches(variable.pattern, value)) return false;
         },
     };
     return true;
+}
+
+/// Whether the variable is one segment of the URL, whatever its value holds.
+fn isWhole(style: Method.Style, variable: Segment.Variable) bool {
+    return style == .discovery and std.mem.eql(u8, variable.pattern, "*");
 }
 
 /// Enough for every i64 and u64.
@@ -157,8 +171,8 @@ const BindError = Writer.Error || error{UnsupportedQueryField};
 
 fn bindTo(
     arena: Allocator,
+    comptime method: Method,
     comptime binding: Method.Binding,
-    http_method: std.http.Method,
     comptime segments: []const Segment,
     endpoint: []const u8,
     request: anytype,
@@ -175,7 +189,8 @@ fn bindTo(
             path_fields = path_fields ++ &[_][]const u8{variable.field};
             path_parameters = path_parameters ++ &[_][]const u8{comptime jsonPath(Request, variable.field)};
             var buffer: [max_integer_len]u8 = undefined;
-            try std.Uri.Component.percentEncode(w, pathValue(&buffer, request, variable.field).?, isPathChar);
+            const allowed = if (comptime isWhole(method.style, variable)) isUnreserved else isPathChar;
+            try std.Uri.Component.percentEncode(w, pathValue(&buffer, request, variable.field).?, allowed);
         },
     };
     try w.writeByte('?');
@@ -186,7 +201,16 @@ fn bindTo(
         },
         .all => wkt.json.encodeExcludingAlloc(arena, request, path_fields) catch return error.WriteFailed,
         .field => |name| field: {
-            try writeQuery(w, request, "", path_parameters ++ &[_][]const u8{comptime jsonPath(Request, name)});
+            const can_clear = method.style == .discovery and @hasField(Request, "clear");
+            const in_body: []const []const u8 = if (can_clear) &.{ comptime jsonPath(Request, name), "clear" } else &.{comptime jsonPath(Request, name)};
+            try writeQuery(w, request, "", path_parameters ++ in_body);
+            if (can_clear and request.clear.len > 0) {
+                const Body = @typeInfo(@FieldType(Request, name)).optional.child;
+                break :field switch (clearFields(arena, @field(request, name) orelse Body{}, request.clear) catch return error.WriteFailed) {
+                    .body => |text| text,
+                    .unknown => |path| return .{ .invalid = std.fmt.allocPrint(arena, "clear names {s}, which the {s} does not have", .{ path, name }) catch return error.WriteFailed },
+                };
+            }
             const value = @field(request, name) orelse {
                 const unset = switch (@typeInfo(@FieldType(Request, name)).optional.child) {
                     wkt.Value => return .{ .invalid = "field " ++ name ++ " is not set" },
@@ -198,8 +222,8 @@ fn bindTo(
             break :field wkt.json.encodeAlloc(arena, value) catch return error.WriteFailed;
         },
     };
-    try w.writeAll(system_parameters);
-    return .{ .bound = .{ .http_method = http_method, .url = url.written(), .body = body } };
+    try w.writeAll(comptime systemParameters(method.style));
+    return .{ .bound = .{ .http_method = binding.http_method orelse method.http_method, .url = url.written(), .body = body } };
 }
 
 /// The query parameter name of a dotted proto field path.

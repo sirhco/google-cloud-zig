@@ -72,6 +72,18 @@ pub const Method = struct {
     bindings: []const Binding,
     timeout: Io.Duration,
     retry: RetryPolicy = .none,
+    style: Style = .proto,
+
+    /// Which rules the service's HTTP interface follows.
+    pub const Style = enum {
+        /// Those of google.api.http.
+        proto,
+        /// Those of a discovery document. A path variable without a pattern can
+        /// hold anything, and "/" in it is sent as "%2F". A request with a body
+        /// can have a field "clear", which names fields of the body to send as
+        /// null.
+        discovery,
+    };
 
     pub const Binding = struct {
         /// Null means that of the method.

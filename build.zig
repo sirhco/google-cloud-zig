@@ -184,6 +184,15 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "golden_shared", .module = golden_shared },
         },
     });
+    const golden_zoo = b.createModule(.{
+        .root_source_file = b.path("tests/golden/expected/golden/zoo/v1.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{
+            .{ .name = "google_cloud_gax", .module = gax },
+            .{ .name = "google_cloud_wkt", .module = wkt },
+        },
+    });
     addTest(b, test_step, "golden_output", b.createModule(.{
         .root_source_file = b.path("tests/golden_output_test.zig"),
         .target = target,
@@ -194,6 +203,7 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "google_cloud_wkt", .module = wkt },
             .{ .name = "golden_library_v1", .module = golden_library },
             .{ .name = "golden_shared", .module = golden_shared },
+            .{ .name = "golden_zoo_v1", .module = golden_zoo },
         },
     }));
 
