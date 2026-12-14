@@ -194,6 +194,19 @@
           "format": "byte"
         }
       }
+    },
+    "GoogleApiHttpBody": {
+      "id": "GoogleApiHttpBody",
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string",
+          "format": "byte"
+        }
+      }
     }
   },
   "resources": {
@@ -371,6 +384,25 @@
           },
           "response": {
             "$ref": "HttpBody"
+          }
+        },
+        "paint": {
+          "id": "zoo.animals.paint",
+          "path": "{+name}:paint",
+          "httpMethod": "POST",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^[^/]+$"
+            }
+          },
+          "request": {
+            "$ref": "GoogleApiHttpBody"
+          },
+          "response": {
+            "$ref": "Animal"
           }
         }
       },

@@ -223,8 +223,9 @@ const Reader = struct {
 
     fn resolve(r: *Reader, used_by: []const u8, name: []const u8) Error![]const u8 {
         const schema = r.document.schemas.map.get(name) orelse return r.reject("{s}: there is no type {s}", .{ used_by, name });
-        // The model leaves out the methods that use it.
-        if (std.mem.eql(u8, name, "HttpBody")) return ".google.api.HttpBody";
+        // The model leaves out the methods that use it. Some documents call it
+        // "GoogleApiHttpBody".
+        if (std.mem.endsWith(u8, name, "HttpBody") and schema.properties.map.contains("contentType")) return ".google.api.HttpBody";
         if (schema.properties.map.count() == 0) {
             for ([_][]const u8{ "Empty", "GoogleProtobufEmpty" }) |empty| if (std.mem.eql(u8, name, empty)) return ".google.protobuf.Empty";
         }
