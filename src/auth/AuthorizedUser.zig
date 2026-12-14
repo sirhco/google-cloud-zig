@@ -9,7 +9,7 @@ const Credentials = auth.Credentials;
 const Diagnostics = auth.Diagnostics;
 const Error = auth.Error;
 const TokenCache = @import("TokenCache.zig");
-const requestToken = @import("token_request.zig").requestToken;
+const token_request = @import("token_request.zig");
 const AuthorizedUser = @This();
 
 pub const default_token_url = "https://oauth2.googleapis.com/token";
@@ -69,30 +69,16 @@ fn getHeaders(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics)
 
 fn fetch(context: *anyopaque, arena: Allocator, diagnostics: ?*Diagnostics) Error!TokenCache.Token {
     const user: *AuthorizedUser = @ptrCast(@alignCast(context));
-    var form: std.Io.Writer.Allocating = .init(arena);
-    writeForm(&form.writer, &.{
-        .{ "grant_type", "refresh_token" },
-        .{ "client_id", user.options.client_id },
-        .{ "client_secret", user.options.client_secret },
-        .{ "refresh_token", user.options.refresh_token },
-    }) catch return error.OutOfMemory;
-    return requestToken(&user.http_client, arena, .{
+    return token_request.requestToken(&user.http_client, arena, .{
         .method = .POST,
         .url = user.options.token_url,
         .content_type = "application/x-www-form-urlencoded",
-        .body = form.written(),
+        .body = try token_request.encodeForm(arena, &.{
+            .{ "grant_type", "refresh_token" },
+            .{ "client_id", user.options.client_id },
+            .{ "client_secret", user.options.client_secret },
+            .{ "refresh_token", user.options.refresh_token },
+        }),
         .max_response_bytes = 1024 * 1024,
-    }, diagnostics);
-}
-
-fn writeForm(w: *std.Io.Writer, fields: []const [2][]const u8) std.Io.Writer.Error!void {
-    for (fields, 0..) |field, i| {
-        if (i > 0) try w.writeByte('&');
-        try w.print("{s}=", .{field[0]});
-        try std.Uri.Component.percentEncode(w, field[1], isUnreserved);
-    }
-}
-
-fn isUnreserved(c: u8) bool {
-    return std.ascii.isAlphanumeric(c) or c == '-' or c == '.' or c == '_' or c == '~';
+    }, user.options.refresh_token, diagnostics);
 }
