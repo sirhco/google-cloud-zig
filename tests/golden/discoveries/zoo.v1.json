@@ -134,6 +134,15 @@
           "items": {
             "type": "object"
           }
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "any"
+            }
+          }
         }
       }
     },
@@ -158,6 +167,31 @@
       "properties": {
         "x": {
           "type": "string"
+        }
+      }
+    },
+    "Empty": {
+      "id": "Empty",
+      "type": "object",
+      "description": "A generic empty message.",
+      "properties": {}
+    },
+    "WakeAnimalRequest": {
+      "id": "WakeAnimalRequest",
+      "type": "object",
+      "description": "Has no fields yet.",
+      "properties": {}
+    },
+    "HttpBody": {
+      "id": "HttpBody",
+      "type": "object",
+      "properties": {
+        "contentType": {
+          "type": "string"
+        },
+        "data": {
+          "type": "string",
+          "format": "byte"
         }
       }
     }
@@ -232,8 +266,111 @@
             "name": {
               "type": "string",
               "required": true,
-              "location": "path"
+              "location": "path",
+              "pattern": "^cages/[^/]+/animals/[^/]+$"
             }
+          }
+        },
+        "update": {
+          "id": "zoo.animals.update",
+          "path": "{+name}",
+          "httpMethod": "PATCH",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^cages/[^/]+/animals/[^/]+$"
+            },
+            "updateMask": {
+              "type": "string",
+              "format": "google-fieldmask",
+              "location": "query"
+            }
+          },
+          "request": {
+            "$ref": "Animal"
+          },
+          "response": {
+            "$ref": "Animal"
+          }
+        },
+        "release": {
+          "id": "zoo.animals.release",
+          "path": "{+name}:release",
+          "httpMethod": "POST",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^cages/.*$"
+            }
+          },
+          "response": {
+            "$ref": "Empty"
+          }
+        },
+        "wake": {
+          "id": "zoo.animals.wake",
+          "path": "{+name}:wake",
+          "httpMethod": "POST",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^cages/(red|blue)$"
+            }
+          },
+          "request": {
+            "$ref": "WakeAnimalRequest"
+          },
+          "response": {
+            "$ref": "Animal"
+          }
+        },
+        "ask": {
+          "id": "zoo.animals.ask",
+          "path": "{+name}:ask",
+          "httpMethod": "POST",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^[^/]+$"
+            }
+          },
+          "request": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "any",
+              "description": "Properties of the object."
+            }
+          },
+          "response": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "any",
+              "description": "Properties of the object."
+            }
+          }
+        },
+        "draw": {
+          "id": "zoo.animals.draw",
+          "path": "{+name}:draw",
+          "httpMethod": "GET",
+          "parameters": {
+            "name": {
+              "type": "string",
+              "required": true,
+              "location": "path",
+              "pattern": "^[^/]+$"
+            }
+          },
+          "response": {
+            "$ref": "HttpBody"
           }
         }
       },

@@ -7,8 +7,41 @@
     // Each get_operation is from the API's discovery document, unless noted.
     .discoveries = .{
         // From googleapis/discovery-artifact-manager at commit
-        // b547f0f92e8f82165cad1f159e9360ad18327f00.
+        // b547f0f92e8f82165cad1f159e9360ad18327f00. These are the stable Google
+        // Cloud APIs that googleapis lacks. Left out are:
+        // - deploymentmanager.v2, closed to new users, and ml.v1, which is shut down
+        // - identitytoolkit.v3, jobs.v3, trafficdirector.v2 and translate.v2, which
+        //   have newer versions here
+        // - libraryagent.v1, an example, and runtimeconfig.v1, which can only manage
+        //   operations
+        // - Firebase and Google Workspace
+        // Dataflow has no version with a stable name.
+        .{ .file = "apigee.v1.json", .package = "google.cloud.apigee.v1" },
+        .{ .file = "beyondcorp.v1.json", .package = "google.cloud.beyondcorp.v1" },
+        .{ .file = "cloudcommerceprocurement.v1.json", .package = "google.cloud.cloudcommerceprocurement.v1" },
+        .{ .file = "cloudidentity.v1.json", .package = "google.cloud.cloudidentity.v1" },
+        .{ .file = "cloudresourcemanager.v1.json", .package = "google.cloud.resourcemanager.v1" },
+        .{ .file = "connectors.v2.json", .package = "google.cloud.connectors.v2" },
+        .{ .file = "dataflow.v1b3.json", .package = "google.cloud.dataflow.v1b3" },
+        .{ .file = "datapipelines.v1.json", .package = "google.cloud.datapipelines.v1" },
+        .{ .file = "devicerun.v1.json", .package = "google.cloud.devicerun.v1" },
+        .{ .file = "dns.v1.json", .package = "google.cloud.dns.v1" },
+        .{ .file = "gkehub.v2.json", .package = "google.cloud.gkehub.v2" },
+        .{ .file = "gkeonprem.v1.json", .package = "google.cloud.gkeonprem.v1" },
+        .{ .file = "healthcare.v1.json", .package = "google.cloud.healthcare.v1" },
+        .{ .file = "identitytoolkit.v1.json", .package = "google.cloud.identitytoolkit.v1" },
+        .{ .file = "integrations.v1.json", .package = "google.cloud.integrations.v1" },
+        .{ .file = "integrations.v2.json", .package = "google.cloud.integrations.v2" },
+        .{ .file = "looker.v1.json", .package = "google.cloud.looker.v1" },
+        .{ .file = "ondemandscanning.v1.json", .package = "google.cloud.ondemandscanning.v1" },
+        .{ .file = "osconfig.v2.json", .package = "google.cloud.osconfig.v2" },
+        .{ .file = "policyanalyzer.v1.json", .package = "google.cloud.policyanalyzer.v1" },
+        .{ .file = "run.v1.json", .package = "google.cloud.run.v1" },
+        .{ .file = "serviceconsumermanagement.v1.json", .package = "google.cloud.serviceconsumermanagement.v1" },
+        .{ .file = "servicenetworking.v1.json", .package = "google.cloud.servicenetworking.v1" },
         .{ .file = "storage.v1.json", .package = "google.storage.v1" },
+        .{ .file = "sts.v1.json", .package = "google.cloud.sts.v1" },
+        .{ .file = "trafficdirector.v3.json", .package = "google.cloud.trafficdirector.v3" },
     },
     .apis = .{
         .{ .dir = "google/api/apikeys/v2" },
