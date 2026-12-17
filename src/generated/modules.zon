@@ -192,11 +192,6 @@
         .imports = .{},
     },
     .{
-        .module = "google_cloud_automl_v1",
-        .path = "google/cloud/automl/v1.zig",
-        .imports = .{"google_rpc"},
-    },
-    .{
         .module = "google_cloud_backupdr_v1",
         .path = "google/cloud/backupdr/v1.zig",
         .imports = .{ "google_rpc", "google_type" },
@@ -393,17 +388,6 @@
         .module = "google_cloud_contactcenterinsights_v1",
         .path = "google/cloud/contactcenterinsights/v1.zig",
         .imports = .{ "google_rpc", "google_type" },
-    },
-    .{
-        .module = "google_cloud_contentwarehouse_v1",
-        .path = "google/cloud/contentwarehouse/v1.zig",
-        .imports = .{
-            "google_cloud_documentai_v1",
-            "google_iam_v1",
-            "google_longrunning",
-            "google_rpc",
-            "google_type",
-        },
     },
     .{
         .module = "google_cloud_datacatalog_lineage_configmanagement_v1",
@@ -690,11 +674,6 @@
         .imports = .{},
     },
     .{
-        .module = "google_cloud_iot_v1",
-        .path = "google/cloud/iot/v1.zig",
-        .imports = .{ "google_iam_v1", "google_rpc" },
-    },
-    .{
         .module = "google_cloud_kms_inventory_v1",
         .path = "google/cloud/kms/inventory/v1.zig",
         .imports = .{"google_cloud_kms_v1"},
@@ -802,11 +781,6 @@
     .{
         .module = "google_cloud_networkservices_v1",
         .path = "google/cloud/networkservices/v1.zig",
-        .imports = .{},
-    },
-    .{
-        .module = "google_cloud_notebooks_v1",
-        .path = "google/cloud/notebooks/v1.zig",
         .imports = .{},
     },
     .{
@@ -921,16 +895,6 @@
     .{
         .module = "google_cloud_productregistry_v1",
         .path = "google/cloud/productregistry/v1.zig",
-        .imports = .{},
-    },
-    .{
-        .module = "google_cloud_pubsublite_v1",
-        .path = "google/cloud/pubsublite/v1.zig",
-        .imports = .{},
-    },
-    .{
-        .module = "google_cloud_rapidmigrationassessment_v1",
-        .path = "google/cloud/rapidmigrationassessment/v1.zig",
         .imports = .{},
     },
     .{
