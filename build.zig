@@ -72,6 +72,9 @@ pub fn build(b: *std.Build) !void {
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
     const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1, or global for Gemini), or zone for Compute Engine (default: us-central1-a)");
     const model = b.option([]const u8, "model", "Model for test-live-gemini (default: gemini-3.5-flash-lite)");
+    const zone = b.option([]const u8, "zone", "Zone for the smoke run (default: us-central1-a)") orelse "us-central1-a";
+    const apis = b.option([]const u8, "apis", "Comma-separated APIs for the smoke run: module names such as google_cloud_kms_v1, or parts of their paths such as kms");
+    const dry_run = b.option(bool, "dry-run", "Have the smoke run print the call it would make for each API, and send nothing") orelse false;
     const python = b.option([]const u8, "python", "Python for the conformance step, with tests/conformance/requirements.txt installed (default: python3)") orelse "python3";
 
     const wkt = b.addModule("google_cloud_wkt", .{
@@ -290,6 +293,55 @@ pub fn build(b: *std.Build) !void {
         check_step.dependOn(&compile.step);
     }
 
+    // One program for each module, each making one read-only call, and a runner
+    // that prints the table. Built only for this step.
+    const smoke_step = b.step("smoke", "Make one read-only call to every API (needs -Dproject=<id>, or -Ddry-run)");
+    if (project == null and !dry_run) {
+        smoke_step.dependOn(&b.addFail("usage: zig build smoke -Dproject=<Google Cloud project ID> [-Dlocation=<region>] [-Dzone=<zone>] [-Dapis=<a,b>] [-Ddry-run]").step);
+    } else {
+        const runner = b.addExecutable(.{
+            .name = "smoke_runner",
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("tests/smoke/run.zig"),
+                .target = target,
+                .optimize = optimize,
+            }),
+        });
+        const summary = b.addRunArtifact(runner);
+        summary.setCwd(b.path("."));
+        summary.addArg("zig-out/smoke/report.txt");
+        summary.has_side_effects = true;
+        for (generated_modules) |entry| {
+            const key = entry.path[0 .. entry.path.len - ".zig".len];
+            if (apis) |list| if (!isSelected(list, entry.module, key)) continue;
+            const smoke_options = b.addOptions();
+            smoke_options.addOption([]const u8, "key", key);
+            const probe = b.addExecutable(.{
+                .name = b.fmt("smoke_{s}", .{entry.module}),
+                .root_module = b.createModule(.{
+                    .root_source_file = b.path("tests/smoke/probe.zig"),
+                    .target = target,
+                    .optimize = optimize,
+                    .imports = &.{
+                        .{ .name = "module", .module = b.modules.get(entry.module).? },
+                        .{ .name = "smoke_options", .module = smoke_options.createModule() },
+                        .{ .name = "google_cloud_auth", .module = auth },
+                        .{ .name = "google_cloud_gax", .module = gax },
+                        .{ .name = "google_cloud_wkt", .module = wkt },
+                    },
+                }),
+            });
+            const run = b.addRunArtifact(probe);
+            run.addArgs(&.{ project orelse "my-project", location orelse "us-central1", zone, if (dry_run) "dry" else "live" });
+            run.has_side_effects = true;
+            // Pipes stderr too, so that the probes run in parallel; a crash still fails the step.
+            run.expectExitCode(0);
+            summary.addArg(key);
+            summary.addFileArg(run.captureStdOut(.{ .basename = entry.module }));
+        }
+        smoke_step.dependOn(&summary.step);
+    }
+
     // One program for each module, which tests/conformance/check.py compares with
     // Google's reference implementations.
     const harness_step = b.step("conformance-harness", "Build the programs that tests/conformance/check.py runs");
@@ -379,6 +431,20 @@ fn addRegeneration(
 fn addTest(b: *std.Build, step: *std.Build.Step, name: []const u8, module: *std.Build.Module) void {
     const compile = b.addTest(.{ .name = name, .root_module = module });
     step.dependOn(&b.addRunArtifact(compile).step);
+}
+
+/// Whether a term of the comma-separated "list" is the module's name or a
+/// segment of its key, such as "kms" for "google/cloud/kms/v1".
+fn isSelected(list: []const u8, module: []const u8, key: []const u8) bool {
+    var terms = std.mem.splitScalar(u8, list, ',');
+    while (terms.next()) |raw| {
+        const term = std.mem.trim(u8, raw, " ");
+        if (term.len == 0) continue;
+        if (std.mem.eql(u8, term, module)) return true;
+        var segments = std.mem.splitScalar(u8, key, '/');
+        while (segments.next()) |segment| if (std.mem.eql(u8, segment, term)) return true;
+    }
+    return false;
 }
 
 /// Adds a run of the generator that must fail. Both paths are in tests/golden/.

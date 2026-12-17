@@ -417,6 +417,7 @@ by default; set `.retry` if you want them to.
 | `zig build check-clients` | Compiles every method of every client |
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build conformance -Dregenerate` | Compares every message and method with Google's reference implementations |
+| `zig build smoke -Dproject=<id>` | Makes one read-only call to every API and reports which work |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
 | `zig build test-live-bigquery -Dproject=<id>` | Tests BigQuery against the real API |
@@ -457,6 +458,31 @@ zig build conformance -Dregenerate -Dpython=$HOME/.venvs/google-cloud-zig/bin/py
 
 The few differences it allows are explained in `tests/conformance/check.py`.
 The APIs built from discovery documents are not covered.
+
+The smoke run makes one read-only (GET) call to each API in your project, usually
+a List call, and prints a table:
+
+| Result | Meaning |
+|---|---|
+| PASS | The call worked and the response was read |
+| WARN | The same, but the response had fields this library does not know |
+| REACHED | A call naming something made up got "not found" from the API |
+| SKIP | The API is not enabled, billing is off, permission was denied, or the location is not supported |
+| FAIL | Anything else, such as a response that could not be read or a wrong URL |
+| NONE | The API has no call the smoke run can make |
+| DRY | With `-Ddry-run`: the call and URL it would send; nothing was sent |
+
+```sh
+zig build smoke -Dproject=<id> [-Dlocation=us-central1] [-Dzone=us-central1-a] [-Dapis=kms,dns]
+zig build smoke -Ddry-run   # prints the URL of each call, and sends nothing
+```
+
+It exits with an error only if some API fails, and writes the details of every
+result other than PASS, NONE and DRY to `zig-out/smoke/report.txt`. Each call names
+your project in the header `X-Goog-User-Project`, which with your own gcloud
+credentials needs the permission `serviceusage.services.use`, as in the roles
+Owner and Editor. Building a program for every API takes a few minutes; `-Dapis`
+builds fewer.
 
 To add an API, list its folder of googleapis in `tools/generator/services.zon` and
 regenerate. This adds every service in the folder, unless the entry names the ones
