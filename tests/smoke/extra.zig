@@ -1,0 +1,30 @@
+//! Calls the smoke run makes by hand, for modules whose call cannot be chosen
+//! automatically. A module listed here uses this call instead. In the texts,
+//! "{project}" and "{location}" are replaced by the run's values. "zig-smoke-none"
+//! names something that does not exist, so those calls should answer "not found".
+
+pub const Fill = struct { field: []const u8, text: []const u8 };
+
+pub const Entry = struct { key: []const u8, method: []const u8, fills: []const Fill };
+
+pub const entries: []const Entry = &.{
+    // Calls that should succeed.
+    .{ .key = "google/appengine/v1", .method = "ListServices", .fills = &.{.{ .field = "parent", .text = "apps/{project}" }} },
+    .{ .key = "google/cloud/recommender/v1", .method = "ListInsights", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/global/insightTypes/google.iam.policy.Insight" }} },
+    .{ .key = "google/cloud/managedidentities/v1", .method = "ListDomains", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/global" }} },
+    .{ .key = "google/cloud/apigee/v1", .method = "HybridIssuersList", .fills = &.{.{ .field = "name", .text = "hybrid/issuers" }} },
+    .{ .key = "google/cloud/serviceconsumermanagement/v1", .method = "OperationsList", .fills = &.{.{ .field = "name", .text = "operations" }} },
+    .{ .key = "google/cloud/servicenetworking/v1", .method = "OperationsList", .fills = &.{.{ .field = "name", .text = "operations" }} },
+    // Calls with a made-up parent.
+    .{ .key = "google/cloud/agentregistryendpoint/v1", .method = "ListAiApplicationAgents", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/aiApplications/zig-smoke-none" }} },
+    .{ .key = "google/cloud/apigeeconnect/v1", .method = "ListConnections", .fills = &.{.{ .field = "parent", .text = "projects/{project}/endpoints/zig-smoke-none" }} },
+    .{ .key = "google/cloud/chronicle/v1", .method = "ListFeeds", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/instances/zig-smoke-none" }} },
+    .{ .key = "google/cloud/connectors/v2", .method = "ProjectsLocationsConnectionsToolsList", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/connections/zig-smoke-none" }} },
+    .{ .key = "google/cloud/integrations/v2", .method = "ProjectsLocationsIntegrationsExecutionsList", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/integrations/zig-smoke-none" }} },
+    .{ .key = "google/cloud/policysimulator/v1", .method = "ListReplayResults", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/global/replays/zig-smoke-none" }} },
+    .{ .key = "google/cloud/workflows/executions/v1", .method = "ListExecutions", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/workflows/zig-smoke-none" }} },
+    .{ .key = "google/spanner/admin/database/v1", .method = "ListDatabases", .fills = &.{.{ .field = "parent", .text = "projects/{project}/instances/zig-smoke-none" }} },
+    .{ .key = "google/spanner/v1", .method = "ListSessions", .fills = &.{.{ .field = "database", .text = "projects/{project}/instances/zig-smoke-none/databases/zig-smoke-none" }} },
+    .{ .key = "google/firestore/v1", .method = "ListDocuments", .fills = &.{ .{ .field = "parent", .text = "projects/{project}/databases/(default)/documents" }, .{ .field = "collection_id", .text = "zig-smoke-none" } } },
+    .{ .key = "google/devtools/resultstore/v2", .method = "ListTargets", .fills = &.{.{ .field = "parent", .text = "invocations/zig-smoke-none" }} },
+};

@@ -214,6 +214,23 @@ pub fn build(b: *std.Build) !void {
             .{ .name = "google_cloud_wkt", .module = wkt },
         },
     });
+    // Offline tests of the smoke run's parts. The smoke programs themselves are
+    // built only by the "smoke" step.
+    var smoke_imports: std.ArrayList(std.Build.Module.Import) = .empty;
+    try smoke_imports.appendSlice(b.allocator, test_imports);
+    try smoke_imports.appendSlice(b.allocator, &.{
+        .{ .name = "golden_library_v1", .module = golden_library },
+        .{ .name = "golden_zoo_v1", .module = golden_zoo },
+    });
+    for ([_][]const u8{"pick"}) |name| {
+        addTest(b, test_step, b.fmt("smoke_{s}", .{name}), b.createModule(.{
+            .root_source_file = b.path(b.fmt("tests/smoke/{s}_test.zig", .{name})),
+            .target = target,
+            .optimize = optimize,
+            .imports = smoke_imports.items,
+        }));
+    }
+
     addTest(b, test_step, "golden_output", b.createModule(.{
         .root_source_file = b.path("tests/golden_output_test.zig"),
         .target = target,
