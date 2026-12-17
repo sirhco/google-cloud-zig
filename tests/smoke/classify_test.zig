@@ -121,3 +121,16 @@ test "a response with only known fields has no unknown fields" {
     const unknown = try classify.unknownFields(Reply, arena.allocator(), "{\"keyRings\":[{\"name\":\"a\",\"number\":\"5\"}],\"nextPageToken\":\"t\"}");
     try std.testing.expectEqual(@as(usize, 0), unknown.len);
 }
+
+const Node = struct {
+    name: []const u8 = "",
+    child: ?*const Node = null,
+};
+
+test "keys inside a message held by a pointer are found" {
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const unknown = try classify.unknownFields(Node, arena.allocator(), "{\"name\":\"a\",\"child\":{\"name\":\"b\",\"foo\":1}}");
+    try std.testing.expectEqual(@as(usize, 1), unknown.len);
+    try std.testing.expectEqualStrings("child.foo", unknown[0]);
+}

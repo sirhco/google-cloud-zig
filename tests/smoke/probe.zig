@@ -50,15 +50,22 @@ fn probe(init: std.process.Init, arena: Allocator, place: pick.Place, dry: bool)
     if (choice) |c| {
         return call(c, init, arena, place, dry) catch |err| .{
             .result = .fail,
-            .method = c.method.name,
+            .method = methodLabel(c),
             .code = @errorName(err),
             .message = "the probe could not make the call",
         };
     } else return .{ .result = .none };
 }
 
+/// "Client.Method", such as "Zones.List", because a method's name alone can be the same in many clients.
+fn methodLabel(comptime c: pick.Choice) []const u8 {
+    const full = @typeName(c.Client);
+    const client = comptime full[(if (std.mem.lastIndexOfScalar(u8, full, '.')) |i| i + 1 else 0)..];
+    return comptime client ++ "." ++ c.method.name;
+}
+
 fn call(comptime c: pick.Choice, init: std.process.Init, arena: Allocator, place: pick.Place, dry: bool) !Line {
-    var line: Line = .{ .result = .fail, .method = c.method.name };
+    var line: Line = .{ .result = .fail, .method = methodLabel(c) };
     var request = try pick.fill(c, arena, place);
     line.url = try bindUrl(c, arena, request, &line) orelse return line;
     if (dry) {

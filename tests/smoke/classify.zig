@@ -121,6 +121,7 @@ fn walkValue(comptime F: type, arena: Allocator, value: std.json.Value, path: []
     switch (@typeInfo(F)) {
         .optional => |o| return walkValue(o.child, arena, value, path, found),
         .pointer => |p| {
+            if (p.size == .one) return walkValue(p.child, arena, value, path, found);
             if (F == []const u8 or value != .array) return;
             const element = try std.fmt.allocPrint(arena, "{s}[]", .{path});
             for (value.array.items) |item| try walkValue(p.child, arena, item, element, found);
