@@ -593,7 +593,8 @@ fn readFloat(comptime T: type, value: Value) DecodeError!T {
     return if (std.math.isFinite(parsed)) parsed else error.InvalidProtoJson;
 }
 
-fn upperName(comptime name: []const u8) []const u8 {
+/// The proto name of an enum value whose Zig name is the proto name in lower case.
+pub fn upperName(comptime name: []const u8) []const u8 {
     var out: [name.len]u8 = undefined;
     const final = std.ascii.upperString(&out, name)[0..name.len].*;
     return &final;

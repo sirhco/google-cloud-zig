@@ -160,19 +160,13 @@ fn pathValue(buffer: *[max_integer_len]u8, message: anytype, comptime path: []co
             if (number == 0) return null;
             inline for (info.field_names) |name| {
                 // Zig code has the proto names in lower case.
-                if (value == @field(@TypeOf(value), name)) return comptime upper(name);
+                if (value == @field(@TypeOf(value), name)) return comptime wkt.json.upperName(name);
             }
             return std.fmt.bufPrint(buffer, "{d}", .{number}) catch unreachable;
         },
         else => {},
     }
     return value;
-}
-
-fn upper(comptime text: []const u8) []const u8 {
-    var out: [text.len]u8 = undefined;
-    const final = std.ascii.upperString(&out, text)[0..text.len].*;
-    return &final;
 }
 
 /// In "pattern", "*" matches one segment. A final "**" matches all the remaining
@@ -360,7 +354,7 @@ fn writePair(w: *Writer, prefix: []const u8, name: []const u8, value: anytype, c
             if (comptime @hasDecl(T, "send_names")) {
                 inline for (info.field_names) |field_name| {
                     // Zig code has the proto names in lower case.
-                    if (value == @field(T, field_name)) break :written try w.writeAll(comptime upper(field_name));
+                    if (value == @field(T, field_name)) break :written try w.writeAll(comptime wkt.json.upperName(field_name));
                 }
             }
             try w.print("{d}", .{@backingInt(value)});
