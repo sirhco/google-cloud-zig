@@ -42,14 +42,21 @@ been tried:
 
 ## Install
 
-The repository is private for now, and `zig fetch` cannot sign in to GitHub. So
-clone it next to your project, and point your `build.zig.zon` at the clone:
+Add the library to your `build.zig.zon`:
 
-```zig
-.dependencies = .{
-    .google_cloud = .{ .path = "../google-cloud-zig" },
-},
+```sh
+zig fetch --save=google_cloud git+https://github.com/sirhco/google-cloud-zig
 ```
+
+> While the repository is private, `zig fetch` cannot sign in to GitHub. Until
+> then, clone it next to your project and point your `build.zig.zon` at the
+> clone instead:
+>
+> ```zig
+> .dependencies = .{
+>     .google_cloud = .{ .path = "../google-cloud-zig" },
+> },
+> ```
 
 Then import the modules you need in `build.zig`, where `exe` is your program:
 
@@ -397,6 +404,8 @@ by default; set `.retry` if you want them to.
 - Nor do the operations of the APIs that come from discovery documents, such as
   Cloud Storage and Cloud Healthcare. Use the client's method for getting an
   operation, such as `operationsGet` or `projectsLocationsOperationsGet`.
+- Compute Engine sends enums by name. A value that this version of the library
+  does not know reads as the unset value, such as `.undefined_status`.
 - Cloud DNS does not remove single labels of a zone named in `.clear`, such as
   `labels.env`. Read the zone, change its labels, and write it back with
   `managedZonesUpdate`.
