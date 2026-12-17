@@ -42,6 +42,9 @@ pub fn classify(arena: Allocator, err: gax.Error, diagnostics: *const gax.Diagno
     } else if (std.mem.eql(u8, reason, "BILLING_DISABLED")) {
         line.result = .skip;
         line.reason = "billing";
+    } else if (err == error.FailedPrecondition) {
+        line.result = .skip;
+        line.reason = "not set up";
     } else if (hand and (err == error.NotFound or err == error.PermissionDenied)) {
         line.result = .reached;
     } else if (err == error.PermissionDenied) {

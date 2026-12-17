@@ -124,6 +124,36 @@ test "the golden modules have no call to choose" {
     try std.testing.expect(comptime pick.choose(@import("golden_zoo_v1"), "golden/zoo/v1") == null);
 }
 
+test "a path without variables gets the project fields of its request" {
+    const Module = Fake(struct {
+        pub const list_a = get("ListA", "/v1/a");
+    });
+    const choice = comptime pick.choose(Module, "fake/v1").?;
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const request = try pick.fill(choice, arena.allocator(), place);
+    try std.testing.expectEqualStrings("p", request.project);
+    try std.testing.expectEqualStrings("projects/p", request.parent);
+    try std.testing.expectEqualStrings("", request.name);
+    try std.testing.expect(!comptime pick.hasLocation(choice));
+}
+
+test "a path with variables gets no extra fills" {
+    const Module = Fake(struct {
+        pub const list_a = get("ListA", "/v1/{parent=projects/*/locations/*}/a");
+    });
+    const choice = comptime pick.choose(Module, "fake/v1").?;
+    try std.testing.expectEqual(@as(usize, 1), choice.fills.len);
+}
+
+test "an excluded module has no call, and says why" {
+    const key = "google/cloud/resourcemanager/v2";
+    try std.testing.expect(comptime pick.choose(@import("google_cloud_resourcemanager_v2"), key) == null);
+    try std.testing.expect(comptime extra.exclusionReason(key) != null);
+    try std.testing.expect(comptime extra.exclusionReason("google/cloud/productregistry/v1") != null);
+    try std.testing.expect(comptime extra.exclusionReason("google/appengine/v1") == null);
+}
+
 test "expand replaces the placeholders and keeps other text" {
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
@@ -137,7 +167,6 @@ const hand_modules = .{
     .{ "google/cloud/managedidentities/v1", @import("google_cloud_managedidentities_v1") },
     .{ "google/cloud/apigee/v1", @import("google_cloud_apigee_v1") },
     .{ "google/cloud/serviceconsumermanagement/v1", @import("google_cloud_serviceconsumermanagement_v1") },
-    .{ "google/cloud/servicenetworking/v1", @import("google_cloud_servicenetworking_v1") },
     .{ "google/cloud/agentregistryendpoint/v1", @import("google_cloud_agentregistryendpoint_v1") },
     .{ "google/cloud/apigeeconnect/v1", @import("google_cloud_apigeeconnect_v1") },
     .{ "google/cloud/chronicle/v1", @import("google_cloud_chronicle_v1") },
@@ -151,8 +180,8 @@ const hand_modules = .{
     .{ "google/devtools/resultstore/v2", @import("google_devtools_resultstore_v2") },
 };
 
-test "the hand table has 17 GET calls, and each one binds" {
-    try std.testing.expectEqual(@as(usize, 17), extra.entries.len);
+test "the hand table has 16 GET calls, and each one binds" {
+    try std.testing.expectEqual(@as(usize, 16), extra.entries.len);
     try std.testing.expectEqual(extra.entries.len, hand_modules.len);
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
