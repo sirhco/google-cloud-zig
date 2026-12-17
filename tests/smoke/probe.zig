@@ -81,7 +81,7 @@ fn call(comptime c: pick.Choice, init: std.process.Init, arena: Allocator, place
         return line;
     };
     defer adc.deinit();
-    var client = try c.Client.init(.{ .gpa = init.gpa, .io = init.io, .credentials = adc.credentials() });
+    var client = try c.Client.init(.{ .gpa = init.gpa, .io = init.io, .credentials = adc.credentials(), .endpoint = comptime pick.endpoint(c) });
     defer client.deinit();
     var diagnostics: gax.Diagnostics = .init(init.gpa);
     defer diagnostics.deinit();
@@ -117,7 +117,7 @@ fn call(comptime c: pick.Choice, init: std.process.Init, arena: Allocator, place
 
 /// The URL the request goes to, or null with the reason in line.message.
 fn bindUrl(comptime c: pick.Choice, arena: Allocator, request: c.Request, line: *Line) !?[]const u8 {
-    return switch (try gax.internal.bind(arena, c.method, c.Client.default_endpoint, request)) {
+    return switch (try gax.internal.bind(arena, c.method, comptime pick.endpoint(c), request)) {
         .bound => |bound| bound.url,
         .invalid => |reason| {
             line.message = reason;

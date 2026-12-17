@@ -171,6 +171,7 @@ const hand_modules = .{
     .{ "google/cloud/managedidentities/v1", @import("google_cloud_managedidentities_v1") },
     .{ "google/cloud/apigee/v1", @import("google_cloud_apigee_v1") },
     .{ "google/cloud/serviceconsumermanagement/v1", @import("google_cloud_serviceconsumermanagement_v1") },
+    .{ "google/cloud/gkemulticloud/v1", @import("google_cloud_gkemulticloud_v1") },
     .{ "google/cloud/agentregistryendpoint/v1", @import("google_cloud_agentregistryendpoint_v1") },
     .{ "google/cloud/apigeeconnect/v1", @import("google_cloud_apigeeconnect_v1") },
     .{ "google/cloud/chronicle/v1", @import("google_cloud_chronicle_v1") },
@@ -184,8 +185,8 @@ const hand_modules = .{
     .{ "google/devtools/resultstore/v2", @import("google_devtools_resultstore_v2") },
 };
 
-test "the hand table has 16 GET calls, and each one binds" {
-    try std.testing.expectEqual(@as(usize, 16), extra.entries.len);
+test "the hand table has 17 GET calls, and each one binds" {
+    try std.testing.expectEqual(@as(usize, 17), extra.entries.len);
     try std.testing.expectEqual(extra.entries.len, hand_modules.len);
     var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
     defer arena.deinit();
@@ -195,9 +196,23 @@ test "the hand table has 16 GET calls, and each one binds" {
         try std.testing.expect(choice.hand);
         try std.testing.expect(comptime pick.onlyGet(choice.method));
         const request = try pick.fill(choice, arena.allocator(), place);
-        const result = try gax.internal.bind(arena.allocator(), choice.method, choice.Client.default_endpoint, request);
+        const result = try gax.internal.bind(arena.allocator(), choice.method, comptime pick.endpoint(choice), request);
         try std.testing.expect(result == .bound);
     }
+}
+
+test "a hand-table call can go to a regional host" {
+    const choice = comptime pick.choose(@import("google_cloud_gkemulticloud_v1"), "google/cloud/gkemulticloud/v1").?;
+    var arena: std.heap.ArenaAllocator = .init(std.testing.allocator);
+    defer arena.deinit();
+    const request = try pick.fill(choice, arena.allocator(), place);
+    const result = try gax.internal.bind(arena.allocator(), choice.method, comptime pick.endpoint(choice), request);
+    try std.testing.expect(std.mem.startsWith(u8, result.bound.url, "https://us-west1-gkemulticloud.googleapis.com/v1/projects/p/locations/us-west1/awsClusters?"));
+}
+
+test "other calls go to the client's default host" {
+    const choice = comptime pick.choose(@import("google_cloud_chronicle_v1"), "google/cloud/chronicle/v1").?;
+    try std.testing.expectEqualStrings(choice.Client.default_endpoint, comptime pick.endpoint(choice));
 }
 
 test "has-location counts hand-table values that use the location" {
