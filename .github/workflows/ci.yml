@@ -78,3 +78,11 @@ jobs:
             git status --porcelain -- src/generated
             test -z "$(git status --porcelain -- src/generated)"
           done
+
+      - name: Compare with Google's reference implementations
+        if: runner.os == 'Linux'
+        run: |
+          export ZIG_GLOBAL_CACHE_DIR="$HOME/.cache/zig-regenerate"
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet --require-hashes -r tests/conformance/requirements.txt
+          zig build conformance -Dregenerate "-Dpython=$RUNNER_TEMP/venv/bin/python"

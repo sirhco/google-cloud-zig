@@ -1,0 +1,4 @@
+# Google's reference implementations that check.py compares with.
+google-api-core
+googleapis-common-protos
+protobuf
