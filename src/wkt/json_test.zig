@@ -218,6 +218,13 @@ test "floats support non-finite values" {
     try expectEncoded("{\"ratio\":\"Infinity\"}", .{ .ratio = std.math.inf(f64) });
     try expectEncoded("{\"ratio\":\"-Infinity\"}", .{ .ratio = -std.math.inf(f64) });
     try expectEncoded("{\"ratio\":\"NaN\"}", .{ .ratio = std.math.nan(f64) });
+    // Very large and very small numbers in exponent form, not hundreds of digits.
+    try expectRoundTrip("{\"ratio\":-1.5e300}", .{ .ratio = -1.5e300 });
+    try expectRoundTrip("{\"ratio\":5e-324}", .{ .ratio = 5e-324 });
+    try expectRoundTrip("{\"ratio\":1e21}", .{ .ratio = 1e21 });
+    try expectRoundTrip("{\"ratio\":1e-7}", .{ .ratio = 1e-7 });
+    try expectRoundTrip("{\"ratio\":123456789012345680000}", .{ .ratio = 123456789012345680000.0 });
+    try expectRoundTrip("{\"ratio\":0.000001}", .{ .ratio = 0.000001 });
     try expectRoundTrip("{\"ratio\":1.5}", .{ .ratio = 1.5 });
     var decoded = try Decoded.init("{\"ratio\":\"NaN\"}");
     defer decoded.deinit();
