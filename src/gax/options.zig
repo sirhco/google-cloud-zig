@@ -88,6 +88,16 @@ pub const Method = struct {
     /// Whether the response is data other than JSON. Asks the service for
     /// nothing that only concerns JSON.
     raw_response: bool = false,
+    /// How the service reads and writes enums in JSON.
+    enums: Enums = .numbers,
+
+    pub const Enums = enum {
+        /// By number, as asked for with "$alt=json;enum-encoding=int".
+        numbers,
+        /// By name. Compute Engine numbers enums differently from its protos.
+        /// The enum types of such a service declare "send_names".
+        names,
+    };
 
     /// Which rules the service's HTTP interface follows.
     pub const Style = enum {

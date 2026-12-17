@@ -14,7 +14,10 @@ fn systemParameters(method: Method) []const u8 {
     if (method.raw_response) return "";
     return switch (method.style) {
         // Asks the service to send enums as integers: "$alt=json;enum-encoding=int".
-        .proto => "%24alt=json%3Benum-encoding%3Dint",
+        .proto => switch (method.enums) {
+            .numbers => "%24alt=json%3Benum-encoding%3Dint",
+            .names => "%24alt=json",
+        },
         .discovery => "prettyPrint=false",
     };
 }
@@ -353,7 +356,15 @@ fn writePair(w: *Writer, prefix: []const u8, name: []const u8, value: anytype, c
             try w.writeAll(if (value > 0) "Infinity" else "-Infinity");
         } else try w.print("{d}", .{value}),
         .bool => try w.print("{}", .{value}),
-        .@"enum" => try w.print("{d}", .{@backingInt(value)}),
+        .@"enum" => |info| written: {
+            if (comptime @hasDecl(T, "send_names")) {
+                inline for (info.field_names) |field_name| {
+                    // Zig code has the proto names in lower case.
+                    if (value == @field(T, field_name)) break :written try w.writeAll(comptime upper(field_name));
+                }
+            }
+            try w.print("{d}", .{@backingInt(value)});
+        },
         .pointer => if (bytes) {
             var rest = value;
             while (rest.len > 0) {

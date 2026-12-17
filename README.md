@@ -30,6 +30,9 @@ been tried:
 | Cloud Scheduler | `google_cloud_scheduler_v1` | `CloudScheduler` |
 | Cloud Tasks | `google_cloud_tasks_v2` | `CloudTasks` |
 | Cloud Workflows | `google_cloud_workflows_v1` | `Workflows` |
+| BigQuery | `google_cloud_bigquery_v2` | `DatasetService`, `TableService`, `JobService` |
+| Compute Engine | `google_cloud_compute_v1` | `Networks`, `Firewalls`, `Disks`, `GlobalOperations`, `ZoneOperations` |
+| Cloud KMS | `google_cloud_kms_v1` | `KeyManagementService` |
 
 ## Requirements
 
@@ -416,9 +419,12 @@ by default; set `.retry` if you want them to.
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
+| `zig build test-live-bigquery -Dproject=<id>` | Tests BigQuery against the real API |
+| `zig build test-live-compute -Dproject=<id>` | Tests Compute Engine against the real API |
 | `zig build test-live-dns -Dproject=<id>` | Tests Cloud DNS against the real API |
 | `zig build test-live-gemini -Dproject=<id>` | Tests Gemini on Vertex AI against the real API |
 | `zig build test-live-healthcare -Dproject=<id>` | Tests Cloud Healthcare against the real API |
+| `zig build test-live-kms -Dproject=<id>` | Tests Cloud KMS against the real API |
 | `zig build test-live-pubsub -Dproject=<id>` | Tests Pub/Sub against the real API |
 | `zig build test-live-scheduler -Dproject=<id>` | Tests Cloud Scheduler against the real API |
 | `zig build test-live-storage -Dproject=<id>` | Tests Cloud Storage against the real API |
@@ -429,8 +435,10 @@ by default; set `.retry` if you want them to.
 with workload identity.
 
 Regenerating needs `protoc` and downloads about 170 MB. The live tests create
-resources in your project and delete them afterwards. The Gemini test creates
-nothing, but sends a few short prompts, which are billed.
+resources in your project and delete them afterwards. Cloud KMS cannot delete
+keys, so its test keeps a key ring named `zig-live-test`, adds a key on each run,
+and destroys the key's versions at the end. The Gemini test creates nothing, but
+sends a few short prompts, which are billed.
 
 To add an API, list its folder of googleapis in `tools/generator/services.zon` and
 regenerate. This adds every service in the folder, unless the entry names the ones

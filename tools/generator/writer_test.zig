@@ -163,3 +163,24 @@ test "the header lists only files that contributed" {
     try testing.expect(std.mem.find(u8, source, "//   types.proto\n//   service.proto\n") != null);
     try testing.expectEqual(null, std.mem.find(u8, source, "unused.proto"));
 }
+
+test "a service that uses enum names says so, and so do its enums" {
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    const files = [_]descriptor.File{.{
+        .name = "a.proto",
+        .package = "a",
+        .syntax = "proto3",
+        .messages = &.{.{
+            .name = "M",
+            .fields = &.{.{ .name = "status", .json_name = "status", .type = .@"enum", .type_name = ".a.M.Status" }},
+            .enums = &.{.{ .name = "Status", .values = &.{ .{ .name = "UNDEFINED_STATUS" }, .{ .name = "DONE", .number = 2104194 } } }},
+        }},
+        .services = &.{.{ .name = "S", .default_host = "a.example.com", .methods = &.{method("Get")} }},
+        .enum_names = true,
+    }};
+    var m: model.Model = try .init(arena.allocator(), &files);
+    const source = try write(&m);
+    try testing.expect(std.mem.find(u8, source, "        done = 2104194,\n        _,\n\n        pub const send_names = true;\n    };") != null);
+    try testing.expect(std.mem.find(u8, source, ".enums = .names,\n") != null);
+}

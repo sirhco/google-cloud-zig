@@ -100,7 +100,8 @@
         .{ .dir = "google/cloud/clouddms/v1" },
         .{ .dir = "google/cloud/cloudsecuritycompliance/v1" },
         .{ .dir = "google/cloud/commerce/consumer/procurement/v1" },
-        .{ .dir = "google/cloud/compute/v1" },
+        // Compute Engine numbers enums differently from its protos.
+        .{ .dir = "google/cloud/compute/v1", .enum_names = true },
         .{ .dir = "google/cloud/confidentialcomputing/v1" },
         .{ .dir = "google/cloud/config/v1" },
         .{ .dir = "google/cloud/configdelivery/v1" },

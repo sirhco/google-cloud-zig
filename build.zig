@@ -52,9 +52,12 @@ const LiveTest = struct {
 const live_tests = [_]LiveTest{
     .{ .name = "live", .step = "test-live", .service = "Secret Manager", .location = null },
     .{ .name = "live_artifact_registry", .step = "test-live-artifact-registry", .service = "Artifact Registry" },
+    .{ .name = "live_bigquery", .step = "test-live-bigquery", .service = "BigQuery" },
+    .{ .name = "live_compute", .step = "test-live-compute", .service = "Compute Engine", .location = "us-central1-a" },
     .{ .name = "live_dns", .step = "test-live-dns", .service = "Cloud DNS", .location = null },
     .{ .name = "live_gemini", .step = "test-live-gemini", .service = "Vertex AI", .location = "global", .model = "gemini-3.5-flash-lite" },
     .{ .name = "live_healthcare", .step = "test-live-healthcare", .service = "Cloud Healthcare" },
+    .{ .name = "live_kms", .step = "test-live-kms", .service = "Cloud KMS" },
     .{ .name = "live_pubsub", .step = "test-live-pubsub", .service = "Pub/Sub", .location = null },
     .{ .name = "live_scheduler", .step = "test-live-scheduler", .service = "Cloud Scheduler" },
     .{ .name = "live_storage", .step = "test-live-storage", .service = "Cloud Storage", .location = null },
@@ -67,7 +70,7 @@ pub fn build(b: *std.Build) !void {
     const optimize = b.standardOptimizeOption(.{});
     const regenerate = b.option(bool, "regenerate", "Fetch googleapis (about 170 MB) and allow the generate steps") orelse false;
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
-    const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1, or global for Gemini)");
+    const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1, or global for Gemini), or zone for Compute Engine (default: us-central1-a)");
     const model = b.option([]const u8, "model", "Model for test-live-gemini (default: gemini-3.5-flash-lite)");
 
     const wkt = b.addModule("google_cloud_wkt", .{

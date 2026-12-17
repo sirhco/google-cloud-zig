@@ -129,7 +129,7 @@ const Printer = struct {
             if (t.file != file or t.parent != parent or !t.isGenerated()) continue;
             switch (t.kind) {
                 .message => |message| try p.writeMessage(t, message),
-                .@"enum" => |e| try p.writeEnum(e),
+                .@"enum" => |e| try p.writeEnum(e, file.enum_names),
             }
         }
     }
@@ -265,7 +265,7 @@ const Printer = struct {
         while (parts.next()) |part| try p.w.print(".{f}", .{std.zig.fmtId(part)});
     }
 
-    fn writeEnum(p: *Printer, e: *const descriptor.Enum) Error!void {
+    fn writeEnum(p: *Printer, e: *const descriptor.Enum, enum_names: bool) Error!void {
         try p.writeComment(e.comment);
         try p.w.print("pub const {f} = enum(i32) {{\n", .{std.zig.fmtId(e.name)});
         for (e.values, 0..) |value, i| {
@@ -274,6 +274,7 @@ const Printer = struct {
             try p.w.print("{f} = {d},\n", .{ std.zig.fmtIdPU(try lower(p.m.arena, value.name)), value.number });
         }
         try p.w.writeAll("_,\n");
+        if (enum_names) try p.w.writeAll("\npub const send_names = true;\n");
         // Values that share a number (allow_alias) become declarations.
         for (e.values, 0..) |value, i| {
             const first = firstWithNumber(e, value.number);
@@ -334,10 +335,10 @@ const Printer = struct {
         }
         try p.w.writeAll("\n/// The HTTP mapping and default settings of each method.\npub const methods = struct {\n");
         for (service.methods, input.settings) |method, settings| {
-            if (p.m.omission(method) == null) try p.writeMethodConstant(method, settings);
+            if (p.m.omission(method) == null) try p.writeMethodConstant(method, settings, input.service.file.enum_names);
         }
         if (input.get_operation.len > 0) {
-            try p.writeMethodConstant(.{ .name = "GetOperation", .bindings = input.get_operation }, get_operation_settings);
+            try p.writeMethodConstant(.{ .name = "GetOperation", .bindings = input.get_operation }, get_operation_settings, input.service.file.enum_names);
         }
         try p.w.writeAll("};\n};\n\n");
     }
@@ -459,7 +460,7 @@ const Printer = struct {
         try p.w.print(", options: gax.CallOptions) {s}Pager {{\nreturn .init(&client.transport, request, options);\n}}\n", .{method.name});
     }
 
-    fn writeMethodConstant(p: *Printer, method: descriptor.Method, settings: Settings) Error!void {
+    fn writeMethodConstant(p: *Printer, method: descriptor.Method, settings: Settings, enum_names: bool) Error!void {
         try p.w.print("pub const {f}: gax.Method = .{{\n.name = \"{s}\",\n.http_method = .{s},\n.bindings = &.{{\n", .{
             std.zig.fmtId(try snake(p.m.arena, method.name)), method.name, method.bindings[0].verb,
         });
@@ -490,6 +491,7 @@ const Printer = struct {
             try p.w.writeAll(" },\n},\n");
         }
         if (method.is_discovery) try p.w.writeAll(".style = .discovery,\n");
+        if (enum_names) try p.w.writeAll(".enums = .names,\n");
         if (model.isRaw(method.output)) try p.w.writeAll(".raw_response = true,\n");
         try p.w.writeAll("};\n");
     }

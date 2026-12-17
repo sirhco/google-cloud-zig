@@ -68,6 +68,7 @@ pub const AcceleratorTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -83,6 +84,7 @@ pub const AcceleratorTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -98,6 +100,7 @@ pub const AcceleratorTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -186,6 +189,7 @@ pub const Addresses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -194,6 +198,7 @@ pub const Addresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/addresses/{address}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -209,6 +214,7 @@ pub const Addresses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -217,6 +223,7 @@ pub const Addresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/addresses", .body = .{ .field = "address_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -232,6 +239,7 @@ pub const Addresses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const move: gax.Method = .{
             .name = "Move",
@@ -240,6 +248,7 @@ pub const Addresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/addresses/{address}/move", .body = .{ .field = "region_addresses_move_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -248,6 +257,7 @@ pub const Addresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/addresses/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -256,6 +266,7 @@ pub const Addresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/addresses/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -304,6 +315,7 @@ pub const Advice = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/advice/calendarMode", .body = .{ .field = "calendar_mode_advice_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const capacity: gax.Method = .{
             .name = "Capacity",
@@ -312,6 +324,7 @@ pub const Advice = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/advice/capacity", .body = .{ .field = "capacity_advice_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const capacity_history: gax.Method = .{
             .name = "CapacityHistory",
@@ -320,6 +333,7 @@ pub const Advice = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/advice/capacityHistory", .body = .{ .field = "capacity_history_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -411,6 +425,7 @@ pub const Autoscalers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -419,6 +434,7 @@ pub const Autoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/autoscalers/{autoscaler}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -434,6 +450,7 @@ pub const Autoscalers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -442,6 +459,7 @@ pub const Autoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/autoscalers", .body = .{ .field = "autoscaler_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -457,6 +475,7 @@ pub const Autoscalers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -465,6 +484,7 @@ pub const Autoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/autoscalers", .body = .{ .field = "autoscaler_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -473,6 +493,7 @@ pub const Autoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/autoscalers/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -481,6 +502,7 @@ pub const Autoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/autoscalers", .body = .{ .field = "autoscaler_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -607,6 +629,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{backend_bucket}/addSignedUrlKey", .body = .{ .field = "signed_url_key_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -622,6 +645,7 @@ pub const BackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -630,6 +654,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{backend_bucket}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_signed_url_key: gax.Method = .{
             .name = "DeleteSignedUrlKey",
@@ -638,6 +663,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{backend_bucket}/deleteSignedUrlKey" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -653,6 +679,7 @@ pub const BackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -668,6 +695,7 @@ pub const BackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -676,6 +704,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets", .body = .{ .field = "backend_bucket_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -691,6 +720,7 @@ pub const BackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_usable: gax.Method = .{
             .name = "ListUsable",
@@ -706,6 +736,7 @@ pub const BackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -714,6 +745,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{backend_bucket}", .body = .{ .field = "backend_bucket_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_edge_security_policy: gax.Method = .{
             .name = "SetEdgeSecurityPolicy",
@@ -722,6 +754,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{backend_bucket}/setEdgeSecurityPolicy", .body = .{ .field = "security_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -730,6 +763,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -738,6 +772,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -746,6 +781,7 @@ pub const BackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendBuckets/{backend_bucket}", .body = .{ .field = "backend_bucket_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -902,6 +938,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}/addSignedUrlKey", .body = .{ .field = "signed_url_key_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -917,6 +954,7 @@ pub const BackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -925,6 +963,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_signed_url_key: gax.Method = .{
             .name = "DeleteSignedUrlKey",
@@ -933,6 +972,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}/deleteSignedUrlKey" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -948,6 +988,7 @@ pub const BackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_effective_security_policies: gax.Method = .{
             .name = "GetEffectiveSecurityPolicies",
@@ -963,6 +1004,7 @@ pub const BackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_health: gax.Method = .{
             .name = "GetHealth",
@@ -971,6 +1013,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}/getHealth", .body = .{ .field = "resource_group_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -986,6 +1029,7 @@ pub const BackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -994,6 +1038,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices", .body = .{ .field = "backend_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -1009,6 +1054,7 @@ pub const BackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_usable: gax.Method = .{
             .name = "ListUsable",
@@ -1024,6 +1070,7 @@ pub const BackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -1032,6 +1079,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}", .body = .{ .field = "backend_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_edge_security_policy: gax.Method = .{
             .name = "SetEdgeSecurityPolicy",
@@ -1040,6 +1088,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}/setEdgeSecurityPolicy", .body = .{ .field = "security_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -1048,6 +1097,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_security_policy: gax.Method = .{
             .name = "SetSecurityPolicy",
@@ -1056,6 +1106,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}/setSecurityPolicy", .body = .{ .field = "security_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -1064,6 +1115,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -1072,6 +1124,7 @@ pub const BackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/backendServices/{backend_service}", .body = .{ .field = "backend_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -1136,6 +1189,7 @@ pub const CrossSiteNetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -1151,6 +1205,7 @@ pub const CrossSiteNetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -1159,6 +1214,7 @@ pub const CrossSiteNetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/crossSiteNetworks", .body = .{ .field = "cross_site_network_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -1174,6 +1230,7 @@ pub const CrossSiteNetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -1182,6 +1239,7 @@ pub const CrossSiteNetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}", .body = .{ .field = "cross_site_network_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -1243,6 +1301,7 @@ pub const DiskTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -1258,6 +1317,7 @@ pub const DiskTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -1273,6 +1333,7 @@ pub const DiskTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -1436,6 +1497,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/addResourcePolicies", .body = .{ .field = "disks_add_resource_policies_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -1451,6 +1513,7 @@ pub const Disks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const bulk_insert: gax.Method = .{
             .name = "BulkInsert",
@@ -1459,6 +1522,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/bulkInsert", .body = .{ .field = "bulk_insert_disk_resource_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const bulk_set_labels: gax.Method = .{
             .name = "BulkSetLabels",
@@ -1467,6 +1531,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/bulkSetLabels", .body = .{ .field = "bulk_zone_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const create_snapshot: gax.Method = .{
             .name = "CreateSnapshot",
@@ -1475,6 +1540,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/createSnapshot", .body = .{ .field = "snapshot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -1483,6 +1549,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -1498,6 +1565,7 @@ pub const Disks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -1513,6 +1581,7 @@ pub const Disks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -1521,6 +1590,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks", .body = .{ .field = "disk_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -1536,6 +1606,7 @@ pub const Disks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const remove_resource_policies: gax.Method = .{
             .name = "RemoveResourcePolicies",
@@ -1544,6 +1615,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/removeResourcePolicies", .body = .{ .field = "disks_remove_resource_policies_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resize: gax.Method = .{
             .name = "Resize",
@@ -1552,6 +1624,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/resize", .body = .{ .field = "disks_resize_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -1560,6 +1633,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -1568,6 +1642,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{resource}/setLabels", .body = .{ .field = "zone_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const start_async_replication: gax.Method = .{
             .name = "StartAsyncReplication",
@@ -1576,6 +1651,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/startAsyncReplication", .body = .{ .field = "disks_start_async_replication_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop_async_replication: gax.Method = .{
             .name = "StopAsyncReplication",
@@ -1584,6 +1660,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/stopAsyncReplication" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop_group_async_replication: gax.Method = .{
             .name = "StopGroupAsyncReplication",
@@ -1592,6 +1669,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/stopGroupAsyncReplication", .body = .{ .field = "disks_stop_group_async_replication_resource_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -1600,6 +1678,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -1608,6 +1687,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}", .body = .{ .field = "disk_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_kms_key: gax.Method = .{
             .name = "UpdateKmsKey",
@@ -1616,6 +1696,7 @@ pub const Disks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/disks/{disk}/updateKmsKey", .body = .{ .field = "disk_update_kms_key_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -1686,6 +1767,7 @@ pub const ExternalVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/externalVpnGateways/{external_vpn_gateway}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -1701,6 +1783,7 @@ pub const ExternalVpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -1709,6 +1792,7 @@ pub const ExternalVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/externalVpnGateways", .body = .{ .field = "external_vpn_gateway_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -1724,6 +1808,7 @@ pub const ExternalVpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -1732,6 +1817,7 @@ pub const ExternalVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/externalVpnGateways/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -1740,6 +1826,7 @@ pub const ExternalVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/externalVpnGateways/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -1869,6 +1956,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/addAssociation", .body = .{ .field = "firewall_policy_association_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_rule: gax.Method = .{
             .name = "AddRule",
@@ -1877,6 +1965,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/addRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const clone_rules: gax.Method = .{
             .name = "CloneRules",
@@ -1885,6 +1974,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/cloneRules" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -1893,6 +1983,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -1908,6 +1999,7 @@ pub const FirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_association: gax.Method = .{
             .name = "GetAssociation",
@@ -1923,6 +2015,7 @@ pub const FirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -1938,6 +2031,7 @@ pub const FirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_rule: gax.Method = .{
             .name = "GetRule",
@@ -1953,6 +2047,7 @@ pub const FirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -1961,6 +2056,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies", .body = .{ .field = "firewall_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -1976,6 +2072,7 @@ pub const FirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_associations: gax.Method = .{
             .name = "ListAssociations",
@@ -1991,6 +2088,7 @@ pub const FirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const move: gax.Method = .{
             .name = "Move",
@@ -1999,6 +2097,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/move" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -2007,6 +2106,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}", .body = .{ .field = "firewall_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_rule: gax.Method = .{
             .name = "PatchRule",
@@ -2015,6 +2115,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/patchRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_association: gax.Method = .{
             .name = "RemoveAssociation",
@@ -2023,6 +2124,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/removeAssociation" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_rule: gax.Method = .{
             .name = "RemoveRule",
@@ -2031,6 +2133,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{firewall_policy}/removeRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -2039,6 +2142,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{resource}/setIamPolicy", .body = .{ .field = "global_organization_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -2047,6 +2151,7 @@ pub const FirewallPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/firewallPolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2125,6 +2230,7 @@ pub const Firewalls = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewalls/{firewall}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -2140,6 +2246,7 @@ pub const Firewalls = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -2148,6 +2255,7 @@ pub const Firewalls = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewalls", .body = .{ .field = "firewall_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -2163,6 +2271,7 @@ pub const Firewalls = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -2171,6 +2280,7 @@ pub const Firewalls = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewalls/{firewall}", .body = .{ .field = "firewall_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -2179,6 +2289,7 @@ pub const Firewalls = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewalls/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -2187,6 +2298,7 @@ pub const Firewalls = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewalls/{firewall}", .body = .{ .field = "firewall_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2281,6 +2393,7 @@ pub const ForwardingRules = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -2289,6 +2402,7 @@ pub const ForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/forwardingRules/{forwarding_rule}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -2304,6 +2418,7 @@ pub const ForwardingRules = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -2312,6 +2427,7 @@ pub const ForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/forwardingRules", .body = .{ .field = "forwarding_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -2327,6 +2443,7 @@ pub const ForwardingRules = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -2335,6 +2452,7 @@ pub const ForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/forwardingRules/{forwarding_rule}", .body = .{ .field = "forwarding_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -2343,6 +2461,7 @@ pub const ForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/forwardingRules/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_target: gax.Method = .{
             .name = "SetTarget",
@@ -2351,6 +2470,7 @@ pub const ForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/forwardingRules/{forwarding_rule}/setTarget", .body = .{ .field = "target_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2432,6 +2552,7 @@ pub const FutureReservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const cancel: gax.Method = .{
             .name = "Cancel",
@@ -2440,6 +2561,7 @@ pub const FutureReservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/futureReservations/{future_reservation}/cancel" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -2448,6 +2570,7 @@ pub const FutureReservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/futureReservations/{future_reservation}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -2463,6 +2586,7 @@ pub const FutureReservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -2471,6 +2595,7 @@ pub const FutureReservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/futureReservations", .body = .{ .field = "future_reservation_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -2486,6 +2611,7 @@ pub const FutureReservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -2494,6 +2620,7 @@ pub const FutureReservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/futureReservations/{future_reservation}", .body = .{ .field = "future_reservation_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2566,6 +2693,7 @@ pub const GlobalAddresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/addresses/{address}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -2581,6 +2709,7 @@ pub const GlobalAddresses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -2589,6 +2718,7 @@ pub const GlobalAddresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/addresses", .body = .{ .field = "address_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -2604,6 +2734,7 @@ pub const GlobalAddresses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const move: gax.Method = .{
             .name = "Move",
@@ -2612,6 +2743,7 @@ pub const GlobalAddresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/addresses/{address}/move", .body = .{ .field = "global_addresses_move_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -2620,6 +2752,7 @@ pub const GlobalAddresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/addresses/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -2628,6 +2761,7 @@ pub const GlobalAddresses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/addresses/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2708,6 +2842,7 @@ pub const GlobalForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/forwardingRules/{forwarding_rule}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -2723,6 +2858,7 @@ pub const GlobalForwardingRules = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -2731,6 +2867,7 @@ pub const GlobalForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/forwardingRules", .body = .{ .field = "forwarding_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -2746,6 +2883,7 @@ pub const GlobalForwardingRules = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -2754,6 +2892,7 @@ pub const GlobalForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/forwardingRules/{forwarding_rule}", .body = .{ .field = "forwarding_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -2762,6 +2901,7 @@ pub const GlobalForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/forwardingRules/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_target: gax.Method = .{
             .name = "SetTarget",
@@ -2770,6 +2910,7 @@ pub const GlobalForwardingRules = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/forwardingRules/{forwarding_rule}/setTarget", .body = .{ .field = "target_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2815,6 +2956,7 @@ pub const GlobalFrontendSettingsService = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -2823,6 +2965,7 @@ pub const GlobalFrontendSettingsService = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/globalFrontendSettings", .body = .{ .field = "global_frontend_settings_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -2917,6 +3060,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networkEndpointGroups/{network_endpoint_group}/attachNetworkEndpoints", .body = .{ .field = "global_network_endpoint_groups_attach_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -2925,6 +3069,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networkEndpointGroups/{network_endpoint_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const detach_network_endpoints: gax.Method = .{
             .name = "DetachNetworkEndpoints",
@@ -2933,6 +3078,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networkEndpointGroups/{network_endpoint_group}/detachNetworkEndpoints", .body = .{ .field = "global_network_endpoint_groups_detach_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -2948,6 +3094,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -2956,6 +3103,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networkEndpointGroups", .body = .{ .field = "network_endpoint_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -2971,6 +3119,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_network_endpoints: gax.Method = .{
             .name = "ListNetworkEndpoints",
@@ -2979,6 +3128,7 @@ pub const GlobalNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networkEndpointGroups/{network_endpoint_group}/listNetworkEndpoints" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -3065,6 +3215,7 @@ pub const GlobalOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -3073,6 +3224,7 @@ pub const GlobalOperations = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/operations/{operation}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -3088,6 +3240,7 @@ pub const GlobalOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3103,6 +3256,7 @@ pub const GlobalOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const wait: gax.Method = .{
             .name = "Wait",
@@ -3111,6 +3265,7 @@ pub const GlobalOperations = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/operations/{operation}/wait" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -3163,6 +3318,7 @@ pub const GlobalOrganizationOperations = struct {
                 .{ .path = "/compute/v1/locations/global/operations/{operation}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -3178,6 +3334,7 @@ pub const GlobalOrganizationOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3193,6 +3350,7 @@ pub const GlobalOrganizationOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -3257,6 +3415,7 @@ pub const GlobalPublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicDelegatedPrefixes/{public_delegated_prefix}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -3272,6 +3431,7 @@ pub const GlobalPublicDelegatedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -3280,6 +3440,7 @@ pub const GlobalPublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicDelegatedPrefixes", .body = .{ .field = "public_delegated_prefix_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3295,6 +3456,7 @@ pub const GlobalPublicDelegatedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -3303,6 +3465,7 @@ pub const GlobalPublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicDelegatedPrefixes/{public_delegated_prefix}", .body = .{ .field = "public_delegated_prefix_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -3384,6 +3547,7 @@ pub const GlobalVmExtensionPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -3392,6 +3556,7 @@ pub const GlobalVmExtensionPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/vmExtensionPolicies/{global_vm_extension_policy}/delete", .body = .{ .field = "global_vm_extension_policy_rollout_operation_rollout_input_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -3407,6 +3572,7 @@ pub const GlobalVmExtensionPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -3415,6 +3581,7 @@ pub const GlobalVmExtensionPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/vmExtensionPolicies", .body = .{ .field = "global_vm_extension_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3430,6 +3597,7 @@ pub const GlobalVmExtensionPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -3438,6 +3606,7 @@ pub const GlobalVmExtensionPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/vmExtensionPolicies/{global_vm_extension_policy}", .body = .{ .field = "global_vm_extension_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -3530,6 +3699,7 @@ pub const HealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -3538,6 +3708,7 @@ pub const HealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/healthChecks/{health_check}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -3553,6 +3724,7 @@ pub const HealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -3561,6 +3733,7 @@ pub const HealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/healthChecks", .body = .{ .field = "health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3576,6 +3749,7 @@ pub const HealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -3584,6 +3758,7 @@ pub const HealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/healthChecks/{health_check}", .body = .{ .field = "health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -3592,6 +3767,7 @@ pub const HealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/healthChecks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -3600,6 +3776,7 @@ pub const HealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/healthChecks/{health_check}", .body = .{ .field = "health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -3657,6 +3834,7 @@ pub const Hosts = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_version: gax.Method = .{
             .name = "GetVersion",
@@ -3665,6 +3843,7 @@ pub const Hosts = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{association}/hosts/{host}/getVersion", .body = .{ .field = "hosts_get_version_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3680,6 +3859,7 @@ pub const Hosts = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -3721,6 +3901,7 @@ pub const ImageFamilyViews = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -3775,6 +3956,7 @@ pub const ImageViews = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3790,6 +3972,7 @@ pub const ImageViews = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -3896,6 +4079,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images/{image}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const deprecate: gax.Method = .{
             .name = "Deprecate",
@@ -3904,6 +4088,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images/{image}/deprecate", .body = .{ .field = "deprecation_status_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -3919,6 +4104,7 @@ pub const Images = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_from_family: gax.Method = .{
             .name = "GetFromFamily",
@@ -3934,6 +4120,7 @@ pub const Images = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -3949,6 +4136,7 @@ pub const Images = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -3957,6 +4145,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images", .body = .{ .field = "image_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -3972,6 +4161,7 @@ pub const Images = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -3980,6 +4170,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images/{image}", .body = .{ .field = "image_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -3988,6 +4179,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -3996,6 +4188,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -4004,6 +4197,7 @@ pub const Images = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/images/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -4071,6 +4265,7 @@ pub const InstanceGroupManagerResizeRequests = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/resizeRequests/{resize_request}/cancel" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -4079,6 +4274,7 @@ pub const InstanceGroupManagerResizeRequests = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/resizeRequests/{resize_request}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -4094,6 +4290,7 @@ pub const InstanceGroupManagerResizeRequests = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -4102,6 +4299,7 @@ pub const InstanceGroupManagerResizeRequests = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/resizeRequests", .body = .{ .field = "instance_group_manager_resize_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -4117,6 +4315,7 @@ pub const InstanceGroupManagerResizeRequests = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -4491,6 +4690,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/abandonInstances", .body = .{ .field = "instance_group_managers_abandon_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -4506,6 +4706,7 @@ pub const InstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const apply_updates_to_instances: gax.Method = .{
             .name = "ApplyUpdatesToInstances",
@@ -4514,6 +4715,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/applyUpdatesToInstances", .body = .{ .field = "instance_group_managers_apply_updates_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const create_instances: gax.Method = .{
             .name = "CreateInstances",
@@ -4522,6 +4724,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/createInstances", .body = .{ .field = "instance_group_managers_create_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -4530,6 +4733,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_instances: gax.Method = .{
             .name = "DeleteInstances",
@@ -4538,6 +4742,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/deleteInstances", .body = .{ .field = "instance_group_managers_delete_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_per_instance_configs: gax.Method = .{
             .name = "DeletePerInstanceConfigs",
@@ -4546,6 +4751,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/deletePerInstanceConfigs", .body = .{ .field = "instance_group_managers_delete_per_instance_configs_req_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -4561,6 +4767,7 @@ pub const InstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -4569,6 +4776,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers", .body = .{ .field = "instance_group_manager_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -4584,6 +4792,7 @@ pub const InstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_errors: gax.Method = .{
             .name = "ListErrors",
@@ -4599,6 +4808,7 @@ pub const InstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_managed_instances: gax.Method = .{
             .name = "ListManagedInstances",
@@ -4607,6 +4817,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/listManagedInstances" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list_per_instance_configs: gax.Method = .{
             .name = "ListPerInstanceConfigs",
@@ -4615,6 +4826,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/listPerInstanceConfigs" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -4623,6 +4835,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}", .body = .{ .field = "instance_group_manager_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_per_instance_configs: gax.Method = .{
             .name = "PatchPerInstanceConfigs",
@@ -4631,6 +4844,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/patchPerInstanceConfigs", .body = .{ .field = "instance_group_managers_patch_per_instance_configs_req_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const recreate_instances: gax.Method = .{
             .name = "RecreateInstances",
@@ -4639,6 +4853,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/recreateInstances", .body = .{ .field = "instance_group_managers_recreate_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resize: gax.Method = .{
             .name = "Resize",
@@ -4647,6 +4862,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/resize" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resume_instances: gax.Method = .{
             .name = "ResumeInstances",
@@ -4655,6 +4871,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/resumeInstances", .body = .{ .field = "instance_group_managers_resume_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_instance_template: gax.Method = .{
             .name = "SetInstanceTemplate",
@@ -4663,6 +4880,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/setInstanceTemplate", .body = .{ .field = "instance_group_managers_set_instance_template_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_target_pools: gax.Method = .{
             .name = "SetTargetPools",
@@ -4671,6 +4889,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/setTargetPools", .body = .{ .field = "instance_group_managers_set_target_pools_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const start_instances: gax.Method = .{
             .name = "StartInstances",
@@ -4679,6 +4898,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/startInstances", .body = .{ .field = "instance_group_managers_start_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop_instances: gax.Method = .{
             .name = "StopInstances",
@@ -4687,6 +4907,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/stopInstances", .body = .{ .field = "instance_group_managers_stop_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const suspend_instances: gax.Method = .{
             .name = "SuspendInstances",
@@ -4695,6 +4916,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/suspendInstances", .body = .{ .field = "instance_group_managers_suspend_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_per_instance_configs: gax.Method = .{
             .name = "UpdatePerInstanceConfigs",
@@ -4703,6 +4925,7 @@ pub const InstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroupManagers/{instance_group_manager}/updatePerInstanceConfigs", .body = .{ .field = "instance_group_managers_update_per_instance_configs_req_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -4824,6 +5047,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups/{instance_group}/addInstances", .body = .{ .field = "instance_groups_add_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -4839,6 +5063,7 @@ pub const InstanceGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -4847,6 +5072,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups/{instance_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -4862,6 +5088,7 @@ pub const InstanceGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -4870,6 +5097,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups", .body = .{ .field = "instance_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -4885,6 +5113,7 @@ pub const InstanceGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_instances: gax.Method = .{
             .name = "ListInstances",
@@ -4893,6 +5122,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups/{instance_group}/listInstances", .body = .{ .field = "instance_groups_list_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_instances: gax.Method = .{
             .name = "RemoveInstances",
@@ -4901,6 +5131,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups/{instance_group}/removeInstances", .body = .{ .field = "instance_groups_remove_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_named_ports: gax.Method = .{
             .name = "SetNamedPorts",
@@ -4909,6 +5140,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups/{instance_group}/setNamedPorts", .body = .{ .field = "instance_groups_set_named_ports_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -4917,6 +5149,7 @@ pub const InstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -4962,6 +5195,7 @@ pub const InstanceSettingsService = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -4970,6 +5204,7 @@ pub const InstanceSettingsService = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instanceSettings", .body = .{ .field = "instance_settings_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -5065,6 +5300,7 @@ pub const InstanceTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -5073,6 +5309,7 @@ pub const InstanceTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/instanceTemplates/{instance_template}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -5088,6 +5325,7 @@ pub const InstanceTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -5103,6 +5341,7 @@ pub const InstanceTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -5111,6 +5350,7 @@ pub const InstanceTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/instanceTemplates", .body = .{ .field = "instance_template_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -5126,6 +5366,7 @@ pub const InstanceTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -5134,6 +5375,7 @@ pub const InstanceTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/instanceTemplates/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -5142,6 +5384,7 @@ pub const InstanceTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/instanceTemplates/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -5522,6 +5765,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/addAccessConfig", .body = .{ .field = "access_config_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_network_interface: gax.Method = .{
             .name = "AddNetworkInterface",
@@ -5530,6 +5774,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/addNetworkInterface", .body = .{ .field = "network_interface_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_resource_policies: gax.Method = .{
             .name = "AddResourcePolicies",
@@ -5538,6 +5783,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/addResourcePolicies", .body = .{ .field = "instances_add_resource_policies_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -5553,6 +5799,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const attach_disk: gax.Method = .{
             .name = "AttachDisk",
@@ -5561,6 +5808,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/attachDisk", .body = .{ .field = "attached_disk_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const bulk_insert: gax.Method = .{
             .name = "BulkInsert",
@@ -5569,6 +5817,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/bulkInsert", .body = .{ .field = "bulk_insert_instance_resource_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -5577,6 +5826,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_access_config: gax.Method = .{
             .name = "DeleteAccessConfig",
@@ -5585,6 +5835,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/deleteAccessConfig" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_network_interface: gax.Method = .{
             .name = "DeleteNetworkInterface",
@@ -5593,6 +5844,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/deleteNetworkInterface" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const detach_disk: gax.Method = .{
             .name = "DetachDisk",
@@ -5601,6 +5853,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/detachDisk" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -5616,6 +5869,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_effective_firewalls: gax.Method = .{
             .name = "GetEffectiveFirewalls",
@@ -5631,6 +5885,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_guest_attributes: gax.Method = .{
             .name = "GetGuestAttributes",
@@ -5646,6 +5901,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -5661,6 +5917,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_screenshot: gax.Method = .{
             .name = "GetScreenshot",
@@ -5676,6 +5933,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_serial_port_output: gax.Method = .{
             .name = "GetSerialPortOutput",
@@ -5691,6 +5949,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_shielded_instance_identity: gax.Method = .{
             .name = "GetShieldedInstanceIdentity",
@@ -5706,6 +5965,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -5714,6 +5974,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances", .body = .{ .field = "instance_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -5729,6 +5990,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_referrers: gax.Method = .{
             .name = "ListReferrers",
@@ -5744,6 +6006,7 @@ pub const Instances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const perform_maintenance: gax.Method = .{
             .name = "PerformMaintenance",
@@ -5752,6 +6015,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/performMaintenance" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_resource_policies: gax.Method = .{
             .name = "RemoveResourcePolicies",
@@ -5760,6 +6024,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/removeResourcePolicies", .body = .{ .field = "instances_remove_resource_policies_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const report_host_as_faulty: gax.Method = .{
             .name = "ReportHostAsFaulty",
@@ -5768,6 +6033,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/reportHostAsFaulty", .body = .{ .field = "instances_report_host_as_faulty_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const reset: gax.Method = .{
             .name = "Reset",
@@ -5776,6 +6042,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/reset" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const @"resume": gax.Method = .{
             .name = "Resume",
@@ -5784,6 +6051,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/resume" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const send_diagnostic_interrupt: gax.Method = .{
             .name = "SendDiagnosticInterrupt",
@@ -5792,6 +6060,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/sendDiagnosticInterrupt" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_deletion_protection: gax.Method = .{
             .name = "SetDeletionProtection",
@@ -5800,6 +6069,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{resource}/setDeletionProtection" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_disk_auto_delete: gax.Method = .{
             .name = "SetDiskAutoDelete",
@@ -5808,6 +6078,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setDiskAutoDelete" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -5816,6 +6087,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -5824,6 +6096,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setLabels", .body = .{ .field = "instances_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_machine_resources: gax.Method = .{
             .name = "SetMachineResources",
@@ -5832,6 +6105,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setMachineResources", .body = .{ .field = "instances_set_machine_resources_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_machine_type: gax.Method = .{
             .name = "SetMachineType",
@@ -5840,6 +6114,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setMachineType", .body = .{ .field = "instances_set_machine_type_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_metadata: gax.Method = .{
             .name = "SetMetadata",
@@ -5848,6 +6123,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setMetadata", .body = .{ .field = "metadata_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_min_cpu_platform: gax.Method = .{
             .name = "SetMinCpuPlatform",
@@ -5856,6 +6132,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setMinCpuPlatform", .body = .{ .field = "instances_set_min_cpu_platform_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_name: gax.Method = .{
             .name = "SetName",
@@ -5864,6 +6141,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setName", .body = .{ .field = "instances_set_name_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_scheduling: gax.Method = .{
             .name = "SetScheduling",
@@ -5872,6 +6150,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setScheduling", .body = .{ .field = "scheduling_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_security_policy: gax.Method = .{
             .name = "SetSecurityPolicy",
@@ -5880,6 +6159,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setSecurityPolicy", .body = .{ .field = "instances_set_security_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_service_account: gax.Method = .{
             .name = "SetServiceAccount",
@@ -5888,6 +6168,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setServiceAccount", .body = .{ .field = "instances_set_service_account_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_shielded_instance_integrity_policy: gax.Method = .{
             .name = "SetShieldedInstanceIntegrityPolicy",
@@ -5896,6 +6177,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setShieldedInstanceIntegrityPolicy", .body = .{ .field = "shielded_instance_integrity_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_tags: gax.Method = .{
             .name = "SetTags",
@@ -5904,6 +6186,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/setTags", .body = .{ .field = "tags_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const simulate_maintenance_event: gax.Method = .{
             .name = "SimulateMaintenanceEvent",
@@ -5912,6 +6195,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/simulateMaintenanceEvent" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const start: gax.Method = .{
             .name = "Start",
@@ -5920,6 +6204,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/start" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const start_with_encryption_key: gax.Method = .{
             .name = "StartWithEncryptionKey",
@@ -5928,6 +6213,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/startWithEncryptionKey", .body = .{ .field = "instances_start_with_encryption_key_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop: gax.Method = .{
             .name = "Stop",
@@ -5936,6 +6222,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/stop" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const @"suspend": gax.Method = .{
             .name = "Suspend",
@@ -5944,6 +6231,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/suspend" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -5952,6 +6240,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -5960,6 +6249,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}", .body = .{ .field = "instance_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_access_config: gax.Method = .{
             .name = "UpdateAccessConfig",
@@ -5968,6 +6258,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/updateAccessConfig", .body = .{ .field = "access_config_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_display_device: gax.Method = .{
             .name = "UpdateDisplayDevice",
@@ -5976,6 +6267,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/updateDisplayDevice", .body = .{ .field = "display_device_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_network_interface: gax.Method = .{
             .name = "UpdateNetworkInterface",
@@ -5984,6 +6276,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/updateNetworkInterface", .body = .{ .field = "network_interface_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_shielded_instance_config: gax.Method = .{
             .name = "UpdateShieldedInstanceConfig",
@@ -5992,6 +6285,7 @@ pub const Instances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instances/{instance}/updateShieldedInstanceConfig", .body = .{ .field = "shielded_instance_config_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -6065,6 +6359,7 @@ pub const InstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshotGroups/{instant_snapshot_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -6080,6 +6375,7 @@ pub const InstantSnapshotGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -6095,6 +6391,7 @@ pub const InstantSnapshotGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -6103,6 +6400,7 @@ pub const InstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshotGroups", .body = .{ .field = "instant_snapshot_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6118,6 +6416,7 @@ pub const InstantSnapshotGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -6126,6 +6425,7 @@ pub const InstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshotGroups/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -6134,6 +6434,7 @@ pub const InstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshotGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -6236,6 +6537,7 @@ pub const InstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -6244,6 +6546,7 @@ pub const InstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshots/{instant_snapshot}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -6259,6 +6562,7 @@ pub const InstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -6274,6 +6578,7 @@ pub const InstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -6282,6 +6587,7 @@ pub const InstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshots", .body = .{ .field = "instant_snapshot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6297,6 +6603,7 @@ pub const InstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -6305,6 +6612,7 @@ pub const InstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshots/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -6313,6 +6621,7 @@ pub const InstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshots/{resource}/setLabels", .body = .{ .field = "zone_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -6321,6 +6630,7 @@ pub const InstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/instantSnapshots/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -6409,6 +6719,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectAttachmentGroups/{interconnect_attachment_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -6424,6 +6735,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -6439,6 +6751,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_operational_status: gax.Method = .{
             .name = "GetOperationalStatus",
@@ -6454,6 +6767,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -6462,6 +6776,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectAttachmentGroups", .body = .{ .field = "interconnect_attachment_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6477,6 +6792,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -6485,6 +6801,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectAttachmentGroups/{interconnect_attachment_group}", .body = .{ .field = "interconnect_attachment_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -6493,6 +6810,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectAttachmentGroups/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -6501,6 +6819,7 @@ pub const InterconnectAttachmentGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectAttachmentGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -6588,6 +6907,7 @@ pub const InterconnectAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -6596,6 +6916,7 @@ pub const InterconnectAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/interconnectAttachments/{interconnect_attachment}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -6611,6 +6932,7 @@ pub const InterconnectAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -6619,6 +6941,7 @@ pub const InterconnectAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/interconnectAttachments", .body = .{ .field = "interconnect_attachment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6634,6 +6957,7 @@ pub const InterconnectAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -6642,6 +6966,7 @@ pub const InterconnectAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/interconnectAttachments/{interconnect_attachment}", .body = .{ .field = "interconnect_attachment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -6650,6 +6975,7 @@ pub const InterconnectAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/interconnectAttachments/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -6743,6 +7069,7 @@ pub const InterconnectGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectGroups/{interconnect_group}/createMembers", .body = .{ .field = "interconnect_groups_create_members_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -6751,6 +7078,7 @@ pub const InterconnectGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectGroups/{interconnect_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -6766,6 +7094,7 @@ pub const InterconnectGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -6781,6 +7110,7 @@ pub const InterconnectGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_operational_status: gax.Method = .{
             .name = "GetOperationalStatus",
@@ -6796,6 +7126,7 @@ pub const InterconnectGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -6804,6 +7135,7 @@ pub const InterconnectGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectGroups", .body = .{ .field = "interconnect_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6819,6 +7151,7 @@ pub const InterconnectGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -6827,6 +7160,7 @@ pub const InterconnectGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectGroups/{interconnect_group}", .body = .{ .field = "interconnect_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -6835,6 +7169,7 @@ pub const InterconnectGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectGroups/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -6843,6 +7178,7 @@ pub const InterconnectGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnectGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -6897,6 +7233,7 @@ pub const InterconnectLocations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6912,6 +7249,7 @@ pub const InterconnectLocations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -6966,6 +7304,7 @@ pub const InterconnectRemoteLocations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -6981,6 +7320,7 @@ pub const InterconnectRemoteLocations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -7078,6 +7418,7 @@ pub const Interconnects = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnects/{interconnect}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -7093,6 +7434,7 @@ pub const Interconnects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_diagnostics: gax.Method = .{
             .name = "GetDiagnostics",
@@ -7108,6 +7450,7 @@ pub const Interconnects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_macsec_config: gax.Method = .{
             .name = "GetMacsecConfig",
@@ -7123,6 +7466,7 @@ pub const Interconnects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -7131,6 +7475,7 @@ pub const Interconnects = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnects", .body = .{ .field = "interconnect_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -7146,6 +7491,7 @@ pub const Interconnects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -7154,6 +7500,7 @@ pub const Interconnects = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnects/{interconnect}", .body = .{ .field = "interconnect_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -7162,6 +7509,7 @@ pub const Interconnects = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnects/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_name: gax.Method = .{
             .name = "SetName",
@@ -7170,6 +7518,7 @@ pub const Interconnects = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/interconnects/{interconnect}/setName", .body = .{ .field = "interconnects_set_name_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -7240,6 +7589,7 @@ pub const LicenseCodes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -7255,6 +7605,7 @@ pub const LicenseCodes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -7263,6 +7614,7 @@ pub const LicenseCodes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenseCodes/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -7271,6 +7623,7 @@ pub const LicenseCodes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenseCodes/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -7377,6 +7730,7 @@ pub const Licenses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenses/{license}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -7392,6 +7746,7 @@ pub const Licenses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -7407,6 +7762,7 @@ pub const Licenses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -7415,6 +7771,7 @@ pub const Licenses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenses", .body = .{ .field = "license_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -7430,6 +7787,7 @@ pub const Licenses = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -7438,6 +7796,7 @@ pub const Licenses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenses/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -7446,6 +7805,7 @@ pub const Licenses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenses/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -7454,6 +7814,7 @@ pub const Licenses = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/licenses/{license}", .body = .{ .field = "license_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -7538,6 +7899,7 @@ pub const MachineImages = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/machineImages/{machine_image}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -7553,6 +7915,7 @@ pub const MachineImages = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -7568,6 +7931,7 @@ pub const MachineImages = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -7576,6 +7940,7 @@ pub const MachineImages = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/machineImages", .body = .{ .field = "machine_image_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -7591,6 +7956,7 @@ pub const MachineImages = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -7599,6 +7965,7 @@ pub const MachineImages = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/machineImages/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -7607,6 +7974,7 @@ pub const MachineImages = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/machineImages/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -7615,6 +7983,7 @@ pub const MachineImages = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/machineImages/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -7676,6 +8045,7 @@ pub const MachineTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -7691,6 +8061,7 @@ pub const MachineTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -7706,6 +8077,7 @@ pub const MachineTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -7758,6 +8130,7 @@ pub const ManagedRulesets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -7773,6 +8146,7 @@ pub const ManagedRulesets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -7870,6 +8244,7 @@ pub const NetworkAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -7878,6 +8253,7 @@ pub const NetworkAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkAttachments/{network_attachment}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -7893,6 +8269,7 @@ pub const NetworkAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -7908,6 +8285,7 @@ pub const NetworkAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -7916,6 +8294,7 @@ pub const NetworkAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkAttachments", .body = .{ .field = "network_attachment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -7931,6 +8310,7 @@ pub const NetworkAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -7939,6 +8319,7 @@ pub const NetworkAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkAttachments/{network_attachment}", .body = .{ .field = "network_attachment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -7947,6 +8328,7 @@ pub const NetworkAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkAttachments/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -7955,6 +8337,7 @@ pub const NetworkAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkAttachments/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -8020,6 +8403,7 @@ pub const NetworkEdgeSecurityServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -8028,6 +8412,7 @@ pub const NetworkEdgeSecurityServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEdgeSecurityServices/{network_edge_security_service}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -8043,6 +8428,7 @@ pub const NetworkEdgeSecurityServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -8051,6 +8437,7 @@ pub const NetworkEdgeSecurityServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEdgeSecurityServices", .body = .{ .field = "network_edge_security_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -8059,6 +8446,7 @@ pub const NetworkEdgeSecurityServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEdgeSecurityServices/{network_edge_security_service}", .body = .{ .field = "network_edge_security_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -8176,6 +8564,7 @@ pub const NetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const attach_network_endpoints: gax.Method = .{
             .name = "AttachNetworkEndpoints",
@@ -8184,6 +8573,7 @@ pub const NetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/networkEndpointGroups/{network_endpoint_group}/attachNetworkEndpoints", .body = .{ .field = "network_endpoint_groups_attach_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -8192,6 +8582,7 @@ pub const NetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/networkEndpointGroups/{network_endpoint_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const detach_network_endpoints: gax.Method = .{
             .name = "DetachNetworkEndpoints",
@@ -8200,6 +8591,7 @@ pub const NetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/networkEndpointGroups/{network_endpoint_group}/detachNetworkEndpoints", .body = .{ .field = "network_endpoint_groups_detach_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -8215,6 +8607,7 @@ pub const NetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -8223,6 +8616,7 @@ pub const NetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/networkEndpointGroups", .body = .{ .field = "network_endpoint_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -8238,6 +8632,7 @@ pub const NetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_network_endpoints: gax.Method = .{
             .name = "ListNetworkEndpoints",
@@ -8246,6 +8641,7 @@ pub const NetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/networkEndpointGroups/{network_endpoint_group}/listNetworkEndpoints", .body = .{ .field = "network_endpoint_groups_list_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -8254,6 +8650,7 @@ pub const NetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/networkEndpointGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -8402,6 +8799,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/addAssociation", .body = .{ .field = "firewall_policy_association_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_packet_mirroring_rule: gax.Method = .{
             .name = "AddPacketMirroringRule",
@@ -8410,6 +8808,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/addPacketMirroringRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_rule: gax.Method = .{
             .name = "AddRule",
@@ -8418,6 +8817,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/addRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -8433,6 +8833,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const clone_rules: gax.Method = .{
             .name = "CloneRules",
@@ -8441,6 +8842,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/cloneRules" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -8449,6 +8851,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -8464,6 +8867,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_association: gax.Method = .{
             .name = "GetAssociation",
@@ -8479,6 +8883,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -8494,6 +8899,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_packet_mirroring_rule: gax.Method = .{
             .name = "GetPacketMirroringRule",
@@ -8509,6 +8915,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_rule: gax.Method = .{
             .name = "GetRule",
@@ -8524,6 +8931,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -8532,6 +8940,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies", .body = .{ .field = "firewall_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -8547,6 +8956,7 @@ pub const NetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -8555,6 +8965,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}", .body = .{ .field = "firewall_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_packet_mirroring_rule: gax.Method = .{
             .name = "PatchPacketMirroringRule",
@@ -8563,6 +8974,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/patchPacketMirroringRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_rule: gax.Method = .{
             .name = "PatchRule",
@@ -8571,6 +8983,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/patchRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_association: gax.Method = .{
             .name = "RemoveAssociation",
@@ -8579,6 +8992,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/removeAssociation" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_packet_mirroring_rule: gax.Method = .{
             .name = "RemovePacketMirroringRule",
@@ -8587,6 +9001,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/removePacketMirroringRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_rule: gax.Method = .{
             .name = "RemoveRule",
@@ -8595,6 +9010,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{firewall_policy}/removeRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -8603,6 +9019,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -8611,6 +9028,7 @@ pub const NetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/firewallPolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -8664,6 +9082,7 @@ pub const NetworkProfiles = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -8679,6 +9098,7 @@ pub const NetworkProfiles = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -8793,6 +9213,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}/addPeering", .body = .{ .field = "networks_add_peering_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const cancel_request_remove_peering: gax.Method = .{
             .name = "CancelRequestRemovePeering",
@@ -8801,6 +9222,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}/cancelRequestRemovePeering", .body = .{ .field = "networks_cancel_request_remove_peering_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -8809,6 +9231,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -8824,6 +9247,7 @@ pub const Networks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_effective_firewalls: gax.Method = .{
             .name = "GetEffectiveFirewalls",
@@ -8839,6 +9263,7 @@ pub const Networks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -8847,6 +9272,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks", .body = .{ .field = "network_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -8862,6 +9288,7 @@ pub const Networks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_peering_routes: gax.Method = .{
             .name = "ListPeeringRoutes",
@@ -8877,6 +9304,7 @@ pub const Networks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -8885,6 +9313,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}", .body = .{ .field = "network_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_peering: gax.Method = .{
             .name = "RemovePeering",
@@ -8893,6 +9322,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}/removePeering", .body = .{ .field = "networks_remove_peering_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const request_remove_peering: gax.Method = .{
             .name = "RequestRemovePeering",
@@ -8901,6 +9331,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}/requestRemovePeering", .body = .{ .field = "networks_request_remove_peering_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const switch_to_custom_mode: gax.Method = .{
             .name = "SwitchToCustomMode",
@@ -8909,6 +9340,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}/switchToCustomMode" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_peering: gax.Method = .{
             .name = "UpdatePeering",
@@ -8917,6 +9349,7 @@ pub const Networks = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/networks/{network}/updatePeering", .body = .{ .field = "networks_update_peering_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -9045,6 +9478,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}/addNodes", .body = .{ .field = "node_groups_add_nodes_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -9060,6 +9494,7 @@ pub const NodeGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -9068,6 +9503,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_nodes: gax.Method = .{
             .name = "DeleteNodes",
@@ -9076,6 +9512,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}/deleteNodes", .body = .{ .field = "node_groups_delete_nodes_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -9091,6 +9528,7 @@ pub const NodeGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -9106,6 +9544,7 @@ pub const NodeGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -9114,6 +9553,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups", .body = .{ .field = "node_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -9129,6 +9569,7 @@ pub const NodeGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_nodes: gax.Method = .{
             .name = "ListNodes",
@@ -9137,6 +9578,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}/listNodes" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -9145,6 +9587,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}", .body = .{ .field = "node_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const perform_maintenance: gax.Method = .{
             .name = "PerformMaintenance",
@@ -9153,6 +9596,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}/performMaintenance", .body = .{ .field = "node_groups_perform_maintenance_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -9161,6 +9605,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_node_template: gax.Method = .{
             .name = "SetNodeTemplate",
@@ -9169,6 +9614,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}/setNodeTemplate", .body = .{ .field = "node_groups_set_node_template_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const simulate_maintenance_event: gax.Method = .{
             .name = "SimulateMaintenanceEvent",
@@ -9177,6 +9623,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{node_group}/simulateMaintenanceEvent", .body = .{ .field = "node_groups_simulate_maintenance_event_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -9185,6 +9632,7 @@ pub const NodeGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/nodeGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -9274,6 +9722,7 @@ pub const NodeTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -9282,6 +9731,7 @@ pub const NodeTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/nodeTemplates/{node_template}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -9297,6 +9747,7 @@ pub const NodeTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -9312,6 +9763,7 @@ pub const NodeTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -9320,6 +9772,7 @@ pub const NodeTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/nodeTemplates", .body = .{ .field = "node_template_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -9335,6 +9788,7 @@ pub const NodeTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -9343,6 +9797,7 @@ pub const NodeTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/nodeTemplates/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -9351,6 +9806,7 @@ pub const NodeTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/nodeTemplates/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -9412,6 +9868,7 @@ pub const NodeTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -9427,6 +9884,7 @@ pub const NodeTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -9442,6 +9900,7 @@ pub const NodeTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -9631,6 +10090,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/addAssociation", .body = .{ .field = "security_policy_association_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_rule: gax.Method = .{
             .name = "AddRule",
@@ -9639,6 +10099,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/addRule", .body = .{ .field = "security_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const copy_rules: gax.Method = .{
             .name = "CopyRules",
@@ -9647,6 +10108,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/copyRules" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -9655,6 +10117,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -9670,6 +10133,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_association: gax.Method = .{
             .name = "GetAssociation",
@@ -9685,6 +10149,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_rule: gax.Method = .{
             .name = "GetRule",
@@ -9700,6 +10165,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -9708,6 +10174,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies", .body = .{ .field = "security_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -9723,6 +10190,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_associations: gax.Method = .{
             .name = "ListAssociations",
@@ -9738,6 +10206,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_preconfigured_expression_sets: gax.Method = .{
             .name = "ListPreconfiguredExpressionSets",
@@ -9753,6 +10222,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const move: gax.Method = .{
             .name = "Move",
@@ -9761,6 +10231,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/move" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -9769,6 +10240,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}", .body = .{ .field = "security_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_rule: gax.Method = .{
             .name = "PatchRule",
@@ -9777,6 +10249,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/patchRule", .body = .{ .field = "security_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_association: gax.Method = .{
             .name = "RemoveAssociation",
@@ -9785,6 +10258,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/removeAssociation" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_rule: gax.Method = .{
             .name = "RemoveRule",
@@ -9793,6 +10267,7 @@ pub const OrganizationSecurityPolicies = struct {
                 .{ .path = "/compute/v1/locations/global/securityPolicies/{security_policy}/removeRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -9878,6 +10353,7 @@ pub const PacketMirrorings = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -9886,6 +10362,7 @@ pub const PacketMirrorings = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/packetMirrorings/{packet_mirroring}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -9901,6 +10378,7 @@ pub const PacketMirrorings = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -9909,6 +10387,7 @@ pub const PacketMirrorings = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/packetMirrorings", .body = .{ .field = "packet_mirroring_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -9924,6 +10403,7 @@ pub const PacketMirrorings = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -9932,6 +10412,7 @@ pub const PacketMirrorings = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/packetMirrorings/{packet_mirroring}", .body = .{ .field = "packet_mirroring_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -9940,6 +10421,7 @@ pub const PacketMirrorings = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/packetMirrorings/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -9998,6 +10480,7 @@ pub const PreviewFeatures = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -10013,6 +10496,7 @@ pub const PreviewFeatures = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -10021,6 +10505,7 @@ pub const PreviewFeatures = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/previewFeatures/{preview_feature}", .body = .{ .field = "preview_feature_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -10068,6 +10553,7 @@ pub const ProjectViews = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -10220,6 +10706,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/disableXpnHost" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const disable_xpn_resource: gax.Method = .{
             .name = "DisableXpnResource",
@@ -10228,6 +10715,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/disableXpnResource", .body = .{ .field = "projects_disable_xpn_resource_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const enable_xpn_host: gax.Method = .{
             .name = "EnableXpnHost",
@@ -10236,6 +10724,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/enableXpnHost" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const enable_xpn_resource: gax.Method = .{
             .name = "EnableXpnResource",
@@ -10244,6 +10733,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/enableXpnResource", .body = .{ .field = "projects_enable_xpn_resource_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -10259,6 +10749,7 @@ pub const Projects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_xpn_host: gax.Method = .{
             .name = "GetXpnHost",
@@ -10274,6 +10765,7 @@ pub const Projects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_xpn_resources: gax.Method = .{
             .name = "GetXpnResources",
@@ -10289,6 +10781,7 @@ pub const Projects = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_xpn_hosts: gax.Method = .{
             .name = "ListXpnHosts",
@@ -10297,6 +10790,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/listXpnHosts", .body = .{ .field = "projects_list_xpn_hosts_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const move_disk: gax.Method = .{
             .name = "MoveDisk",
@@ -10305,6 +10799,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/moveDisk", .body = .{ .field = "disk_move_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const move_instance: gax.Method = .{
             .name = "MoveInstance",
@@ -10313,6 +10808,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/moveInstance", .body = .{ .field = "instance_move_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_cloud_armor_tier: gax.Method = .{
             .name = "SetCloudArmorTier",
@@ -10321,6 +10817,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/setCloudArmorTier", .body = .{ .field = "projects_set_cloud_armor_tier_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_common_instance_metadata: gax.Method = .{
             .name = "SetCommonInstanceMetadata",
@@ -10329,6 +10826,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/setCommonInstanceMetadata", .body = .{ .field = "metadata_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_default_network_tier: gax.Method = .{
             .name = "SetDefaultNetworkTier",
@@ -10337,6 +10835,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/setDefaultNetworkTier", .body = .{ .field = "projects_set_default_network_tier_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_usage_export_bucket: gax.Method = .{
             .name = "SetUsageExportBucket",
@@ -10345,6 +10844,7 @@ pub const Projects = struct {
                 .{ .path = "/compute/v1/projects/{project}/setUsageExportBucket", .body = .{ .field = "usage_export_location_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -10419,6 +10919,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicAdvertisedPrefixes/{public_advertised_prefix}/announce" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -10427,6 +10928,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicAdvertisedPrefixes/{public_advertised_prefix}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -10442,6 +10944,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -10450,6 +10953,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicAdvertisedPrefixes", .body = .{ .field = "public_advertised_prefix_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -10465,6 +10969,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -10473,6 +10978,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicAdvertisedPrefixes/{public_advertised_prefix}", .body = .{ .field = "public_advertised_prefix_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const withdraw: gax.Method = .{
             .name = "Withdraw",
@@ -10481,6 +10987,7 @@ pub const PublicAdvertisedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/publicAdvertisedPrefixes/{public_advertised_prefix}/withdraw" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -10571,6 +11078,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const announce: gax.Method = .{
             .name = "Announce",
@@ -10579,6 +11087,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/publicDelegatedPrefixes/{public_delegated_prefix}/announce" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -10587,6 +11096,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/publicDelegatedPrefixes/{public_delegated_prefix}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -10602,6 +11112,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -10610,6 +11121,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/publicDelegatedPrefixes", .body = .{ .field = "public_delegated_prefix_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -10625,6 +11137,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -10633,6 +11146,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/publicDelegatedPrefixes/{public_delegated_prefix}", .body = .{ .field = "public_delegated_prefix_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const withdraw: gax.Method = .{
             .name = "Withdraw",
@@ -10641,6 +11155,7 @@ pub const PublicDelegatedPrefixes = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/publicDelegatedPrefixes/{public_delegated_prefix}/withdraw" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -10717,6 +11232,7 @@ pub const RegionAutoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/autoscalers/{autoscaler}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -10732,6 +11248,7 @@ pub const RegionAutoscalers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -10740,6 +11257,7 @@ pub const RegionAutoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/autoscalers", .body = .{ .field = "autoscaler_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -10755,6 +11273,7 @@ pub const RegionAutoscalers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -10763,6 +11282,7 @@ pub const RegionAutoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/autoscalers", .body = .{ .field = "autoscaler_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -10771,6 +11291,7 @@ pub const RegionAutoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/autoscalers/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -10779,6 +11300,7 @@ pub const RegionAutoscalers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/autoscalers", .body = .{ .field = "autoscaler_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -10874,6 +11396,7 @@ pub const RegionBackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendBuckets/{backend_bucket}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -10889,6 +11412,7 @@ pub const RegionBackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -10904,6 +11428,7 @@ pub const RegionBackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -10912,6 +11437,7 @@ pub const RegionBackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendBuckets", .body = .{ .field = "backend_bucket_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -10927,6 +11453,7 @@ pub const RegionBackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_usable: gax.Method = .{
             .name = "ListUsable",
@@ -10942,6 +11469,7 @@ pub const RegionBackendBuckets = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -10950,6 +11478,7 @@ pub const RegionBackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendBuckets/{backend_bucket}", .body = .{ .field = "backend_bucket_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -10958,6 +11487,7 @@ pub const RegionBackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendBuckets/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -10966,6 +11496,7 @@ pub const RegionBackendBuckets = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendBuckets/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -11086,6 +11617,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{backend_service}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -11101,6 +11633,7 @@ pub const RegionBackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_health: gax.Method = .{
             .name = "GetHealth",
@@ -11109,6 +11642,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{backend_service}/getHealth", .body = .{ .field = "resource_group_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -11124,6 +11658,7 @@ pub const RegionBackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -11132,6 +11667,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices", .body = .{ .field = "backend_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -11147,6 +11683,7 @@ pub const RegionBackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_usable: gax.Method = .{
             .name = "ListUsable",
@@ -11162,6 +11699,7 @@ pub const RegionBackendServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -11170,6 +11708,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{backend_service}", .body = .{ .field = "backend_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -11178,6 +11717,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_security_policy: gax.Method = .{
             .name = "SetSecurityPolicy",
@@ -11186,6 +11726,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{backend_service}/setSecurityPolicy", .body = .{ .field = "security_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -11194,6 +11735,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -11202,6 +11744,7 @@ pub const RegionBackendServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/backendServices/{backend_service}", .body = .{ .field = "backend_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -11276,6 +11819,7 @@ pub const RegionCommitments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -11291,6 +11835,7 @@ pub const RegionCommitments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -11299,6 +11844,7 @@ pub const RegionCommitments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/commitments", .body = .{ .field = "commitment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -11314,6 +11860,7 @@ pub const RegionCommitments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -11322,6 +11869,7 @@ pub const RegionCommitments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/commitments/{commitment}", .body = .{ .field = "commitment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -11413,6 +11961,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -11421,6 +11970,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/compositeHealthChecks/{composite_health_check}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -11436,6 +11986,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_health: gax.Method = .{
             .name = "GetHealth",
@@ -11451,6 +12002,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -11459,6 +12011,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/compositeHealthChecks", .body = .{ .field = "composite_health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -11474,6 +12027,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -11482,6 +12036,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/compositeHealthChecks/{composite_health_check}", .body = .{ .field = "composite_health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -11490,6 +12045,7 @@ pub const RegionCompositeHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/compositeHealthChecks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -11542,6 +12098,7 @@ pub const RegionDiskTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -11557,6 +12114,7 @@ pub const RegionDiskTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -11700,6 +12258,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/addResourcePolicies", .body = .{ .field = "region_disks_add_resource_policies_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const bulk_insert: gax.Method = .{
             .name = "BulkInsert",
@@ -11708,6 +12267,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/bulkInsert", .body = .{ .field = "bulk_insert_disk_resource_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const create_snapshot: gax.Method = .{
             .name = "CreateSnapshot",
@@ -11716,6 +12276,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/createSnapshot", .body = .{ .field = "snapshot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -11724,6 +12285,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -11739,6 +12301,7 @@ pub const RegionDisks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -11754,6 +12317,7 @@ pub const RegionDisks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -11762,6 +12326,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks", .body = .{ .field = "disk_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -11777,6 +12342,7 @@ pub const RegionDisks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const remove_resource_policies: gax.Method = .{
             .name = "RemoveResourcePolicies",
@@ -11785,6 +12351,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/removeResourcePolicies", .body = .{ .field = "region_disks_remove_resource_policies_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resize: gax.Method = .{
             .name = "Resize",
@@ -11793,6 +12360,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/resize", .body = .{ .field = "region_disks_resize_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -11801,6 +12369,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -11809,6 +12378,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const start_async_replication: gax.Method = .{
             .name = "StartAsyncReplication",
@@ -11817,6 +12387,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/startAsyncReplication", .body = .{ .field = "region_disks_start_async_replication_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop_async_replication: gax.Method = .{
             .name = "StopAsyncReplication",
@@ -11825,6 +12396,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/stopAsyncReplication" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop_group_async_replication: gax.Method = .{
             .name = "StopGroupAsyncReplication",
@@ -11833,6 +12405,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/stopGroupAsyncReplication", .body = .{ .field = "disks_stop_group_async_replication_resource_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -11841,6 +12414,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -11849,6 +12423,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}", .body = .{ .field = "disk_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_kms_key: gax.Method = .{
             .name = "UpdateKmsKey",
@@ -11857,6 +12432,7 @@ pub const RegionDisks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/disks/{disk}/updateKmsKey", .body = .{ .field = "region_disk_update_kms_key_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -11942,6 +12518,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -11950,6 +12527,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthAggregationPolicies/{health_aggregation_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -11965,6 +12543,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -11973,6 +12552,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthAggregationPolicies", .body = .{ .field = "health_aggregation_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -11988,6 +12568,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -11996,6 +12577,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthAggregationPolicies/{health_aggregation_policy}", .body = .{ .field = "health_aggregation_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -12004,6 +12586,7 @@ pub const RegionHealthAggregationPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthAggregationPolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -12090,6 +12673,7 @@ pub const RegionHealthCheckServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -12098,6 +12682,7 @@ pub const RegionHealthCheckServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthCheckServices/{health_check_service}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -12113,6 +12698,7 @@ pub const RegionHealthCheckServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -12121,6 +12707,7 @@ pub const RegionHealthCheckServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthCheckServices", .body = .{ .field = "health_check_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -12136,6 +12723,7 @@ pub const RegionHealthCheckServices = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -12144,6 +12732,7 @@ pub const RegionHealthCheckServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthCheckServices/{health_check_service}", .body = .{ .field = "health_check_service_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -12152,6 +12741,7 @@ pub const RegionHealthCheckServices = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthCheckServices/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -12228,6 +12818,7 @@ pub const RegionHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthChecks/{health_check}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -12243,6 +12834,7 @@ pub const RegionHealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -12251,6 +12843,7 @@ pub const RegionHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthChecks", .body = .{ .field = "health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -12266,6 +12859,7 @@ pub const RegionHealthChecks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -12274,6 +12868,7 @@ pub const RegionHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthChecks/{health_check}", .body = .{ .field = "health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -12282,6 +12877,7 @@ pub const RegionHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthChecks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -12290,6 +12886,7 @@ pub const RegionHealthChecks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthChecks/{health_check}", .body = .{ .field = "health_check_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -12381,6 +12978,7 @@ pub const RegionHealthSources = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -12389,6 +12987,7 @@ pub const RegionHealthSources = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthSources/{health_source}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -12404,6 +13003,7 @@ pub const RegionHealthSources = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_health: gax.Method = .{
             .name = "GetHealth",
@@ -12419,6 +13019,7 @@ pub const RegionHealthSources = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -12427,6 +13028,7 @@ pub const RegionHealthSources = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthSources", .body = .{ .field = "health_source_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -12442,6 +13044,7 @@ pub const RegionHealthSources = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -12450,6 +13053,7 @@ pub const RegionHealthSources = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthSources/{health_source}", .body = .{ .field = "health_source_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -12458,6 +13062,7 @@ pub const RegionHealthSources = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/healthSources/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -12525,6 +13130,7 @@ pub const RegionInstanceGroupManagerResizeRequests = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/resizeRequests/{resize_request}/cancel" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -12533,6 +13139,7 @@ pub const RegionInstanceGroupManagerResizeRequests = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/resizeRequests/{resize_request}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -12548,6 +13155,7 @@ pub const RegionInstanceGroupManagerResizeRequests = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -12556,6 +13164,7 @@ pub const RegionInstanceGroupManagerResizeRequests = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/resizeRequests", .body = .{ .field = "instance_group_manager_resize_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -12571,6 +13180,7 @@ pub const RegionInstanceGroupManagerResizeRequests = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -12915,6 +13525,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/abandonInstances", .body = .{ .field = "region_instance_group_managers_abandon_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const apply_updates_to_instances: gax.Method = .{
             .name = "ApplyUpdatesToInstances",
@@ -12923,6 +13534,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/applyUpdatesToInstances", .body = .{ .field = "region_instance_group_managers_apply_updates_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const create_instances: gax.Method = .{
             .name = "CreateInstances",
@@ -12931,6 +13543,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/createInstances", .body = .{ .field = "region_instance_group_managers_create_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -12939,6 +13552,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_instances: gax.Method = .{
             .name = "DeleteInstances",
@@ -12947,6 +13561,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/deleteInstances", .body = .{ .field = "region_instance_group_managers_delete_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_per_instance_configs: gax.Method = .{
             .name = "DeletePerInstanceConfigs",
@@ -12955,6 +13570,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/deletePerInstanceConfigs", .body = .{ .field = "region_instance_group_manager_delete_instance_config_req_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -12970,6 +13586,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -12978,6 +13595,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers", .body = .{ .field = "instance_group_manager_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -12993,6 +13611,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_errors: gax.Method = .{
             .name = "ListErrors",
@@ -13008,6 +13627,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_managed_instances: gax.Method = .{
             .name = "ListManagedInstances",
@@ -13016,6 +13636,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/listManagedInstances" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list_per_instance_configs: gax.Method = .{
             .name = "ListPerInstanceConfigs",
@@ -13024,6 +13645,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/listPerInstanceConfigs" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -13032,6 +13654,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}", .body = .{ .field = "instance_group_manager_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_per_instance_configs: gax.Method = .{
             .name = "PatchPerInstanceConfigs",
@@ -13040,6 +13663,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/patchPerInstanceConfigs", .body = .{ .field = "region_instance_group_manager_patch_instance_config_req_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const recreate_instances: gax.Method = .{
             .name = "RecreateInstances",
@@ -13048,6 +13672,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/recreateInstances", .body = .{ .field = "region_instance_group_managers_recreate_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resize: gax.Method = .{
             .name = "Resize",
@@ -13056,6 +13681,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/resize" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resume_instances: gax.Method = .{
             .name = "ResumeInstances",
@@ -13064,6 +13690,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/resumeInstances", .body = .{ .field = "region_instance_group_managers_resume_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_instance_template: gax.Method = .{
             .name = "SetInstanceTemplate",
@@ -13072,6 +13699,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/setInstanceTemplate", .body = .{ .field = "region_instance_group_managers_set_template_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_target_pools: gax.Method = .{
             .name = "SetTargetPools",
@@ -13080,6 +13708,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/setTargetPools", .body = .{ .field = "region_instance_group_managers_set_target_pools_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const start_instances: gax.Method = .{
             .name = "StartInstances",
@@ -13088,6 +13717,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/startInstances", .body = .{ .field = "region_instance_group_managers_start_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const stop_instances: gax.Method = .{
             .name = "StopInstances",
@@ -13096,6 +13726,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/stopInstances", .body = .{ .field = "region_instance_group_managers_stop_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const suspend_instances: gax.Method = .{
             .name = "SuspendInstances",
@@ -13104,6 +13735,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/suspendInstances", .body = .{ .field = "region_instance_group_managers_suspend_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_per_instance_configs: gax.Method = .{
             .name = "UpdatePerInstanceConfigs",
@@ -13112,6 +13744,7 @@ pub const RegionInstanceGroupManagers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroupManagers/{instance_group_manager}/updatePerInstanceConfigs", .body = .{ .field = "region_instance_group_manager_update_instance_config_req_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -13190,6 +13823,7 @@ pub const RegionInstanceGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -13205,6 +13839,7 @@ pub const RegionInstanceGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_instances: gax.Method = .{
             .name = "ListInstances",
@@ -13213,6 +13848,7 @@ pub const RegionInstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroups/{instance_group}/listInstances", .body = .{ .field = "region_instance_groups_list_instances_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_named_ports: gax.Method = .{
             .name = "SetNamedPorts",
@@ -13221,6 +13857,7 @@ pub const RegionInstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroups/{instance_group}/setNamedPorts", .body = .{ .field = "region_instance_groups_set_named_ports_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -13229,6 +13866,7 @@ pub const RegionInstanceGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -13287,6 +13925,7 @@ pub const RegionInstanceTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceTemplates/{instance_template}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -13302,6 +13941,7 @@ pub const RegionInstanceTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -13310,6 +13950,7 @@ pub const RegionInstanceTemplates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instanceTemplates", .body = .{ .field = "instance_template_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -13325,6 +13966,7 @@ pub const RegionInstanceTemplates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -13359,6 +14001,7 @@ pub const RegionInstances = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instances/bulkInsert", .body = .{ .field = "bulk_insert_instance_resource_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -13433,6 +14076,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshotGroups/{instant_snapshot_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -13448,6 +14092,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -13463,6 +14108,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -13471,6 +14117,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshotGroups", .body = .{ .field = "instant_snapshot_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -13486,6 +14133,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -13494,6 +14142,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshotGroups/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -13502,6 +14151,7 @@ pub const RegionInstantSnapshotGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshotGroups/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -13589,6 +14239,7 @@ pub const RegionInstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshots/{instant_snapshot}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -13604,6 +14255,7 @@ pub const RegionInstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -13619,6 +14271,7 @@ pub const RegionInstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -13627,6 +14280,7 @@ pub const RegionInstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshots", .body = .{ .field = "instant_snapshot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -13642,6 +14296,7 @@ pub const RegionInstantSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -13650,6 +14305,7 @@ pub const RegionInstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshots/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -13658,6 +14314,7 @@ pub const RegionInstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshots/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -13666,6 +14323,7 @@ pub const RegionInstantSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/instantSnapshots/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -13760,6 +14418,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}/attachNetworkEndpoints", .body = .{ .field = "region_network_endpoint_groups_attach_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -13768,6 +14427,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const detach_network_endpoints: gax.Method = .{
             .name = "DetachNetworkEndpoints",
@@ -13776,6 +14436,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}/detachNetworkEndpoints", .body = .{ .field = "region_network_endpoint_groups_detach_endpoints_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -13791,6 +14452,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -13799,6 +14461,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEndpointGroups", .body = .{ .field = "network_endpoint_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -13814,6 +14477,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_network_endpoints: gax.Method = .{
             .name = "ListNetworkEndpoints",
@@ -13822,6 +14486,7 @@ pub const RegionNetworkEndpointGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/networkEndpointGroups/{network_endpoint_group}/listNetworkEndpoints" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -13950,6 +14615,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/addAssociation", .body = .{ .field = "firewall_policy_association_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_rule: gax.Method = .{
             .name = "AddRule",
@@ -13958,6 +14624,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/addRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const clone_rules: gax.Method = .{
             .name = "CloneRules",
@@ -13966,6 +14633,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/cloneRules" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -13974,6 +14642,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -13989,6 +14658,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_association: gax.Method = .{
             .name = "GetAssociation",
@@ -14004,6 +14674,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_effective_firewalls: gax.Method = .{
             .name = "GetEffectiveFirewalls",
@@ -14019,6 +14690,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -14034,6 +14706,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_rule: gax.Method = .{
             .name = "GetRule",
@@ -14049,6 +14722,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -14057,6 +14731,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies", .body = .{ .field = "firewall_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -14072,6 +14747,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -14080,6 +14756,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}", .body = .{ .field = "firewall_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_association: gax.Method = .{
             .name = "PatchAssociation",
@@ -14088,6 +14765,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/patchAssociation", .body = .{ .field = "firewall_policy_association_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_rule: gax.Method = .{
             .name = "PatchRule",
@@ -14096,6 +14774,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/patchRule", .body = .{ .field = "firewall_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_association: gax.Method = .{
             .name = "RemoveAssociation",
@@ -14104,6 +14783,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/removeAssociation" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_rule: gax.Method = .{
             .name = "RemoveRule",
@@ -14112,6 +14792,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{firewall_policy}/removeRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -14120,6 +14801,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -14128,6 +14810,7 @@ pub const RegionNetworkFirewallPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/firewallPolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -14202,6 +14885,7 @@ pub const RegionNotificationEndpoints = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -14210,6 +14894,7 @@ pub const RegionNotificationEndpoints = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/notificationEndpoints/{notification_endpoint}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -14225,6 +14910,7 @@ pub const RegionNotificationEndpoints = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -14233,6 +14919,7 @@ pub const RegionNotificationEndpoints = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/notificationEndpoints", .body = .{ .field = "notification_endpoint_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -14248,6 +14935,7 @@ pub const RegionNotificationEndpoints = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -14256,6 +14944,7 @@ pub const RegionNotificationEndpoints = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/notificationEndpoints/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -14327,6 +15016,7 @@ pub const RegionOperations = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/operations/{operation}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -14342,6 +15032,7 @@ pub const RegionOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -14357,6 +15048,7 @@ pub const RegionOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const wait: gax.Method = .{
             .name = "Wait",
@@ -14365,6 +15057,7 @@ pub const RegionOperations = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/operations/{operation}/wait" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -14459,6 +15152,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies/{security_policy}/addRule", .body = .{ .field = "security_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -14467,6 +15161,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies/{security_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -14482,6 +15177,7 @@ pub const RegionSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_rule: gax.Method = .{
             .name = "GetRule",
@@ -14497,6 +15193,7 @@ pub const RegionSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -14505,6 +15202,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies", .body = .{ .field = "security_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -14520,6 +15218,7 @@ pub const RegionSecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -14528,6 +15227,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies/{security_policy}", .body = .{ .field = "security_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_rule: gax.Method = .{
             .name = "PatchRule",
@@ -14536,6 +15236,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies/{security_policy}/patchRule", .body = .{ .field = "security_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_rule: gax.Method = .{
             .name = "RemoveRule",
@@ -14544,6 +15245,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies/{security_policy}/removeRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -14552,6 +15254,7 @@ pub const RegionSecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/securityPolicies/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -14597,6 +15300,7 @@ pub const RegionSnapshotSettings = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -14605,6 +15309,7 @@ pub const RegionSnapshotSettings = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshotSettings", .body = .{ .field = "snapshot_settings_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -14699,6 +15404,7 @@ pub const RegionSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshots/{snapshot}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -14714,6 +15420,7 @@ pub const RegionSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -14729,6 +15436,7 @@ pub const RegionSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -14737,6 +15445,7 @@ pub const RegionSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshots", .body = .{ .field = "snapshot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -14752,6 +15461,7 @@ pub const RegionSnapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -14760,6 +15470,7 @@ pub const RegionSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshots/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -14768,6 +15479,7 @@ pub const RegionSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshots/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -14776,6 +15488,7 @@ pub const RegionSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshots/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_kms_key: gax.Method = .{
             .name = "UpdateKmsKey",
@@ -14784,6 +15497,7 @@ pub const RegionSnapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/snapshots/{snapshot}/updateKmsKey", .body = .{ .field = "region_snapshot_update_kms_key_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -14843,6 +15557,7 @@ pub const RegionSslCertificates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslCertificates/{ssl_certificate}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -14858,6 +15573,7 @@ pub const RegionSslCertificates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -14866,6 +15582,7 @@ pub const RegionSslCertificates = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslCertificates", .body = .{ .field = "ssl_certificate_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -14881,6 +15598,7 @@ pub const RegionSslCertificates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -14968,6 +15686,7 @@ pub const RegionSslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{ssl_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -14983,6 +15702,7 @@ pub const RegionSslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -14998,6 +15718,7 @@ pub const RegionSslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -15006,6 +15727,7 @@ pub const RegionSslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslPolicies", .body = .{ .field = "ssl_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15021,6 +15743,7 @@ pub const RegionSslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_available_features: gax.Method = .{
             .name = "ListAvailableFeatures",
@@ -15036,6 +15759,7 @@ pub const RegionSslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -15044,6 +15768,7 @@ pub const RegionSslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{ssl_policy}", .body = .{ .field = "ssl_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -15052,6 +15777,7 @@ pub const RegionSslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -15060,6 +15786,7 @@ pub const RegionSslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/sslPolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -15122,6 +15849,7 @@ pub const RegionTargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpProxies/{target_http_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -15137,6 +15865,7 @@ pub const RegionTargetHttpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -15145,6 +15874,7 @@ pub const RegionTargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpProxies", .body = .{ .field = "target_http_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15160,6 +15890,7 @@ pub const RegionTargetHttpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_url_map: gax.Method = .{
             .name = "SetUrlMap",
@@ -15168,6 +15899,7 @@ pub const RegionTargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpProxies/{target_http_proxy}/setUrlMap", .body = .{ .field = "url_map_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -15243,6 +15975,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpsProxies/{target_https_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -15258,6 +15991,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -15266,6 +16000,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpsProxies", .body = .{ .field = "target_https_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15281,6 +16016,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -15289,6 +16025,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpsProxies/{target_https_proxy}", .body = .{ .field = "target_https_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_ssl_certificates: gax.Method = .{
             .name = "SetSslCertificates",
@@ -15297,6 +16034,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpsProxies/{target_https_proxy}/setSslCertificates", .body = .{ .field = "region_target_https_proxies_set_ssl_certificates_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_url_map: gax.Method = .{
             .name = "SetUrlMap",
@@ -15305,6 +16043,7 @@ pub const RegionTargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetHttpsProxies/{target_https_proxy}/setUrlMap", .body = .{ .field = "url_map_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -15362,6 +16101,7 @@ pub const RegionTargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetTcpProxies/{target_tcp_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -15377,6 +16117,7 @@ pub const RegionTargetTcpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -15385,6 +16126,7 @@ pub const RegionTargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetTcpProxies", .body = .{ .field = "target_tcp_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15400,6 +16142,7 @@ pub const RegionTargetTcpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -15478,6 +16221,7 @@ pub const RegionUrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/urlMaps/{url_map}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -15493,6 +16237,7 @@ pub const RegionUrlMaps = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -15501,6 +16246,7 @@ pub const RegionUrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/urlMaps", .body = .{ .field = "url_map_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15516,6 +16262,7 @@ pub const RegionUrlMaps = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -15524,6 +16271,7 @@ pub const RegionUrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/urlMaps/{url_map}", .body = .{ .field = "url_map_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -15532,6 +16280,7 @@ pub const RegionUrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/urlMaps/{url_map}", .body = .{ .field = "url_map_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const validate: gax.Method = .{
             .name = "Validate",
@@ -15540,6 +16289,7 @@ pub const RegionUrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/urlMaps/{url_map}/validate", .body = .{ .field = "region_url_maps_validate_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -15588,6 +16338,7 @@ pub const RegionZones = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -15675,6 +16426,7 @@ pub const Regions = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15690,6 +16442,7 @@ pub const Regions = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -15742,6 +16495,7 @@ pub const ReliabilityRisks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15757,6 +16511,7 @@ pub const ReliabilityRisks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -15831,6 +16586,7 @@ pub const ReservationBlocks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -15846,6 +16602,7 @@ pub const ReservationBlocks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15861,6 +16618,7 @@ pub const ReservationBlocks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const perform_maintenance: gax.Method = .{
             .name = "PerformMaintenance",
@@ -15869,6 +16627,7 @@ pub const ReservationBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{reservation}/reservationBlocks/{reservation_block}/performMaintenance", .body = .{ .field = "reservations_blocks_perform_maintenance_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -15877,6 +16636,7 @@ pub const ReservationBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{parent_resource}/reservationBlocks/{resource}/setIamPolicy", .body = .{ .field = "zone_set_nested_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -15885,6 +16645,7 @@ pub const ReservationBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{parent_resource}/reservationBlocks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -15952,6 +16713,7 @@ pub const ReservationSlots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_health: gax.Method = .{
             .name = "GetHealth",
@@ -15960,6 +16722,7 @@ pub const ReservationSlots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_name=reservations/*/reservationBlocks/*/reservationSubBlocks/*}/reservationSlots/{reservation_slot}/getHealth" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get_version: gax.Method = .{
             .name = "GetVersion",
@@ -15968,6 +16731,7 @@ pub const ReservationSlots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_name=reservations/*/reservationBlocks/*/reservationSubBlocks/*}/reservationSlots/{reservation_slot}/getVersion", .body = .{ .field = "reservation_slots_get_version_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -15983,6 +16747,7 @@ pub const ReservationSlots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -15991,6 +16756,7 @@ pub const ReservationSlots = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_name=reservations/*/reservationBlocks/*/reservationSubBlocks/*}/reservationSlots/{reservation_slot}", .body = .{ .field = "reservation_slot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -16075,6 +16841,7 @@ pub const ReservationSubBlocks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -16090,6 +16857,7 @@ pub const ReservationSubBlocks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_version: gax.Method = .{
             .name = "GetVersion",
@@ -16098,6 +16866,7 @@ pub const ReservationSubBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_name=reservations/*/reservationBlocks/*}/reservationSubBlocks/{reservation_sub_block}/getVersion", .body = .{ .field = "reservation_sub_blocks_get_version_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -16113,6 +16882,7 @@ pub const ReservationSubBlocks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const perform_maintenance: gax.Method = .{
             .name = "PerformMaintenance",
@@ -16121,6 +16891,7 @@ pub const ReservationSubBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_name=reservations/*/reservationBlocks/*}/reservationSubBlocks/{reservation_sub_block}/performMaintenance" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const report_faulty: gax.Method = .{
             .name = "ReportFaulty",
@@ -16129,6 +16900,7 @@ pub const ReservationSubBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_name=reservations/*/reservationBlocks/*}/reservationSubBlocks/{reservation_sub_block}/reportFaulty", .body = .{ .field = "reservation_sub_blocks_report_faulty_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -16137,6 +16909,7 @@ pub const ReservationSubBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_resource=reservations/*/reservationBlocks/*}/reservationSubBlocks/{resource}/setIamPolicy", .body = .{ .field = "zone_set_nested_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -16145,6 +16918,7 @@ pub const ReservationSubBlocks = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/{parent_resource=reservations/*/reservationBlocks/*}/reservationSubBlocks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -16251,6 +17025,7 @@ pub const Reservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -16259,6 +17034,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{reservation}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -16274,6 +17050,7 @@ pub const Reservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -16289,6 +17066,7 @@ pub const Reservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -16297,6 +17075,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations", .body = .{ .field = "reservation_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -16312,6 +17091,7 @@ pub const Reservations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const perform_maintenance: gax.Method = .{
             .name = "PerformMaintenance",
@@ -16320,6 +17100,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{reservation}/performMaintenance", .body = .{ .field = "reservations_perform_maintenance_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const resize: gax.Method = .{
             .name = "Resize",
@@ -16328,6 +17109,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{reservation}/resize", .body = .{ .field = "reservations_resize_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -16336,6 +17118,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -16344,6 +17127,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -16352,6 +17136,7 @@ pub const Reservations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/reservations/{reservation}", .body = .{ .field = "reservation_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -16445,6 +17230,7 @@ pub const ResourcePolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -16453,6 +17239,7 @@ pub const ResourcePolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/resourcePolicies/{resource_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -16468,6 +17255,7 @@ pub const ResourcePolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -16483,6 +17271,7 @@ pub const ResourcePolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -16491,6 +17280,7 @@ pub const ResourcePolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/resourcePolicies", .body = .{ .field = "resource_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -16506,6 +17296,7 @@ pub const ResourcePolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -16514,6 +17305,7 @@ pub const ResourcePolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/resourcePolicies/{resource_policy}", .body = .{ .field = "resource_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -16522,6 +17314,7 @@ pub const ResourcePolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/resourcePolicies/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -16530,6 +17323,7 @@ pub const ResourcePolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/resourcePolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -16585,6 +17379,7 @@ pub const RolloutPlans = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rolloutPlans/{rollout_plan}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -16600,6 +17395,7 @@ pub const RolloutPlans = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -16608,6 +17404,7 @@ pub const RolloutPlans = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rolloutPlans", .body = .{ .field = "rollout_plan_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -16623,6 +17420,7 @@ pub const RolloutPlans = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -16693,6 +17491,7 @@ pub const Rollouts = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rollouts/{rollout}/advance" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const cancel: gax.Method = .{
             .name = "Cancel",
@@ -16701,6 +17500,7 @@ pub const Rollouts = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rollouts/{rollout}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -16709,6 +17509,7 @@ pub const Rollouts = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rollouts/{rollout}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -16724,6 +17525,7 @@ pub const Rollouts = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -16739,6 +17541,7 @@ pub const Rollouts = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const pause: gax.Method = .{
             .name = "Pause",
@@ -16747,6 +17550,7 @@ pub const Rollouts = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rollouts/{rollout}/pause" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const @"resume": gax.Method = .{
             .name = "Resume",
@@ -16755,6 +17559,7 @@ pub const Rollouts = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/rollouts/{rollout}/resume" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -16948,6 +17753,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -16956,6 +17762,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_named_set: gax.Method = .{
             .name = "DeleteNamedSet",
@@ -16964,6 +17771,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/deleteNamedSet" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const delete_route_policy: gax.Method = .{
             .name = "DeleteRoutePolicy",
@@ -16972,6 +17780,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/deleteRoutePolicy" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -16987,6 +17796,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_named_set: gax.Method = .{
             .name = "GetNamedSet",
@@ -17002,6 +17812,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_nat_ip_info: gax.Method = .{
             .name = "GetNatIpInfo",
@@ -17017,6 +17828,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_nat_mapping_info: gax.Method = .{
             .name = "GetNatMappingInfo",
@@ -17032,6 +17844,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_route_policy: gax.Method = .{
             .name = "GetRoutePolicy",
@@ -17047,6 +17860,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_router_status: gax.Method = .{
             .name = "GetRouterStatus",
@@ -17062,6 +17876,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -17070,6 +17885,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers", .body = .{ .field = "router_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -17085,6 +17901,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_bgp_routes: gax.Method = .{
             .name = "ListBgpRoutes",
@@ -17100,6 +17917,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_named_sets: gax.Method = .{
             .name = "ListNamedSets",
@@ -17115,6 +17933,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_route_policies: gax.Method = .{
             .name = "ListRoutePolicies",
@@ -17130,6 +17949,7 @@ pub const Routers = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -17138,6 +17958,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}", .body = .{ .field = "router_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_named_set: gax.Method = .{
             .name = "PatchNamedSet",
@@ -17146,6 +17967,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/patchNamedSet", .body = .{ .field = "named_set_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_route_policy: gax.Method = .{
             .name = "PatchRoutePolicy",
@@ -17154,6 +17976,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/patchRoutePolicy", .body = .{ .field = "route_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const preview: gax.Method = .{
             .name = "Preview",
@@ -17162,6 +17985,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/preview", .body = .{ .field = "router_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -17170,6 +17994,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}", .body = .{ .field = "router_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_named_set: gax.Method = .{
             .name = "UpdateNamedSet",
@@ -17178,6 +18003,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/updateNamedSet", .body = .{ .field = "named_set_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_route_policy: gax.Method = .{
             .name = "UpdateRoutePolicy",
@@ -17186,6 +18012,7 @@ pub const Routers = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/routers/{router}/updateRoutePolicy", .body = .{ .field = "route_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -17247,6 +18074,7 @@ pub const Routes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/routes/{route}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -17262,6 +18090,7 @@ pub const Routes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -17270,6 +18099,7 @@ pub const Routes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/routes", .body = .{ .field = "route_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -17285,6 +18115,7 @@ pub const Routes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -17293,6 +18124,7 @@ pub const Routes = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/routes/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -17401,6 +18233,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies/{security_policy}/addRule", .body = .{ .field = "security_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -17416,6 +18249,7 @@ pub const SecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -17424,6 +18258,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies/{security_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -17439,6 +18274,7 @@ pub const SecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_rule: gax.Method = .{
             .name = "GetRule",
@@ -17454,6 +18290,7 @@ pub const SecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -17462,6 +18299,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies", .body = .{ .field = "security_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -17477,6 +18315,7 @@ pub const SecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_preconfigured_expression_sets: gax.Method = .{
             .name = "ListPreconfiguredExpressionSets",
@@ -17492,6 +18331,7 @@ pub const SecurityPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -17500,6 +18340,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies/{security_policy}", .body = .{ .field = "security_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const patch_rule: gax.Method = .{
             .name = "PatchRule",
@@ -17508,6 +18349,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies/{security_policy}/patchRule", .body = .{ .field = "security_policy_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_rule: gax.Method = .{
             .name = "RemoveRule",
@@ -17516,6 +18358,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies/{security_policy}/removeRule" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -17524,6 +18367,7 @@ pub const SecurityPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/securityPolicies/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -17621,6 +18465,7 @@ pub const ServiceAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -17629,6 +18474,7 @@ pub const ServiceAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/serviceAttachments/{service_attachment}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -17644,6 +18490,7 @@ pub const ServiceAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -17659,6 +18506,7 @@ pub const ServiceAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -17667,6 +18515,7 @@ pub const ServiceAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/serviceAttachments", .body = .{ .field = "service_attachment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -17682,6 +18531,7 @@ pub const ServiceAttachments = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -17690,6 +18540,7 @@ pub const ServiceAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/serviceAttachments/{service_attachment}", .body = .{ .field = "service_attachment_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -17698,6 +18549,7 @@ pub const ServiceAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/serviceAttachments/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -17706,6 +18558,7 @@ pub const ServiceAttachments = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/serviceAttachments/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -17751,6 +18604,7 @@ pub const SnapshotSettingsService = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -17759,6 +18613,7 @@ pub const SnapshotSettingsService = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshotSettings", .body = .{ .field = "snapshot_settings_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -17855,6 +18710,7 @@ pub const Snapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshots/{snapshot}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -17870,6 +18726,7 @@ pub const Snapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -17885,6 +18742,7 @@ pub const Snapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -17893,6 +18751,7 @@ pub const Snapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshots", .body = .{ .field = "snapshot_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -17908,6 +18767,7 @@ pub const Snapshots = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -17916,6 +18776,7 @@ pub const Snapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshots/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -17924,6 +18785,7 @@ pub const Snapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshots/{resource}/setLabels", .body = .{ .field = "global_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -17932,6 +18794,7 @@ pub const Snapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshots/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update_kms_key: gax.Method = .{
             .name = "UpdateKmsKey",
@@ -17940,6 +18803,7 @@ pub const Snapshots = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/snapshots/{snapshot}/updateKmsKey", .body = .{ .field = "snapshot_update_kms_key_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -18013,6 +18877,7 @@ pub const SslCertificates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -18021,6 +18886,7 @@ pub const SslCertificates = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslCertificates/{ssl_certificate}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -18036,6 +18902,7 @@ pub const SslCertificates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -18044,6 +18911,7 @@ pub const SslCertificates = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslCertificates", .body = .{ .field = "ssl_certificate_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -18059,6 +18927,7 @@ pub const SslCertificates = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -18161,6 +19030,7 @@ pub const SslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -18169,6 +19039,7 @@ pub const SslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslPolicies/{ssl_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -18184,6 +19055,7 @@ pub const SslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -18199,6 +19071,7 @@ pub const SslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -18207,6 +19080,7 @@ pub const SslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslPolicies", .body = .{ .field = "ssl_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -18222,6 +19096,7 @@ pub const SslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_available_features: gax.Method = .{
             .name = "ListAvailableFeatures",
@@ -18237,6 +19112,7 @@ pub const SslPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -18245,6 +19121,7 @@ pub const SslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslPolicies/{ssl_policy}", .body = .{ .field = "ssl_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -18253,6 +19130,7 @@ pub const SslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslPolicies/{resource}/setIamPolicy", .body = .{ .field = "global_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -18261,6 +19139,7 @@ pub const SslPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/sslPolicies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -18322,6 +19201,7 @@ pub const StoragePoolTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -18337,6 +19217,7 @@ pub const StoragePoolTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -18352,6 +19233,7 @@ pub const StoragePoolTypes = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -18467,6 +19349,7 @@ pub const StoragePools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -18475,6 +19358,7 @@ pub const StoragePools = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/storagePools/{storage_pool}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -18490,6 +19374,7 @@ pub const StoragePools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -18505,6 +19390,7 @@ pub const StoragePools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -18513,6 +19399,7 @@ pub const StoragePools = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/storagePools", .body = .{ .field = "storage_pool_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -18528,6 +19415,7 @@ pub const StoragePools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_disks: gax.Method = .{
             .name = "ListDisks",
@@ -18543,6 +19431,7 @@ pub const StoragePools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -18551,6 +19440,7 @@ pub const StoragePools = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/storagePools/{resource}/setIamPolicy", .body = .{ .field = "zone_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -18559,6 +19449,7 @@ pub const StoragePools = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/storagePools/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -18567,6 +19458,7 @@ pub const StoragePools = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/storagePools/{storage_pool}", .body = .{ .field = "storage_pool_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -18688,6 +19580,7 @@ pub const Subnetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -18696,6 +19589,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks/{subnetwork}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const expand_ip_cidr_range: gax.Method = .{
             .name = "ExpandIpCidrRange",
@@ -18704,6 +19598,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks/{subnetwork}/expandIpCidrRange", .body = .{ .field = "subnetworks_expand_ip_cidr_range_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -18719,6 +19614,7 @@ pub const Subnetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_iam_policy: gax.Method = .{
             .name = "GetIamPolicy",
@@ -18734,6 +19630,7 @@ pub const Subnetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -18742,6 +19639,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks", .body = .{ .field = "subnetwork_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -18757,6 +19655,7 @@ pub const Subnetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list_usable: gax.Method = .{
             .name = "ListUsable",
@@ -18772,6 +19671,7 @@ pub const Subnetworks = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -18780,6 +19680,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks/{subnetwork}", .body = .{ .field = "subnetwork_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_iam_policy: gax.Method = .{
             .name = "SetIamPolicy",
@@ -18788,6 +19689,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks/{resource}/setIamPolicy", .body = .{ .field = "region_set_policy_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_private_ip_google_access: gax.Method = .{
             .name = "SetPrivateIpGoogleAccess",
@@ -18796,6 +19698,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks/{subnetwork}/setPrivateIpGoogleAccess", .body = .{ .field = "subnetworks_set_private_ip_google_access_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -18804,6 +19707,7 @@ pub const Subnetworks = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/subnetworks/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -18868,6 +19772,7 @@ pub const TargetGrpcProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetGrpcProxies/{target_grpc_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -18883,6 +19788,7 @@ pub const TargetGrpcProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -18891,6 +19797,7 @@ pub const TargetGrpcProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetGrpcProxies", .body = .{ .field = "target_grpc_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -18906,6 +19813,7 @@ pub const TargetGrpcProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -18914,6 +19822,7 @@ pub const TargetGrpcProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetGrpcProxies/{target_grpc_proxy}", .body = .{ .field = "target_grpc_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -19000,6 +19909,7 @@ pub const TargetHttpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -19008,6 +19918,7 @@ pub const TargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpProxies/{target_http_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -19023,6 +19934,7 @@ pub const TargetHttpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -19031,6 +19943,7 @@ pub const TargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpProxies", .body = .{ .field = "target_http_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -19046,6 +19959,7 @@ pub const TargetHttpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -19054,6 +19968,7 @@ pub const TargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpProxies/{target_http_proxy}", .body = .{ .field = "target_http_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_url_map: gax.Method = .{
             .name = "SetUrlMap",
@@ -19062,6 +19977,7 @@ pub const TargetHttpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/targetHttpProxies/{target_http_proxy}/setUrlMap", .body = .{ .field = "url_map_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -19171,6 +20087,7 @@ pub const TargetHttpsProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -19179,6 +20096,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpsProxies/{target_https_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -19194,6 +20112,7 @@ pub const TargetHttpsProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -19202,6 +20121,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpsProxies", .body = .{ .field = "target_https_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -19217,6 +20137,7 @@ pub const TargetHttpsProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -19225,6 +20146,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpsProxies/{target_https_proxy}", .body = .{ .field = "target_https_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_certificate_map: gax.Method = .{
             .name = "SetCertificateMap",
@@ -19233,6 +20155,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpsProxies/{target_https_proxy}/setCertificateMap", .body = .{ .field = "target_https_proxies_set_certificate_map_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_quic_override: gax.Method = .{
             .name = "SetQuicOverride",
@@ -19241,6 +20164,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpsProxies/{target_https_proxy}/setQuicOverride", .body = .{ .field = "target_https_proxies_set_quic_override_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_ssl_certificates: gax.Method = .{
             .name = "SetSslCertificates",
@@ -19249,6 +20173,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/targetHttpsProxies/{target_https_proxy}/setSslCertificates", .body = .{ .field = "target_https_proxies_set_ssl_certificates_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_ssl_policy: gax.Method = .{
             .name = "SetSslPolicy",
@@ -19257,6 +20182,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetHttpsProxies/{target_https_proxy}/setSslPolicy", .body = .{ .field = "ssl_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_url_map: gax.Method = .{
             .name = "SetUrlMap",
@@ -19265,6 +20191,7 @@ pub const TargetHttpsProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/targetHttpsProxies/{target_https_proxy}/setUrlMap", .body = .{ .field = "url_map_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -19349,6 +20276,7 @@ pub const TargetInstances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -19357,6 +20285,7 @@ pub const TargetInstances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/targetInstances/{target_instance}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -19372,6 +20301,7 @@ pub const TargetInstances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -19380,6 +20310,7 @@ pub const TargetInstances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/targetInstances", .body = .{ .field = "target_instance_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -19395,6 +20326,7 @@ pub const TargetInstances = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_security_policy: gax.Method = .{
             .name = "SetSecurityPolicy",
@@ -19403,6 +20335,7 @@ pub const TargetInstances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/targetInstances/{target_instance}/setSecurityPolicy", .body = .{ .field = "security_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -19411,6 +20344,7 @@ pub const TargetInstances = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/targetInstances/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -19519,6 +20453,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/addHealthCheck", .body = .{ .field = "target_pools_add_health_check_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const add_instance: gax.Method = .{
             .name = "AddInstance",
@@ -19527,6 +20462,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/addInstance", .body = .{ .field = "target_pools_add_instance_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const aggregated_list: gax.Method = .{
             .name = "AggregatedList",
@@ -19542,6 +20478,7 @@ pub const TargetPools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -19550,6 +20487,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -19565,6 +20503,7 @@ pub const TargetPools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_health: gax.Method = .{
             .name = "GetHealth",
@@ -19573,6 +20512,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/getHealth", .body = .{ .field = "instance_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -19581,6 +20521,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools", .body = .{ .field = "target_pool_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -19596,6 +20537,7 @@ pub const TargetPools = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const remove_health_check: gax.Method = .{
             .name = "RemoveHealthCheck",
@@ -19604,6 +20546,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/removeHealthCheck", .body = .{ .field = "target_pools_remove_health_check_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const remove_instance: gax.Method = .{
             .name = "RemoveInstance",
@@ -19612,6 +20555,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/removeInstance", .body = .{ .field = "target_pools_remove_instance_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_backup: gax.Method = .{
             .name = "SetBackup",
@@ -19620,6 +20564,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/setBackup", .body = .{ .field = "target_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_security_policy: gax.Method = .{
             .name = "SetSecurityPolicy",
@@ -19628,6 +20573,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{target_pool}/setSecurityPolicy", .body = .{ .field = "security_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -19636,6 +20582,7 @@ pub const TargetPools = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetPools/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -19726,6 +20673,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{target_ssl_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -19741,6 +20689,7 @@ pub const TargetSslProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -19749,6 +20698,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies", .body = .{ .field = "target_ssl_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -19764,6 +20714,7 @@ pub const TargetSslProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_backend_service: gax.Method = .{
             .name = "SetBackendService",
@@ -19772,6 +20723,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{target_ssl_proxy}/setBackendService", .body = .{ .field = "target_ssl_proxies_set_backend_service_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_certificate_map: gax.Method = .{
             .name = "SetCertificateMap",
@@ -19780,6 +20732,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{target_ssl_proxy}/setCertificateMap", .body = .{ .field = "target_ssl_proxies_set_certificate_map_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_proxy_header: gax.Method = .{
             .name = "SetProxyHeader",
@@ -19788,6 +20741,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{target_ssl_proxy}/setProxyHeader", .body = .{ .field = "target_ssl_proxies_set_proxy_header_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_ssl_certificates: gax.Method = .{
             .name = "SetSslCertificates",
@@ -19796,6 +20750,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{target_ssl_proxy}/setSslCertificates", .body = .{ .field = "target_ssl_proxies_set_ssl_certificates_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_ssl_policy: gax.Method = .{
             .name = "SetSslPolicy",
@@ -19804,6 +20759,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{target_ssl_proxy}/setSslPolicy", .body = .{ .field = "ssl_policy_reference_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -19812,6 +20768,7 @@ pub const TargetSslProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetSslProxies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -19900,6 +20857,7 @@ pub const TargetTcpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -19908,6 +20866,7 @@ pub const TargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetTcpProxies/{target_tcp_proxy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -19923,6 +20882,7 @@ pub const TargetTcpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -19931,6 +20891,7 @@ pub const TargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetTcpProxies", .body = .{ .field = "target_tcp_proxy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -19946,6 +20907,7 @@ pub const TargetTcpProxies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_backend_service: gax.Method = .{
             .name = "SetBackendService",
@@ -19954,6 +20916,7 @@ pub const TargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetTcpProxies/{target_tcp_proxy}/setBackendService", .body = .{ .field = "target_tcp_proxies_set_backend_service_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const set_proxy_header: gax.Method = .{
             .name = "SetProxyHeader",
@@ -19962,6 +20925,7 @@ pub const TargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetTcpProxies/{target_tcp_proxy}/setProxyHeader", .body = .{ .field = "target_tcp_proxies_set_proxy_header_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -19970,6 +20934,7 @@ pub const TargetTcpProxies = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/targetTcpProxies/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20048,6 +21013,7 @@ pub const TargetVpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -20056,6 +21022,7 @@ pub const TargetVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetVpnGateways/{target_vpn_gateway}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20071,6 +21038,7 @@ pub const TargetVpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -20079,6 +21047,7 @@ pub const TargetVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetVpnGateways", .body = .{ .field = "target_vpn_gateway_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20094,6 +21063,7 @@ pub const TargetVpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -20102,6 +21072,7 @@ pub const TargetVpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/targetVpnGateways/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20210,6 +21181,7 @@ pub const UrlMaps = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -20218,6 +21190,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps/{url_map}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20233,6 +21206,7 @@ pub const UrlMaps = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -20241,6 +21215,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps", .body = .{ .field = "url_map_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const invalidate_cache: gax.Method = .{
             .name = "InvalidateCache",
@@ -20249,6 +21224,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps/{url_map}/invalidateCache", .body = .{ .field = "cache_invalidation_rule_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20264,6 +21240,7 @@ pub const UrlMaps = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -20272,6 +21249,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps/{url_map}", .body = .{ .field = "url_map_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -20280,6 +21258,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -20288,6 +21267,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps/{url_map}", .body = .{ .field = "url_map_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const validate: gax.Method = .{
             .name = "Validate",
@@ -20296,6 +21276,7 @@ pub const UrlMaps = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/urlMaps/{url_map}/validate", .body = .{ .field = "url_maps_validate_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20384,6 +21365,7 @@ pub const VpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -20392,6 +21374,7 @@ pub const VpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnGateways/{vpn_gateway}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20407,6 +21390,7 @@ pub const VpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const get_status: gax.Method = .{
             .name = "GetStatus",
@@ -20422,6 +21406,7 @@ pub const VpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -20430,6 +21415,7 @@ pub const VpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnGateways", .body = .{ .field = "vpn_gateway_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20445,6 +21431,7 @@ pub const VpnGateways = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -20453,6 +21440,7 @@ pub const VpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnGateways/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const test_iam_permissions: gax.Method = .{
             .name = "TestIamPermissions",
@@ -20461,6 +21449,7 @@ pub const VpnGateways = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnGateways/{resource}/testIamPermissions", .body = .{ .field = "test_permissions_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20539,6 +21528,7 @@ pub const VpnTunnels = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const delete: gax.Method = .{
             .name = "Delete",
@@ -20547,6 +21537,7 @@ pub const VpnTunnels = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnTunnels/{vpn_tunnel}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20562,6 +21553,7 @@ pub const VpnTunnels = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -20570,6 +21562,7 @@ pub const VpnTunnels = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnTunnels", .body = .{ .field = "vpn_tunnel_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20585,6 +21578,7 @@ pub const VpnTunnels = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const set_labels: gax.Method = .{
             .name = "SetLabels",
@@ -20593,6 +21587,7 @@ pub const VpnTunnels = struct {
                 .{ .path = "/compute/v1/projects/{project}/regions/{region}/vpnTunnels/{resource}/setLabels", .body = .{ .field = "region_set_labels_request_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20657,6 +21652,7 @@ pub const WireGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20672,6 +21668,7 @@ pub const WireGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -20680,6 +21677,7 @@ pub const WireGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups", .body = .{ .field = "wire_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20695,6 +21693,7 @@ pub const WireGroups = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const patch: gax.Method = .{
             .name = "Patch",
@@ -20703,6 +21702,7 @@ pub const WireGroups = struct {
                 .{ .path = "/compute/v1/projects/{project}/global/crossSiteNetworks/{cross_site_network}/wireGroups/{wire_group}", .body = .{ .field = "wire_group_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20773,6 +21773,7 @@ pub const ZoneOperations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/operations/{operation}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20788,6 +21789,7 @@ pub const ZoneOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20803,6 +21805,7 @@ pub const ZoneOperations = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const wait: gax.Method = .{
             .name = "Wait",
@@ -20811,6 +21814,7 @@ pub const ZoneOperations = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/operations/{operation}/wait" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20871,6 +21875,7 @@ pub const ZoneVmExtensionPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/vmExtensionPolicies/{vm_extension_policy}" },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const get: gax.Method = .{
             .name = "Get",
@@ -20886,6 +21891,7 @@ pub const ZoneVmExtensionPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const insert: gax.Method = .{
             .name = "Insert",
@@ -20894,6 +21900,7 @@ pub const ZoneVmExtensionPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/vmExtensionPolicies", .body = .{ .field = "vm_extension_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20909,6 +21916,7 @@ pub const ZoneVmExtensionPolicies = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const update: gax.Method = .{
             .name = "Update",
@@ -20917,6 +21925,7 @@ pub const ZoneVmExtensionPolicies = struct {
                 .{ .path = "/compute/v1/projects/{project}/zones/{zone}/vmExtensionPolicies/{vm_extension_policy}", .body = .{ .field = "vm_extension_policy_resource" } },
             },
             .timeout = .fromMilliseconds(600000),
+            .enums = .names,
         };
     };
 };
@@ -20969,6 +21978,7 @@ pub const Zones = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
         pub const list: gax.Method = .{
             .name = "List",
@@ -20984,6 +21994,7 @@ pub const Zones = struct {
                 .multiplier = 1.3,
                 .retryable = &.{ .deadline_exceeded, .unavailable },
             },
+            .enums = .names,
         };
     };
 };
@@ -64538,6 +65549,8 @@ pub const Operation = struct {
         /// The operation is actively being processed.
         running = 121282975,
         _,
+
+        pub const send_names = true;
     };
 };
 

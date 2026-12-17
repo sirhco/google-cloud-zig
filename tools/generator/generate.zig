@@ -22,6 +22,9 @@ pub const Api = struct {
     /// Where to check its long-running operations, such as
     /// "/v1/{name=operations/**}", if the service YAML file does not say.
     get_operation: ?[]const u8 = null,
+    /// Whether the service reads and writes enums by name, not number. Compute
+    /// Engine numbers them differently from its protos.
+    enum_names: bool = false,
 };
 
 /// An API that is described by a discovery document instead of protos.
@@ -58,6 +61,12 @@ pub fn generate(arena: Allocator, descriptor_set: []const u8, apis: []const Api,
     const files = try arena.alloc(descriptor.File, decoded.len + discoveries.len);
     @memcpy(files[0..decoded.len], decoded);
     for (files[decoded.len..], discoveries) |*file, d| file.* = try discovery.read(arena, d.name, d.package, d.text, problem);
+    for (apis) |api| {
+        if (!api.enum_names) continue;
+        for (files) |*file| {
+            if (std.mem.eql(u8, std.fs.path.dirname(file.name) orelse ".", api.dir)) file.enum_names = true;
+        }
+    }
     // protoc's order can change when any file does, and would change the output.
     std.mem.sortUnstable(descriptor.File, files, {}, struct {
         fn lessThan(_: void, a: descriptor.File, b: descriptor.File) bool {

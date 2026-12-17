@@ -214,6 +214,25 @@ test "path values are percent-encoded" {
     try expectBound(get, .{ .name = "projects/p q/things/a?b#c%" }, "https://x/v1/projects/p%20q/things/a%3Fb%23c%25:go?" ++ alt, null);
 }
 
+test "a method of a service that uses enum names does not ask for numbers, and sends names" {
+    const Direction = enum(i32) {
+        undefined_direction = 0,
+        ingress = 516931221,
+        _,
+        pub const send_names = true;
+    };
+    const ByDirection = struct { direction: Direction = .undefined_direction, other: Direction = .undefined_direction };
+    const m: Method = comptime .{
+        .name = "List",
+        .http_method = .GET,
+        .bindings = &.{.{ .path = "/v1/{direction}" }},
+        .timeout = .fromSeconds(60),
+        .enums = .names,
+    };
+    try expectBoundAs(ByDirection, m, .{ .direction = .ingress, .other = .ingress }, "https://x/v1/INGRESS?other=INGRESS&%24alt=json", null);
+    try expectBoundAs(ByDirection, m, .{ .direction = .ingress, .other = @fromBackingInt(7) }, "https://x/v1/INGRESS?other=7&%24alt=json", null);
+}
+
 test "remaining fields become query parameters" {
     try expectBound(get, .{
         .name = "projects/p/things/t",
