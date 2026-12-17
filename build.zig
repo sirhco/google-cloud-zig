@@ -72,6 +72,7 @@ pub fn build(b: *std.Build) !void {
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
     const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1, or global for Gemini), or zone for Compute Engine (default: us-central1-a)");
     const model = b.option([]const u8, "model", "Model for test-live-gemini (default: gemini-3.5-flash-lite)");
+    const python = b.option([]const u8, "python", "Python for the conformance step, with tests/conformance/requirements.txt installed (default: python3)") orelse "python3";
 
     const wkt = b.addModule("google_cloud_wkt", .{
         .root_source_file = b.path("src/wkt/root.zig"),
@@ -272,23 +273,55 @@ pub fn build(b: *std.Build) !void {
         check_step.dependOn(&compile.step);
     }
 
+    // One program for each module, which tests/conformance/check.py compares with
+    // Google's reference implementations.
+    const harness_step = b.step("conformance-harness", "Build the programs that tests/conformance/check.py runs");
+    const harnesses = b.allocator.alloc(*std.Build.Step.Compile, generated_modules.len) catch @panic("OOM");
+    for (generated_modules, harnesses) |entry, *harness_slot| {
+        const harness = b.addExecutable(.{
+            .name = entry.module,
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("tests/conformance/harness.zig"),
+                .target = target,
+                .optimize = optimize,
+                .imports = &.{
+                    .{ .name = "module", .module = b.modules.get(entry.module).? },
+                    .{ .name = "google_cloud_gax", .module = b.modules.get("google_cloud_gax").? },
+                    .{ .name = "google_cloud_wkt", .module = b.modules.get("google_cloud_wkt").? },
+                },
+            }),
+        });
+        harness_slot.* = harness;
+        harness_step.dependOn(&b.addInstallArtifact(harness, .{ .dest_dir = .{ .override = .{ .custom = "conformance" } } }).step);
+    }
+
+    const conformance_step = b.step("conformance", "Compare every message and method with Google's reference implementations (needs -Dregenerate and Python)");
     const generate_step = b.step("generate", "Regenerate src/generated/ (needs -Dregenerate)");
     const golden_step = b.step("golden-descriptors", "Rebuild tests/golden/*.binpb (needs -Dregenerate)");
     if (regenerate) {
-        try addRegeneration(b, generator, generate_step, golden_step);
+        const protoc = try addRegeneration(b, generator, generate_step, golden_step);
+        const check = b.addSystemCommand(&.{ python, "-I" });
+        check.addFileArg(b.path("tests/conformance/check.py"));
+        check.addDirectoryArg(b.path("."));
+        check.addFileArg(protoc);
+        for (harnesses) |harness| check.addArtifactArg(harness);
+        check.has_side_effects = true;
+        conformance_step.dependOn(&check.step);
     } else {
         generate_step.dependOn(&b.addFail("run: zig build generate -Dregenerate (downloads about 170 MB)").step);
         golden_step.dependOn(&b.addFail("run: zig build golden-descriptors -Dregenerate (downloads about 170 MB)").step);
+        conformance_step.dependOn(&b.addFail("run: zig build conformance -Dregenerate (downloads about 170 MB; see tests/conformance/check.py)").step);
     }
 }
 
-/// Adds the steps that need googleapis and protoc.
+/// Adds the steps that need googleapis and protoc. Returns the descriptor set of
+/// every API in services.zon.
 fn addRegeneration(
     b: *std.Build,
     generator: *std.Build.Step.Compile,
     generate_step: *std.Build.Step,
     golden_step: *std.Build.Step,
-) !void {
+) !std.Build.LazyPath {
     // Zig resolves this while configuring, whichever step was requested, so it
     // must stay behind the option.
     const googleapis = (try b.dependencyLazy("googleapis", .{})).path(".");
@@ -323,6 +356,7 @@ fn addRegeneration(
         update_golden.addCopyFileToSource(set.output, b.fmt("tests/golden/reject/{s}", .{name}));
     }
     golden_step.dependOn(&update_golden.step);
+    return protoc.output;
 }
 
 fn addTest(b: *std.Build, step: *std.Build.Step, name: []const u8, module: *std.Build.Module) void {

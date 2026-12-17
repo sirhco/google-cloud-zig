@@ -416,6 +416,7 @@ by default; set `.retry` if you want them to.
 | `zig build test` | Runs all offline tests |
 | `zig build check-clients` | Compiles every method of every client |
 | `zig build generate -Dregenerate` | Regenerates `src/generated/` |
+| `zig build conformance -Dregenerate` | Compares every message and method with Google's reference implementations |
 | `zig build test-live -Dproject=<id>` | Tests Secret Manager against the real API |
 | `zig build test-live-artifact-registry -Dproject=<id>` | Tests Artifact Registry against the real API |
 | `zig build test-live-bigquery -Dproject=<id>` | Tests BigQuery against the real API |
@@ -433,7 +434,24 @@ by default; set `.retry` if you want them to.
 [Another live test](docs/live-workload-identity.md) signs in from GitHub Actions
 with workload identity.
 
-Regenerating needs `protoc` and downloads about 170 MB. The live tests create
+Regenerating needs `protoc` and downloads about 170 MB.
+
+The conformance check fills every message type and request of the APIs that have
+proto files with sample values. It checks that this library reads the JSON that
+Google's Python `protobuf` writes, and writes it back the same way. It also checks
+that it builds the same URL, query and body as Google's Python clients do with
+`google.api_core`. It needs Python with the pinned packages installed:
+
+```sh
+python3 -m venv ~/.venvs/google-cloud-zig
+~/.venvs/google-cloud-zig/bin/pip install --require-hashes -r tests/conformance/requirements.txt
+zig build conformance -Dregenerate -Dpython=$HOME/.venvs/google-cloud-zig/bin/python
+```
+
+The few differences it allows are explained in `tests/conformance/check.py`.
+The APIs built from discovery documents are not covered.
+
+The live tests create
 resources in your project and delete them afterwards. Cloud KMS cannot delete
 keys, so its test keeps a key ring named `zig-live-test`, adds a key on each run,
 and destroys the key's versions at the end. The Gemini test creates nothing, but
