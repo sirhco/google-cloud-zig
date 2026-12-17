@@ -42,21 +42,11 @@ been tried:
 
 ## Install
 
-Add the library to your `build.zig.zon`:
+Add the library to your `build.zig.zon`. Each fetch pins the commit it got:
 
 ```sh
 zig fetch --save=google_cloud git+https://github.com/sirhco/google-cloud-zig
 ```
-
-> While the repository is private, `zig fetch` cannot sign in to GitHub. Until
-> then, clone it next to your project and point your `build.zig.zon` at the
-> clone instead:
->
-> ```zig
-> .dependencies = .{
->     .google_cloud = .{ .path = "../google-cloud-zig" },
-> },
-> ```
 
 Then import the modules you need in `build.zig`, where `exe` is your program:
 
