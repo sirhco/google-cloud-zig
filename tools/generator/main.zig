@@ -21,6 +21,8 @@ const Config = struct {
         /// Where to check long-running operations, such as
         /// "/v1/{name=operations/**}", if the API's own files do not say.
         get_operation: ?[]const u8 = null,
+        /// Whether the service reads and writes enums by name, not number.
+        enum_names: bool = false,
     } = &.{},
     /// APIs that are described by a discovery document instead of protos. The
     /// documents are in the folder "discoveries" next to services.zon.
@@ -86,6 +88,7 @@ fn run(init: std.process.Init, args: []const [:0]const u8, command: Command, pro
                 .config = f.config,
                 .service_yaml = f.service_yaml,
                 .get_operation = entry.get_operation,
+                .enum_names = entry.enum_names,
             };
             const discoveries = try arena.alloc(generate.Discovery, config.discoveries.len);
             for (discoveries, config.discoveries) |*discovery, entry| {

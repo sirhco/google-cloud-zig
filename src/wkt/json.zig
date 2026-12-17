@@ -307,7 +307,17 @@ fn writeValue(
             try jw.write(value);
         },
         .bool => try jw.write(value),
-        .@"enum" => if (T == types.NullValue) try jw.write(null) else try jw.write(@as(i32, @backingInt(value))),
+        .@"enum" => |info| {
+            if (T == types.NullValue) return jw.write(null);
+            // Such an enum's service numbers it differently from its proto.
+            if (comptime @hasDecl(T, "send_names")) {
+                inline for (info.field_names) |name| {
+                    // Zig code has the proto names in lower case.
+                    if (value == @field(T, name)) return jw.write(comptime upperName(name));
+                }
+            }
+            try jw.write(@as(i32, @backingInt(value)));
+        },
         .@"union" => try writeFreeform(jw, value), // Only Value: oneofs are handled by writeMessage.
         .pointer => |info| switch (info.size) {
             .one => try writeMessage(jw, value.*, exclude, path),
@@ -581,6 +591,12 @@ fn readFloat(comptime T: type, value: Value) DecodeError!T {
     if (std.mem.findNone(u8, text, "0123456789+-.eE") != null) return error.InvalidProtoJson;
     const parsed = std.fmt.parseFloat(T, text) catch return error.InvalidProtoJson;
     return if (std.math.isFinite(parsed)) parsed else error.InvalidProtoJson;
+}
+
+fn upperName(comptime name: []const u8) []const u8 {
+    var out: [name.len]u8 = undefined;
+    const final = std.ascii.upperString(&out, name)[0..name.len].*;
+    return &final;
 }
 
 fn readEnum(comptime T: type, value: Value) DecodeError!T {

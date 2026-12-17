@@ -233,6 +233,22 @@ test "enums are integers, unknown integers survive, unknown names read as zero" 
     try testing.expectEqual(Color.color_unspecified, decoded.value.colors[0]);
 }
 
+test "an enum that sends names is written as its name in capitals, or as a number if unknown" {
+    const Direction = enum(i32) {
+        undefined_direction = 0,
+        ingress = 516931221,
+        _,
+        pub const send_names = true;
+    };
+    const Rule = struct { direction: Direction = .undefined_direction, directions: []const Direction = &.{} };
+    const text = try json.encodeAlloc(testing.allocator, Rule{ .direction = .ingress, .directions = &.{ .ingress, @fromBackingInt(7) } });
+    defer testing.allocator.free(text);
+    try testing.expectEqualStrings("{\"direction\":\"INGRESS\",\"directions\":[\"INGRESS\",7]}", text);
+    var arena: std.heap.ArenaAllocator = .init(testing.allocator);
+    defer arena.deinit();
+    try testing.expectEqual(Direction.ingress, (try json.decode(Rule, arena.allocator(), text)).direction);
+}
+
 test "messages, recursive messages, repeated messages and maps" {
     const leaf: Child = .{ .name = "leaf" };
     try expectRoundTrip(

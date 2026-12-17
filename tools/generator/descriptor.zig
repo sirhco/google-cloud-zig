@@ -16,6 +16,8 @@ pub const File = struct {
     services: []const Service = &.{},
     /// Whether it stands for a discovery document.
     is_discovery: bool = false,
+    /// Whether its services read and write enums by name, not number.
+    enum_names: bool = false,
 };
 
 pub const Message = struct {
