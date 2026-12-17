@@ -467,7 +467,7 @@ a List call, and prints a table:
 | PASS | The call worked and the response was read |
 | WARN | The same, but the response had fields this library does not know |
 | REACHED | A call naming something made up got "not found" from the API |
-| SKIP | The API is not enabled, billing is off, permission was denied, or the location is not supported |
+| SKIP | The API is not enabled, billing is off, permission was denied, the location is not supported, or the API is not set up in the project |
 | FAIL | Anything else, such as a response that could not be read or a wrong URL |
 | NONE | The API has no call the smoke run can make |
 | DRY | With `-Ddry-run`: the call and URL it would send; nothing was sent |
