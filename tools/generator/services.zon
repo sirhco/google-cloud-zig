@@ -2,7 +2,12 @@
     // The stable Google Cloud APIs. Left out are those that can be used only over
     // gRPC: google/cloud/osconfig/agentendpoint/v1, google/spanner/admin/omni/v1,
     // google/spanner/executor/v1, google/storage/v2 and google/storage/control/v2.
-    // So is google/devtools/sourcerepo/v1, which names no server.
+    // So is google/devtools/sourcerepo/v1, which names no server. Also left out
+    // are APIs Google has shut down: google/cloud/automl/v1 (legacy AutoML),
+    // google/cloud/contentwarehouse/v1 (Document AI Warehouse),
+    // google/cloud/iot/v1 (IoT Core), google/cloud/notebooks/v1 (managed and
+    // user-managed notebooks), google/cloud/pubsublite/v1 and
+    // google/cloud/rapidmigrationassessment/v1.
     //
     // Each get_operation is from the API's discovery document, unless noted.
     .discoveries = .{
@@ -71,7 +76,6 @@
         .{ .dir = "google/cloud/asset/v1" },
         .{ .dir = "google/cloud/assuredworkloads/v1" },
         .{ .dir = "google/cloud/auditmanager/v1" },
-        .{ .dir = "google/cloud/automl/v1" },
         .{ .dir = "google/cloud/backupdr/v1" },
         .{ .dir = "google/cloud/baremetalsolution/v2", .get_operation = "/v2/{name=projects/*/locations/*/operations/*}" },
         .{ .dir = "google/cloud/batch/v1" },
@@ -107,7 +111,6 @@
         .{ .dir = "google/cloud/configdelivery/v1" },
         .{ .dir = "google/cloud/connectors/v1" },
         .{ .dir = "google/cloud/contactcenterinsights/v1" },
-        .{ .dir = "google/cloud/contentwarehouse/v1" },
         .{ .dir = "google/cloud/datacatalog/lineage/configmanagement/v1" },
         .{ .dir = "google/cloud/datacatalog/lineage/v1" },
         .{ .dir = "google/cloud/datacatalog/v1" },
@@ -147,7 +150,6 @@
         .{ .dir = "google/cloud/iap/v1" },
         .{ .dir = "google/cloud/identitytoolkit/v2" },
         .{ .dir = "google/cloud/ids/v1" },
-        .{ .dir = "google/cloud/iot/v1" },
         .{ .dir = "google/cloud/kms/inventory/v1" },
         .{ .dir = "google/cloud/kms/v1" },
         .{ .dir = "google/cloud/language/v1" },
@@ -169,7 +171,6 @@
         .{ .dir = "google/cloud/networkmanagement/v1" },
         .{ .dir = "google/cloud/networksecurity/v1" },
         .{ .dir = "google/cloud/networkservices/v1" },
-        .{ .dir = "google/cloud/notebooks/v1" },
         .{ .dir = "google/cloud/notebooks/v2" },
         .{ .dir = "google/cloud/observability/v1" },
         .{ .dir = "google/cloud/optimization/v1" },
@@ -186,8 +187,6 @@
         .{ .dir = "google/cloud/privilegedaccessmanager/v1" },
         .{ .dir = "google/cloud/productregistry/v1" },
         // Its other services need gRPC.
-        .{ .dir = "google/cloud/pubsublite/v1", .services = .{ "AdminService", "CursorService", "TopicStatsService" } },
-        .{ .dir = "google/cloud/rapidmigrationassessment/v1" },
         .{ .dir = "google/cloud/recaptchaenterprise/v1" },
         .{ .dir = "google/cloud/recommender/v1" },
         .{ .dir = "google/cloud/redis/cluster/v1" },
