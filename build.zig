@@ -222,7 +222,7 @@ pub fn build(b: *std.Build) !void {
         .{ .name = "golden_library_v1", .module = golden_library },
         .{ .name = "golden_zoo_v1", .module = golden_zoo },
     });
-    for ([_][]const u8{ "pick", "classify" }) |name| {
+    for ([_][]const u8{ "pick", "classify", "run" }) |name| {
         addTest(b, test_step, b.fmt("smoke_{s}", .{name}), b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/smoke/{s}_test.zig", .{name})),
             .target = target,
