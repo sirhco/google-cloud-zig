@@ -125,7 +125,7 @@ pub fn run(arena: std.mem.Allocator, io: std.Io, client: *Client, project: []con
     std.debug.print("6. add a version and make it the primary one\n", .{});
     var added = try client.createCryptoKeyVersion(.{ .parent = key, .crypto_key_version = .{} }, options);
     defer added.deinit();
-    const second_id = added.value.name[std.mem.lastIndexOfScalar(u8, added.value.name, '/').? + 1 ..];
+    const second_id = added.value.name[(std.mem.lastIndexOfScalar(u8, added.value.name, '/') orelse return error.UnexpectedName) + 1 ..];
     if (!std.mem.eql(u8, second_id, "2")) return error.WrongVersion;
     var rotated = try client.updateCryptoKeyPrimaryVersion(.{ .name = key, .crypto_key_version_id = second_id }, options);
     defer rotated.deinit();
