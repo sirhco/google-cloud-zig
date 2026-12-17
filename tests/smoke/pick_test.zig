@@ -13,7 +13,7 @@ fn get(comptime name: []const u8, comptime path: []const u8) gax.Method {
 /// the string fields parent, project, zone and name. The functions are never called.
 fn Fake(comptime M: type) type {
     return struct {
-        pub const Request = struct { parent: []const u8 = "", project: []const u8 = "", zone: []const u8 = "", name: []const u8 = "", count: i32 = 0 };
+        pub const Request = struct { parent: []const u8 = "", project: []const u8 = "", project_id: []const u8 = "", monitored_resource_container: []const u8 = "", zone: []const u8 = "", name: []const u8 = "", count: i32 = 0 };
         pub const Reply = struct { items: []const []const u8 = &.{} };
         pub const Service = struct {
             transport: gax.Transport,
@@ -134,6 +134,8 @@ test "a path without variables gets the project fields of its request" {
     const request = try pick.fill(choice, arena.allocator(), place);
     try std.testing.expectEqualStrings("p", request.project);
     try std.testing.expectEqualStrings("projects/p", request.parent);
+    try std.testing.expectEqualStrings("p", request.project_id);
+    try std.testing.expectEqualStrings("projects/p", request.monitored_resource_container);
     try std.testing.expectEqualStrings("", request.name);
     try std.testing.expect(!comptime pick.hasLocation(choice));
 }
@@ -144,6 +146,8 @@ test "a path with variables gets no extra fills" {
     });
     const choice = comptime pick.choose(Module, "fake/v1").?;
     try std.testing.expectEqual(@as(usize, 1), choice.fills.len);
+    try std.testing.expectEqualStrings("parent", choice.fills[0].field);
+    try std.testing.expectEqualStrings("projects/{project}/locations/{location}", choice.fills[0].text);
 }
 
 test "an excluded module has no call, and says why" {

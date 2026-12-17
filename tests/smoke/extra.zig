@@ -12,6 +12,7 @@ pub const Excluded = struct { key: []const u8, reason: []const u8 };
 /// Modules with no call, because none works without more than a project.
 pub const excluded: []const Excluded = &.{
     .{ .key = "google/cloud/resourcemanager/v2", .reason = "ListFolders needs an organization or folder" },
+    .{ .key = "google/cloud/resourcemanager/v3", .reason = "ListFolders needs an organization or folder" },
     .{ .key = "google/cloud/productregistry/v1", .reason = "ListProductSuites rejects a call without parameters" },
 };
 
