@@ -11,6 +11,7 @@ const auth = @import("google_cloud_auth");
 const gax = @import("google_cloud_gax");
 const wkt = @import("google_cloud_wkt");
 const pick = @import("pick.zig");
+const extra = @import("extra.zig");
 const classify = @import("classify.zig");
 const Line = @import("line.zig").Line;
 const Allocator = std.mem.Allocator;
@@ -54,7 +55,7 @@ fn probe(init: std.process.Init, arena: Allocator, place: pick.Place, dry: bool)
             .code = @errorName(err),
             .message = "the probe could not make the call",
         };
-    } else return .{ .result = .none };
+    } else return .{ .result = .none, .reason = extra.exclusionReason(options.key) orelse "" };
 }
 
 /// "Client.Method", such as "Zones.List", because a method's name alone can be the same in many clients.

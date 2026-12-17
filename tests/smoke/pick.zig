@@ -30,6 +30,7 @@ pub const Choice = struct {
 /// is none. See the smoke run's spec, R1 to R3.
 pub fn choose(comptime Module: type, comptime key: []const u8) ?Choice {
     @setEvalBranchQuota(10_000_000);
+    if (extra.exclusionReason(key) != null) return null;
     for (extra.entries) |entry| {
         if (std.mem.eql(u8, entry.key, key)) return handChoice(Module, entry);
     }
@@ -176,6 +177,13 @@ fn responseType(comptime Client: type, comptime function: []const u8) ?type {
 /// How to fill each variable of "path", or null if one cannot be filled.
 fn autoFills(comptime Request: type, comptime path: []const u8) ?[]const Fill {
     var fills: []const Fill = &.{};
+    if (std.mem.findScalar(u8, path, '{') == null) {
+        // A path without variables may still need the project in its query.
+        inline for (query_fills) |q| {
+            if (@hasField(Request, q.field) and @FieldType(Request, q.field) == []const u8) fills = fills ++ &[_]Fill{q};
+        }
+        return fills;
+    }
     var rest = path;
     while (std.mem.findScalar(u8, rest, '{')) |open| {
         const close = std.mem.findScalarPos(u8, rest, open, '}') orelse return null;
@@ -190,6 +198,14 @@ fn autoFills(comptime Request: type, comptime path: []const u8) ?[]const Fill {
     }
     return fills;
 }
+
+/// Request fields that carry the project in the query of a path without variables.
+const query_fills = [_]Fill{
+    .{ .field = "project", .text = "{project}" },
+    .{ .field = "project_id", .text = "{project}" },
+    .{ .field = "parent", .text = "projects/{project}" },
+    .{ .field = "monitored_resource_container", .text = "projects/{project}" },
+};
 
 /// "*/*" is a project; otherwise collections of projects, locations, regions and
 /// zones, each followed by "*", starting with projects.

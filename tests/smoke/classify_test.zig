@@ -53,6 +53,13 @@ test "a hand-table call that finds nothing reached the API" {
     try expectClass(error.PermissionDenied, 403, permission_body, true, false, .reached, "");
 }
 
+test "a failed precondition is skipped as not set up" {
+    const body =
+        \\{"error":{"code":400,"message":"Invalid resource state for \"projects/p/locations/us-central1\": API Hub instance is not provisioned for this project","status":"FAILED_PRECONDITION"}}
+    ;
+    try expectClass(error.FailedPrecondition, 400, body, false, true, .skip, "not set up");
+}
+
 test "permission denied is skipped" {
     try expectClass(error.PermissionDenied, 403, permission_body, false, false, .skip, "permission");
 }

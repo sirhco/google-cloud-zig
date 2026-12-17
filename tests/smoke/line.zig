@@ -7,7 +7,7 @@ pub const Line = struct {
     result: Kind,
     method: []const u8 = "",
     url: []const u8 = "",
-    /// For skip: disabled, billing, permission or location.
+    /// For skip: disabled, billing, permission, location or not set up. For none: why the module is excluded.
     reason: []const u8 = "",
     http_status: ?u16 = null,
     /// The error's name, such as "NotFound".

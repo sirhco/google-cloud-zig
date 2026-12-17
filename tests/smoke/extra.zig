@@ -3,7 +3,25 @@
 //! "{project}" and "{location}" are replaced by the run's values. "zig-smoke-none"
 //! names something that does not exist, so those calls should answer "not found".
 
+const std = @import("std");
+
 pub const Fill = struct { field: []const u8, text: []const u8 };
+
+pub const Excluded = struct { key: []const u8, reason: []const u8 };
+
+/// Modules with no call, because none works without more than a project.
+pub const excluded: []const Excluded = &.{
+    .{ .key = "google/cloud/resourcemanager/v2", .reason = "ListFolders needs an organization or folder" },
+    .{ .key = "google/cloud/productregistry/v1", .reason = "ListProductSuites rejects a call without parameters" },
+};
+
+/// Why the module with this key has no call, or null if it is not excluded.
+pub fn exclusionReason(comptime key: []const u8) ?[]const u8 {
+    inline for (excluded) |e| {
+        if (comptime std.mem.eql(u8, e.key, key)) return e.reason;
+    }
+    return null;
+}
 
 pub const Entry = struct { key: []const u8, method: []const u8, fills: []const Fill };
 
@@ -14,7 +32,6 @@ pub const entries: []const Entry = &.{
     .{ .key = "google/cloud/managedidentities/v1", .method = "ListDomains", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/global" }} },
     .{ .key = "google/cloud/apigee/v1", .method = "HybridIssuersList", .fills = &.{.{ .field = "name", .text = "hybrid/issuers" }} },
     .{ .key = "google/cloud/serviceconsumermanagement/v1", .method = "OperationsList", .fills = &.{.{ .field = "name", .text = "operations" }} },
-    .{ .key = "google/cloud/servicenetworking/v1", .method = "OperationsList", .fills = &.{.{ .field = "name", .text = "operations" }} },
     // Calls with a made-up parent.
     .{ .key = "google/cloud/agentregistryendpoint/v1", .method = "ListAiApplicationAgents", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/aiApplications/zig-smoke-none" }} },
     .{ .key = "google/cloud/apigeeconnect/v1", .method = "ListConnections", .fills = &.{.{ .field = "parent", .text = "projects/{project}/endpoints/zig-smoke-none" }} },
@@ -26,5 +43,5 @@ pub const entries: []const Entry = &.{
     .{ .key = "google/spanner/admin/database/v1", .method = "ListDatabases", .fills = &.{.{ .field = "parent", .text = "projects/{project}/instances/zig-smoke-none" }} },
     .{ .key = "google/spanner/v1", .method = "ListSessions", .fills = &.{.{ .field = "database", .text = "projects/{project}/instances/zig-smoke-none/databases/zig-smoke-none" }} },
     .{ .key = "google/firestore/v1", .method = "ListDocuments", .fills = &.{ .{ .field = "parent", .text = "projects/{project}/databases/(default)/documents" }, .{ .field = "collection_id", .text = "zig-smoke-none" } } },
-    .{ .key = "google/devtools/resultstore/v2", .method = "ListTargets", .fills = &.{.{ .field = "parent", .text = "invocations/zig-smoke-none" }} },
+    .{ .key = "google/devtools/resultstore/v2", .method = "ListTargets", .fills = &.{.{ .field = "parent", .text = "invocations/00000000-0000-4000-8000-000000000000" }} },
 };
