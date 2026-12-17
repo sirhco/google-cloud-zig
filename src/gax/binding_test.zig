@@ -335,6 +335,15 @@ test "non-finite numbers use their JSON names" {
     }, "https://x/v1/projects/p/things/t:go?a=NaN&b=Infinity&c=-Infinity&d=1.5&" ++ alt, null);
 }
 
+test "very large and very small numbers are sent in exponent form" {
+    const Numbers = struct { name: []const u8 = "", a: f64 = 0, b: f32 = 0 };
+    try expectBoundAs(Numbers, get, .{
+        .name = "projects/p/things/t",
+        .a = -1.5e300,
+        .b = 1e-7,
+    }, "https://x/v1/projects/p/things/t:go?a=-1.5e300&b=1e-7&" ++ alt, null);
+}
+
 test "parameter names are percent-encoded" {
     const Inner = struct {
         ref: []const u8 = "",

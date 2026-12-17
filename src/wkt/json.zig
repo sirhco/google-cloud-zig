@@ -304,7 +304,7 @@ fn writeValue(
         .float => {
             if (std.math.isNan(value)) return jw.write("NaN");
             if (std.math.isInf(value)) return jw.write(if (value > 0) "Infinity" else "-Infinity");
-            try jw.write(value);
+            try jw.print("{f}", .{formatFloat(value)});
         },
         .bool => try jw.write(value),
         .@"enum" => |info| {
@@ -591,6 +591,26 @@ fn readFloat(comptime T: type, value: Value) DecodeError!T {
     if (std.mem.findNone(u8, text, "0123456789+-.eE") != null) return error.InvalidProtoJson;
     const parsed = std.fmt.parseFloat(T, text) catch return error.InvalidProtoJson;
     return if (std.math.isFinite(parsed)) parsed else error.InvalidProtoJson;
+}
+
+/// Formats a finite float as a JSON number: in decimal from 1e-6 up to 1e21, as
+/// JavaScript does, and in exponent form outside that range, so that a number
+/// such as 1.5e300 does not become hundreds of digits.
+pub fn formatFloat(value: anytype) std.fmt.Alt(@TypeOf(value), FloatWriter(@TypeOf(value)).write) {
+    return .{ .data = value };
+}
+
+fn FloatWriter(comptime T: type) type {
+    return struct {
+        fn write(value: T, w: *std.Io.Writer) std.Io.Writer.Error!void {
+            const magnitude = @abs(value);
+            if (magnitude == 0 or (magnitude >= 1e-6 and magnitude < 1e21)) {
+                try w.print("{d}", .{value});
+            } else {
+                try w.print("{e}", .{value});
+            }
+        }
+    };
 }
 
 /// The proto name of an enum value whose Zig name is the proto name in lower case.

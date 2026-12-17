@@ -348,7 +348,7 @@ fn writePair(w: *Writer, prefix: []const u8, name: []const u8, value: anytype, c
             try w.writeAll("NaN");
         } else if (std.math.isInf(value)) {
             try w.writeAll(if (value > 0) "Infinity" else "-Infinity");
-        } else try w.print("{d}", .{value}),
+        } else try w.print("{f}", .{wkt.json.formatFloat(value)}),
         .bool => try w.print("{}", .{value}),
         .@"enum" => |info| written: {
             if (comptime @hasDecl(T, "send_names")) {
