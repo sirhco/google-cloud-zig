@@ -477,7 +477,8 @@ zig build smoke -Dproject=<id> [-Dlocation=us-central1] [-Dzone=us-central1-a] [
 zig build smoke -Ddry-run   # prints the URL of each call, and sends nothing
 ```
 
-It exits with an error only if some API fails, and writes the details of every
+It uses Application Default Credentials, so run `gcloud auth application-default login`
+first; otherwise every API fails the same way. It exits with an error only if some API fails, and writes the details of every
 result other than PASS, NONE and DRY to `zig-out/smoke/report.txt`. Each call names
 your project in the header `X-Goog-User-Project`, which with your own gcloud
 credentials needs the permission `serviceusage.services.use`, as in the roles

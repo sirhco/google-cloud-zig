@@ -70,7 +70,7 @@ pub fn build(b: *std.Build) !void {
     const optimize = b.standardOptimizeOption(.{});
     const regenerate = b.option(bool, "regenerate", "Fetch googleapis (about 170 MB) and allow the generate steps") orelse false;
     const project = b.option([]const u8, "project", "Google Cloud project for the live tests");
-    const location = b.option([]const u8, "location", "Region for the live tests of regional services (default: us-central1, or global for Gemini), or zone for Compute Engine (default: us-central1-a)");
+    const location = b.option([]const u8, "location", "Region for the live tests of regional services and the smoke run (default: us-central1, or global for Gemini), or zone for Compute Engine live tests (default: us-central1-a); the smoke run's zone is -Dzone");
     const model = b.option([]const u8, "model", "Model for test-live-gemini (default: gemini-3.5-flash-lite)");
     const zone = b.option([]const u8, "zone", "Zone for the smoke run (default: us-central1-a)") orelse "us-central1-a";
     const apis = b.option([]const u8, "apis", "Comma-separated APIs for the smoke run: module names such as google_cloud_kms_v1, or parts of their paths such as kms");
@@ -311,9 +311,11 @@ pub fn build(b: *std.Build) !void {
         summary.setCwd(b.path("."));
         summary.addArg("zig-out/smoke/report.txt");
         summary.has_side_effects = true;
+        var selected: usize = 0;
         for (generated_modules) |entry| {
             const key = entry.path[0 .. entry.path.len - ".zig".len];
             if (apis) |list| if (!isSelected(list, entry.module, key)) continue;
+            selected += 1;
             const smoke_options = b.addOptions();
             smoke_options.addOption([]const u8, "key", key);
             const probe = b.addExecutable(.{
@@ -339,7 +341,9 @@ pub fn build(b: *std.Build) !void {
             summary.addArg(key);
             summary.addFileArg(run.captureStdOut(.{ .basename = entry.module }));
         }
-        smoke_step.dependOn(&summary.step);
+        if (selected == 0) {
+            smoke_step.dependOn(&b.addFail(b.fmt("-Dapis={s} matches no module; use module names such as google_cloud_kms_v1 or path parts such as kms", .{apis.?})).step);
+        } else smoke_step.dependOn(&summary.step);
     }
 
     // One program for each module, which tests/conformance/check.py compares with
