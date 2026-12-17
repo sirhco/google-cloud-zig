@@ -434,13 +434,20 @@ by default; set `.retry` if you want them to.
 [Another live test](docs/live-workload-identity.md) signs in from GitHub Actions
 with workload identity.
 
+The live tests create resources in your project and delete them afterwards. Cloud
+KMS cannot delete keys, so its test keeps a key ring named `zig-live-test`, adds a
+key on each run, and destroys the key's versions at the end. The Gemini test
+creates nothing, but sends a few short prompts, which are billed.
+
 Regenerating needs `protoc` and downloads about 170 MB.
 
-The conformance check fills every message type and request of the APIs that have
-proto files with sample values. It checks that this library reads the JSON that
-Google's Python `protobuf` writes, and writes it back the same way. It also checks
-that it builds the same URL, query and body as Google's Python clients do with
-`google.api_core`. It needs Python with the pinned packages installed:
+The conformance check covers the APIs that have proto files. It fills each message
+type and request with sample values: once for each member of its largest oneof,
+and once with zero values, three levels deep. It checks that this library reads
+the JSON that Google's Python `protobuf` writes, and writes it back the same way,
+and that it builds the same URL, query and body as Google's Python clients do with
+`google.api_core`, for each URL mapping that a request can reach. It needs Python with the
+pinned packages installed:
 
 ```sh
 python3 -m venv ~/.venvs/google-cloud-zig
@@ -450,12 +457,6 @@ zig build conformance -Dregenerate -Dpython=$HOME/.venvs/google-cloud-zig/bin/py
 
 The few differences it allows are explained in `tests/conformance/check.py`.
 The APIs built from discovery documents are not covered.
-
-The live tests create
-resources in your project and delete them afterwards. Cloud KMS cannot delete
-keys, so its test keeps a key ring named `zig-live-test`, adds a key on each run,
-and destroys the key's versions at the end. The Gemini test creates nothing, but
-sends a few short prompts, which are billed.
 
 To add an API, list its folder of googleapis in `tools/generator/services.zon` and
 regenerate. This adds every service in the folder, unless the entry names the ones
