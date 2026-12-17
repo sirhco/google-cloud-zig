@@ -408,6 +408,12 @@ by default; set `.retry` if you want them to.
 - Google does not publish where to check the long-running operations of Analytics
   Hub, so waiting for one may not work.
 - Beta versions of APIs are not included.
+- A few APIs have no global host. GKE Multi-Cloud, for one, is served from hosts
+  such as `https://us-west1-gkemulticloud.googleapis.com`. Set the client's
+  `.endpoint` to the host for your region.
+- Google's published definitions can lag behind its servers. A response field
+  that they do not name yet, such as `maxListSize` in BigQuery Data Transfer, is
+  skipped when the response is read.
 
 ## Development
 

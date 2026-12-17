@@ -24,7 +24,14 @@ pub const Choice = struct {
     fills: []const Fill,
     /// Whether it comes from the hand table in extra.zig.
     hand: bool,
+    /// A host to use instead of the client's default.
+    endpoint: ?[]const u8 = null,
 };
+
+/// The host the choice's call goes to.
+pub fn endpoint(comptime choice: Choice) []const u8 {
+    return choice.endpoint orelse choice.Client.default_endpoint;
+}
 
 /// The call for the module whose path, without ".zig", is "key"; null if there
 /// is none. See the smoke run's spec, R1 to R3.
@@ -82,6 +89,7 @@ fn handChoice(comptime Module: type, comptime entry: extra.Entry) Choice {
                 .Response = responseType(Client, function) orelse @compileError(entry.key ++ ": " ++ entry.method ++ " does not return a decoded response"),
                 .fills = entry.fills,
                 .hand = true,
+                .endpoint = entry.endpoint,
             };
         }
     }

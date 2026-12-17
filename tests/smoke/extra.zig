@@ -2,6 +2,8 @@
 //! automatically. A module listed here uses this call instead. In the texts,
 //! "{project}" and "{location}" are replaced by the run's values. "zig-smoke-none"
 //! names something that does not exist, so those calls should answer "not found".
+//! An entry with an endpoint is sent to that host instead of the client's default,
+//! for APIs that are served only from regional hosts.
 
 const std = @import("std");
 
@@ -24,7 +26,7 @@ pub fn exclusionReason(comptime key: []const u8) ?[]const u8 {
     return null;
 }
 
-pub const Entry = struct { key: []const u8, method: []const u8, fills: []const Fill };
+pub const Entry = struct { key: []const u8, method: []const u8, fills: []const Fill, endpoint: ?[]const u8 = null };
 
 pub const entries: []const Entry = &.{
     // Calls that should succeed.
@@ -33,6 +35,8 @@ pub const entries: []const Entry = &.{
     .{ .key = "google/cloud/managedidentities/v1", .method = "ListDomains", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/global" }} },
     .{ .key = "google/cloud/apigee/v1", .method = "HybridIssuersList", .fills = &.{.{ .field = "name", .text = "hybrid/issuers" }} },
     .{ .key = "google/cloud/serviceconsumermanagement/v1", .method = "OperationsList", .fills = &.{.{ .field = "name", .text = "operations" }} },
+    // GKE Multi-Cloud has no global host, and only some regions.
+    .{ .key = "google/cloud/gkemulticloud/v1", .method = "ListAwsClusters", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/us-west1" }}, .endpoint = "https://us-west1-gkemulticloud.googleapis.com" },
     // Calls with a made-up parent.
     .{ .key = "google/cloud/agentregistryendpoint/v1", .method = "ListAiApplicationAgents", .fills = &.{.{ .field = "parent", .text = "projects/{project}/locations/{location}/aiApplications/zig-smoke-none" }} },
     .{ .key = "google/cloud/apigeeconnect/v1", .method = "ListConnections", .fills = &.{.{ .field = "parent", .text = "projects/{project}/endpoints/zig-smoke-none" }} },
