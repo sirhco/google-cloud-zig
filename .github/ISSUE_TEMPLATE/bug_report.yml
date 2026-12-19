@@ -1,0 +1,58 @@
+name: Bug report
+description: Something does not work as the README or a client's documentation says.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a security problem, do not open an issue. See SECURITY.md.
+        Remove credentials, access tokens and anything private from what you paste.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: code
+    attributes:
+      label: Code
+      description: A short program or test that shows the problem, if you can.
+      render: zig
+  - type: textarea
+    id: diagnostics
+    attributes:
+      label: Error and diagnostics
+      description: The error name, and the `gax.Diagnostics` message and HTTP status if you have them.
+      render: text
+  - type: input
+    id: module
+    attributes:
+      label: Module and client
+      placeholder: google_cloud_kms_v1, KeyManagementService
+  - type: input
+    id: version
+    attributes:
+      label: Library version or commit
+      placeholder: 0.1.0, or the commit from your build.zig.zon
+    validations:
+      required: true
+  - type: input
+    id: zig
+    attributes:
+      label: Zig version
+      description: Only 0.17.1 is supported.
+      placeholder: "0.17.1"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Linux
+        - macOS
+        - Other
+    validations:
+      required: true

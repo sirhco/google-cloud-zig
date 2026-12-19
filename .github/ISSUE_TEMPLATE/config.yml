@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/sirhco/google-cloud-zig/security/advisories/new
+    about: Report it privately, not in an issue.
+  - name: A problem with a Google Cloud service
+    url: https://cloud.google.com/support
+    about: Problems with the services themselves, not this library, go to Google.
