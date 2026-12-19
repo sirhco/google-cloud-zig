@@ -1,0 +1,22 @@
+name: Feature request
+description: Ask for an API, a method or a feature that is missing.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What you need
+      description: The API or feature, and what you would use it for.
+    validations:
+      required: true
+  - type: input
+    id: api
+    attributes:
+      label: API
+      description: The Google Cloud API, if it is about one.
+      placeholder: google.cloud.kms.v1
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: Links to Google's documentation, or how other client libraries do it.

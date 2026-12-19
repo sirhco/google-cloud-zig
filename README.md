@@ -7,7 +7,7 @@ JSON over `std.http`, and depend only on the Zig standard library.
 This is an early version, and its API may change. It is not an official Google
 product.
 
-It covers 250 Google Cloud APIs: nearly every stable API in Google's
+It covers 244 Google Cloud APIs: nearly every stable API in Google's
 [googleapis](https://github.com/googleapis/googleapis) repository, and 26 that
 Google describes only in
 [discovery documents](https://github.com/googleapis/discovery-artifact-manager),
@@ -498,6 +498,12 @@ needs something it does not support.
 
 For an API without proto files, save its discovery document in
 `tools/generator/discoveries/` and list it under `.discoveries`.
+
+## Reporting problems
+
+Open an [issue](https://github.com/sirhco/google-cloud-zig/issues) for a bug or a missing feature. Report a
+security vulnerability privately instead, as [`SECURITY.md`](SECURITY.md) explains.
+[`CHANGELOG.md`](CHANGELOG.md) lists the changes in each version.
 
 ## License
 
