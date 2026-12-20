@@ -4,7 +4,7 @@ All notable changes to this project are listed here. Versions follow
 [semantic versioning](https://semver.org/); before 1.0, a minor version may
 change the API.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-19
 
 The first release.
 
@@ -29,6 +29,8 @@ The first release.
 - `google_cloud_storage`, which uploads from any `std.Io.Reader` and
   downloads to any `std.Io.Writer`, continues after a lost connection, and
   compares checksums.
+- API documentation for every module, built by `zig build docs` and published
+  at https://sirhco.github.io/google-cloud-zig/.
 
 ### Sign-in
 
