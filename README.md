@@ -13,7 +13,9 @@ Google describes only in
 [discovery documents](https://github.com/googleapis/discovery-artifact-manager),
 such as Cloud Storage, Cloud DNS, Dataflow and Apigee. A module is named after its
 API's package and version, so `google.cloud.kms.v1` is `google_cloud_kms_v1`.
-[`modules.zon`](src/generated/modules.zon) lists them all.
+[`modules.zon`](src/generated/modules.zon) lists them all, and the
+[API documentation](https://sirhco.github.io/google-cloud-zig/) describes every one. `zig build docs`
+builds the same documentation into `zig-out/docs`.
 
 These have been tested against the real APIs. The others compile, but have not
 been tried:

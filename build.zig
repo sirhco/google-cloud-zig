@@ -123,6 +123,53 @@ pub fn build(b: *std.Build) !void {
         },
     });
 
+    // One documentation site for every module: a root file that names them all.
+    var docs_root: std.ArrayList(u8) = .empty;
+    var docs_imports: std.ArrayList(std.Build.Module.Import) = .empty;
+    const library_modules = [_]struct { []const u8, *std.Build.Module }{
+        .{ "google_cloud_auth", auth },
+        .{ "google_cloud_gax", gax },
+        .{ "google_cloud_storage", storage },
+        .{ "google_cloud_wkt", wkt },
+    };
+    for (library_modules) |entry| {
+        try docs_root.print(b.allocator, "pub const {s} = @import(\"{s}\");\n", .{ entry[0], entry[0] });
+        try docs_imports.append(b.allocator, .{ .name = entry[0], .module = entry[1] });
+    }
+    for (generated_modules) |entry| {
+        try docs_root.print(b.allocator, "pub const {s} = @import(\"{s}\");\n", .{ entry.module, entry.module });
+        try docs_imports.append(b.allocator, .{ .name = entry.module, .module = b.modules.get(entry.module).? });
+    }
+    const docs_files = b.addWriteFiles();
+    const docs_library = b.addLibrary(.{
+        .name = "google_cloud",
+        .root_module = b.createModule(.{
+            .root_source_file = docs_files.add("google_cloud.zig", docs_root.items),
+            .target = target,
+            .optimize = optimize,
+            .imports = docs_imports.items,
+        }),
+    });
+    const docs_trim = b.addExecutable(.{
+        .name = "docs_trim",
+        .root_module = b.createModule(.{
+            .root_source_file = b.path("tools/docs/trim.zig"),
+            .target = b.graph.host,
+        }),
+    });
+    const trim_docs = b.addRunArtifact(docs_trim);
+    trim_docs.addFileArg(docs_library.getEmittedDocs().path(b, "sources.tar"));
+    const trimmed_sources = trim_docs.addOutputFileArg("sources.tar");
+    for (generated_modules) |entry| trim_docs.addArg(b.fmt("{s}={s}", .{ entry.module, std.fs.path.basename(entry.path) }));
+    const docs_step = b.step("docs", "Build the API documentation into zig-out/docs");
+    docs_step.dependOn(&b.addInstallDirectory(.{
+        .source_dir = docs_library.getEmittedDocs(),
+        .install_dir = .prefix,
+        .install_subdir = "docs",
+        .exclude_extensions = &.{".tar"},
+    }).step);
+    docs_step.dependOn(&b.addInstallFile(trimmed_sources, "docs/sources.tar").step);
+
     var imports: std.ArrayList(std.Build.Module.Import) = .empty;
     try imports.appendSlice(b.allocator, &.{
         .{ .name = "google_cloud_auth", .module = auth },
@@ -161,6 +208,10 @@ pub fn build(b: *std.Build) !void {
         .target = b.graph.host,
     });
     addTest(b, test_step, "generator", generator_library);
+    addTest(b, test_step, "docs_trim", b.createModule(.{
+        .root_source_file = b.path("tools/docs/trim.zig"),
+        .target = b.graph.host,
+    }));
     for ([_][]const u8{ "descriptor", "golden" }) |name| {
         addTest(b, test_step, name, b.createModule(.{
             .root_source_file = b.path(b.fmt("tests/{s}_test.zig", .{name})),
